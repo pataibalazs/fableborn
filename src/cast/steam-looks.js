@@ -319,4 +319,9 @@ const STEAM_LOOKS = { sauna: [], bath: [] };
   Object.entries(STEAM_LOOKS).forEach(([kind, looks]) => {
     looks.forEach((look, index) => { look.id = `steam-${kind}-${index + 1}`; });
   });
+
+  // Which of them come to the king.
+  const CHOSEN = { sauna: 0, bath: 0 };
+  TODAYS_LOOKS['sven-sweatson'] = STEAM_LOOKS.sauna[CHOSEN.sauna];
+  TODAYS_LOOKS['baron-bubbles'] = STEAM_LOOKS.bath[CHOSEN.bath];
 }

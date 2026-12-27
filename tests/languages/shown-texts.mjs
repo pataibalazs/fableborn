@@ -5,7 +5,7 @@ import { gameFile, loadGame } from '../load-game.mjs';
 
 const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html', 'news.html'];
 const CODE_WITH_TEXTS = [
-  'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'goods-window', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
+  'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'goods-window', 'conflict-window', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
   'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main',
 ].map((name) => `src/${name}.js`);
 const MORE_FILES = ['src/characters/about.js'];
@@ -59,7 +59,8 @@ function textsOfDeals() {
   const envoys = constant('ENVOYS').flatMap(({ announced, ...visit }) => [announced, ...textsOfVisit(visit)]);
   const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
   const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => textsOfVisit(stop));
-  return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS'))];
+  const cutOffs = Object.values(constant('POWER_WORDS')).flatMap(textsOfVisit);
+  return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...cutOffs, ...allTexts(constant('SECRETARY_WORDS'))];
 }
 
 export function linesOfTheDiplomat() {

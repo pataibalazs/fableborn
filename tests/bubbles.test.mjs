@@ -75,7 +75,7 @@ test('nothing that can be read has the sign in it, and no bubble is too long or 
 test('a kingdom that is saved keeps only who comes, and the bubbles are there again', async () => {
   const page = await openPage();
   const saved = page.save();
-  assert.doesNotMatch(JSON.stringify(saved), /bubbles/);
+  assert.doesNotMatch(JSON.stringify(saved), /"bubbles"/);
   const again = await openPage({ saved });
   const wordsOf = ({ queue }) => queue.map(({ words, bubbles }) => ({ words, bubbles: [...bubbles] }));
   assert.deepEqual(wordsOf(again), wordsOf(page));

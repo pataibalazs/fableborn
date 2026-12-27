@@ -47,3 +47,27 @@ button.stock-label:focus-visible::before { box-shadow: var(--stepped-outline), 0
   .mood-page .mood-points { margin-inline: .417em; font-size: 2.4em; }
   .mood-page .mood-ends { font-size: 2.4em; }
 }
+
+/* ---- two deals that need the same power, see src/conflict-window.js: two halves, one against the other */
+.conflict { width: 72em; height: fit-content; }
+.conflict h2 { flex: none; padding: .26em 0 .1em; color: #fff1c4; background: #c02c3c; font-size: 5.4em; line-height: 1; font-weight: 800; letter-spacing: .04em; text-align: center; text-transform: uppercase; text-shadow: 0 calc(1 * var(--p)) #821a3a; }
+.conflict-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-block: calc(1 * var(--p)) solid #1d1230; }
+.conflict-side { overflow: hidden; display: flex; --floor: 14.4em; justify-content: center; min-width: 0; padding: 1em .6em 1.1em; background: linear-gradient(#2f3d78 0 var(--floor), #1d1230 0 calc(var(--floor) + var(--p)), #232c58 0); }
+.conflict-right { background: linear-gradient(#a8472f 0 var(--floor), #1d1230 0 calc(var(--floor) + var(--p)), #7d2f27 0); }
+.conflict-side figure { flex: 1 1 0; min-width: 0; margin: 0; }
+.conflict-side canvas { display: block; width: 18em; height: auto; margin: -5em 0 -1.5em 50%; translate: -50% 0; image-rendering: pixelated; }
+.conflict-right canvas { transform: scaleX(-1); } /* they look at each other */
+.conflict-side figcaption { color: #fff6de; font-size: 1.9em; line-height: 1.15; font-weight: 800; text-align: center; }
+.conflict-side figcaption span { display: block; font-size: .8em; font-weight: 600; }
+.conflict-versus { position: absolute; left: 50%; top: 22%; translate: -50% -50%; padding: .22em .34em .06em; color: #2b1225; background: #fccb42; box-shadow: 0 0 0 var(--p) #1d1230; font-size: 4em; line-height: 1; font-weight: 800; }
+.conflict-page { display: grid; gap: .55em; padding: 1.1em 2em 1.5em; text-align: center; }
+.conflict-page p { margin: 0; font-size: 1.9em; line-height: 1.3; font-weight: 600; }
+.conflict-page :is(.conflict-reason, .conflict-question) { font-size: 2.3em; font-weight: 800; }
+.conflict-page .answers { margin-top: .3em; }
+@media (max-aspect-ratio: 1/1) {
+  .conflict { width: 56em; height: fit-content; }
+  .conflict-side figcaption { font-size: 2.4em; }
+  .conflict-side:has(figure + figure) figcaption span { display: none; } /* two long words do not fit side by side */
+  .conflict-page p { font-size: 2.8em; }
+  .conflict-page :is(.conflict-reason, .conflict-question) { font-size: 3.2em; }
+}

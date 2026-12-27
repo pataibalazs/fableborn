@@ -36,7 +36,7 @@ class ConflictWindow {
     const warnings = rivals.map((id) => {
       const line = document.createElement('p');
       const { name } = audience.personOf(id);
-      line.textContent = translated(`${name} loses the deal at once and comes back angry tomorrow.`);
+      line.textContent = translated(`${name} loses the deal and comes back angry tomorrow.`);
       return line;
     });
     dialog.querySelector('.conflict-left').replaceChildren(...fightersOf(rivals));

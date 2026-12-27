@@ -177,3 +177,8 @@ function drawBathNight(layer, { look }) {
   putFigure(layer, look, 22, 48, { isSmiling: true });
   drawSteam(layer, [[61, 29, 3], [68, 25, 4], [75, 30, 3], [79, 23, 4], [71, 18, 4], [90, 27, 3], [52, 25, 3]]);
 }
+
+Object.assign(DEAL_PICTURES, {
+  'sven-sweatson': { draw: drawSaunaNight, words: 'They sat there for three hours. Nobody wanted to be the first to go.' },
+  'baron-bubbles': { draw: drawBathNight, words: 'They played chess in the water until their fingers looked like raisins.' },
+});

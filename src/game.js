@@ -51,6 +51,7 @@ class Game {
     this.audience = audience;
     this.storybook = audience.storybook;
     this.onAnswer = () => {}; // (request, accepted), after everything about an answer is known
+    this.onConflict = (conflict, signAnyway) => signAnyway(); // ({ newcomer, rivals }, signAnyway), before a yes that ends other deals
     this.onMorningNews = () => {}; // (line), when the doors open and the people are less happy than in the evening
     this.newsOfMorning = '';
     this.shownChoice = null; // what the bubble says about the two answers now
