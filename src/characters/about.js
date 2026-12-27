@@ -53,6 +53,6 @@ const ABOUT_CHARACTERS = {
   'doctor-downside': 'Floats upside down, and wants you to do the same. His device does nothing, and it costs gold every evening until you stop it.',
   'just-norman': 'The only one who knows that this is a game. He makes a little gold from nothing, and then he tells everybody.',
   'the-dark-one': 'Nothing but a shadow, and he asks four questions in Chinese. Answer all of them right, and he leaves a lot of gold.',
-  'tax-collector': 'Comes at once when you are in debt, and every day until it is paid. He collects 200 gold, and your people are less happy.',
+  'tax-collector': 'Comes at once when you are in debt, and every day until it is paid. He brings you 200 gold from your people, and they are less happy.',
   'angry-villagers': 'Come when the people are unhappy. Pay them and it gets quiet, or refuse and it gets worse.',
 };

@@ -206,13 +206,14 @@ test('the prices of the angry villagers grow slowly', () => {
 });
 
 
-test('the collector says before the answer what he collects, and that the people will be less happy', () => {
+test('the collector says before the answer that the people pay the king, how much, and that they will be less happy', () => {
   const request = rules.realmRequest({ id: 'tax-collector' });
   for (let day = 1; day <= 10; day += 1) {
     [-1, -200].forEach((gold) => {
       const { words } = rules.readyRequest(request, day, { ...RICH, gold });
       assert.match(words, /\b200 gold\b/);
-      assert.match(words, /[Yy]our people will be less happy/);
+      assert.match(words, /brings you 200 gold|[Yy]our people pay you 200 gold|asks your people for 200 gold, all for you/, 'the king does not pay it');
+      assert.match(words, /(your people|they) will be less happy/);
     });
   }
 });
