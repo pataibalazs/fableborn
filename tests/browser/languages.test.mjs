@@ -81,6 +81,24 @@ test('the other pages use the same choice, and each has the four names', options
   assertNoProblems(tab);
 });
 
+test('no page is wider than its window in any language', options, async () => {
+  const tab = await page.open(SIZES.wide);
+  const tooWide = [];
+  for (const width of [1024, 844, 820, 390, 360]) {
+    await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile: false });
+    for (const id of ['es', 'hu', 'de']) {
+      for (const address of ['/', '/characters', '/privacy']) {
+        await tab.run(`localStorage.setItem('${KEY}', '${id}')`);
+        await goToPage(tab, address);
+        await tab.run('document.fonts.ready.then(() => true)');
+        const more = await tab.run('document.documentElement.scrollWidth - window.innerWidth');
+        if (more > 0) tooWide.push(`${address} ${id} ${width}: ${more}`);
+      }
+    }
+  }
+  assert.deepEqual(tooWide, []);
+});
+
 test('a strange stored language is English', options, async () => {
   const tab = await openIn('constructor');
   assert.equal(await tab.run(LANGUAGE_NOW), 'en');
