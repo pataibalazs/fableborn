@@ -26,7 +26,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const guests = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ name }) => name)');
   const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
   assert.ok(announced.includes('Rick'));
-  assert.equal(guests.length + announced.length, 54);
+  assert.equal(guests.length + announced.length, 56);
   assert.deepEqual([...shown].sort(), [...guests, 'Bill Overdue', 'The Angry Villagers', ...announced].sort());
   const soon = await tab.run("[...document.querySelectorAll('.timing.is-soon')].map((badge) => [badge.textContent, badge.closest('li').querySelector('h3').textContent, badge.closest('li').querySelectorAll('details').length])");
   assert.deepEqual(soon, announced.map((name) => ['Coming soon', name, 0])); // they are only announced
@@ -66,7 +66,7 @@ test('it shows what a yes and a no change, as the game counts it', { skip }, asy
   assert.equal(await timingFor('Granny Turbo'), 'Works at the end of the day');
   assert.equal(await timingFor('Fungilina'), 'Magic, works at once');
   const about = await tab.run('Object.entries(ABOUT_CHARACTERS)');
-  assert.equal(about.length, 56);
+  assert.equal(about.length, 58);
   about.forEach(([id, text]) => assert.ok(text.split(/[.?!](?: |$)/).filter(Boolean).length <= 2, `${id}: ${text}`));
   const statistics = await tab.run("[...document.querySelectorAll('#characters .statistics div')].map((row) => [row.className, Number(row.querySelector('dd').textContent)])");
   const badges = await tab.run("[...document.querySelectorAll('.timing')].map((badge) => badge.className.replace('timing ', ''))");
@@ -117,7 +117,7 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   const press = (page, number) => tab.run(`document.querySelectorAll('#${page} .filter button')[${number}].click()`);
   const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
   const randomCount = RANDOM.length;
-  const sureCount = 48;
+  const sureCount = 50;
   assert.deepEqual(await buttonsOf('characters'), [[`Everybody ${sureCount + randomCount}`, 'true'], [`Sure outcome ${sureCount}`, 'false'], [`Random outcome ${randomCount}`, 'false']]);
   await press('characters', 2);
   assert.deepEqual((await shownIn('characters')).sort(), [...RANDOM].sort());
