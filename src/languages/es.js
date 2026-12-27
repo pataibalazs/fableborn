@@ -1473,7 +1473,7 @@ learnLanguage({
     'He called the hats ugly. They think it was you!': 'Dijo que los sombreros son feos. ¡Creen que fuiste tú!',
     'Seven guests a day. Yes or no?': 'Siete visitas al día. ¿Sí o no?',
     'In the evening you see what you did.': 'Por la noche ves qué ha pasado.',
-    'No ads. No tracking. Nothing is sold. Without signing in, nothing about you is stored.': 'Sin anuncios. Sin seguimiento. No se vende nada. Si no inicias sesión, no se guarda nada sobre ti.',
+    'No ads. No tracking. Nothing is sold. Without signing in, we store nothing about you.': 'Sin anuncios. Sin seguimiento. No se vende nada. Si no inicias sesión, no guardamos nada sobre ti.',
     'What we store': 'Qué guardamos',
     'From Google: your name, your email address, the address of your profile picture and your account number. Other players never see them.': 'De Google: tu nombre, tu correo, la dirección de tu foto de perfil y el número de tu cuenta. Los demás jugadores nunca los ven.',
     'Your kingdom and its name, and a few numbers that show if it is real.': 'Tu reino y su nombre, y algunos números que muestran si es real.',

@@ -13,21 +13,16 @@
 [hidden] { display: none !important; }
 body {
   padding: 0 24px 200px; background: var(--wall); color: var(--ink);
-  font: 500 19px/1.5 'Baloo 2', 'Trebuchet MS', sans-serif;
+  font: 500 20px/1.5 'Baloo 2', 'Trebuchet MS', sans-serif;
 }
 main { max-width: 640px; margin: 0 auto; }
 button, textarea, input { font: inherit; color: inherit; }
 button { padding: 0; border: 0; background: none; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--outline); outline-offset: 3px; }
 
-.quiet { color: var(--faded); font-size: 16px; text-decoration: underline 1px; text-underline-offset: 4px; }
-.quiet { padding: 6px 0; margin: -6px 0; } /* easier to hit with a thumb */
+.quiet { color: var(--faded); font-size: 18px; text-decoration: underline 1px; text-underline-offset: 4px; }
+.quiet { padding: 8px 0; margin: -8px 0; } /* easier to hit with a thumb */
 .quiet:hover { color: var(--ink); }
-
-.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; }
-#nickname { flex-basis: 100%; min-width: 0; }
-#nickname .nickname { flex-basis: auto; }
-#nickname .message { margin-top: 12px; }
 
 /* ---- the king looks over the edge of the paper */
 header { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 88px; }
@@ -49,7 +44,7 @@ textarea::placeholder { color: var(--faded); opacity: 1; }
 .nickname { order: -1; flex-basis: 100%; min-width: 0; display: flex; align-items: center; gap: 14px; }
 .nickname input { width: 12em; min-width: 0; clip-path: var(--one-step); padding: 4px 10px; border: var(--p) solid var(--outline); border-radius: 0; background: #fff; }
 .nickname input:focus-visible { outline: none; box-shadow: inset 0 0 0 var(--p) #fccb42; }
-.hint { color: var(--faded); font-size: 16px; }
+.hint { color: var(--faded); font-size: 18px; }
 .writer-foot .hint { order: -1; flex-basis: 100%; }
 .writer > .hint { margin-top: 12px; }
 .send { padding: var(--p); background: #2f8a5a; clip-path: var(--one-step); color: var(--good); font-weight: 800; line-height: 1; }
@@ -70,7 +65,7 @@ textarea::placeholder { color: var(--faded); opacity: 1; }
 #note:empty { display: none; }
 .ideas:not(:empty) + #note { margin-top: 48px; }
 .ideas { padding: 0; list-style: none; }
-.idea { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 24px; margin-top: 48px; }
+.idea { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 24px; margin-top: 64px; }
 .vote { align-self: start; padding: 12px 0 10px; background: #f8efe0; box-shadow: inset 0 calc(-1 * var(--p)) #d3b795; clip-path: var(--one-step); font-weight: 800; line-height: 1; }
 .vote svg { display: block; width: calc(7 * var(--p)); height: calc(4 * var(--p)); margin: 0 auto 6px; fill: currentColor; shape-rendering: crispEdges; }
 .vote:enabled:hover { background: #fff; }
@@ -81,11 +76,11 @@ textarea::placeholder { color: var(--faded); opacity: 1; }
 .words b { font-weight: 800; }
 .words .done { color: var(--good); }
 .is-hidden { opacity: .5; }
-.words time, .words .edited { color: var(--faded); font-size: 16px; white-space: nowrap; }
-.facts { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 4px; color: var(--faded); font-size: 16px; }
+.words time, .words .edited { color: var(--faded); font-size: 18px; white-space: nowrap; }
+.facts { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 8px; color: var(--faded); font-size: 18px; }
 .idea-body > .message, .answers .message { margin-top: 8px; }
-.answers { padding: 0; list-style: none; font-size: 17px; }
-.answers > li { margin-top: 18px; }
+.answers { padding: 0; list-style: none; font-size: 18px; }
+.answers > li { margin-top: 24px; }
 .answers .facts { margin-top: 2px; }
 .answers .facts:empty { display: none; }
 .idea-body > .quiet { display: block; margin-top: 12px; }
@@ -95,22 +90,33 @@ textarea::placeholder { color: var(--faded); opacity: 1; }
 
 /* ---- the page about privacy: only text */
 .plain h1 { margin-top: 88px; }
-.plain h2 { margin-top: 72px; font-size: 24px; line-height: 1.25; font-weight: 800; }
+.plain h2 { margin-top: 72px; font-size: 28px; line-height: 1.25; font-weight: 800; }
 .plain p, .plain ul { margin-top: 16px; }
+.plain h1 + p { margin-top: 24px; font-size: 24px; line-height: 1.4; font-weight: 700; } /* who reads only this knows the most important things */
 .plain ul { padding-left: 1.1em; list-style: square; }
 .plain li { margin-top: 12px; }
+.plain :is(p, li) { text-wrap: pretty; } /* no single word in the last line */
 .plain a { color: inherit; overflow-wrap: anywhere; }
-.plain .changed { margin-top: 48px; color: var(--faded); font-size: 16px; }
-.page-foot { margin-top: 88px; }
+.plain .changed { margin-top: 48px; color: var(--faded); font-size: 18px; }
+
+/* ---- the foot: privacy, and the way to another nickname, whose form opens below */
+.page-foot { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 88px; }
+#nickname { flex-basis: 100%; min-width: 0; }
+#nickname .writer-foot { margin-top: 32px; }
+#nickname .nickname { flex-basis: auto; }
+#nickname .message { margin-top: 12px; }
 
 @media (max-width: 560px) {
   :root { --p: 3px; }
-  body { padding: 0 24px 128px; font-size: 18px; }
+  body { padding: 0 24px 128px; font-size: 19px; }
   header, .plain h1 { margin-top: 56px; }
   h1 { font-size: 38px; }
   .king { margin-right: calc(4 * var(--p)); }
   .order, #note { margin-top: 64px; }
-  .idea { grid-template-columns: 46px minmax(0, 1fr); gap: 0 16px; margin-top: 40px; }
+  .idea { grid-template-columns: 46px minmax(0, 1fr); gap: 0 16px; margin-top: 56px; }
+  .facts:has(> :nth-child(3)) > span { flex-basis: 100%; } /* one's own idea has many buttons: they stand together below the name */
+  .plain h2 { font-size: 25px; }
+  .plain h1 + p { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .king.nods .head { animation: none; }

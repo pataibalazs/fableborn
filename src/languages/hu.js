@@ -1473,7 +1473,7 @@ learnLanguage({
     'He called the hats ugly. They think it was you!': 'Csúnyának hívta a kalapokat. Azt hiszik, te voltál!',
     'Seven guests a day. Yes or no?': 'Naponta hét vendég. Igen vagy nem?',
     'In the evening you see what you did.': 'Este kiderül, mi lett belőle.',
-    'No ads. No tracking. Nothing is sold. Without signing in, nothing about you is stored.': 'Nincs reklám. Nem követünk senkit. Semmit nem adunk el. Ha nem jelentkezel be, semmit nem tárolunk rólad.',
+    'No ads. No tracking. Nothing is sold. Without signing in, we store nothing about you.': 'Nincs reklám. Nem követünk senkit. Semmit nem adunk el. Ha nem jelentkezel be, semmit nem tárolunk rólad.',
     'What we store': 'Mit tárolunk',
     'From Google: your name, your email address, the address of your profile picture and your account number. Other players never see them.': 'A Google-tól: a neved, az e-mail-címed, a profilképed címe és a fiókod száma. A többi játékos ezeket soha nem látja.',
     'Your kingdom and its name, and a few numbers that show if it is real.': 'A királyságod és a neve, meg néhány szám, amiből látszik, hogy valódi-e.',
