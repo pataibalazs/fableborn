@@ -78,12 +78,12 @@ test('a new kingdom: the trophy room is open, its shelves are empty, and a yes f
     game.onAnswer(request, true);
   })()`);
   const news = await tab.run('places.messages');
-  assert.ok(news.includes('On the shelf: The Wall That Won'), news.join());
+  assert.ok(news.includes('On the shelf: A Wall Full of Paint'), news.join());
   await goToTrophies(tab);
-  assert.deepEqual(await foundTitles(tab), ['The Wall That Won', 'Somebody at the Door']);
+  assert.deepEqual(await foundTitles(tab), ['A Wall Full of Paint', 'Somebody at the Door']);
   await openWindow(tab, '.trophy-spot.is-found', '.trophy-card');
   const card = await tab.run("['h2', '.trophy-words', '.trophy-giver'].map((part) => document.querySelector(`.trophy-card ${part}`).textContent)");
-  assert.deepEqual(card, ['The Wall That Won', 'It does nothing at all, and it does it very well.', 'Brought by Coco Splatt']);
+  assert.deepEqual(card, ['A Wall Full of Paint', 'It does nothing at all, and it does it very well.', 'Brought by Coco Splatt']);
   await tab.click('.trophy-card .answer');
   await tab.until("!document.querySelector('.trophy-card').open");
   assert.deepEqual(realProblems(tab), []);
