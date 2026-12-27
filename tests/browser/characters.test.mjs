@@ -116,9 +116,8 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   const buttonsOf = (page) => tab.run(`[...document.querySelectorAll('#${page} .filter button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])`);
   const press = (page, number) => tab.run(`document.querySelectorAll('#${page} .filter button')[${number}].click()`);
   const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
-  if (!announced.includes('Madame Dusa')) RANDOM.push('Madame Dusa');
   const randomCount = RANDOM.length;
-  assert.deepEqual(await buttonsOf('characters'), [[`Everybody ${46 + randomCount}`, 'true'], ['Sure outcome 46', 'false'], [`Random outcome ${randomCount}`, 'false']]);
+  assert.deepEqual(await buttonsOf('characters'), [[`Everybody ${47 + randomCount}`, 'true'], ['Sure outcome 47', 'false'], [`Random outcome ${randomCount}`, 'false']]);
   await press('characters', 2);
   assert.deepEqual((await shownIn('characters')).sort(), [...RANDOM].sort());
   assert.equal((await buttonsOf('characters'))[2][1], 'true');
@@ -126,10 +125,10 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   assert.equal(emptyHeadings, 0);
   await press('characters', 1);
   const sure = await shownIn('characters');
-  assert.equal(sure.length, 46);
+  assert.equal(sure.length, 47);
   assert.ok(RANDOM.every((name) => !sure.includes(name)));
   await press('characters', 0);
-  assert.equal((await shownIn('characters')).length, 46 + randomCount + announced.length); // with those who come soon
+  assert.equal((await shownIn('characters')).length, 47 + randomCount + announced.length); // with those who come soon
   await press('deals-page', 2);
   assert.deepEqual((await shownIn('deals-page')).sort(), ['Boulder bar']);
   assert.deepEqual(tab.problems, []);

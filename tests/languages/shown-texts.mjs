@@ -41,10 +41,7 @@ function textsOfGuests() {
 }
 
 function textsOfTheEvening() {
-  const luck = ofThoseWhoCome(constant('LUCK')).flatMap(({ good, bad, outcomes = [], visits = [] }) => {
-    const sidesOfVisits = visits.flatMap((visit) => [visit.good, visit.bad]);
-    return [good, bad, ...outcomes, ...sidesOfVisits].flatMap((side) => side?.lines ?? []);
-  });
+  const luck = ofThoseWhoCome(constant('LUCK')).flatMap(({ good, bad, outcomes = [] }) => [good, bad, ...outcomes].flatMap((side) => side?.lines ?? []));
   const events = ofThoseWhoCome(constant('EVENING_EVENTS')).flatMap(({ title, lines }) => [title, ...lines]);
   const ill = ofThoseWhoCome(constant('ILLNESS')).flatMap(({ lines }) => lines);
   const { tooRich, poor } = constant('TAKES_ALL');

@@ -51,7 +51,7 @@ const ABOUT_CHARACTERS = {
   'sir-rave-of-the-crab': 'Gives the largest party in the kingdom. It costs a lot of gold, and nobody else makes your people so happy in one evening.',
   'kingsley-knockoff': 'Looks exactly like you and speaks in your name. It always ends badly, and only the evening shows how.',
   'doctor-downside': 'Floats upside down, and wants you to do the same. His device does nothing, and it costs gold every evening until you stop it.',
-  'madame-dusa': 'A calm lady with snakes for hair who turns your people into gold. Six times out of ten it works, and otherwise most of them are simply gone.',
+  'madame-dusa': 'A calm lady with snakes for hair. She looks at some of your people, and in the evening they are gold, but you never get them back.',
   'just-norman': 'The only one who knows that this is a game. He makes a little gold from nothing, and then he tells everybody.',
   'the-dark-one': 'Nothing but a shadow, and he asks four questions in Chinese. Answer all of them right, and he leaves a lot of gold.',
   'tax-collector': 'Comes when you are in debt. He fills your purse, but some of your people move away.',

@@ -205,20 +205,10 @@ function inventionItems() {
   return [...good.map(itemFor('good', percent)), ...bad.map(itemFor('bad', 100 - percent))];
 }
 
-// Whose evening is another one after every visit: both ends of it.
-function luckOfOneVisit(share, { good, bad }, number) {
-  const percent = Math.round(share * 100);
-  return [
-    luckItem(`In the evening of visit ${number}, with luck (${percent}%)`, good),
-    luckItem(`In the evening of visit ${number}, without luck (${100 - percent}%)`, bad),
-  ];
-}
-
 function luckItems(id) {
   if (MISSIONS[id]?.isInvention) return inventionItems();
   const luck = LUCK[id];
   if (!luck) return [];
-  if (luck.visits) return luck.visits.flatMap((ofVisit, index) => luckOfOneVisit(luck.share, ofVisit, index + 1));
   if (luck.outcomes) return luck.outcomes.map((outcome, index) => luckItem(`In the evening, one of ${luck.outcomes.length} by chance: number ${index + 1}`, outcome));
   const percent = Math.round(luck.share * 100);
   const otherDays = luck.onDays === 'even' ? 'odd' : 'even';
