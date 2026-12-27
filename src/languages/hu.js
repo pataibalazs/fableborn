@@ -1418,6 +1418,8 @@ learnLanguage({
     // ---- the pages
     'To the throne': 'A trónhoz',
     'Accept': 'Elfogadom',
+    'Continue': 'Tovább',
+    'Space': 'Szóköz',
     'Flirt': 'Flörtölök',
     'Refuse': 'Elutasítom',
     'Go on': 'Tovább',

@@ -13,7 +13,7 @@ const LONGEST_BUBBLE = 210; // before the answer; the longest English ones may h
 const LONGEST_NEWS = 104;
 const LONGEST_BELOW_A_PICTURE = 80;
 const LONGEST_BUTTON = 26;
-const BUTTONS = ['Accept', 'Refuse', 'Flirt', 'Go on', 'Skip', 'Next day', 'Settings', 'Done', 'To the throne', 'End the deal', 'Put it back', 'Close', 'Sign in', 'Sign out', 'Not now', 'Restart the game', 'Yes, restart'];
+const BUTTONS = ['Accept', 'Refuse', 'Continue', 'Flirt', 'Go on', 'Skip', 'Next day', 'Settings', 'Done', 'To the throne', 'End the deal', 'Put it back', 'Close', 'Sign in', 'Sign out', 'Not now', 'Restart the game', 'Yes, restart'];
 const languageCode = readFileSync(gameFile('src/languages/language.js'), 'utf8');
 const placeholdersIn = (text) => [...text.matchAll(/\{\w+\}/g)].map(([name]) => name).sort();
 

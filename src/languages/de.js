@@ -1418,6 +1418,8 @@ learnLanguage({
     // ---- the pages
     'To the throne': 'Zum Thron',
     'Accept': 'Annehmen',
+    'Continue': 'Weiter',
+    'Space': 'Leertaste',
     'Flirt': 'Flirten',
     'Refuse': 'Ablehnen',
     'Go on': 'Weiter',
