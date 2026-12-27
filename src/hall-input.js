@@ -129,15 +129,17 @@ class HallInput {
     }
     if (isButtonKey) this.pressToGoOn(event);
     else if (key === 'Escape') this.leaveNews();
-    else this.pressAnswer(key);
+    else this.pressAnswer(event);
   }
 
-  // The same as a click on the button.
-  pressAnswer(key) {
-    const name = ANSWER_KEYS[key.toLowerCase()];
+  // The same as a click on the button. The letter must not be written into the field of a seller, which opens with this very key.
+  pressAnswer(event) {
+    const name = ANSWER_KEYS[event.key.toLowerCase()];
     if (!name || this.game.state !== 'asking') return;
     const button = { accept: this.acceptButton, refuse: this.refuseButton, flirt: this.flirtButton }[name];
-    if (!button.hidden) button.click();
+    if (button.hidden) return;
+    event.preventDefault();
+    button.click();
   }
 
   // Space and Enter: the next bubble, or the button of the evening. A button with the focus hears the key itself.
