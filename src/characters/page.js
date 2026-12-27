@@ -251,12 +251,14 @@ function luckItems(id) {
   return [good, bad];
 }
 
+const SNAIL_RACE = 'nanette-slick'; // the race of the second snail ends in the evening
+
 // 'now', 'evening', 'daily' or 'magic'. Somebody can have two of them.
 function timingsOf({ id }) {
   if (id in MAGIC_OF_GUESTS) return ['magic'];
   const { timing } = timingOf(id);
   if (id in MISSIONS) return ['daily'];
-  if (id in ILLNESS) return [timing, 'evening'];
+  if (id in ILLNESS || id === SNAIL_RACE) return [timing, 'evening'];
   return id === WEDDING.guest ? [timing, 'daily'] : [timing];
 }
 

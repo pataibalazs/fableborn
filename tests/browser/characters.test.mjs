@@ -111,7 +111,7 @@ test('the number of everybody stands at the top, and the list can be narrowed to
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
-  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra'];
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick'];
   const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
   assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#characters\"] b').textContent)"), comingCount + 2); // with the two of the realm
   const shown = () => tab.run("[...document.querySelectorAll('.character:not([hidden]) h3')].map((title) => title.textContent)");

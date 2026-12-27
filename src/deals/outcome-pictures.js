@@ -2,11 +2,12 @@
 // looks like that of a one-time event, see withOutcomePicture() in game.js. Whoever is not in this table is on his card himself.
 // OUTCOME_PICTURES[guest id][outcome] = draw(layer, { look }). The outcome is 'good' or 'bad', the place in the list of
 // "outcomes" from 0 for Kingsley Knockoff, 'ill' for Coughing Carl, and 'yes' when there is only one way it can go. The drawings are
-// in luck-pictures.js, quest-pictures.js, knight-pictures.js and supper-pictures.js.
+// in luck-pictures.js, race-pictures.js, quest-pictures.js, knight-pictures.js and supper-pictures.js.
 const OUTCOME_PICTURES = {
   'granny-purl': { good: drawLuckRecordStep, bad: drawLuckNoStep },
   'scarlet-the-pirate': { good: drawLuckTreasure, bad: drawLuckOldBoot },
   'griselda-the-witch': { good: drawLuckRisingChart, bad: drawLuckFallingChart },
+  'nanette-slick': racePictures(),
   'coughing-carl': { ill: drawLuckGraves },
   'sir-evenfall': { good: drawKnightVictory, bad: drawKnightBones },
   'sir-oddbright': { good: drawKnightVictory, bad: drawKnightBones },
