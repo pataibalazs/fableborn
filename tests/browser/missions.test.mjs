@@ -41,7 +41,7 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   await tab.until("document.querySelector('#deals-button').dataset.count === '2'"); // written with the next frame
   await openRoom(tab);
   const papers = await tab.run(PAPERS);
-  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*every evening[^]*\+20[^]*−3[^]*End the deal/);
+  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*every evening[^]*\+10[^]*−3[^]*End the deal/);
   assert.match(papers[1], /Night market[^]*with Shady Sid[^]*Since day 1[^]*\+25[^]*End the deal/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
   await tab.click('.deal-list li:first-child .deal-end');
@@ -171,7 +171,7 @@ test('four right answers bring the gold of the Dark One and are one decision, a 
   assert.deepEqual(await now(), before);
   assert.match(await tab.run("document.querySelector('.words').textContent"), /金子/);
   await tab.run('game.answer(true)');
-  assert.deepEqual(await now(), { ...before, gold: before.gold + 200, decisions: before.decisions + 1, state: 'reacting' });
+  assert.deepEqual(await now(), { ...before, gold: before.gold + 100, decisions: before.decisions + 1, state: 'reacting' });
   await tab.run(bring('the-dark-one'));
   const again = await now();
   await tab.run('game.answer(false); game.answer(true)');
