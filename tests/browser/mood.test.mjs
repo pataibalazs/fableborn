@@ -145,7 +145,7 @@ for (const [name, size] of Object.entries(SIZES)) {
     const problems = await tab.run(`(() => {
       const dialog = document.querySelector('#mood');
       const frame = dialog.getBoundingClientRect();
-      const parts = [...dialog.querySelectorAll('h2, button, p, .mood-scale')];
+      const parts = [...dialog.querySelectorAll('h2, button, p:not([hidden]), .mood-scale')];
       const outside = parts.filter((part) => {
         const { left, top, right, bottom } = part.getBoundingClientRect();
         return left < frame.left || top < frame.top || right > frame.right || bottom > frame.bottom;

@@ -21,7 +21,7 @@ test('the page has no script but that of the languages, and asks nobody else for
   assert.deepEqual(scripts, ['<script src="src/languages/language.js">', '<script src="src/languages/page.js">']);
   assert.doesNotMatch(page, /<script[^>]*>[^<]|<iframe|<img|\son\w+=|javascript:|https?:|\/\/\w/i);
   const styles = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(([, path]) => path);
-  assert.deepEqual(styles, ['fonts/baloo2.css', 'ideas.css', 'languages.css']);
+  assert.deepEqual(styles, ['fonts/baloo2.css', 'ideas.css', 'languages.css', 'ways.css']);
   const others = [...page.matchAll(/<link rel="(?!stylesheet)[^"]+" href="([^"]+)"/g)].map(([, path]) => path);
   others.forEach((path) => assert.match(path, /^icons\/king/)); // only the icon of the game
   assert.doesNotMatch(page, /@|mailto/); // no address of a person
