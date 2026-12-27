@@ -6,12 +6,13 @@ import { gameFile } from './load-game.mjs';
 import { openPage } from './open-page.mjs';
 
 const START = { gold: 500, bread: 50, wood: 50, people: 100, happiness: 50 };
-const LAST_VISIT = -1; // the cat leaves nothing to luck on the first visit
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function requestOf(page, id) {
   const { visits } = page.audience.guestBook.guests.get(id);
-  return { ...visits.at(LAST_VISIT), id };
+  const isOfLuck = ({ isLucky, isLuckyAtOnce }) => Boolean(isLucky || isLuckyAtOnce);
+  const visit = visits.findLast(isOfLuck) ?? visits.at(-1); // some leave nothing to luck on every visit
+  return { ...visit, id };
 }
 
 const cardOf = (page, id) => plain(page.audience.effects.arrived).find((gift) => gift.id === id && gift.line);
@@ -75,6 +76,21 @@ test('a save keeps the outcome before the evening and in the middle of it', asyn
   });
 });
 
+test('only the race of Lightning is left to luck: half the time it pays twice the price', async () => {
+  const page = await openPage();
+  const { visits, movesOn } = page.audience.guestBook.guests.get('nanette-slick');
+  assert.deepEqual(plain(visits.map(({ isLucky }) => isLucky === true)), [false, true, false]);
+  assert.equal(movesOn, false, 'she tells the story in its order');
+  const race = { ...visits[1], id: 'nanette-slick', change: { gold: -70 } };
+  const draw = page.run('drawLuck');
+  const results = Array.from({ length: 2000 }, () => plain(draw(race, 1)));
+  const wins = results.filter(({ outcome }) => outcome === 'good');
+  assert.ok(wins.length > 850 && wins.length < 1150, `${wins.length} of 2000`);
+  wins.forEach(({ change }) => assert.deepEqual(change, { gold: 140 }));
+  results.filter(({ outcome }) => outcome === 'bad').forEach(({ change }) => assert.deepEqual(change, {}));
+  assert.equal(draw({ ...visits[0], id: 'nanette-slick' }, 1), null);
+});
+
 test('an older kingdom without outcomes is still opened, and nonsense is not', async () => {
   const page = await openPage();
   page.audience.begin(requestOf(page, 'granny-purl'), 1);
@@ -101,7 +117,7 @@ test('every outcome that is seen in the evening has a picture, and both pages lo
   ['sir-evenfall', 'sir-oddbright'].forEach((id) => assert.match(rowOf(id), /good: drawKnightVictory, bad: drawKnightBones/, id));
   assert.match(rowOf('kingsley-knockoff'), /0: draw/);
   assert.match(rowOf('coughing-carl'), /ill: draw/);
-  const inOrder = ['pictures', 'luck-pictures', 'quest-pictures', 'knight-pictures', 'supper-pictures', 'outcome-pictures'];
+  const inOrder = ['pictures', 'luck-pictures', 'race-pictures', 'quest-pictures', 'knight-pictures', 'supper-pictures', 'outcome-pictures'];
   ['index.html', 'characters.html'].map(read).forEach((page) => {
     const places = inOrder.map((name) => page.indexOf(`<script src="src/deals/${name}.js"`));
     assert.ok(places.every((place) => place > 0));

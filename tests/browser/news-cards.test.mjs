@@ -382,6 +382,23 @@ test('every picture of an outcome belongs to one that can happen, can be drawn, 
   assertNoProblems(tab);
 });
 
+test('the race of the snails has five pictures for each way, and the game shows the chosen ones', options, async () => {
+  const { tab } = await openDay(FOUR);
+  const { chosen, shown, drawings } = await tab.run(`(() => {
+    const { look } = audience.personOf('nanette-slick');
+    const imageOf = (draw) => { const layer = new PixelLayer(DEAL_PICTURE.width, DEAL_PICTURE.height); draw(layer, { look }); return layer.canvas.toDataURL(); };
+    const ways = ['good', 'bad'];
+    return {
+      chosen: ways.map((way) => imageOf(RACE_PICTURES[way][RACE_CHOICE[way]])),
+      shown: ways.map((way) => imageOf(OUTCOME_PICTURES['nanette-slick'][way])),
+      drawings: ways.flatMap((way) => Object.values(RACE_PICTURES[way]).map(imageOf)),
+    };
+  })()`);
+  assert.deepEqual(shown, chosen);
+  assert.equal(new Set(drawings).size, 10);
+  assertNoProblems(tab);
+});
+
 for (const [name, size, language] of SCREENS) {
   test(`${name}, ${language}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
     const { tab } = await openDay(FOUR, size, language);

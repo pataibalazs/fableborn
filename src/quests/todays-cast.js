@@ -210,7 +210,7 @@ I keep bees, Your Majesty. They visited your roses and made their best honey! A 
 I keep bees, Your Majesty. This honey is so thick that it stands without a pot! It costs a few coins and feeds your people. Do you want it? | Do not touch it. I got stuck to it! | Then I take it home again. It is heavy. | g-20 b14 h2
 # nanette-slick | Nanette Slick | special |  | trade | 5 | now
 I sell racing snails, Your Majesty! This is Thunder, the fastest of all. He costs a few coins. Do you buy him? | He likes you! He has just moved! Did you see it? | Tomorrow you will be sorry that you have no snail! | g-40
-I sell racing snails, Your Majesty. This is Lightning. He costs a full purse. He can race against Thunder, for days! Do you buy him? | The race has started! Come back on Sunday. | Then Thunder races alone. So he always wins. | g-50
+I sell racing snails, Your Majesty. This is Lightning. He costs a full purse. Today he races against Thunder. If he wins, you win gold! Do you buy him? | The race has started! Tonight we know who is faster. | Then Thunder races alone. So he always wins. | g-50
 I sell racing snails, Your Majesty. This is the Emperor, the best of all! He costs a heavy purse, and he wins every race. Do you buy him? | Sold! I must go! Do not ask me where! | Nobody wants him. Look at his little face. | g-60
 # osmund-threeroof | Osmund Threeroof | village |  | funny | 5 | now
 I am the mayor of Nook, Your Majesty. We have only three houses. Let us be one country! We need a few coins for a flag. Everybody will cheer. Yes? | Now we are one country! I must tell the hen. | The hen said you would say no. She is never wrong. | g-20 h4
@@ -270,7 +270,7 @@ const COMING_SOON = new Set(['professor-oops']);
 // Whoever leaves something to luck. It is seen in the evening, or isAtOnce: then the guest says it instead of his thanks.
 // "share" is how often it goes well.
 // onDays: no luck at all, but a quest that only goes well on 'even' or on 'odd' days of the kingdom; pays: so many times the price
-// from: the first visit with luck, isLast: nobody comes again after he was lucky, times: so many times the gold that he took
+// from: the first visit with luck, only: the one visit with luck, isLast: nobody comes again after he was lucky, times: so many times the gold that he took
 // isDeadly: when it goes badly, he is dead, and later his brother comes, see BROTHERS; outcomes: what can happen when it never goes well
 const LUCK = {
   'granny-purl': {
@@ -308,6 +308,12 @@ const LUCK = {
     share: 0.4, isAtOnce: true,
     good: { change: { gold: 20, happiness: 1 }, lines: ['(He is back already.) I found a treasure under our stove! Here is your half!', '(He is back already.) The dragon gave up! Here is its gold. And a mouse.'] },
     bad: { change: { happiness: 1 }, lines: ['(He is back already.) I fought a bush, and I won! But it had no gold.', '(He is back already.) No treasure today. Mother says I must eat my soup.'] },
+  },
+  // Only the race of the second snail. The first and the third one are just snails.
+  'nanette-slick': {
+    share: 0.5, only: 1, pays: 2,
+    good: { change: {}, lines: ['Lightning won! He is still tired.'] },
+    bad: { change: {}, lines: ['Lightning stopped for a salad.'] },
   },
   // Whatever he says in the name of the king, it ends badly.
   'kingsley-knockoff': {
@@ -617,6 +623,8 @@ function mostPriceOf(id, visit) {
 // isLucky: the evening shows it. isLuckyAtOnce: the guest says it at once.
 const luckNameOf = (id) => (LUCK[id].isAtOnce ? 'isLuckyAtOnce' : 'isLucky');
 
+const hasLuckOnVisit = ({ from = 0, only }, index) => (only === undefined ? index >= from : index === only);
+
 function addTodaysExtras(id, visit, index) {
   if (id in SELLERS) {
     const { asks, ...seller } = SELLERS[id];
@@ -638,7 +646,7 @@ function addTodaysExtras(id, visit, index) {
     Object.assign(visit, { event: { change, line: lines[index] }, mostLuck: { gold: change.gold } });
   }
   if (id in ILLNESS) visit.isIll = true;
-  const isLuckyVisit = id in LUCK && index >= (LUCK[id].from ?? 0);
+  const isLuckyVisit = id in LUCK && hasLuckOnVisit(LUCK[id], index);
   if (isLuckyVisit) Object.assign(visit, { [luckNameOf(id)]: true, mostLuck: mostLuckOf(id, visit) });
   if (id in WISDOM_OF_GUESTS) visit.wisdom = WISDOM_OF_GUESTS[id][index];
   if (id === TAKES_ALL.guest) visit.takesAll = true;

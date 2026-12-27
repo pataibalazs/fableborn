@@ -37,7 +37,7 @@ const ABOUT_CHARACTERS = {
   'sir-osbert-rustwick': 'An old knight with squeaky knees. He squeaks at the angry people from your window, and one time in three they calm down.',
   'sir-pip-of-the-pot': 'A small boy with a pot on his head who runs out on a quest and is back at once. Sometimes he even brings a little gold.',
   'linus-hum': 'A beekeeper whose bees never stop working. He sells honey, which is food for your people, and it makes them a little happier, too.',
-  'nanette-slick': 'Sells racing snails, the fastest in the kingdom. They are no use at all, and they cost more every time.',
+  'nanette-slick': 'Sells racing snails, the fastest in the kingdom. One of them can win a race, and then you get twice your gold.',
   'osmund-threeroof': 'Mayor of a village with three houses, and one belongs to the hen. He wants to be one country with you, and everybody laughs about it.',
   'old-nemo': 'The fish jump into his boat by themselves. He has far too many of them, so your people get a lot to eat for little gold.',
   'lumber-jill': 'Sells a whole cart of wood, cheaper than Timber Tom. You can say sweet things to her, but she only loves wood.',
