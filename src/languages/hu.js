@@ -1344,6 +1344,7 @@ learnLanguage({
     'There are dragons': 'Vannak sárkányok',
     'Night. A skeleton sits beside a knight\'s helmet, and a green dragon flies past the moon.': 'Éjszaka van. Egy csontváz ül egy lovag sisakja mellett, és egy zöld sárkány elrepül a hold előtt.',
     'Play': 'Játék',
+    'Back to day {day}': 'Tovább: {day}. nap',
     'How you got the crown': 'Hogyan lett tiéd a korona',
     'New royal seal in your book: {title}': 'Új pecsét a könyvedben: {title}',
     'You can borrow {most} gold. You already owe {debt}.': '{most} aranyat kaphatsz kölcsön. Már {debt} arannyal tartozol.',

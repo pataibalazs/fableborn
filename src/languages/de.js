@@ -1344,6 +1344,7 @@ learnLanguage({
     'There are dragons': 'Es gibt Drachen',
     'Night. A skeleton sits beside a knight\'s helmet, and a green dragon flies past the moon.': 'Nacht. Ein Skelett sitzt neben dem Helm eines Ritters, und ein grüner Drache fliegt am Mond vorbei.',
     'Play': 'Spielen',
+    'Back to day {day}': 'Zurück zu Tag {day}',
     'How you got the crown': 'Wie du zur Krone kamst',
     'New royal seal in your book: {title}': 'Neues Siegel in deinem Buch: {title}',
     'You can borrow {most} gold. You already owe {debt}.': 'Du kannst {most} Gold leihen. Du schuldest schon {debt}.',

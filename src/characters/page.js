@@ -345,11 +345,22 @@ function showCount(hash, count) {
   link.append(' ', number);
 }
 
+// An open card takes a whole row and moves. The page moves along, so the pressed word stays below the finger.
+function stayInPlace(details, summary) {
+  const { top: before } = summary.getBoundingClientRect();
+  const follow = () => {
+    const { top: after } = summary.getBoundingClientRect();
+    window.scrollBy(0, after - before);
+  };
+  details.addEventListener('toggle', follow, { once: true });
+}
+
 // Everything else about somebody, folded away.
 function foldedAway(...content) {
   const details = document.createElement('details');
   const summary = document.createElement('summary');
   summary.textContent = translated('More');
+  summary.addEventListener('click', () => stayInPlace(details, summary));
   details.append(summary, ...content);
   return details;
 }
