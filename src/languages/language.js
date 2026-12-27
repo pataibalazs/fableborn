@@ -50,13 +50,19 @@ function learnLanguage({ words, ...settings }) {
   Object.assign(language, settings, { words: new Map(entries), templates, known: new Map() });
 }
 
-// A value can be a name or a title that has a translation itself.
+// A value can be a name or a title that has a translation itself, or a number like 2.5.
+function valueInLanguage(value) {
+  if (language.words.has(value)) return language.words.get(value);
+  const isBrokenNumber = /^\d+\.\d+$/.test(value);
+  return isBrokenNumber ? value.replace('.', language.comma) : value;
+}
+
 function filledTranslation({ english, names, shape }, text) {
   const [, ...values] = text.match(shape);
   const translation = language.words.get(english);
   return translation.replace(PLACEHOLDER, (place, name) => {
     const value = values[names.indexOf(name)];
-    return language.words.get(value) ?? value;
+    return valueInLanguage(value);
   });
 }
 

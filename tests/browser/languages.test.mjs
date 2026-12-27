@@ -1,0 +1,126 @@
+// Choosing a language: in the settings without losing the game, and on the other pages with the same stored choice.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { shownTexts } from '../languages/shown-texts.mjs';
+import { assertNoProblems, options, SIZES, useBrowser, whenReady } from './realm-page.mjs';
+
+const page = useBrowser();
+const KEY = 'king-game-language';
+const places = shownTexts();
+const SPOKEN = [...places.guests, ...places.evening, ...places.deals, ...places.realm].map((text) => text.replace(/\{\w+\}/g, '120'));
+const LANGUAGE_NOW = 'document.documentElement.lang';
+const HEADING = "document.querySelector('h1').textContent";
+const buttonOf = (id) => `.languages button[lang="${id}"]`;
+const dayText = "document.querySelector('#day').textContent";
+
+// Presses the name of a language and waits for the page that comes back.
+async function choose(tab, id) {
+  await tab.waitForLoad(() => tab.run(`document.querySelector('${buttonOf(id)}').click()`));
+  await tab.until(`${LANGUAGE_NOW} === '${id}'`);
+}
+
+async function goToPage(tab, address) {
+  await tab.goTo(`${page.server.address}${address}`);
+}
+
+async function openIn(id, size) {
+  const tab = await page.open(size);
+  await tab.run(`localStorage.setItem('${KEY}', '${id}')`);
+  await tab.reload();
+  await whenReady(tab);
+  return tab;
+}
+
+test('the game starts in English and loads no other language', options, async () => {
+  const tab = await page.open();
+  assert.equal(await tab.run(LANGUAGE_NOW), 'en');
+  assert.equal(await tab.run(dayText), 'Day 1');
+  assert.equal(await tab.run("document.querySelectorAll('script[src$=\"/es.js\"], script[src$=\"/hu.js\"], script[src$=\"/de.js\"]').length"), 0);
+  assertNoProblems(tab);
+});
+
+test('another language in the settings changes every text and keeps the game', options, async () => {
+  const tab = await page.open();
+  await tab.run("finishDay(true); goOn(); setStock({ gold: 321 }); saveKingdom()");
+  const before = await tab.run('kingdomNow()');
+  await tab.click('#gear');
+  await tab.until("document.querySelector('.languages').offsetParent !== null");
+  await choose(tab, 'de');
+  await whenReady(tab);
+  const after = await tab.run('kingdomNow()');
+  assert.deepEqual([after.day, after.stock.gold], [before.day, 321]);
+  assert.equal(await tab.run(dayText), `Tag ${before.day}`);
+  assert.equal(await tab.run("document.querySelector('.bubble .accept').textContent.includes('Annehmen')"), true);
+  await tab.run("goTo('asking'); talkOver()");
+  const { shown, english } = await tab.run("({ shown: document.querySelector('.bubble .words').textContent, english: game.queue.first.request.words })");
+  assert.notEqual(shown, english); // the game itself goes on in English
+  const saved = await tab.run("saveKingdom(); JSON.stringify({ ...localStorage })");
+  assert.doesNotMatch(saved, /Majestät/);
+  await choose(tab, 'en');
+  await whenReady(tab);
+  assert.equal(await tab.run(dayText), `Day ${before.day}`);
+  assertNoProblems(tab);
+});
+
+test('the other pages use the same choice, and each has the four names', options, async () => {
+  const tab = await page.open();
+  await goToPage(tab, '/');
+  await choose(tab, 'hu');
+  const headings = [];
+  for (const address of ['/characters', '/privacy']) {
+    await goToPage(tab, address);
+    assert.equal(await tab.run(LANGUAGE_NOW), 'hu');
+    assert.deepEqual(await tab.run("[...document.querySelectorAll('.languages button')].map((button) => button.textContent)"), ['English', 'Español', 'Magyar', 'Deutsch']);
+    assert.equal(await tab.run("document.querySelector('.languages [aria-pressed=\"true\"]').lang"), 'hu');
+    headings.push(await tab.run(HEADING));
+  }
+  assert.deepEqual(headings, ['Kik jönnek a királyhoz', 'Adatvédelem']);
+  await goToPage(tab, '/play');
+  await whenReady(tab);
+  assert.equal(await tab.run(dayText), '1.\u00a0nap');
+  assertNoProblems(tab);
+});
+
+test('a strange stored language is English', options, async () => {
+  const tab = await openIn('constructor');
+  assert.equal(await tab.run(LANGUAGE_NOW), 'en');
+  assert.equal(await tab.run("getComputedStyle(document.documentElement).visibility"), 'visible');
+  assertNoProblems(tab);
+});
+
+test('everything that is said fits into the bubble, in every language and on every screen', options, async () => {
+  for (const id of ['es', 'hu', 'de']) {
+    for (const size of Object.values(SIZES)) {
+      const tab = await openIn(id, size);
+      await tab.run("goTo('asking'); talkOver()");
+      await tab.run('document.fonts.ready.then(() => true)');
+      const problems = await tab.run(`(() => {
+        const bubble = document.querySelector('.bubble');
+        const words = bubble.querySelector('.words');
+        const isBad = (text) => {
+          words.textContent = translated(text);
+          return words.scrollWidth > words.clientWidth + 1 || bubble.getBoundingClientRect().top < 0;
+        };
+        const tooLong = ${JSON.stringify(SPOKEN)}.filter(isBad);
+        const buttons = [...bubble.querySelectorAll('.answers button')].filter((button) => button.scrollWidth > button.clientWidth);
+        return [...tooLong, ...buttons.map((button) => button.textContent)];
+      })()`);
+      assert.deepEqual(problems, [], `${id} ${size.width}`);
+      assertNoProblems(tab);
+      await tab.close();
+      page.tabs = page.tabs.filter((other) => other !== tab);
+    }
+  }
+});
+
+test('the letters of every language are in the font', options, async () => {
+  const tab = await page.open();
+  const missing = await tab.run(`(async () => {
+    const letters = [...'áéíóöőúüűÁÉÍÓÖŐÚÜŰñÑ¿¡äÄßÜ„“”«»'];
+    await document.fonts.load("700 40px 'Baloo 2'", letters.join(''));
+    const pen = document.createElement('canvas').getContext('2d');
+    const widthIn = (font, letter) => { pen.font = "700 40px " + font; return pen.measureText(letter).width; };
+    return letters.filter((letter) => widthIn("'Baloo 2', monospace", letter) === widthIn('monospace', letter) && widthIn("'Baloo 2', serif", letter) === widthIn('serif', letter));
+  })()`);
+  assert.deepEqual(missing, []);
+});

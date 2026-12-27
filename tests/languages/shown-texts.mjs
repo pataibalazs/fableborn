@@ -87,7 +87,7 @@ const ONLY_FOR_ADMINS = /admin panel|Admin panel|^Hide|^Show|^Hidden|The admin/;
 export function textsOfCode(address) {
   const code = readFileSync(gameFile(address), 'utf8').replace(/^\s*\/\/.*$|\s\/\/ .*$/gm, '');
   const literals = [...code.matchAll(LITERAL)].map(([, quoted, template]) => (quoted ?? template).replace(/\\'/g, "'"));
-  const called = [...code.matchAll(/translated\('([^']+)'\)/g)].map(([, text]) => text);
+  const called = [...code.matchAll(/(?:translated\(|\btext: |\bOR = )'([^']+)'/g)].map(([, text]) => text);
   const written = literals.filter((text) => isSentence(text) && !ONLY_FOR_ADMINS.test(text));
   const filled = [...written, ...called].map((text) => text.replace(/\$\{[^{}]*\}/g, SAMPLE));
   return filled.filter((text) => !NO_TEXT.test(text) && !text.includes('${'));

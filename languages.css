@@ -7,7 +7,7 @@
 .foot:has(.languages) { flex-wrap: wrap; }
 
 /* ---- in the game */
-.sound-row .languages { gap: .7em; font-size: 1.35em; }
+.sound-row .languages { gap: 1em; font-size: 1.35em; }
 .sound-row .languages button {
   min-height: 0; padding: .45em .8em .3em; font-size: 1em; font-weight: 800; line-height: 1.1; color: #70535e;
   background: #ecdcc6; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #dcc6a4;
@@ -20,3 +20,6 @@
   .sound-row .languages { gap: .5em; font-size: 2.2em; }
   .sound-row .languages button { padding-block: .7em .5em; }
 }
+
+/* ---- a long word, mostly a German one, does not stick out of a narrow box */
+html:not([lang='en']) :is(li, p, dd) { overflow-wrap: break-word; }
