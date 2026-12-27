@@ -26,7 +26,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const guests = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ name }) => name)');
   assert.equal(guests.length, 52);
   assert.deepEqual([...shown].sort(), [...guests, 'Bill Overdue', 'The Angry Villagers', 'Rick'].sort());
-  const soon = await tab.run("[...document.querySelectorAll('.timing.is-soon')].map((badge) => [badge.textContent, badge.parentElement.querySelector('h3').textContent, badge.parentElement.querySelectorAll('details').length])");
+  const soon = await tab.run("[...document.querySelectorAll('.timing.is-soon')].map((badge) => [badge.textContent, badge.closest('li').querySelector('h3').textContent, badge.closest('li').querySelectorAll('details').length])");
   assert.deepEqual(soon, [['Coming soon', 'Rick', 0]]); // he is only announced
   const words = await tab.run("[...document.querySelectorAll('#characters .character > p:not(.timing), #characters li li p:not(.effect)')].map((quote) => quote.textContent)");
   words.forEach((text) => assert.match(text, /^[^{}]{8,}$/)); // the Dark One says little
@@ -38,7 +38,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   later.forEach((text) => assert.ok(everything.includes(text), text));
   usual.forEach((visit) => [visit.words, visit.thanks, visit.sorry, visit.wisdom ?? ''].forEach((text) => assert.ok(everything.includes(text), text)));
   assert.equal(await tab.run("document.querySelectorAll('#characters canvas').length"), shown.length + 6); // Big Gourdon has seven harvests
-  assert.equal(await tab.run("document.querySelectorAll('button, input, textarea, select').length"), 0);
+  assert.equal(await tab.run("document.querySelectorAll('input, textarea, select').length"), 0); // the only buttons narrow the list
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });
@@ -95,10 +95,36 @@ test('the second page has every deal, with its evening picture and its numbers',
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
     assert.match(text, /How long[^]*Result[^]*every evening[^]*At once[^]*Signed again[^]*Ended for good[^]*When it is ended:/);
-    assert.doesNotMatch(text, /NaN|undefined|null|\{/);
+    assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });
   const data = texts.find((text) => text.includes('Data center'));
-  assert.match(data, /14 evenings[^]*\+40[^]*−2[^]*−300[^]*−200/);
+  assert.match(data, /until the king ends it[^]*\+40[^]*−2[^]*−300[^]*−200/);
+  assert.deepEqual(tab.problems, []);
+  await tab.close();
+});
+
+test('everybody is marked with a sure or a random outcome, and the list can be narrowed to one of them', { skip }, async () => {
+  const tab = await browser.newPage({ width: 1280, height: 800 });
+  await tab.goTo(`${server.address}/characters`);
+  await tab.until("document.querySelectorAll('.deal').length > 0");
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Kingsley Knockoff', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Al Liance'];
+  const shownIn = (page) => tab.run(`[...document.querySelectorAll('#${page} [data-outcome]:not([hidden]) h3')].map((title) => title.textContent)`);
+  const buttonsOf = (page) => tab.run(`[...document.querySelectorAll('#${page} .filter button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])`);
+  const press = (page, number) => tab.run(`document.querySelectorAll('#${page} .filter button')[${number}].click()`);
+  assert.deepEqual(await buttonsOf('characters'), [['Everybody 54', 'true'], ['Sure outcome 45', 'false'], ['Random outcome 9', 'false']]);
+  await press('characters', 2);
+  assert.deepEqual((await shownIn('characters')).sort(), [...RANDOM].sort());
+  assert.equal((await buttonsOf('characters'))[2][1], 'true');
+  const emptyHeadings = await tab.run("[...document.querySelectorAll('#characters section:not([hidden])')].filter((section) => !section.querySelector('li:not([hidden])')).length");
+  assert.equal(emptyHeadings, 0);
+  await press('characters', 1);
+  const sure = await shownIn('characters');
+  assert.equal(sure.length, 45);
+  assert.ok(RANDOM.every((name) => !sure.includes(name)));
+  await press('characters', 0);
+  assert.equal((await shownIn('characters')).length, 55); // with Rick, who comes soon
+  await press('deals-page', 2);
+  assert.deepEqual((await shownIn('deals-page')).sort(), ['Boulder bar', 'Friends everywhere']);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });

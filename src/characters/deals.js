@@ -41,11 +41,11 @@ function eveningRows({ nights, everyEvening, isInvention, isJourney }) {
 
 function dealRows(guest) {
   const deal = MISSIONS[guest.id];
-  const { evenings, isOpen, penalty } = deal;
+  const { penalty } = deal;
   const { goesOn, stopped } = MISSION_MOODS;
   const revenge = penalty > 0 ? ['then the guest takes', goodChip('gold', signed(-penalty))] : [];
   return [
-    ['How long', [isOpen ? 'until the king ends it' : `${evenings} evenings`]],
+    ['How long', ['until the king ends it']],
     ['Result', ['every evening']],
     ...eveningRows(deal),
     ['At once', changesWithOr(atOnceOfDeal(guest))],
@@ -114,7 +114,8 @@ function dealItem(guest) {
   pictures.append(...figures);
   title.textContent = MISSIONS[id].title;
   owner.textContent = `with ${name}`;
-  names.append(title, owner);
+  names.append(title, owner, outcomeBadge(guest));
+  item.dataset.outcome = outcomeOf(guest);
   head.append(dealBust({ id, look }), names);
   item.append(pictures, head, rowsAsList(dealRows(guest)), sayingLine('When it is ended:', MISSION_WORDS[id].stop.words));
   return item;
@@ -140,7 +141,9 @@ function showDeals() {
   const items = owners.map(dealItem);
   list.className = 'deals';
   list.append(...items);
-  document.getElementById('deals-page').append(countOfDeals(owners.length), list);
+  const page = document.getElementById('deals-page');
+  const filter = outcomeFilter(page, owners, 'All deals');
+  page.append(countOfDeals(owners.length), filter, list);
 }
 
 // The address says which of the two pages is open.

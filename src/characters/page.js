@@ -1,5 +1,6 @@
 // Shows everybody who comes to the king today, what they may say, and what a yes and a no change. All of it is read and
-// calculated with the game's own rules, so it is always true. Nothing can be changed here.
+// calculated with the game's own rules. Only one thing is ahead of the game: here every deal goes on until the king ends it.
+// Nothing can be changed here, but the list can be narrowed to those with a sure or a random outcome.
 const CHARACTER_GROUPS = { village: 'Villagers', court: 'Court', animals: 'Animals', special: 'Curious' };
 const TROUBLE_TITLE = 'When things go wrong';
 const SOON_TITLE = 'Coming soon';
@@ -13,6 +14,8 @@ const GOOD_NAMES = { gold: 'gold', bread: 'bread', wood: 'wood', people: 'people
 const MAGIC_WORDS = { funky: 'the picture turns wavy and colourful until the evening', quake: 'the hall shakes until the evening' };
 
 const TIMING_WORDS = { now: 'Works at once', evening: 'Works at the end of the day', daily: 'Works at the end of every day', magic: 'Magic, works at once' };
+const DEAL_TIME = 'every evening until the king ends it'; // the game still gives most deals a last evening
+const OUTCOME_WORDS = { sure: 'Sure outcome', random: 'Random outcome' };
 const WEDDING_TIMING = 'After the wedding: at the end of every day';
 
 const isSameAsBefore = (request, before) => before.some(({ words }) => words === request.words);
@@ -93,8 +96,6 @@ function whenText({ evenings }) {
   return evenings === 1 ? 'this evening' : `over ${evenings} evenings`;
 }
 
-const missionTime = ({ evenings, isOpen }) => (isOpen ? 'every evening until the king ends it' : `on each of ${evenings} evenings`);
-
 function eveningChips({ everyEvening, nights }) {
   if (!nights) return chipsOf(everyEvening);
   const { share, good, bad } = nights;
@@ -102,10 +103,10 @@ function eveningChips({ everyEvening, nights }) {
   return [`${percent}% of them bring`, ...chipsOf(good), 'and the others', ...chipsOf(bad)];
 }
 
-function journeyChips({ id }) {
+function journeyChips() {
   const { share, goldOfFriend, presentEvery } = JOURNEY;
   const percent = Math.round(share * 100);
-  return [`for ${MISSIONS[id].evenings} evenings; on ${percent}% of them he makes a friend, and every friend sends`, goodChip('gold', signed(goldOfFriend)), `every evening, and there is a present on every ${presentEvery}th one`];
+  return [`${DEAL_TIME}; on ${percent}% of the evenings he makes a friend, and every friend sends`, goodChip('gold', signed(goldOfFriend)), `every evening, and there is a present on every ${presentEvery}th one`];
 }
 
 // Everything an answer does, as small pictures with numbers and a few words.
@@ -118,9 +119,9 @@ function effectLine(request, accepted, role) {
   if (accepted && request.event) parts.push('this evening', ...chipsOf(request.event.change));
   if (accepted && request.isLucky) parts.push('the evening decides the rest');
   if (accepted && request.magic) parts.push(MAGIC_WORDS[request.magic]);
-  if (accepted && request.mission) parts.push(missionTime(request.mission), ...eveningChips(request.mission));
+  if (accepted && request.mission) parts.push(DEAL_TIME, ...eveningChips(request.mission));
   if (accepted && request.isInvention) parts.push('the evening shows what it is');
-  if (accepted && request.isJourney) parts.push(...journeyChips(request));
+  if (accepted && request.isJourney) parts.push(...journeyChips());
   if (accepted && request.keepsCalm) parts.push(`no angry villagers for ${PEACEMAKER.calmEvenings} days`);
   if (accepted && request.sells) parts.push(`for one piece, and the king says how many: ${request.sells.most} at most`);
   if (!accepted && request.eats?.share > 0) parts.push(`${Math.round(request.eats.share * 100)}% of the people, but at least ${request.eats.least}`);
@@ -230,6 +231,23 @@ function kindsOf({ id }) {
   return id === WEDDING.guest ? [timing, 'daily'] : [timing];
 }
 
+// Whether chance decides what a yes brings. A rule that somebody could know is no chance: the date, or the right answers.
+function outcomeOf({ id }) {
+  const luck = LUCK[id];
+  const isLuckyGuest = Boolean(luck) && !luck.onDays;
+  const deal = MISSIONS[id];
+  const isLuckyDeal = Boolean(deal?.nights || deal?.isJourney || deal?.isInvention);
+  return isLuckyGuest || isLuckyDeal ? 'random' : 'sure';
+}
+
+function outcomeBadge(character) {
+  const outcome = outcomeOf(character);
+  const badge = document.createElement('p');
+  badge.className = `outcome is-${outcome}`;
+  badge.textContent = OUTCOME_WORDS[outcome];
+  return badge;
+}
+
 function timingBadges(character) {
   return kindsOf(character).map((kind) => {
     const isQueen = character.id === WEDDING.guest && kind === 'daily';
@@ -262,6 +280,49 @@ function statistics(characters) {
   return list;
 }
 
+// ---- only those with a sure or a random outcome
+// A heading without anybody below it is hidden, too.
+function showOnly(page, outcome) {
+  page.querySelectorAll('[data-outcome]').forEach((item) => {
+    item.hidden = outcome !== 'all' && item.dataset.outcome !== outcome;
+  });
+  page.querySelectorAll('section').forEach((section) => {
+    const isAnybodyThere = section.querySelector('[data-outcome]:not([hidden])') !== null;
+    section.hidden = !isAnybodyThere;
+  });
+}
+
+function filterButton(page, { outcome, text, count }) {
+  const button = document.createElement('button');
+  const number = document.createElement('b');
+  button.type = 'button';
+  button.setAttribute('aria-pressed', outcome === 'all');
+  number.textContent = count;
+  button.append(text, ' ', number);
+  button.addEventListener('click', () => {
+    const buttons = [...button.parentElement.children];
+    buttons.forEach((other) => other.setAttribute('aria-pressed', other === button));
+    showOnly(page, outcome);
+  });
+  return button;
+}
+
+function outcomeFilter(page, characters, textForAll) {
+  const filter = document.createElement('div');
+  const outcomes = characters.map(outcomeOf);
+  const everybody = { outcome: 'all', text: textForAll, count: characters.length };
+  const others = Object.entries(OUTCOME_WORDS).map(([outcome, text]) => {
+    const count = outcomes.filter((other) => other === outcome).length;
+    return { outcome, text, count };
+  });
+  const buttons = [everybody, ...others].map((choice) => filterButton(page, choice));
+  filter.className = 'filter';
+  filter.setAttribute('role', 'group');
+  filter.setAttribute('aria-label', 'Outcome');
+  filter.append(...buttons);
+  return filter;
+}
+
 // Everything somebody can say, folded away.
 function allWords({ id, role, requests }) {
   const details = document.createElement('details');
@@ -280,6 +341,7 @@ function characterItem(character) {
   const picture = document.createElement('div');
   const title = document.createElement('h3');
   const about = document.createElement('p');
+  const badges = document.createElement('div');
   const canvases = looks.map((look) => faceCanvas(look, true));
   item.className = 'character';
   if (looks.length > 1) item.classList.add('has-several');
@@ -289,8 +351,11 @@ function characterItem(character) {
   picture.append(...canvases);
   title.textContent = name;
   about.textContent = ABOUT_CHARACTERS[id];
-  const badges = isSoon ? [badgeOf('soon', SOON_TITLE)] : timingBadges(character);
-  item.append(picture, title, ...badges, about);
+  item.dataset.outcome = isSoon ? 'soon' : outcomeOf(character);
+  badges.className = 'badges';
+  if (isSoon) badges.append(badgeOf('soon', SOON_TITLE));
+  else badges.append(...timingBadges(character), outcomeBadge(character));
+  item.append(picture, title, badges, about);
   if (!isSoon) item.append(allWords(character));
   return item;
 }
@@ -316,7 +381,9 @@ function showCharacters() {
   const trouble = characterGroup(TROUBLE_TITLE, troubles);
   const soon = characterGroup(SOON_TITLE, guestsOfSoon());
   const everybody = [...guests, ...troubles]; // without those who only come soon
-  document.getElementById('characters').append(statistics(everybody), ...groups, trouble, soon);
+  const page = document.getElementById('characters');
+  const filter = outcomeFilter(page, everybody, 'Everybody');
+  page.append(statistics(everybody), filter, ...groups, trouble, soon);
 }
 
 showCharacters();
