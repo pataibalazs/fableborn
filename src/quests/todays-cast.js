@@ -363,7 +363,7 @@ const MISSIONS = {
 const EVENING_LINES_OF_MISSIONS = {
   ...Object.fromEntries(ALLIANCES.map(({ title, lines }) => [title, lines])),
   'doctor-downside': [
-    'Tonight your soup floats, Your Majesty. The spoon does not. That is fifteen gold.',
+    'Three houses float now, Your Majesty. The rent does not. That is fifteen gold.',
     'The cat floats now. She acts as if she had planned it. The device needs oil.',
     'One sock went up to the ceiling. Nobody knows whose. The device is very hungry.',
     'It works perfectly! A hen is on the roof. From below. The bill is on the roof, too.',
