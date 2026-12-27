@@ -152,7 +152,7 @@ test('a whole day of guests with two bubbles ends in the evening, also with taxe
   await tab.run(`{
     const withOneMore = (visit) => { visit.bubbles = ['Wait, {gold} {price}.', ...visit.bubbles]; };
     REALM_VISITORS.forEach(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits].forEach(withOneMore));
-    goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 });
+    goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200, happiness: 60 }); // glad people, or angry ones could push in, too
   }`); // the tax of the evening is spent
   await tab.run('goOn()');
   assert.equal(await tab.run('game.queue.first.request.id'), 'tax-collector');
