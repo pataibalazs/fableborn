@@ -368,7 +368,7 @@ function characterItem(character) {
   if (isSoon) badges.append(badgeOf('soon', SOON_TITLE));
   else badges.append(...timingBadges(character), outcomeBadge(character));
   item.append(picture, title, badges, about);
-  if (!isSoon) item.append(allWords(character));
+  if (!isSoon) item.append(...eveningPicturesOnCard(character), allWords(character));
   return item;
 }
 

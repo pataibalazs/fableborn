@@ -39,7 +39,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   assert.equal(later.length, 8);
   later.forEach((text) => assert.ok(everything.includes(text), text));
   usual.forEach((visit) => [visit.words, visit.thanks, visit.sorry, visit.wisdom ?? ''].forEach((text) => assert.ok(everything.includes(text), text)));
-  assert.equal(await tab.run("document.querySelectorAll('#characters canvas').length"), shown.length + 15); // Big Gourdon has seven harvests, and Al Liance comes alone or with one of nine people
+  assert.equal(await tab.run("document.querySelectorAll('#characters .picture canvas').length"), shown.length + 15); // Big Gourdon has seven harvests, and Al Liance comes alone or with one of nine people
   assert.equal(await tab.run("document.querySelectorAll('input, textarea, select').length"), 0); // the only buttons narrow the list
   assert.deepEqual(tab.problems, []);
   await tab.close();
@@ -93,7 +93,7 @@ test('the second page has every deal, with its evening picture and its numbers',
   const missions = await tab.run('Object.entries(MISSIONS).filter(([id]) => !COMING_SOON.has(id)).map(([, { title }]) => title)');
   assert.deepEqual([...titles].sort(), [...missions].sort());
   assert.equal(await tab.run("Number(document.querySelector('#deals-page .statistics dd').textContent)"), missions.length);
-  const pictures = await tab.run("[...document.querySelectorAll('.deal-picture')].map((canvas) => canvas.toDataURL())");
+  const pictures = await tab.run("[...document.querySelectorAll('#deals-page .deal-picture')].map((canvas) => canvas.toDataURL())");
   assert.equal(new Set(pictures).size, missions.length); // one for each
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
@@ -143,5 +143,27 @@ test('it fits a narrow window', { skip }, async () => {
   await tab.run("window.location.hash = '#deals'");
   await tab.until("!document.getElementById('deals-page').hidden");
   assert.ok(await tab.run('document.documentElement.scrollWidth') <= 360);
+  await tab.close();
+});
+
+test('whoever leaves something for the evening has all of its pictures on the card', { skip }, async () => {
+  const tab = await browser.newPage({ width: 1280, height: 800 });
+  await tab.goTo(`${server.address}/characters`);
+  await tab.until("document.querySelectorAll('#characters .character').length > 0");
+  const shown = await tab.run(`Object.fromEntries([...document.querySelectorAll('#characters .character')].map((card) => {
+    const titles = [...card.querySelectorAll('.evening-pictures figcaption')].map((caption) => caption.textContent);
+    return [card.querySelector('h3').textContent, titles];
+  }).filter(([, titles]) => titles.length > 0))`);
+  const expected = await tab.run(`Object.fromEntries([...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ id, name }) => {
+    const outcomes = Object.keys(OUTCOME_PICTURES[id] ?? {}).length;
+    return [name, outcomes || (pictureOfDeal(id) ? 1 : 0)];
+  }).filter(([, count]) => count > 0))`);
+  const counts = Object.fromEntries(Object.entries(shown).map(([name, titles]) => [name, titles.length]));
+  assert.deepEqual(counts, expected);
+  assert.deepEqual(shown['Granny Turbo'], ['In the evening, with luck (10%)', 'In the evening, without luck (90%)']);
+  assert.equal(shown['Madame Dusa'].length, 1);
+  const isWide = await tab.run("[...document.querySelectorAll('.evening-pictures canvas')].every((canvas) => canvas.getBoundingClientRect().width >= 180)");
+  assert.equal(isWide, true);
+  assert.deepEqual(tab.problems, []);
   await tab.close();
 });
