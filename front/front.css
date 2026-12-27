@@ -63,6 +63,11 @@ h1 span { position: absolute; bottom: calc(165 * var(--p) + var(--more)); }
 h1 span:first-child { right: calc(50% + 54 * var(--p)); }
 h1 span:last-child { left: calc(50% + 54 * var(--p)); }
 
+/* One sentence with the throne in its middle, as the title. */
+.words p span { position: absolute; bottom: calc(146 * var(--p) + var(--more)); transform: translateY(100%); font-size: max(10 * var(--p), 18px); font-weight: 700; line-height: 1.26; text-align: center; white-space: nowrap; }
+.words p span:first-child { right: calc(50% + 54 * var(--p)); width: calc(134 * var(--p)); }
+.words p span:last-child { left: calc(50% + 54 * var(--p)); width: calc(116 * var(--p)); }
+
 /* ---- every part below the first view: a title in the middle, and much air */
 h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; text-align: center; text-wrap: balance; }
 .story, .how { padding: var(--air) var(--side); background: var(--deep); }
@@ -124,7 +129,9 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
 @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   :root { --more: clamp(0px, (100dvh - 176 * var(--p) - 310px) * .6, 28 * var(--p)); }
   .night { height: max(100dvh, 176 * var(--p) + var(--more) + 310px); }
-  .words, h1 span { position: static; width: auto; transform: none; }
+  .words, h1 span, .words p span { position: static; width: auto; transform: none; }
+  .words p { margin-top: 16px; }
+  .words p span { font-size: clamp(20px, 3vw, 27px); }
   .words { position: absolute; inset: max(110px, 20dvh) var(--side) auto; text-align: center; }
   h1 { font-size: min(22vw, 150px); }
 }

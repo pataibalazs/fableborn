@@ -161,6 +161,6 @@ function drawBathNight(layer, { look }) {
 }
 
 Object.assign(DEAL_PICTURES, {
-  'sven-sweatson': { draw: drawSaunaNight, words: 'They sat there for three hours. Nobody wanted to be the first to go.' },
-  'baron-bubbles': { draw: drawBathNight, words: 'They stayed in the water until their fingers looked like raisins.' },
+  'sven-sweatson': { draw: drawSaunaNight, words: 'The sauna was full tonight. Everybody went home warm and calm.' },
+  'baron-bubbles': { draw: drawBathNight, words: 'The bath was full until late. The whole town is clean and happy.' },
 });
