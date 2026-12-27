@@ -197,9 +197,10 @@ function inventionItems() {
   const { share, good, bad } = INVENTIONS;
   const percent = Math.round(share * 100);
   const { evenings } = MISSIONS['professor-oops'];
+  const when = translated(`on each of ${evenings} evenings`);
   const itemFor = (kind, part) => ({ title, everyEvening, line }) => {
     const item = luckItem(`${title}, a ${kind} one (${part}% of them are)`, { change: everyEvening, lines: [line] });
-    item.lastChild.prepend(`${translated(`on each of ${evenings} evenings`)} `);
+    item.lastChild.prepend(`${when} `);
     return item;
   };
   return [...good.map(itemFor('good', percent)), ...bad.map(itemFor('bad', 100 - percent))];

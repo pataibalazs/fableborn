@@ -35,6 +35,12 @@ const FrontMoments = {
     this.quiet();
   },
 
+  // Translations that only a picture needs: { 'English sentence': 'translation' }
+  learn(words) {
+    Object.entries(words).forEach(([english, translation]) => language.words.set(english, translation));
+    language.known.clear();
+  },
+
   hasGood(key) {
     return STOCK_ITEMS.some((item) => item.key === key);
   },
@@ -46,15 +52,18 @@ const FrontMoments = {
     document.querySelectorAll('.stock-change').forEach((badge) => badge.remove());
   },
 
-  // The first of the guests stands before the king and has said everything, the others wait.
+  // The first of the guests stands before the king and has said everything, the others wait. Who has no place in the queue yet
+  // comes later on the same day.
   hall(guests) {
     const { kingdom } = this;
     const { queue } = game;
     guests.forEach(({ id, visit = 0 }) => kingdom.prepareVisit(id, visit));
     const others = queue.visitors.filter(({ request }) => !guests.some(({ id }) => id === request.id));
-    const chosen = guests.map(({ id }) => kingdom.newVisitor(id));
+    const placesInQueue = queue.visitors.length;
+    const chosen = guests.slice(0, placesInQueue).map(({ id }) => kingdom.newVisitor(id));
+    this.sendLater(guests.slice(placesInQueue));
     queue.leaving = [];
-    queue.visitors = [...chosen, ...others].slice(0, Math.max(queue.visitors.length, chosen.length));
+    queue.visitors = [...chosen, ...others].slice(0, placesInQueue);
     const spots = queue.places();
     queue.visitors.forEach((visitor, i) => Object.assign(visitor, { x: spots[i].x, y: spots[i].y ?? visitor.y, path: [] }));
     queue.stepForward();
@@ -64,6 +73,12 @@ const FrontMoments = {
     this.step(3);
     game.finishTalk();
     this.quiet();
+  },
+
+  sendLater(guests) {
+    const requests = guests.map(({ id }) => this.kingdom.requestOf(id));
+    const usualNext = audience.next.bind(audience);
+    audience.next = (present) => requests.shift() ?? usualNext(present);
   },
 
   // Plays the whole day: yes and no in turn, then the evening with its real numbers and news.

@@ -44,6 +44,7 @@
 .deal-end .face { height: calc(6 * var(--p)); }
 .deal-end:disabled { cursor: default; }
 .deal-paper.is-ended :is(header, dl) { opacity: .45; }
+.deal-paper.is-ended .deal-end .face { height: auto; min-height: calc(6 * var(--p)); padding: .3em .4em calc(1.3 * var(--p)); text-wrap: balance; } /* two lines in some languages */
 .deal-empty.deal-empty { width: 46em; max-width: 90%; margin: 3em auto 0; padding: 1.4em 1.4em 1.1em; font-size: 1.8em; line-height: 1.3; color: #381a2a; text-align: center; text-wrap: balance; }
 .deal-empty[hidden] { display: none; }
 

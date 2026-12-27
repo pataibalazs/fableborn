@@ -160,6 +160,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .answers .answer { position: relative; }
   .answer-key { display: block; position: absolute; right: calc(2.5 * var(--p)); top: 50%; translate: 0 -46%; font: inherit; font-size: .62em; opacity: .62; }
+  html:not([lang='en']) .answers:has(.flirt:not([hidden])) .answer-key { display: none; } /* long words need the room beside a third button */
 }
 .answer.refuse { --edge: #c02c3c; --face: #ffe3dc; --face-shade: #f7b3a4; --letters: #821a3a; }
 /* the third one, between the other two; only for some guests */

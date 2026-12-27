@@ -25,6 +25,15 @@ function translateAttributes(root) {
   });
 }
 
+// A picture of the game has the same name in every language, with the language behind it: hall.webp, hall-de.webp.
+function showPicturesOfTheLanguage() {
+  document.querySelectorAll('img[data-in-every-language]').forEach((picture) => {
+    const english = picture.getAttribute('src');
+    const own = english.replace('.webp', `-${language.id}.webp`);
+    picture.setAttribute('src', own);
+  });
+}
+
 // Every language has its own name, so everybody finds the way back.
 function languageButton({ id, name }) {
   const button = document.createElement('button');
@@ -46,6 +55,7 @@ document.documentElement.lang = language.id;
 if (language.id !== 'en') {
   translateTexts(document.documentElement);
   translateAttributes(document);
+  showPicturesOfTheLanguage();
 }
 document.querySelectorAll('.languages').forEach(showLanguages);
 document.documentElement.style.visibility = '';

@@ -81,6 +81,50 @@ test('the other pages use the same choice, and each has the four names', options
   assertNoProblems(tab);
 });
 
+test('the pictures of the game on the front page are in the chosen language, and only these are loaded', options, async () => {
+  const tab = await page.open();
+  const pictures = "[...document.querySelectorAll('.shot img')]";
+  const names = `${pictures}.map((picture) => picture.currentSrc.split('/').pop())`;
+  for (const [id, end] of [['en', ''], ['hu', '-hu']]) {
+    await tab.run(`localStorage.setItem('${KEY}', '${id}')`);
+    await goToPage(tab, '/');
+    const heightBefore = await tab.run('document.documentElement.scrollHeight');
+    await tab.run(`${pictures}.at(-1).scrollIntoView(); 0`);
+    await tab.until(`${pictures}.every((picture) => picture.complete && picture.naturalWidth === 1456)`);
+    assert.deepEqual(await tab.run(names), [`hall${end}.webp`, `evening${end}.webp`]);
+    assert.equal(await tab.run('document.documentElement.scrollHeight'), heightBefore, 'nothing jumps');
+  }
+  const loaded = await tab.run("performance.getEntriesByType('resource').map(({ name }) => name.split('/').pop())");
+  assert.equal(loaded.includes('hall.webp'), false);
+  assertNoProblems(tab);
+});
+
+test('long words on the buttons have room, also beside a third button and on a deal that has ended', options, async () => {
+  for (const id of ['es', 'hu', 'de']) {
+    const tab = await openIn(id, SIZES.wide);
+    await tab.run(`{
+      goTo('asking');
+      game.queue.first.request = audience.guestBook.requestOf('lumber-jill');
+      game.startAsking(); step(0.1); talkOver();
+      audience.begin(audience.guestBook.requestOf('telon-pusk'), game.day); places.update(0.05);
+    }`);
+    const letters = await tab.run("[...document.querySelectorAll('.answer-key')].filter((key) => key.offsetWidth > 0).length");
+    assert.equal(letters, 0, id);
+    await tab.run("document.querySelector('#deals-button').click()");
+    await tab.until("places.now === 'deals' && !places.veil.isActive");
+    await tab.run("document.querySelector('.deal-end').click()");
+    const lines = await tab.run(`(() => {
+      const text = document.createRange();
+      text.selectNodeContents(document.querySelector('.is-ended .deal-end .face'));
+      return text.getClientRects().length;
+    })()`);
+    assert.equal(lines, 1, id);
+    assertNoProblems(tab);
+    await tab.close();
+    page.tabs = page.tabs.filter((other) => other !== tab);
+  }
+});
+
 test('no page is wider than its window in any language', options, async () => {
   const tab = await page.open(SIZES.wide);
   const tooWide = [];
