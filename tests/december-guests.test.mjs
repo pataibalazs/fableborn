@@ -11,12 +11,16 @@ const START = { gold: 1000, bread: 100, wood: 50, people: 100, happiness: 50 };
 const requestOf = (id, visit = 0) => ({ ...guests.get(id).visits[visit], id });
 const lookOf = ({ id, carries }) => run('new GuestBook()').lookOf(id, carries);
 
-test('Ragnar takes five of a hundred people and at least two, Attila always three, and both leave sad people behind', () => {
+test('Ragnar and Attila take a tenth of the people, at least two and three, and leave sad people behind, sadder in a larger town', () => {
   const ragnar = (people) => plain(run('hungryRequest')(requestOf('ragnar-lothbrok'), { ...START, people }).changeIfRefused);
   const attila = (people) => plain(run('hungryRequest')(requestOf('attila-the-hungry'), { ...START, people }).changeIfRefused);
-  assert.deepEqual(ragnar(100), { happiness: -3, people: -5 });
+  assert.deepEqual(ragnar(100), { happiness: -5, people: -10 });
+  assert.deepEqual(ragnar(50), { happiness: -3, people: -5 });
   assert.deepEqual(ragnar(20), { happiness: -3, people: -2 });
-  assert.deepEqual(attila(100), { happiness: -3, people: -3 });
+  assert.deepEqual(attila(100), { happiness: -5, people: -10 });
+  assert.deepEqual(attila(121), { happiness: -7, people: -12 });
+  assert.deepEqual(attila(1015), { happiness: -10, people: -101 });
+  assert.deepEqual(attila(20), { happiness: -3, people: -3 });
   assert.deepEqual(attila(5), { happiness: -3 }, 'the last ones stay');
 });
 

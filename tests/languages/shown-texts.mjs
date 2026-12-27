@@ -39,8 +39,8 @@ const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(i
 // Every speech bubble is shown alone, so each has a translation of its own.
 const bubblesOf = run('bubblesOf');
 
-function textsOfVisit({ words, bubbles, thanks, sorry, news, wisdom, sells, flirt, questions }) {
-  return [...bubblesOf({ words, bubbles }), thanks, sorry, wisdom, sells?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
+function textsOfVisit({ words, bubbles, again, thanks, sorry, news, wisdom, sells, flirt, questions }) {
+  return [...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
 }
 
 function textsOfGuests() {
@@ -82,7 +82,7 @@ export function shownBubbles() {
   const { tooRich, poor } = constant('TAKES_ALL');
   const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits]));
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
-  return [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => [...bubblesOf(visit)]);
+  return [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
 }
 
 function textsOfTheRealm() {

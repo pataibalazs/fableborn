@@ -330,6 +330,13 @@ class RunningEffects {
     return this.paidOn === day;
   }
 
+  // How much bread guests bring this evening, or take: they may still save the supper.
+  get breadTonight() {
+    const working = this.running.filter(({ isStopping }) => !isStopping);
+    const loaves = working.map((effect) => partOfEvening(effect).bread ?? 0);
+    return loaves.reduce((sum, count) => sum + count, 0);
+  }
+
   // Returns the amounts after the evening of this day. "presents" are those that never end: [{ id, change }]. They come first.
   endDay(day, amounts, presents) {
     if (this.isPaid(day)) return amounts;

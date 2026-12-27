@@ -166,16 +166,16 @@ test('the king can flirt with Lumber Jill: no deal, but everybody smiles, and no
   assertNoProblems(tab);
 });
 
-test('four right answers bring the gold of the Dark One and are one decision, a wrong one ends it', options, async () => {
+test('four right answers bring a fifth of the gold from the Dark One and are one decision, a wrong one ends it', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock({ gold: 100, happiness: 50 }); ${bring('the-dark-one')}`);
+  await tab.run(`goTo('asking'); setStock({ gold: 1000, happiness: 50 }); ${bring('the-dark-one')}`);
   const now = () => tab.run('({ gold: stockBar.amounts().gold, happiness: stockBar.amounts().happiness, decisions: game.decisions, state: game.state })');
   const before = await now();
   await tab.run('game.answer(false); game.answer(false); game.answer(false)');
   assert.deepEqual(await now(), before);
   assert.match(await tab.run("document.querySelector('.words').textContent"), /金子/);
   await tab.run('game.answer(true)');
-  assert.deepEqual(await now(), { ...before, gold: before.gold + 100, decisions: before.decisions + 1, state: 'reacting' });
+  assert.deepEqual(await now(), { ...before, gold: before.gold + 200, decisions: before.decisions + 1, state: 'reacting' });
   await tab.run(bring('the-dark-one'));
   const again = await now();
   await tab.run('game.answer(false); game.answer(true)');

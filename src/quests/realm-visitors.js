@@ -26,13 +26,15 @@ function realmRequest({ id }) {
 }
 
 // The king has no choice when nobody lends him anything any more.
-function taxRequest(request, day, amounts, taxDays) {
+function taxRequest(request, day, amounts, taxDays = []) {
   const { visits, forcedVisits } = realmVisitorsById.get(TAX_COLLECTOR);
   const isForced = !canStillBorrow(amounts);
   const list = isForced ? forcedVisits : visits;
   const visit = inTurn(list, day);
   const { change, changeIfRefused } = offerOfCollector(taxDays, day);
-  const said = saidWithNumbers(visit, { gold: change.gold });
+  const hasJustPaid = countOfLateTaxes(taxDays, day) > 0;
+  const words = hasJustPaid && visit.again ? spokenWords(visit.again) : {}; // then the people get angry, and he says so
+  const said = saidWithNumbers({ ...visit, ...words }, { gold: change.gold });
   return { ...request, ...said, change, changeIfRefused, isForced };
 }
 
@@ -47,6 +49,15 @@ function angryRequest(request, day, amounts) {
   return { ...request, ...said, change, changeIfRefused };
 }
 
+// Whoever sells by the piece can have more of it for a large town, see SELLERS.
+function sellingRequest(request, { people }) {
+  const { inLargeTown, ...usual } = request.sells;
+  const isLarge = inLargeTown !== undefined && people > inLargeTown.above;
+  if (!isLarge) return { ...request, sells: usual };
+  const { most, ask } = inLargeTown;
+  return { ...request, sells: { ...usual, most, ask } };
+}
+
 // The request as it is asked now, before anybody has looked at the size of the town. All the others are ready already.
 function requestOfNow(request, day, amounts, taxDays) {
   if (request.id === TAX_COLLECTOR) return taxRequest(request, day, amounts, taxDays);
@@ -54,7 +65,9 @@ function requestOfNow(request, day, amounts, taxDays) {
   if (isAboutMission(request)) return missionRequest(request, amounts);
   if (isEnvoy(request)) return envoyRequest(request);
   if (request.takesAll) return requestForAll(request, amounts);
+  if (request.givesShare) return giftForAnswers(request, amounts);
   if (request.eats) return hungryRequest(request, amounts);
+  if (request.sells) return sellingRequest(request, amounts);
   if (request.isLuckyAtOnce) return withLuckAtOnce(request, day);
   return request;
 }
@@ -99,12 +112,14 @@ function placeToTake(requests, wantedRole, roleOf) {
 
 function roleToReplace(visitor) {
   if (visitor.id === TAX_COLLECTOR) return DEBT_RULES.takesPlaceOf;
+  if (visitor.id in EATERS) return ATTACK_RULES.takesPlaceOf;
   if (isEnvoy(visitor) || isAboutMission(visitor)) return ENVOY_RULES.takesPlaceOf;
   return UNREST_RULES.takesPlaceOf;
 }
 
 // Puts the visitors into the guests who are still to come on a day. The tax collector is always the next one, before a trade can
-// fill the purse that he calls empty. The others stand where the guest stood. Returns { requests, leaving }.
+// fill the purse that he calls empty. The others stand where the guest stood. A visitor who is a guest himself, see attackersFor() in
+// audience.js, has his request with him. Returns { requests, leaving }.
 function withRealmVisitors(requests, visitors, roleOf) {
   let coming = [...requests];
   const leaving = [];
@@ -113,7 +128,7 @@ function withRealmVisitors(requests, visitors, roleOf) {
     const takesPlaceOf = roleToReplace(visitor);
     const index = placeToTake(coming, takesPlaceOf, roleOf);
     if (index < 0) return;
-    const request = realmRequest(visitor);
+    const request = visitor.request ?? realmRequest(visitor);
     const [guest] = coming.splice(index, 1);
     const place = isCollector ? 0 : index;
     coming = [...coming.slice(0, place), request, ...coming.slice(place)];
@@ -157,7 +172,17 @@ function morningLine(evening) {
   return hungry > 0 ? filled(noBread, { less }) : '';
 }
 
-// ---- lines about the mood
+// ---- lines about the bread and the mood
+// Before the people get hungry the king hears it once: not again on an evening that has as much bread as the one before.
+function breadWarning(morning, evening) {
+  const suppers = suppersLeft(evening);
+  const isSoonOver = suppers > 0 && suppers <= SUPPERS_TO_WARN;
+  const isNews = suppers < suppersLeft(morning);
+  if (!isSoonOver || !isNews) return null;
+  const { lastSupper, lastSuppers } = REALM_WORDS;
+  return suppers === 1 ? lastSupper : lastSuppers;
+}
+
 // One line in the evening is enough. An unrest that goes on is told by those whom it drives away: "leftCount" is how many of them
 // left this evening.
 function eveningLineAbout(morning, evening, day, leftCount = 0) {
@@ -166,6 +191,8 @@ function eveningLineAbout(morning, evening, day, leftCount = 0) {
   const isOldUnrest = mood === 'unrest' && moodOf(morning) === 'unrest';
   if (isOldUnrest && leftCount > 0) return leavingLine(leftCount, day);
   if (mood === 'unrest') return inTurn(REALM_WORDS.unrest, day);
+  const warning = breadWarning(morning, evening);
+  if (warning) return warning;
   if (mood === 'grumbling') return inTurn(REALM_WORDS.grumbling, day);
   if (evening.bread < 0) return inTurn(hungry, day);
   const wasCalm = moodOf(morning) === 'calm';
