@@ -1,7 +1,10 @@
 /* The page that says what has changed in the game. Everything else is in ideas.css. */
-.news section { margin-top: 40px; }
-.news h2 { margin: 0; padding-bottom: 10px; border-bottom: 4px solid var(--outline); font-size: 30px; }
-.news h3 { margin-top: 32px; font-size: 22px; line-height: 1.2; font-weight: 800; }
-.news p { margin-top: 6px; }
-.scene { display: block; width: 100%; max-width: 480px; height: auto; margin-top: 12px; image-rendering: pixelated; }
-@media (min-width: 560px) { .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } }
+.news { max-width: 880px; }
+.news section { margin-top: 112px; }
+.news h1 + section { margin-top: 56px; }
+.news h2 { margin: 0; color: var(--faded); font-size: 20px; font-weight: 700; }
+.news h3 { margin-top: 16px; font-size: 24px; line-height: 1.2; font-weight: 800; }
+.news ul { margin-top: 24px; padding: 0; list-style: none; font-size: 22px; font-weight: 700; }
+.pair { display: grid; gap: 56px; margin: 32px 0 48px; }
+.scene { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+@media (min-width: 560px) { .pair { grid-template-columns: 1fr 1fr; } }

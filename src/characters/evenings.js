@@ -3,14 +3,13 @@
 const ONLY_EVENING_TITLE = 'In the evening';
 
 // When luck was good and when it was bad: { good, bad }
-function titlesOfLuck({ share, onDays, isAtOnce }) {
+function titlesOfLuck({ share, onDays }) {
   if (onDays) {
     const otherDays = onDays === 'even' ? 'odd' : 'even';
-    return { good: `In the evening of ${onDays} days`, bad: `In the evening of ${otherDays} days` };
+    return { good: `On ${onDays} days`, bad: `On ${otherDays} days` };
   }
   const percent = Math.round(share * 100);
-  if (isAtOnce) return { good: `At once, with luck (${percent}%)`, bad: `At once, without luck (${100 - percent}%)` };
-  return { good: `In the evening, with luck (${percent}%)`, bad: `In the evening, without luck (${100 - percent}%)` };
+  return { good: `With luck (${percent}%)`, bad: `Without luck (${100 - percent}%)` };
 }
 
 // What stands below the picture of an outcome.

@@ -113,6 +113,20 @@ test('a save keeps a deal with an end and one without', async () => {
   assert.deepEqual(plain(opened.audience.effects.missions), plain(page.audience.effects.missions));
 });
 
+test('the Dark One gives a fifth of the gold that the king has, but at least 100, and nothing for a wrong answer', () => {
+  const run = loadRules();
+  const request = run('new GuestBook()').requestOf('the-dark-one');
+  const readyAt = (gold, people = 1000) => run('readyRequest')(request, 30, { gold, bread: 50, wood: 50, people, happiness: 50 });
+  const giftAt = (gold) => readyAt(gold).change.gold;
+  assert.deepEqual([-200, 0, 100, 500, 503, 777, 5000].map(giftAt), [100, 100, 100, 100, 101, 155, 1000]);
+  assert.equal(readyAt(2000, 10).change.gold, readyAt(2000, 5000).change.gold, 'the size of the town does not matter');
+  const { words, changeIfRefused } = readyAt(5000);
+  assert.equal(words, request.words, 'he does not say how much it is');
+  assert.deepEqual(plain(changeIfRefused ?? {}), plain(request.changeIfRefused ?? {}));
+  const nothing = Object.values(plain(changeIfRefused ?? {})).every((amount) => amount === 0);
+  assert.ok(nothing);
+});
+
 test('the Dark One never comes again before his time', () => {
   for (let seed = 1; seed <= 5; seed += 1) {
     const { planner } = loadRules(seed)('new GuestBook()');

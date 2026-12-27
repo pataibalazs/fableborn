@@ -12,7 +12,7 @@ import { openBrowser, pause, startServer } from '../../tests/browser/browser.mjs
 const OWN = fileURLToPath(new URL('../../', import.meta.url));
 const GUESTS = { banana: 'don-banana', granny: 'granny-purl', mimi: 'queen-mimi-the-small', kingsley: 'kingsley-knockoff', shape: 'black-shape' };
 const LINK_SIZE = { width: 1200, height: 630 }; // what the other sites ask for
-const LINK_GROUND = 60; // so much of the grass is left out below, to have room above the title
+const LINK_GROUND = 96; // so much of the grass is left out below, to have room above the title
 const PHONE_ICON = { size: 180, square: 10, edge: 10 };
 const work = mkdtempSync(join(tmpdir(), 'king-game-drawings-'));
 
@@ -88,7 +88,7 @@ async function takeLinkPicture(browser, address) {
     const rootStyle = document.documentElement.style;
     rootStyle.setProperty('--p', '3px');
     document.querySelector('.night').style.height = '${LINK_SIZE.height + LINK_GROUND}px';
-    document.querySelectorAll('.head, .seat, .fly, .glow').forEach((part) => { part.style.display = 'none'; });
+    document.querySelectorAll('.head, .sit, .glow').forEach((part) => { part.style.display = 'none'; });
     await document.fonts.ready;
   })()`);
   await pause(400);

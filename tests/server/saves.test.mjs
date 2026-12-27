@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { readSave, writeSave } from '../../lib/saves.mjs';
+import { requireSameOrigin } from '../../lib/http.mjs';
 import { FakeSupabase, addPlayer, call, makeDatabase, makeRequest, makeServices } from './helpers.mjs';
 
 const KINGDOM = { version: 2, day: 3, decisions: 4, stock: { gold: 10 }, words: 'Árvíztűrő "king" \u2028' };
@@ -49,6 +50,16 @@ test('a save that does not know the last one gets 409 and the last one', async (
   }
   assert.equal((await write({ kingdom: later, savedAt: 200, baseSavedAt: 100 })).status, 200, 'the same save sent again');
   assert.equal((await read()).body.savedAt, 200);
+});
+
+test('a page that is still open at the old address can save there, and nowhere else', () => {
+  const OLD = 'https://king-game-beta.vercel.app';
+  const NEW = 'https://fableborn.vercel.app';
+  const askFrom = (origin, asked) => () => requireSameOrigin(new Request(`${asked}/api/save`, { headers: { origin } }), NEW);
+  assert.doesNotThrow(askFrom(NEW, NEW));
+  assert.doesNotThrow(askFrom(OLD, OLD));
+  assert.throws(askFrom(OLD, NEW), /another site/);
+  assert.throws(askFrom('https://evil.example', OLD), /another site/);
 });
 
 test('another site cannot write', async () => {

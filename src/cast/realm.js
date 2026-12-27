@@ -1,18 +1,51 @@
 // The two who come because of the state of the kingdom: the tax collector and the angry villagers. They are not in the
 // guest book, so nobody plans them, and the book of faces does not count them. When they come and what they take or bring
 // stands in realm-rules.js, their looks in realm-looks.js. {gold} and {price} become whole numbers, see quests/realm-visitors.js.
+// "again" is what the tax collector says instead when the people have paid him within the last week.
 const REALM_VISITORS = [
   {
     id: 'tax-collector', name: 'Bill Overdue', rank: 'court', voice: { voice: 'ambrose', tone: 2 },
     visits: [
-      { words: 'You owe gold, Your Majesty! I am Bill Overdue, and I collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?', thanks: 'I must run fast. They throw turnips at me.', sorry: 'Your people are glad. Your purse stays empty.' },
-      { words: 'I collect the taxes. I can knock on every door! By supper your people pay you {gold} gold, but they will be less happy. Shall I go?', thanks: 'I knock with my hand. If nobody opens, I use my foot.', sorry: 'Then I go home. Nobody opens the door there, either.' },
-      { words: 'I have a new tax: whoever has a chimney must pay! It brings you {gold} gold, but your people will be less happy. Shall I collect it?', thanks: 'I counted the chimneys already. Now I am stuck in one.', sorry: 'Then smoke stays free. It never says thank you.' },
-      { words: 'Beards grow for free! I want a new tax: a beard costs money. It brings you {gold} gold, but your people will be less happy. Shall I collect it?', thanks: 'I measure every beard. I wear a helmet, to be safe.', sorry: 'What a pity. I cut off my own beard for this.' },
-      { words: 'I have a new tax: whoever sneezes must pay! I bring the pepper. The tax brings you {gold} gold, but your people will be less happy. May I?', thanks: 'Bless you all! One coin each, please.', sorry: 'What a pity. Now I have so much pepper.' },
-      { words: 'I collect the taxes. My letter asks your people for {gold} gold, all for you. But they will be less happy. May I send it?', thanks: 'I drew a flower on the letter. Maybe that helps.', sorry: 'Then I send only the flower.' },
-      { words: 'Sitting in the shade is still free! I want a tax on it. It brings you {gold} gold, but your people will be less happy. Shall I collect it?', thanks: 'I measure the shade in the evening. It is longer then.', sorry: 'Then I will lie in the shade, too. It is free!' },
-      { words: 'Your people look out of the window for free! I want a tax on it. It brings you {gold} gold, but they will be less happy. Shall I collect it?', thanks: 'One man closed his eyes. He does not want to pay.', sorry: 'Then they can look for free. I will wave to them.' },
+      {
+        words: 'You owe gold, Your Majesty! I am Bill Overdue, and I collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?',
+        again: 'You owe gold again! It is me, Bill Overdue! A tax brings you {gold} gold, but your people have just paid, so they will be angry. Shall I do it?',
+        thanks: 'I must run fast. They throw turnips at me.', sorry: 'Your people are glad. Your purse stays empty.',
+      },
+      {
+        words: 'You owe gold, Your Majesty! I collect the taxes. I can knock on every door! By supper your people pay you {gold} gold, but they will be less happy. Shall I go?',
+        again: 'You owe gold again! I collect the taxes. I can knock on every door! By supper your people pay you {gold} gold, but they have just paid, so they will be angry. Shall I go?',
+        thanks: 'I knock with my hand. If nobody opens, I use my foot.', sorry: 'Then I go home. Nobody opens the door there, either.',
+      },
+      {
+        words: 'You owe gold, Your Majesty! I have a new tax: whoever has a chimney must pay! It brings you {gold} gold, but your people will be less happy. Shall I collect it?',
+        again: 'You owe gold again! I have a new tax: whoever has a chimney must pay! It brings you {gold} gold, but your people have just paid, so they will be angry. Shall I collect it?',
+        thanks: 'I counted the chimneys already. Now I am stuck in one.', sorry: 'Then smoke stays free. It never says thank you.',
+      },
+      {
+        words: 'You owe gold, Your Majesty! Beards grow for free! I want a new tax: a beard costs money. It brings you {gold} gold, but your people will be less happy. Shall I collect it?',
+        again: 'You owe gold again! Beards grow for free! I want a new tax: a beard costs money. It brings you {gold} gold, but your people have just paid, so they will be angry. Shall I?',
+        thanks: 'I measure every beard. I wear a helmet, to be safe.', sorry: 'What a pity. I cut off my own beard for this.',
+      },
+      {
+        words: 'You owe gold, Your Majesty! I have a new tax: whoever sneezes must pay! I bring the pepper. The tax brings you {gold} gold, but your people will be less happy. May I?',
+        again: 'You owe gold again! I have a new tax: whoever sneezes must pay! I bring the pepper. The tax brings you {gold} gold, but your people have just paid, so they will be angry. May I?',
+        thanks: 'Bless you all! One coin each, please.', sorry: 'What a pity. Now I have so much pepper.',
+      },
+      {
+        words: 'You owe gold, Your Majesty! I collect the taxes. My letter asks your people for {gold} gold, all for you. But they will be less happy. May I send it?',
+        again: 'You owe gold again! I collect the taxes. My letter asks your people for {gold} gold, all for you. But they have just paid, so they will be angry. May I send it?',
+        thanks: 'I drew a flower on the letter. Maybe that helps.', sorry: 'Then I send only the flower.',
+      },
+      {
+        words: 'You owe gold, Your Majesty! Sitting in the shade is still free! I want a tax on it. It brings you {gold} gold, but your people will be less happy. Shall I collect it?',
+        again: 'You owe gold again! Sitting in the shade is still free! I want a tax on it. It brings you {gold} gold, but your people have just paid, so they will be angry. Shall I collect it?',
+        thanks: 'I measure the shade in the evening. It is longer then.', sorry: 'Then I will lie in the shade, too. It is free!',
+      },
+      {
+        words: 'You owe gold, Your Majesty! Your people look out of the window for free! I want a tax on it. It brings you {gold} gold, but they will be less happy. Shall I collect it?',
+        again: 'You owe gold again! Your people look out of the window for free! I want a tax on it. It brings you {gold} gold, but they have just paid, so they will be angry. Shall I collect it?',
+        thanks: 'One man closed his eyes. He does not want to pay.', sorry: 'Then they can look for free. I will wave to them.',
+      },
     ],
     forcedVisits: [
       { words: 'You owe too much, and nobody lends you anything now. So your people pay you {gold} gold, and they will be less happy. You have to say yes. Okay?', thanks: 'Very good. There was no other way.' },
@@ -89,6 +122,9 @@ const REALM_WORDS = {
     'The soup tonight was only warm water.',
     'There was a noise all night. It was hungry bellies.',
   ],
+  // with bread for only a few more evenings, see breadWarning()
+  lastSuppers: 'Bread for two more suppers.',
+  lastSupper: 'Bread for one more supper.',
   leaving: [
     '{count} people have packed their carts and left.',
     '{count} people moved to a king with better soup.',

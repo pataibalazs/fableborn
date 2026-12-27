@@ -738,3 +738,118 @@ test('nobody gets ranked by inventing what is still to come, or by getting it tw
   assert.ok(!isBelieved((copy) => { copy.effects.running.push({ id: 'x', left: { gold: -5000 }, evenings: 2 }); copy.stock.gold += 5000; }));
   assert.ok(!isBelieved((copy) => { copy.stock.gold += 5000; }));
 });
+
+// ---- the Dark One gives a fifth of the gold that the king has
+const DARK_ONE = 'the-dark-one';
+
+// A king who pays for nothing, so his purse is as full as it can be, and the Dark One comes as often as he may.
+function richPlayer(seed) {
+  let lastGift = -99;
+  const gifts = [];
+  const player = begin(seed, {
+    happiest: 100,
+    says: (request) => {
+      if (request.id === DARK_ONE) return player.day - lastGift >= NUMBERS.purseGift.days;
+      return (request.change?.gold ?? 0) >= 0 && !request.mission && !request.sells;
+    },
+  });
+  const { guestBook } = player.audience;
+  const answerOne = () => {
+    const isTime = player.decisions === 0 && player.day - lastGift >= NUMBERS.purseGift.days;
+    const isThere = player.queue.some(({ id }) => id === DARK_ONE);
+    if (isTime && !isThere) player.queue[0] = player.audience.introduce(guestBook.requestOf(DARK_ONE));
+    const [{ id }] = player.queue;
+    const visitsBefore = guestBook.planner.history.get(DARK_ONE).visitsDone;
+    const { gold } = player.stock.amounts();
+    player.answerOne();
+    const isThanked = id === DARK_ONE && guestBook.planner.history.get(DARK_ONE).visitsDone > visitsBefore;
+    if (!isThanked) return;
+    lastGift = player.day;
+    gifts.push({ purse: gold, gift: player.stock.amounts().gold - gold });
+  };
+  const playDay = () => {
+    while (player.decisions < player.audience.countOf(player.day)) answerOne();
+    player.receiveLateGifts();
+    player.sleep();
+  };
+  return { player, gifts, playDay };
+}
+
+test('the gift of the Dark One is believed, however full the purse is, with every save and with each one alone', () => {
+  for (const seed of [1, 2, 3]) {
+    const { player, gifts, playDay } = richPlayer(seed);
+    let notes = null;
+    while (player.day < 64) {
+      playDay();
+      player.pass(11 * MINUTE);
+      const result = judgeNow(player, notes);
+      const alone = judgeNow(player);
+      assert.deepEqual([result.trouble, alone.trouble], [null, null], `seed ${seed}, day ${player.day}, ${JSON.stringify(gifts)}`);
+      notes = result.notes;
+    }
+    assert.ok(gifts.length >= 5, `${gifts.length} gifts`);
+    assert.ok(gifts.at(-1).gift > 300, JSON.stringify(gifts));
+    gifts.forEach(({ purse, gift }) => assert.equal(gift, Math.max(100, Math.round(purse * 0.2))));
+  }
+});
+
+test('nobody gets more from the Dark One than a fifth of the purse, or oftener than he comes', () => {
+  const { player, playDay } = richPlayer(4);
+  while (player.day < 40) playDay();
+  player.pass(11 * MINUTE);
+  const { notes } = judgeNow(player);
+  const saved = player.save();
+  const visitsThen = saved.guests.history[DARK_ONE].visitsDone;
+  const purse = saved.stock.gold;
+  const FIFTH = purse * 0.2;
+  const now = player.now + 11 * MINUTE * 1000;
+  // One more visit on the same day, or on a later one, that brought so much gold.
+  const isBelieved = (kingdom, known, { visits, gold, days = 0, at = now }) => {
+    const lie = change(kingdom, (copy) => {
+      copy.guests.history[DARK_ONE].visitsDone += visits;
+      copy.stories.answers += days * 7 + visits;
+      copy.day += days;
+      copy.stock.gold += gold;
+    });
+    return judge({ kingdom: lie, savedAt: at, notes: known, now: at });
+  };
+  assert.ok(purse > 1500, `${purse} gold`);
+  assert.equal(isBelieved(saved, notes, { visits: 1, gold: FIFTH }).trouble, null);
+  assert.equal(isBelieved(saved, notes, { visits: 0, gold: FIFTH }).trouble, TROUBLE.impossible, 'without a visit');
+  assert.equal(isBelieved(saved, notes, { visits: 1, gold: purse * 0.5 }).trouble, TROUBLE.impossible, 'half a purse');
+  // Every day another visit with a fifth: after the spare one the store is empty.
+  let kingdom = saved;
+  let known = notes;
+  let at = now;
+  const troubles = [];
+  for (let time = 0; time < 8; time += 1) {
+    const gold = kingdom.stock.gold * 0.2;
+    const result = isBelieved(kingdom, known, { visits: 1, gold, days: 1, at });
+    troubles.push(result.trouble);
+    if (result.trouble !== null) break;
+    kingdom = change(kingdom, (copy) => {
+      copy.guests.history[DARK_ONE].visitsDone += 1;
+      copy.stories.answers += 8;
+      copy.day += 1;
+      copy.stock.gold += gold;
+    });
+    known = result.notes;
+    at += 11 * MINUTE * 1000;
+  }
+  assert.equal(troubles.at(-1), TROUBLE.impossible, `${troubles.length} gifts on as many days`);
+  assert.ok(troubles.length <= 3, `${troubles.length - 1} gifts were believed`);
+  assert.ok(visitsThen > 0);
+});
+
+test('notes from before the gift know nothing about it, and the kingdom goes on', () => {
+  const { player, gifts, playDay } = richPlayer(5);
+  while (player.day < 30) playDay();
+  player.pass(11 * MINUTE);
+  const { notes } = judgeNow(player);
+  const oldNotes = structuredClone(notes);
+  delete oldNotes.proof.left.gifts;
+  const giftsThen = gifts.length;
+  while (gifts.length === giftsThen) playDay();
+  player.pass(11 * MINUTE);
+  assert.equal(judgeNow(player, oldNotes).trouble, null);
+});

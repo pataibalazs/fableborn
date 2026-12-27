@@ -158,6 +158,7 @@ I do not want anything from you, Your Majesty. I only read a good line from the 
 I AM HUNGRY, SMALL KING. GIVE ME A SACK OF BREAD, OR I EAT SOME OF YOUR PEOPLE. DO I GET BREAD? | MMH. CRUSTY. I LIKE YOU. | THEN I EAT PEOPLE. THEY ARE CRUSTY, TOO. | b-15 / p-2 h-3
 I AM HUNGRY, KING. I WANTED TO EAT YOUR GARDENER, BUT HE RAN AWAY. GIVE ME A CARTLOAD OF BREAD, OR I EAT PEOPLE. DO I GET BREAD? | GOOD. THE GARDENER SAYS THANK YOU. | THEN I EAT SOME OF YOUR PEOPLE. RIGHT NOW. | b-20 / p-2 h-3
 TODAY I AM SIX HUNDRED YEARS OLD. I WANT A CARTLOAD OF BREAD WITH CANDLES, OR I EAT YOUR PEOPLE. DO I GET IT, KING? | NOBODY EVER BAKED FOR ME. NOW I MUST CRY. | THEN I EAT YOUR PEOPLE. THEY ARE MY CAKE. | b-25 / p-2 h-3
+I AM HUNGRY, KING. I ATE A TREE. IT TASTED LIKE A TREE. GIVE ME A CARTLOAD OF BREAD, OR I EAT YOUR PEOPLE. DO I GET BREAD? | MMH. MUCH BETTER THAN TREE. | THEN I EAT PEOPLE. THEY DO NOT TASTE LIKE A TREE. | b-20 / p-2 h-3
 # horrible-beast | The Horrible Beast | special |  | trade | 7 | now
 ROAR! I am a real monster! Give me 150 gold, or I eat HALF of the village! Do you pay? (Hihi.) | ROAR! Thank you! I mean: ROAR! (Run, run, run!) | Roar? Oh. (He said no. What do we do now?) | g-150 / h3
 ROAR! I am a DIFFERENT monster! Give me 200 gold, or I eat half of the village! Do you pay? (Stop pushing!) | ROAR! (We can buy a pony! Two ponies!) | Then I eat them... tomorrow! (I must be home by six.) | g-200 / h3
@@ -252,11 +253,13 @@ I am a lonely mountain, Your Majesty. Give me three of your people as friends. I
 # ragnar-lothbrok | Ragnar Lothbrok | special |  | trade | 9 | now
 I am a viking, king. I came to rob your village, but my back hurts. Give me 100 gold and I go home. If not, I attack. Deal? | Good! I only burn one old broom. Then I go home. | Then I attack your village. Not everybody will survive. | g-100 h0 / p-2 h-3
 I am a viking, king, and I was bored at sea. Give me 120 gold, or I attack your village with my axe. Do you pay? | Of all the kings I rob, you are the nicest! | Then I go to your village with my axe. People will die. | g-120 h0 / p-2 h-3
+I am a viking, king. My ship needs a new dragon's head, and it is expensive! Give me 130 gold, or I attack your village with my axe. Do you pay? | You are a good man. The dragon will look like you. | Then I come with the old head and my axe. People will die. | g-130 h0 / p-2 h-3
 I am a viking, king. My mother says I must rob more. Give me 140 gold, and she is proud of me. If not, I attack your village. Do you pay? | Thank you! I will tell her that you cried a lot. | Then my mother is sad. So I attack, and people will die. | g-140 h0 / p-2 h-3
 # attila-the-hungry | Attila the Hungry | special |  | trade | 7 | now
 I am Attila, king. My arrows are sharp, and my horse is hungry. Give me a full purse, and we leave your village alone. If not, we attack it. Do you pay? | Good! We go home. Sorry, my horse left something on the floor. | Then I ride into your village and shoot. People will die. | g-80 h0 / p-3 h-3
 I am Attila with the bow, king. My horse has eaten all the grass, and I am angry. Give me a full purse, or I shoot at your village. Do you pay? | My horse says thank you. He does not do that often. | Then I shoot my arrows. Some of your people will die. | g-80 h0 / p-3 h-3
 I am Attila, king. My grandfather took half of the world. I only want a full purse. Then I go, and nobody gets hurt. Do I get it? | You are a clever king. Nobody gets hurt today. | Then I attack, like my grandfather. People will die. | g-80 h0 / p-3 h-3
+I am Attila, king. I wanted to rest, but my horse wants to go on. Give me a full purse, and we ride around your village. If not, we ride through it. Do you pay? | Good. The horse finds your hills pretty. | Then we ride through it with our arrows. People will die. | g-80 h0 / p-3 h-3
 # monky | Monky | village |  | villager | 5 | now
 I calm angry people, Your Majesty. There is a big fight behind the bakery! For a full purse I stop it with my stick. Then it is quiet for days. Shall I? | It is over. They are all sitting down now. | Then they keep fighting. People will get hurt. | g-60 h8 / h-2
 I calm angry people, Your Majesty. Twelve men are fighting over one bucket! For a full purse I stop them with my stick. Then it is quiet for days. Shall I? | Done. The bucket has said sorry. | All right. They will stop when they are tired. | g-60 h8
@@ -466,7 +469,8 @@ const INVENTIONS = {
 // They sell as many pieces as the king wants: after a yes they ask for the number. The change of a visit is that of one piece.
 const SELLERS = {
   'timber-tom': { good: 'wood', price: 2, most: 30, asks: ['How many logs? I can carry thirty.', 'How many? The forest is listening.'] },
-  crumbs: { good: 'bread', price: 2, most: 30, asks: ['How many loaves? Thirty is all the oven can take.', 'How many? Say a number. I love numbers. They are round.'] },
+  // his new oven is for a town that would eat more than he can usually bake
+  crumbs: { good: 'bread', price: 2, most: 30, inLargeTown: { above: 300, most: 100, ask: 'How many loaves? A hundred fit into my new oven.' }, asks: ['How many loaves? Thirty is all the oven can take.', 'How many? Say a number. I love numbers. They are round.'] },
 };
 
 // With them the king has a third button: he can flirt. It is a no with other words, one answer for each visit.
@@ -492,8 +496,11 @@ const QUESTIONS = {
   'the-dark-one': { asks: ['国王，你怕黑吗？', '你看得见我的脸吗？', '你要我走吗？', '那么，你要我的金子吗？'], rightAnswers: [false, false, false, true] },
 };
 
+// What the right answers bring: a part of the gold that the king has at that moment, but never less than "least".
+const GIFT_FOR_ANSWERS = { guest: 'the-dark-one', share: 0.2, least: 100 };
+
 // Whoever gets nothing eats a part of the people, but never the last ones.
-const EATERS = { grumbold: { share: 0.1, least: 2 }, 'ragnar-lothbrok': { share: 0.05, least: 2 }, 'attila-the-hungry': { share: 0, least: 3 } };
+const EATERS = { grumbold: { share: ATTACK_RULES.share, least: 2 }, 'ragnar-lothbrok': { share: ATTACK_RULES.share, least: 2 }, 'attila-the-hungry': { share: ATTACK_RULES.share, least: 3 } };
 
 // Nobody wants to see them too often: they never come before their time.
 const GUESTS_WITH_PATIENCE = [...Object.keys(EATERS), 'mawrice', 'monky', 'kingsley-knockoff', 'madame-dusa'].filter((id) => id !== 'grumbold');
@@ -621,12 +628,14 @@ function goldOfDeals() {
   return Object.fromEntries(paying);
 }
 
+const mostPiecesInAnyTown = ({ most, inLargeTown }) => Math.max(most, inLargeTown?.most ?? 0);
+
 // The most gold that a yes can cost all in all: the price and every evening of a mission. The ranking has to know it, because whoever has paid so much can be in debt, and then the tax collector pays the debt.
 function mostPriceOf(id, visit) {
   const { gold = 0 } = visit.change;
   const atOnce = Math.max(0, -gold);
   if (id === TAKES_ALL.guest) return TAKES_ALL.most;
-  if (id in SELLERS) return atOnce * SELLERS[id].most;
+  if (id in SELLERS) return atOnce * mostPiecesInAnyTown(SELLERS[id]);
   const outcomes = LUCK[id]?.outcomes ?? [];
   const worstOutcome = Math.max(0, ...outcomes.map(({ change }) => -(change.gold ?? 0)));
   if (!(id in MISSIONS)) return atOnce * MOST_TOWN_FACTOR + worstOutcome;
@@ -649,6 +658,7 @@ function addTodaysExtras(id, visit, index) {
   if (id in FLIRTS) visit.flirt = { reply: FLIRTS[id].replies[index], change: FLIRTS[id].change };
   if (id in CARRIES) visit.carries = CARRIES[id][index];
   if (id in QUESTIONS) visit.questions = QUESTIONS[id];
+  if (id === GIFT_FOR_ANSWERS.guest) visit.givesShare = true;
   if (id in EATERS) visit.eats = EATERS[id];
   if (id === PEACEMAKER.guest) visit.keepsCalm = true;
   if (MISSIONS[id]?.isInvention) Object.assign(visit, { isInvention: true, mostLuck: { gold: mostGoldOfInventions() } });
@@ -799,15 +809,30 @@ function withFlirt(request) {
   return { ...request, sorry: reply, changeIfRefused: change, isFlirt: true };
 }
 
+// How sad the others are when somebody has been killed or eaten: more in a larger town.
+function sadnessOfAttack({ happiness }, people) {
+  const step = ATTACK_RULES.sadness.find(({ above }) => people > above);
+  return step ? -step.happiness : happiness;
+}
+
 // How many somebody eats depends on how many there are now.
 function hungryRequest(request, { people }) {
   const { share, least } = request.eats;
-  const wanted = Math.max(least, Math.round(people * share));
+  const wanted = Math.max(least, Math.floor(people * share));
   const mayGo = Math.max(0, people - UNREST_RULES.peopleWhoStay);
   const eaten = Math.min(wanted, mayGo);
   const { people: usually, ...others } = request.changeIfRefused;
-  const changeIfRefused = eaten > 0 ? { ...others, people: -eaten } : others;
+  const sad = { ...others, happiness: sadnessOfAttack(others, people) };
+  const changeIfRefused = eaten > 0 ? { ...sad, people: -eaten } : sad;
   return { ...request, changeIfRefused };
+}
+
+// How much he gives depends on what the king has in this moment.
+function giftForAnswers(request, { gold }) {
+  const { share, least } = GIFT_FOR_ANSWERS;
+  const part = Math.round(gold * share);
+  const gift = Math.max(least, part); // also for a king with debts
+  return { ...request, change: { ...request.change, gold: gift } };
 }
 
 // He asks for what the king has in this moment.

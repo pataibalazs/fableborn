@@ -58,7 +58,7 @@ const realProblems = (tab) => tab.problems.filter((text) => !text.includes('/api
 test('in English everything reads as before', { skip }, async () => {
   const tab = await openIdeas('en-US');
   assert.equal(await textOf(tab, '#nickname'), '');
-  assert.equal(await textOf(tab, '.top > .quiet'), 'Nickname: Ada');
+  assert.equal(await textOf(tab, '.page-foot > button'), 'Nickname: Ada');
   assert.deepEqual(await textsOf(tab, '.idea:first-child .facts > *'), ['Ada, today, edited', 'Answer', 'Edit', 'Delete']);
   assert.equal(await textOf(tab, '.idea:nth-child(2) .facts time'), '14 August 2025');
   assert.equal(await textOf(tab, '.idea:nth-child(2) .idea-body > .quiet'), '2 earlier answers');
@@ -79,7 +79,7 @@ test('our words and the dates are in the language of the player, what players wr
     assert.match(await textOf(tab, '.idea:nth-child(3) .words'), / Day 5 is over$/);
     assert.equal(await textOf(tab, '.idea:first-child .words'), 'Next day');
     await tab.click('.idea:first-child .facts button');
-    await tab.click('.top > .quiet');
+    await tab.click('.page-foot > button');
     const ours = await tab.run(`(() => {
       const page = document.body.cloneNode(true);
       page.querySelectorAll('.words, .facts > span, script, .languages').forEach((node) => node.remove());
@@ -95,7 +95,7 @@ test('our words and the dates are in the language of the player, what players wr
 test('a nickname that is also one of our words is not translated', { skip }, async () => {
   world.reader.name = 'Privacy';
   const tab = await openIdeas('hu');
-  assert.equal(await textOf(tab, '.top > .quiet'), 'Becenév: Privacy');
+  assert.equal(await textOf(tab, '.page-foot > button'), 'Becenév: Privacy');
   await tab.close();
 });
 
@@ -122,7 +122,7 @@ test('the buttons at the top lead to the front page and into the game', { skip }
   for (const path of ['/ideas', '/privacy']) {
     const tab = await browser.newPage(WIDE);
     await tab.goTo(`${server.address}${path}`);
-    assert.deepEqual(await textsOf(tab, '.ways .way'), ['Back to the front page', 'Play']);
+    assert.deepEqual(await textsOf(tab, '.ways .way'), ['Back', 'Play']);
     await tab.waitForLoad(() => tab.click('.ways .way:first-child'));
     assert.equal(await tab.run('location.pathname'), '/');
     await tab.close();

@@ -8,6 +8,7 @@ const CODE_WITH_TEXTS = [
   'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'goods-window', 'conflict-window', 'hurry-hint', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
   'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main', 'ideas/server', 'ideas/words-form', 'ideas/nickname', 'ideas/post', 'ideas/page',
 ].map((name) => `src/${name}.js`);
+const CODE_OF_PAGES = ['front/front.js'];
 // What the server says when something does not work is shown on the page Tell the king.
 const SERVER_WITH_TEXTS = ['ideas', 'http', 'visitor', 'serve'].map((name) => `lib/${name}.mjs`);
 // Only somebody who does not use our page could get these. The name of a kingdom has its own words, see NAME_TROUBLES in gate.js.
@@ -39,8 +40,8 @@ const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(i
 // Every speech bubble is shown alone, so each has a translation of its own.
 const bubblesOf = run('bubblesOf');
 
-function textsOfVisit({ words, bubbles, thanks, sorry, news, wisdom, sells, flirt, questions }) {
-  return [...bubblesOf({ words, bubbles }), thanks, sorry, wisdom, sells?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
+function textsOfVisit({ words, bubbles, again, thanks, sorry, news, wisdom, sells, flirt, questions }) {
+  return [...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
 }
 
 function textsOfGuests() {
@@ -82,7 +83,7 @@ export function shownBubbles() {
   const { tooRich, poor } = constant('TAKES_ALL');
   const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits]));
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
-  return [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => [...bubblesOf(visit)]);
+  return [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
 }
 
 function textsOfTheRealm() {
@@ -107,7 +108,7 @@ function textsOfRooms() {
 // ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()
 const LITERAL = /'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
 const isSentence = (text) => /^[A-Z+×$].*[a-z]|^\S+ \S+.*[a-z]/.test(text);
-const NO_TEXT = /[<>=#]|^7?(?:px|s|ch|\.mp3)$|^\d+\.mp3$|(?:^| )is-7|place-7|^(?:answer|change|timing|outcome) |^[a-z]+(?:-[a-z]+)+|^[\w-]+(?: [\w-]*(?:-[\w-]*)+)+$|^[A-Z][a-z]+(?:[A-Z][a-z]+)+$|^(?:Arrow|Escape|Enter|Content-Type|POST|PUT)/;
+const NO_TEXT = /[<>=#]|^\.[a-z]|^7?(?:px|s|ch|\.mp3)$|^\d+\.mp3$|(?:^| )is-7|place-7|^(?:answer|change|timing|outcome) |^[a-z]+(?:-[a-z]+)+|^[\w-]+(?: [\w-]*(?:-[\w-]*)+)+$|^[A-Z][a-z]+(?:[A-Z][a-z]+)+$|^(?:Arrow|Escape|Enter|Content-Type|POST|PUT)/;
 const ONLY_FOR_ADMINS = /admin panel|Admin panel|^Hide|^Show|^Hidden|The admin/;
 
 export function textsOfCode(address) {
@@ -147,7 +148,7 @@ function withoutValues(text) {
 export function shownTexts() {
   const places = {
     guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), realm: textsOfTheRealm(), rooms: textsOfRooms(),
-    code: CODE_WITH_TEXTS.flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
+    code: [...CODE_WITH_TEXTS, ...CODE_OF_PAGES].flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
   };
   const seen = new Set();
   const entries = Object.entries(places).map(([place, texts]) => {

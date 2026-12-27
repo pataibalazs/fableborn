@@ -21,7 +21,7 @@ const GOODS_WORDS = {
   bread: {
     about: 'Your people eat it every evening.',
     news: supperNewsFor,
-    rule: 'Below zero your people are hungry. Then they are less happy every morning.',
+    rule: 'Below zero your people are hungry. Then they get sad, and fewer new people come.',
   },
   wood: {
     about: 'Your guests build things with it.',

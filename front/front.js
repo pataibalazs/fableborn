@@ -1,4 +1,4 @@
-// Every "You say" gets its two answers, and the end of the sentence follows the chosen one.
+// Every guest gets two answers. What comes of it is only shown after one of them.
 {
   const ANSWERS = ['yes', 'no'];
 
@@ -13,15 +13,18 @@
 
   function addAnswers(entry) {
     const place = entry.querySelector('.pick');
+    const question = place.previousElementSibling.textContent;
+    place.setAttribute('role', 'group'); // three times yes and no: a reader hears which question they answer
+    place.setAttribute('aria-label', question);
     ANSWERS.forEach((answer) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.answer = answer;
       button.textContent = translated(answer);
+      button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => choose(entry, answer));
       place.append(button);
     });
-    choose(entry, place.dataset.start);
   }
 
   const entries = document.querySelectorAll('#cases li');
@@ -48,7 +51,7 @@
   const day = savedDay();
   const hasKingdom = day !== null;
   if (hasKingdom) {
-    const buttons = document.querySelectorAll('.sit .face, .last .face');
+    const buttons = document.querySelectorAll('.answer > .face');
     buttons.forEach((button) => { button.textContent = translated(`Back to day ${day}`); });
   }
 }
