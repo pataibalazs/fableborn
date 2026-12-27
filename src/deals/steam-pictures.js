@@ -89,13 +89,13 @@ function drawBench(layer, x, y, length, bottom) {
   });
 }
 
-// The legs of somebody who sits on a bench and looks to the left.
+// The short legs of somebody who sits on a bench and looks to the left. The body is drawn over their upper end.
 function drawLegsFromBench(layer, x, y, skin) {
   layer.outlined((part) => {
-    [x - 6, x - 1].forEach((left) => {
-      part.rect(left, y, 3, 8, skin[3]);
-      part.rect(left + 2, y, 1, 8, skin[2]);
-      part.rect(left - 1, y + 7, 4, 2, skin[3]);
+    [x - 3, x + 1].forEach((left) => {
+      part.rect(left, y - 2, 2, 6, skin[3]);
+      part.rect(left + 1, y - 2, 1, 6, skin[2]);
+      part.rect(left - 1, y + 4, 3, 1, skin[3]);
     });
   });
 }
@@ -104,11 +104,11 @@ function drawSaunaNight(layer, { look }) {
   const { light, tan, brown } = SKIN_TONES;
   drawSaunaRoom(layer);
   drawBench(layer, 64, 28, 40, 47);
-  putUpperHalf(layer, STEAM_GUESTS.dark, 87, 29, 21, { isFlipped: true, isTired: true });
   drawBench(layer, 64, 38, 40, 47);
-  drawLegsFromBench(layer, 88, 30, brown);
+  drawLegsFromBench(layer, 87, 29, brown);
+  putUpperHalf(layer, STEAM_GUESTS.dark, 87, 29, 21, { isFlipped: true, isTired: true });
+  drawLegsFromBench(layer, 72, 39, light);
   putUpperHalf(layer, STEAM_GUESTS.redhead, 72, 39, 21, { isFlipped: true, isSmiling: true });
-  drawLegsFromBench(layer, 73, 40, light);
   drawSaunaStove(layer);
   putFigure(layer, look, 22, 48, { isSmiling: true });
   drawSteam(layer, [[52, 23, 3], [57, 19, 3], [54, 14, 4], [60, 9, 4], [67, 5, 5], [76, 3, 4]]);
@@ -116,14 +116,10 @@ function drawSaunaNight(layer, { look }) {
 
 // ---- the bath
 function drawBathHouse(layer) {
-  const { plaster, gold, roof } = PALETTE;
+  const { plaster, gold } = PALETTE;
   layer.outlined((part) => {
     part.rect(-2, 13, 100, 20, plaster[0]);
     part.rect(-2, 13, 100, 2, plaster[2]);
-    part.rect(36, 5, 24, 10, plaster[0]);
-    part.rect(35, 4, 26, 2, plaster[2]);
-    part.rect(39, 1, 18, 3, roof[2]);
-    part.rect(43, -1, 10, 2, roof[3]);
   });
   for (let x = 3; x < 96; x += 13) {
     layer.rect(x + 1, 19, 4, 1, gold[2]);
@@ -147,19 +143,6 @@ function drawWarmPool(layer) {
   [[53, 39], [66, 38], [82, 39], [58, 49], [74, 50], [88, 47], [52, 45]].forEach(([x, y]) => layer.rect(x, y, 5, 1, blue[4]));
 }
 
-function drawFloatingChess(layer, x, y) {
-  const { wood, plaster, white, red, blue } = PALETTE;
-  layer.outlined((part) => {
-    part.rect(x, y, 13, 3, wood[1]);
-    for (let column = 0; column < 13; column += 2) part.rect(x + column, y, 1, 2, plaster[3]);
-    part.rect(x + 1, y - 4, 2, 4, white[3]);
-    part.rect(x + 4, y - 2, 2, 2, white[3]);
-    part.rect(x + 10, y - 4, 2, 4, red[2]);
-    part.rect(x + 7, y - 2, 2, 2, red[2]);
-  });
-  layer.rect(x - 1, y + 4, 15, 1, blue[4]);
-}
-
 function drawBather(layer, look, x, water, options) {
   const { blue } = PALETTE;
   putUpperHalf(layer, look, x, water, 14, options);
@@ -173,12 +156,11 @@ function drawBathNight(layer, { look }) {
   drawWarmPool(layer);
   drawBather(layer, STEAM_GUESTS.blonde, 57, 45, { isSmiling: true });
   drawBather(layer, STEAM_GUESTS.grey, 87, 45, { isFlipped: true, isSmiling: true });
-  drawFloatingChess(layer, 66, 44);
   putFigure(layer, look, 22, 48, { isSmiling: true });
   drawSteam(layer, [[61, 29, 3], [68, 25, 4], [75, 30, 3], [79, 23, 4], [71, 18, 4], [90, 27, 3], [52, 25, 3]]);
 }
 
 Object.assign(DEAL_PICTURES, {
   'sven-sweatson': { draw: drawSaunaNight, words: 'They sat there for three hours. Nobody wanted to be the first to go.' },
-  'baron-bubbles': { draw: drawBathNight, words: 'They played chess in the water until their fingers looked like raisins.' },
+  'baron-bubbles': { draw: drawBathNight, words: 'They stayed in the water until their fingers looked like raisins.' },
 });

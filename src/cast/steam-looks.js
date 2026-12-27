@@ -321,7 +321,7 @@ const STEAM_LOOKS = { sauna: [], bath: [] };
   });
 
   // Which of them come to the king.
-  const CHOSEN = { sauna: 0, bath: 0 };
+  const CHOSEN = { sauna: 0, bath: 2 };
   TODAYS_LOOKS['sven-sweatson'] = STEAM_LOOKS.sauna[CHOSEN.sauna];
   TODAYS_LOOKS['baron-bubbles'] = STEAM_LOOKS.bath[CHOSEN.bath];
 }
