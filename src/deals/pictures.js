@@ -190,9 +190,9 @@ function drawSitter(layer, look, x, floor, options = {}) {
 
 // Two climb, one sits on the mat, and one has a rest and a mug and talks with the trainer.
 function drawBarNight(layer) {
-  const { wood, skin } = PALETTE;
+  const { wood } = PALETTE;
   const [low, reaching] = CLIMBING_POSES;
-  const [climber, otherClimber, sitter, drinker] = TOWNSPEOPLE;
+  const [climber, otherClimber, sitter] = TOWNSPEOPLE;
   drawBoulderHall(layer);
   drawClimber(layer, climber, 32, 4, low);
   drawClimber(layer, { ...otherClimber, hasLongHair: true }, 62, 6, reaching);
@@ -203,12 +203,8 @@ function drawBarNight(layer) {
     part.rect(6, 39, 1, 9, wood[1]);
     drawMugs(part, 2, 32, 1);
   });
-  putFigure(layer, drinker, 21, 50, { isSmiling: true });
+  putFigure(layer, PICTURE_LOOKS['bar-guest'], 21, 50, { isSmiling: true });
   putFigure(layer, PICTURE_LOOKS['adam-wondra'], 49, 50, { isFlipped: true, isSmiling: true });
-  layer.outlined((part) => {
-    drawMug(part, 27, 35);
-    part.rect(25, 37, 2, 2, skin[3]);
-  });
 }
 
 function drawSmallHouse(layer, x, y, light) {

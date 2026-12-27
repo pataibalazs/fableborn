@@ -52,6 +52,16 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
   } });
   PICTURE_LOOKS['adam-wondra'].id = 'picture-adam-wondra';
 
+  // Somebody who has a drink with him: red hair, a purple dress, and the hand around the mug.
+  const longHairOf = (brush, ramp) => { brush(0, 0, 4, 11, ramp[2]); brush(1, -2, 9, 3, ramp[3]); brush(0, 0, 2, 9, ramp[3]); brush(9, -1, 2, 3, ramp[2]); brush(3, -2, 4, 1, ramp[4]); };
+  const longDress = (brush) => { brush(2, 18, 8, 2, P.purple[3]); brush(1, 19, 10, 4, P.purple[3]); brush(8, 19, 3, 4, P.purple[2]); brush(2, 17, 8, 1, P.purple[1]); };
+  PICTURE_LOOKS['bar-guest'] = person({ hair: P.red, cloth: P.purple, clothes: longDress, hairOf: longHairOf, extra: (brush, skin) => {
+    mug(brush);
+    brush(12, 13, 2, 2, skin[3]);
+    brush(14, 13, 2, 1, skin[3]); // the fingers
+  } });
+  PICTURE_LOOKS['bar-guest'].id = 'picture-bar-guest';
+
   // ---- Lumber Jill: blonde, with an axe in her hand
   const ponytail = (brush, ramp) => {
     brush(2, -1, 8, 2, ramp[3]); brush(3, -1, 5, 1, ramp[4]); brush(1, 0, 2, 6, ramp[2]); brush(9, 0, 2, 2, ramp[2]);
