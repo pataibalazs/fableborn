@@ -323,6 +323,13 @@ test('what happens only once has a picture, too, but nothing to switch off', opt
 
 // What came of a yes, with a picture of its own.
 const FIND_CARD_OF = (name) => `inTestTime(() => { while (newsCards.current.name !== '${name}' && !newsCards.isLast) game.nextNews(); step(2); })`;
+const IS_TITLE_LOW = `(() => {
+  const boxOf = (selector) => document.querySelector(selector).getBoundingClientRect();
+  const [title, picture, words] = ['.deal-title', '.news-guest canvas', '.news-words span'].map(boxOf);
+  const isOnEdge = title.top < picture.bottom && title.bottom > picture.bottom;
+  const coversLittle = picture.bottom - title.top < picture.height * 0.14;
+  return isOnEdge && coversLittle && title.bottom <= words.top + 1;
+})()`;
 const CARD_OF_OUTCOME = "({ name: newsCards.current.name, words: newsCards.current.words, hasPicture: Boolean(document.querySelector('.news-guest .deal-picture')), title: document.querySelector('.deal-title')?.textContent, canHide: !document.querySelector('#hide-deal').hidden })";
 const ONLY_LUCK_TELLS = "var usualCards = game.cardsOfToday; game.cardsOfToday = () => []"; // nobody of today has a card
 
@@ -410,6 +417,7 @@ for (const [name, size, language] of SCREENS) {
         shown.slice(at + 1).forEach((other) => assert.ok(isApart(box, other), `card ${i}: ${box.name} and ${other.name}`));
       });
       if (i > 0) assert.ok(await tab.run("document.querySelector('.deal-title').getBoundingClientRect().top >= document.querySelector('#news-title').getBoundingClientRect().bottom - 2"), 'the title is below the day');
+      if (i > 0) assert.ok(await tab.run(IS_TITLE_LOW), 'the title lies on the lower edge of the picture, above the words');
       if (folder) await tab.picture(`${folder}/deal-${i}-${name}-${language}.png`);
       buttons.push(Math.round(parts.find((part) => part.name === 'next-news').top));
       if (i < count - 1) await tab.run('newsCards.showNext()');
