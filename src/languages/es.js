@@ -1487,6 +1487,7 @@ learnLanguage({
     'Last changed on 27 December 2026': 'Último cambio: 27 de diciembre de 2026',
     'A sauna and a town bath.': 'Una sauna y un baño del pueblo.',
     'A happy town grows.': 'Un pueblo feliz crece.',
+    'Attacks and hunger are more dangerous.': 'Los ataques y el hambre son más peligrosos.',
     'Four languages.': 'Cuatro idiomas.',
     'New guests, and Don Banana.': 'Nuevos invitados y Don Banana.',
     'Long deals.': 'Tratos largos.',

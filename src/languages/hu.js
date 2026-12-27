@@ -1487,6 +1487,7 @@ learnLanguage({
     'Last changed on 27 December 2026': 'Utoljára módosítva: 2026. december 27.',
     'A sauna and a town bath.': 'Szauna és városi fürdő.',
     'A happy town grows.': 'A boldog város nő.',
+    'Attacks and hunger are more dangerous.': 'A támadás és az éhség veszélyesebb.',
     'Four languages.': 'Négy nyelv.',
     'New guests, and Don Banana.': 'Új vendégek és Don Banana.',
     'Long deals.': 'Hosszú üzletek.',
