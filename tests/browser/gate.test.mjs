@@ -88,8 +88,19 @@ test('a stranger sees one window, and nothing behind it can be pressed', options
   assert.equal(await tab.run(TITLE), 'The throne is yours');
   assert.match(await words(tab), /Sign in with Google/);
   await tab.until("typeof game === 'object' && game.state === 'asking' && game.stateTime > 1", 30);
-  const { x, y } = await tab.run("(() => { const { left, top, width, height } = document.querySelector('#accept').getBoundingClientRect(); return { x: left + width / 2, y: top + height / 2 }; })()");
+  // the button of the deals stands beside the window, where a click can only hit what lies behind it
+  const { x, y, isInWindow } = await tab.run(`(() => {
+    const { left, top, width, height } = document.querySelector('#deals-button').getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const { left: windowLeft, right, top: windowTop, bottom } = document.querySelector('${GATE}').getBoundingClientRect();
+    const isInWindow = x > windowLeft && x < right && y > windowTop && y < bottom;
+    return { x, y, isInWindow };
+  })()`);
+  assert.equal(isInWindow, false);
   await tab.clickAt({ x, y });
+  await pause(200);
+  assert.deepEqual(await tab.run('[places.now, places.veil.isActive]'), ['hall', false]);
   await tab.press('a');
   await tab.press('d');
   await tab.press('Escape');
