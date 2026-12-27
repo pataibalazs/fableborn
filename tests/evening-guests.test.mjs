@@ -1,7 +1,7 @@
 // The nine guests of the evening of December 26, 2026: pieces for sale, inventions, four questions, a hungry monster and somebody who stays.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadRules } from './realm/kingdom.mjs';
+import { loadRules, withoutRealm } from './realm/kingdom.mjs';
 import { openPage } from './open-page.mjs';
 
 const run = loadRules();
@@ -66,12 +66,12 @@ test('Glenn is no deal: his rent and the screaming come once, in the same evenin
     const audience = run('new Audience()');
     audience.begin(requestOf('glitchy-glenn', visit), 1);
     assert.equal(audience.effects.missions.length, 0);
-    const after = plain(audience.endDay(1, START));
+    const after = withoutRealm(run, START, plain(audience.endDay(1, START)));
     assert.deepEqual([after.gold - START.gold, after.happiness - START.happiness], [150, -8]);
-    const [{ id, line, isDeal }] = audience.effects.arrived;
+    const { id, line, isDeal } = audience.effects.arrived.at(-1);
     assert.deepEqual([id, isDeal], ['glitchy-glenn', undefined]);
     assert.match(line, /r-rent/);
-    assert.deepEqual(plain(audience.endDay(2, START)), START);
+    assert.deepEqual(withoutRealm(run, START, plain(audience.endDay(2, START))), START);
   });
 });
 

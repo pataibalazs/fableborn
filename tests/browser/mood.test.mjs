@@ -23,12 +23,14 @@ test('the window says how content the people are, and how many come or go', opti
   const tab = await page.open();
   await tab.run("goTo('asking')");
   const examples = [
-    [{ people: 100, happiness: 10 }, 'Angry', /4 people will leave tonight, and nobody new will come/],
-    [{ people: 100, happiness: 32 }, 'Grumpy', /nobody new will come tomorrow/],
-    [{ people: 10, happiness: 50 }, 'Content', /1 new person will come tomorrow/],
-    [{ people: 1000, happiness: 50 }, 'Content', /10 new people will come tomorrow/],
-    [{ people: 100, happiness: 70 }, 'Happy', /5 new people will come tomorrow/],
-    [{ people: 1000, happiness: 100 }, 'Delighted', /25 new people will come tomorrow/],
+    [{ people: 100, happiness: 10 }, 'Angry', /9 people leave in the evening/],
+    [{ people: 10, happiness: 19 }, 'Angry', /1 person leaves in the evening/],
+    [{ people: 100, happiness: 20 }, 'Grumpy', /nobody new comes in the evening/],
+    [{ people: 100, happiness: 32 }, 'Grumpy', /4 new people come in the evening/],
+    [{ people: 10, happiness: 50 }, 'Content', /1 new person comes in the evening/],
+    [{ people: 1000, happiness: 50 }, 'Content', /50 new people come in the evening/],
+    [{ people: 100, happiness: 70 }, 'Happy', /14 new people come in the evening/],
+    [{ people: 1000, happiness: 100 }, 'Delighted', /100 new people come in the evening/],
   ];
   for (const [amounts, word, news] of examples) {
     await setAmounts(tab, amounts);
@@ -45,16 +47,21 @@ test('the window says how content the people are, and how many come or go', opti
   assertNoProblems(tab);
 });
 
-test('the window tells the truth about the next morning', options, async () => {
+test('the window tells the truth about the evening', options, async () => {
   const tab = await page.open();
-  await tab.run("goTo('asking'); finishDay(true)");
-  await setAmounts(tab, { people: 400, happiness: 80, bread: 50, gold: 100 });
-  await openWindow(tab);
-  const { news } = await windowNow(tab);
-  await tab.click('#mood-close');
-  const promised = Number(news.match(/\d+/)[0]);
-  await tab.run("game.goToSleep(); goTo('morning')");
-  assert.equal(await tab.run('stockBar.amountOf("people")'), 400 + promised);
+  await tab.run("goTo('asking')");
+  for (const happiness of [80, 25, 20, 12]) {
+    await setAmounts(tab, { people: 400, happiness, bread: 50, gold: 100 });
+    await openWindow(tab);
+    const { news } = await windowNow(tab);
+    await tab.click('#mood-close');
+    const count = Number(news.match(/\d+/)?.[0] ?? 0);
+    const promised = news.includes('leave') ? -count : count;
+    assert.equal(happiness < 20, promised < 0, news);
+    await tab.run('audience.effects.running = []; audience.effects.paidOn = 0; game.receiveLateGifts()');
+    const { gold, people } = await tab.run('stockBar.amounts()');
+    assert.deepEqual([gold, people], [150, 400 + promised]);
+  }
 });
 
 test('the heart is sad, calm or happy', options, async () => {

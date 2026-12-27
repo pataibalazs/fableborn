@@ -65,4 +65,8 @@ const REALM_LOOKS = {};
     id: 'tax-collector',
     members: [{ look: collector, x: 0, y: 0 }],
   };
+
+  // Those who come and those who leave by themselves. They only stand in the list of the evening.
+  REALM_LOOKS.newcomers = { skin: 'tan', hair: 'brown', top: 'green', legs: 'brown', hat: 'straw', item: 'sack' };
+  REALM_LOOKS.leavers = { hair: 'orange', top: 'blue', legs: 'stone', hat: 'cap', capColor: 'red', item: 'stick' };
 }

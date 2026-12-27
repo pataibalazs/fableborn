@@ -38,16 +38,24 @@ test('she comes on all three places, and the day is mixed as always', () => {
   });
 });
 
-test('a yes to him is possible, also after a yes to everybody before', () => {
+test('a yes to her is possible, also after a yes to everybody before, unless the tax collector has taken her place and brings more', () => {
+  let replaced = 0;
   for (let seed = 1; seed <= 60; seed += 1) {
     const kingdom = new TestKingdom({ seed });
     const seen = kingdom.playDay(alwaysYes);
     const payer = seen.slice(1, 4).find(({ request }) => isPayer(request));
+    if (!payer) {
+      const collector = seen.find(({ request }) => request.id === 'tax-collector');
+      assert.equal(collector.request.change.gold, 200, `kingdom ${seed}`);
+      replaced += 1;
+      continue;
+    }
     assert.ok(payer.accepted, `kingdom ${seed}`);
     const atOnce = payer.after.gold - payer.before.gold;
     const later = payer.later?.left.gold ?? 0;
     assert.ok(atOnce + later >= 30, `kingdom ${seed}: ${atOnce} at once and ${later} later`);
   }
+  assert.ok(replaced <= 15, `replaced in ${replaced} of 60 kingdoms`);
 });
 
 test('a first day that somebody has planned stays as it was planned', async () => {

@@ -44,8 +44,6 @@ class Game {
     this.audience = audience;
     this.storybook = audience.storybook;
     this.onAnswer = () => {}; // (request, accepted), after everything about an answer is known
-    this.onMorningNews = () => {}; // (text), a line about the night
-    this.morningNews = null;
     this.shownChoice = null; // what the bubble says about the two answers now
     this.morningGoods = [];
     this.debtLine = null; // what this evening says about the first debt
@@ -322,7 +320,19 @@ class Game {
     this.lasting.tellNews(request, accepted);
     const startedNews = this.storybook.news.slice(newsBefore);
     this.noteAnswer({ request, accepted, isForced: !canRefuse, differences, startedNews });
+    this.callCollector();
     if (accepted && request.isLast) sound.play('storyend', { volume: 0.3, delay: 1 });
+  }
+
+  // Whoever owes gold after an answer has the tax collector before him next.
+  callCollector() {
+    const { queue, audience, day } = this;
+    const [, ...waiting] = queue.visitors;
+    const requests = waiting.map(({ request }) => request);
+    const stillToday = this.decisionsWanted - this.decisions;
+    const coming = audience.callCollector(requests, stillToday, day, this.stock.amounts());
+    const isSame = coming.every((request, i) => request === requests[i]);
+    if (!isSame) queue.replaceWaiting(coming);
   }
 
   // Keeps what the evening needs: { id, accepted }, isForced when the king had no choice, and for a bigger decision also what
@@ -461,16 +471,19 @@ class Game {
     });
   }
 
-  // One card for all the others, or none: { name, words, changes, arrivals: [{ name, look, accepted, evenings, changes }] }.
+  // One card for all the others: { name, words, changes, arrivals: [{ name, look, accepted, evenings, changes }] }. What the day
+  // brings by itself stands first, and it is there on every evening: the tax, and who has come or left.
   cardOfArrivals() {
     const { arrived } = this.audience.effects;
     const inTheList = arrived.filter((gift) => !hasPicture(gift) && (gift.isDeal ? !isEmptyChange(gift.change) : !gift.line));
     const known = inTheList.filter(({ id }) => this.audience.personOf(id));
     if (known.length === 0) return [];
-    const largestFirst = heaviest(known, known.length);
-    const arrivals = largestFirst.map(({ id, change, evenings }) => {
+    const ofRealm = known.filter(isGiftOfRealm);
+    const ofGuests = known.filter((gift) => !isGiftOfRealm(gift));
+    const largestFirst = heaviest(ofGuests, ofGuests.length);
+    const arrivals = [...ofRealm, ...largestFirst].map(({ id, change, evenings }) => {
       const { name, look } = this.audience.personOf(id);
-      return { name, look, accepted: true, evenings, changes: this.changesOf(change) };
+      return { name, look, accepted: id !== LEAVERS, evenings, changes: this.changesOf(change) };
     });
     return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];
   }
@@ -535,9 +548,15 @@ class Game {
     const evening = this.stock.amounts();
     this.debtLine = firstDebtLine(evening, facts);
     const todaysNews = this.debtLine ? [this.debtLine, ...startedToday] : startedToday;
-    const news = eveningNews(this.morningStock, evening, this.day, todaysNews);
+    const news = eveningNews(this.morningStock, evening, this.day, todaysNews, this.leftThisEvening);
     const guests = this.guestsOfToday();
     this.summary.open(this.day, results, guests, news);
+  }
+
+  get leftThisEvening() {
+    const { arrived } = this.audience.effects;
+    const leavers = arrived.find(({ id }) => id === LEAVERS);
+    return leavers ? -leavers.change.people : 0;
   }
 
   // Everybody who was here today: { name, look, accepted, isForced }. In a day that an older version has begun some are not known,
@@ -569,7 +588,7 @@ class Game {
   inviteForTomorrow() {
     const { audience, queue } = this;
     const tomorrow = this.day + 1;
-    const becauseOfState = realmVisitorsAfter(this.stock.amounts(), Math.random());
+    const becauseOfState = realmVisitorsAfter(this.stock.amounts());
     const visitors = [...becauseOfState, ...audience.effects.envoysOfTomorrow()];
     const requests = queue.visitors.map(({ request }) => request);
     const guestCount = audience.countOf(tomorrow);
@@ -629,12 +648,10 @@ class Game {
 
   wakeUp() {
     const evening = this.stock.amounts();
-    const leavingCount = countOfLeaving(evening);
     const nextMorning = amountsOfMorning(evening);
     this.state = 'morning';
     this.startDay();
-    this.morningGoods = this.stock.changeTo(nextMorning); // who has come and who has left
-    this.morningNews = leavingLine(leavingCount, this.day);
+    this.morningGoods = this.stock.changeTo(nextMorning); // the joy of yesterday is smaller
     sound.breakDay();
   }
 
@@ -677,12 +694,10 @@ class Game {
     this.showDay();
   }
 
-  // Whoever comes or leaves in the night does it through the window with the first light.
+  // What the night has taken flies out of the window with the first light.
   receiveGifts() {
     this.goods.carry(this.morningGoods, MORNING_WINDOW, true);
     this.morningGoods = [];
-    if (this.morningNews) this.onMorningNews(this.morningNews);
-    this.morningNews = null;
   }
 
   updateRenewal(delta) {

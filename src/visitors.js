@@ -333,6 +333,28 @@ class Queue {
     });
   }
 
+  // Others wait behind the first one now, while he is still there. Whoever is new walks in from outside, and whoever is not
+  // among them goes home.
+  replaceWaiting(requests) {
+    const [first, ...waiting] = this.visitors;
+    const goingHome = waiting.filter(({ request }) => !requests.includes(request));
+    const coming = requests.map((request) => {
+      const known = waiting.find((visitor) => visitor.request === request);
+      return known ?? new Visitor(request, QUEUE_ENTRANCE.x, QUEUE_ENTRANCE.y);
+    });
+    this.visitors = [first, ...coming];
+    goingHome.forEach((visitor) => this.sendHome(visitor));
+    const [, ...places] = this.places();
+    coming.forEach((visitor, i) => visitor.walk([places[i]], { delay: 0.15 + i * 0.16 }));
+  }
+
+  // Out of the hall the way he came, without having been before the king.
+  sendHome(visitor) {
+    const wayOut = [{ x: QUEUE_ENTRANCE.x, y: QUEUE_ENTRANCE.y }];
+    this.leaving.push(visitor);
+    visitor.walk(wayOut, { speed: EXIT_SPEED, onArrive: () => this.removeLeaving(visitor) });
+  }
+
   // The people of a new day walk in.
   beginDay(guestCount) {
     this.guestsLeft = guestCount;

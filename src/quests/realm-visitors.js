@@ -10,22 +10,22 @@ function filled(text = '', numbers = {}) {
 }
 
 // Somebody of the realm in the queue. What he says and takes is decided when he stands before the king, see readyRequest().
-function realmRequest({ id, isForced = false }) {
+function realmRequest({ id }) {
   const { name, rank, voice, visits } = realmVisitorsById.get(id);
   const look = REALM_LOOKS[id];
   const [{ words, thanks, sorry }] = visits;
-  return { id, name, rank, look, ...voice, words, thanks, sorry, change: {}, changeIfRefused: {}, isForced };
+  return { id, name, rank, look, ...voice, words, thanks, sorry, change: {}, changeIfRefused: {} };
 }
 
+// The king has no choice when nobody lends him anything any more.
 function taxRequest(request, day, amounts) {
   const { visits, forcedVisits } = realmVisitorsById.get(TAX_COLLECTOR);
-  const isStillForced = request.isForced && amounts.gold < 0; // the ships may have come home in the night
-  const list = isStillForced ? forcedVisits : visits;
+  const isForced = !canStillBorrow(amounts);
+  const list = isForced ? forcedVisits : visits;
   const { words, thanks, sorry = '' } = inTurn(list, day);
-  const { change, changeIfRefused } = taxFor(amounts);
-  const leaving = Math.abs(change.people ?? 0);
-  const numbers = { gold: change.gold, count: leaving || 'none' }; // "none of your people": the last ones never go
-  return { ...request, words: filled(words, numbers), thanks: filled(thanks, numbers), sorry: filled(sorry, numbers), change, changeIfRefused, isForced: isStillForced };
+  const { change, changeIfRefused } = offerOfCollector();
+  const allWords = filled(words, { gold: change.gold });
+  return { ...request, words: allWords, thanks, sorry, change, changeIfRefused, isForced };
 }
 
 function angryRequest(request, day, amounts) {
@@ -86,8 +86,8 @@ function roleToReplace(visitor) {
   return UNREST_RULES.takesPlaceOf;
 }
 
-// Puts the visitors into the first guests of a day. The tax collector is always the first of the morning, before a trade
-// can fill the purse that he calls empty. The others stand where the guest stood. Returns { requests, leaving }.
+// Puts the visitors into the guests who are still to come on a day. The tax collector is always the next one, before a trade can
+// fill the purse that he calls empty. The others stand where the guest stood. Returns { requests, leaving }.
 function withRealmVisitors(requests, visitors, roleOf) {
   let coming = [...requests];
   const leaving = [];
@@ -110,17 +110,28 @@ function withRealmVisitors(requests, visitors, roleOf) {
 function withVisitorNext(requests, id, from) {
   const place = requests.findIndex((request, index) => index >= from && !isOfTheRealm(request));
   if (place < 0) return null;
-  const visitor = realmRequest({ id, isForced: false });
+  const visitor = realmRequest({ id });
   const coming = requests.with(place, visitor);
   return { requests: coming, place, leaving: requests[place] };
 }
 
+// ---- the rows of the evening for what comes by itself, see giftsOfRealm() in realm-rules.js
+const ROWS_OF_REALM = new Map([
+  [TAXES, { name: 'Taxes', look: REALM_LOOKS[TAX_COLLECTOR] }],
+  [NEWCOMERS, { name: 'New people', look: REALM_LOOKS[NEWCOMERS] }],
+  [LEAVERS, { name: 'People who left', look: REALM_LOOKS[LEAVERS] }],
+]);
+const isGiftOfRealm = ({ id }) => ROWS_OF_REALM.has(id);
+
 // ---- lines about the mood
-// One line in the evening is enough. The line about taxes is in the news already when they were paid today.
-function eveningLineAbout(morning, evening, day, news = []) {
+// One line in the evening is enough. The line about the extra tax is in the news already when it was paid today. An unrest that
+// goes on is told by those whom it drives away: "leftCount" is how many of them left this evening.
+function eveningLineAbout(morning, evening, day, news = [], leftCount = 0) {
   const { hungry, calm, taxed } = REALM_WORDS;
   const mood = moodOf(evening);
   const wasTaxed = news.some((line) => taxed.includes(line));
+  const isOldUnrest = mood === 'unrest' && moodOf(morning) === 'unrest';
+  if (isOldUnrest && leftCount > 0) return leavingLine(leftCount, day);
   if (mood === 'unrest') return inTurn(REALM_WORDS.unrest, day);
   if (wasTaxed) return null;
   if (mood === 'grumbling') return inTurn(REALM_WORDS.grumbling, day);
@@ -142,10 +153,10 @@ function firstDebtLine({ gold }, facts) {
 // and if that is still too much, the line about the taxes goes first.
 const EVENING_LINES = { usual: 3, most: 4 };
 
-function eveningNews(morning, evening, day, news) {
+function eveningNews(morning, evening, day, news, leftCount = 0) {
   const { hungry, taxed } = REALM_WORDS;
   const { usual, most } = EVENING_LINES;
-  const lastLine = eveningLineAbout(morning, evening, day, news);
+  const lastLine = eveningLineAbout(morning, evening, day, news, leftCount);
   if (!lastLine) return news;
   const isAboutMood = !hungry.includes(lastLine);
   const isMoodNew = moodOf(morning) !== moodOf(evening);
@@ -157,7 +168,6 @@ function eveningNews(morning, evening, day, news) {
 }
 
 function leavingLine(count, day) {
-  if (count === 0) return null;
   const lines = count === 1 ? REALM_WORDS.leavingOne : REALM_WORDS.leaving;
   const line = inTurn(lines, day);
   return filled(line, { count });

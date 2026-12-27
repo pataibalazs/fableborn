@@ -6,14 +6,14 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { EIGHTH_NUMBERS } from '../../lib/ranking-eighth-numbers.mjs';
+import { mostArrivals } from '../../lib/town-growth.mjs';
 
 const require = createRequire(import.meta.url);
 const { loadGame } = require('../balance/load-game.js');
 
 const TARGET = new URL('../../lib/ranking-numbers.mjs', import.meta.url);
 const RANKED = ['gold', 'people'];
-const MOST_PEOPLE = 30; // enough to see everything that is rounded in a tax
-const CROWDS = 3000; // so many kingdoms, each with one person more, show whether the arrivals are understood
+const CROWDS = 3000; // so many kingdoms, each with one person more, show whether the growth is understood
 const HEAD = '// Written by tools/ranking/write-numbers.mjs from the files of the game. Do not change it by hand.\n';
 
 const range = (count) => Array.from({ length: count }, (_, i) => i);
@@ -88,33 +88,15 @@ function readOrNull(game, name) {
   return vm.runInContext(`typeof ${name} === 'undefined' ? null : ${name}`, game.sandbox);
 }
 
-// What the game's own taxFor() gives for these debts and people.
-function taxOf(game, debt, people) {
-  const amounts = JSON.stringify({ gold: -debt, people });
-  const { change } = vm.runInContext(`taxFor(${amounts})`, game.sandbox);
-  return change.gold;
-}
-
-// "debt" is what the king owes at least when the collector comes, and what a tax takes away of it at least. "paysDebt"
-// tells whether a larger debt also makes a larger tax. "base" has what is rounded up in it.
+// "debt" is what the king owes at least when the collector comes, and what he takes away of it at least. He always brings the
+// same: "base", and nothing for the number of people or for the size of the debt, as it was in older games.
 function readTaxes(game) {
-  const rules = readOrNull(game, 'DEBT_RULES');
-  if (!rules) return null;
-  const { offeredFrom, taxPerPerson, taxMost } = rules;
-  const leastDebt = -offeredFrom;
-  const debt = Math.min(leastDebt, taxOf(game, leastDebt, 0));
-  if (!(debt > 0)) throw new Error('The tax collector comes without debts, and lib/ranking-rules.mjs does not count that yet');
-  const mostDebt = -readLeastGold(game);
-  const paysDebt = taxOf(game, mostDebt, 0) > taxOf(game, 0, 0);
-  const debts = range(mostDebt + 1);
-  const crowds = range(MOST_PEOPLE + 1);
-  const bases = debts.flatMap((owed) => crowds.map((people) => {
-    const paidBack = paysDebt ? owed : 0;
-    const tax = taxOf(game, owed, people);
-    return tax - paidBack - people * taxPerPerson;
-  }));
+  if (!readOrNull(game, 'DEBT_RULES')) return null;
+  const comesWithout = vm.runInContext('realmVisitorsAfter({ gold: 0, happiness: 50, people: 10 }).length > 0', game.sandbox);
+  if (comesWithout) throw new Error('The tax collector comes without debts, and lib/ranking-rules.mjs does not count that yet');
+  const { change } = vm.runInContext('offerOfCollector()', game.sandbox);
   const collector = readOrNull(game, 'TAX_COLLECTOR');
-  return { collector, debt, paysDebt, base: Math.max(...bases), perPerson: taxPerPerson, most: taxMost };
+  return { collector, debt: 1, paysDebt: false, base: change.gold, perPerson: 0, most: change.gold };
 }
 
 function readLeastGold(game) {
@@ -122,20 +104,23 @@ function readLeastGold(game) {
   return limits?.gold ?? 0;
 }
 
-// ---- the people who come every morning by themselves, only in games that have them (src/realm-rules.js)
-// At the best happiness they are the square root of people / peopleForOne, times "factor", without the fraction. The game's own
-// arrivalsFor() has to agree, otherwise its rule has changed and lib/ranking-rules.mjs has to change as well.
-function readArrivals(game) {
-  const rules = readOrNull(game, 'ARRIVALS');
+// ---- what the end of every day brings by itself (src/realm-rules.js)
+const readEveningTax = (game) => readOrNull(game, 'EVENING_TAX') ?? 0;
+
+// lib/ranking-rules.mjs calculates the growth of the happiest town itself. The game's own arrivalsFor() has to agree, otherwise
+// its rule has changed and that file has to change as well.
+function readGrowth(game) {
+  const rules = readOrNull(game, 'GROWTH');
   if (!rules) return null;
-  const { peopleForOne, factors } = rules;
+  const { shares, factors } = rules;
   const factor = Math.max(...factors.map((point) => point.factor));
+  const growth = { shares, factor };
   const crowds = range(CROWDS);
   const mostHappiness = readOrNull(game, 'HAPPINESS_RULES').most;
   const inGame = vm.runInContext(`(people) => arrivalsFor({ people, happiness: ${mostHappiness} })`, game.sandbox);
-  const isUnderstood = crowds.every((people) => inGame(people) === Math.floor(factor * Math.sqrt(people / peopleForOne)));
-  if (!isUnderstood) throw new Error('People arrive by another rule now, and lib/ranking-rules.mjs does not count that yet');
-  return { peopleForOne, factor };
+  const isUnderstood = crowds.every((people) => inGame(people) === mostArrivals(people, growth));
+  if (!isUnderstood) throw new Error('The town grows by another rule now, and lib/ranking-rules.mjs does not count that yet');
+  return growth;
 }
 
 // ---- everything together
@@ -150,7 +135,8 @@ export function readNumbers() {
     storyBest: readStoryBest(game),
     fishPerDay,
     innPerDay,
-    arrivals: readArrivals(game),
+    eveningTax: readEveningTax(game),
+    growth: readGrowth(game),
     facts,
     leastGold: readLeastGold(game),
     taxes: readTaxes(game),

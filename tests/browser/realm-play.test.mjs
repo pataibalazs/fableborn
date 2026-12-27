@@ -87,7 +87,7 @@ test('gold that comes in while somebody waits opens the way to a yes', options, 
 
 test('when nobody lends any more, the tax collector is first and only a yes is possible', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false);`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 });`); // the tax of the evening is spent
   await tab.run('goOn(); talkOver(); step(0.7);');
   await pause(700);
   const before = await tab.run('({ ...kingdomNow(), id: game.queue.first.request.id, change: game.queue.first.request.change, words: game.queue.first.request.words })');
@@ -129,10 +129,11 @@ for (const state of STATES) {
     assert.deepEqual(now.morning, saved.morning);
     assert.equal(now.day, saved.day);
     assert.equal(now.decisions, saved.decisions);
-    const savedGuests = saved.queue.map(({ id, isForced }) => id + (isForced ? ' forced' : ''));
+    const savedGuests = saved.queue.map(({ id }) => id);
     assert.deepEqual(now.guests.slice(0, savedGuests.length), savedGuests);
     if (['arriving', 'asking', 'night', 'morning'].includes(state)) {
-      assert.equal(now.guests[0], 'tax-collector forced');
+      assert.equal(now.guests[0], 'tax-collector');
+      assert.equal(await tab.run("goTo('asking'); game.choice.canRefuse"), false);
       assert.ok(now.guests.includes('angry-villagers'));
     }
     const answered = await tab.run("game.state === 'summary' || game.isDayOver ? 0 : finishDay(false).length");
@@ -154,16 +155,19 @@ test('a night in the open game and a night with a closed page end the same', opt
   assert.equal(played.day, packed.day);
 });
 
-test('in the morning some have left, a line says so, and the angry villagers can be calmed', options, async () => {
+test('in the evening some leave, the card and a line say so, nothing changes in the night, and the angry villagers can be calmed', options, async () => {
   const tab = await page.open();
-  await tab.run("goTo('asking'); finishDay(true); game.audience.effects.running = []; setStock({ gold: 400, bread: 50, wood: 50, people: 100, happiness: 20 }); game.goToSleep(); goTo('morning');");
-  const { stock, morning } = await tab.run('kingdomNow()');
-  assert.equal(morning.people, 100);
-  assert.ok(stock.people < 100);
-  await tab.run("goTo('asking')");
-  await tab.run('step(1)');
-  const toasts = await tab.run("[document.getElementById('toast').textContent, ...places.messages.map(({ text }) => text)].join(' / ')");
-  assert.match(toasts, new RegExp(String(100 - stock.people)));
+  await tab.run("goTo('asking'); game.decide(false); while (game.decisions < 6) { goTo('asking'); game.decide(false); } goTo('asking'); game.audience.effects.running = [];");
+  await tab.run("game.morningStock = { ...game.morningStock, people: 100, happiness: 10 }; setStock({ gold: 400, bread: 50, wood: 50, people: 100, happiness: 10 }); game.queue.first.request.changeIfRefused = {}; game.decide(false); goTo('summary');");
+  const evening = await tab.run('stockBar.amounts()');
+  const left = 100 - evening.people;
+  assert.ok(left >= 9 && left <= 12, `${left} left`);
+  const rows = await tab.run('game.cardOfArrivals()[0].arrivals.map(({ name, changes }) => name + changes.map(({ difference }) => " " + difference))');
+  assert.deepEqual(rows, ['Taxes 50', `People who left -${left}`]);
+  const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent).join(' / ')");
+  assert.match(news, new RegExp(`\\b${left} people`));
+  await tab.run("goOn(); step(1)");
+  assert.equal(await tab.run('stockBar.amountOf("people")'), evening.people);
   assert.equal(await tab.run('game.town.mood'), 'unrest');
   await tab.run("while (game.queue.first.request.id !== 'angry-villagers') { game.decide(false); step(0.1); goTo('asking'); }");
   const before = await tab.run('stockBar.amounts()');
@@ -264,7 +268,7 @@ test('a kingdom from the time of the harbour goes on: the gold and the guests th
 
 test('taxes that are paid are told in the evening, also after the page was closed', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false);`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 });`);
   await tab.run('goOn(); game.decide(true); step(3); saveKingdom();');
   await reopen(tab);
   const card = await tab.run("game.decide(false); while (!game.isDayOver) { goTo('asking'); game.decide(false); } goTo('news'); document.querySelector('.news-words').textContent");
@@ -282,7 +286,7 @@ test('the first evening with a debt says once how far it can go, also when the p
   await tab.run("goTo('asking'); setStock({ gold: 500, bread: 200, wood: 200 }); finishDay(false); goTo('summary');");
   assert.deepEqual(await told(), [], 'no debt');
   await tab.run("goOn(); finishDay(false); setStock({ gold: -20 }); goTo('summary'); game.openSummary();");
-  const line = 'You owe 20 gold. People lend a king up to 200. After that comes Bill Overdue.';
+  const line = 'You owe 20 gold. People lend a king up to 200. Bill Overdue is on his way.';
   assert.deepEqual(await told(), [line]);
   await tab.run('saveKingdom()');
   await reopen(tab);
@@ -345,7 +349,7 @@ test('the reason is read with the buttons, and the name of the tallest guest sta
 
 test('with the forced tax the D key and a tap change nothing, and A pays', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); goOn(); step(0.7);`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 }); goOn(); step(0.7);`);
   await pause(450);
   await tab.clickAt(HALL); // the whole sentence, with its number
   assert.ok(await tab.run('!game.bubble.whatIsNext'));
@@ -361,7 +365,7 @@ test('with the forced tax the D key and a tap change nothing, and A pays', optio
 
 test('taps between two guests lead to the ready words of the collector, never to an answer', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); game.goToSleep(); goTo('arriving'); ${holdOpen}`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 }); game.goToSleep(); goTo('arriving'); ${holdOpen}`);
   for (let i = 0; i < 6; i += 1) {
     await tab.clickAt(HALL);
     await tab.run('for (let j = 0; j < 8; j += 1) places.realUpdate(1 / 20)');
@@ -374,7 +378,7 @@ test('taps between two guests lead to the ready words of the collector, never to
 
 test('the collector and the angry villagers stand among the guests of the evening, also after loading again', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); goOn(); finishDay(false); step(5); saveKingdom();`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 }); goOn(); finishDay(false); step(5); saveKingdom();`);
   const evening = `({
     label: document.querySelector('.summary-guests').getAttribute('aria-label'), mood: document.querySelector('.summary-mood').textContent,
     count: document.querySelectorAll('.summary-guests canvas').length,
@@ -388,4 +392,26 @@ test('the collector and the angry villagers stand among the guests of the evenin
   await tab.run("goTo('summary')");
   assert.deepEqual(await tab.run(evening), seen);
   assertNoProblems(tab);
+});
+
+test('whoever owes gold after an answer has the tax collector before him next, once a day, and it stays seven decisions', options, async () => {
+  const tab = await page.open();
+  const WAITING = 'game.queue.visitors.slice(1).map(({ request }) => request.id)';
+  await tab.run("goTo('asking'); game.audience.effects.running = []; setStock({ gold: 20, happiness: 50 }); game.queue.first.request.change = { gold: -50 };");
+  const before = await tab.run(WAITING);
+  assert.ok(!before.includes('tax-collector'));
+  await tab.run('game.decide(true)');
+  const after = await tab.run(WAITING);
+  assert.equal(after[0], 'tax-collector');
+  assert.equal(after.length, before.length, 'one of the guests stays away for him');
+  await tab.run("goTo('asking')");
+  assert.equal(await tab.run('game.queue.first.request.id'), 'tax-collector');
+  assert.equal(await tab.run('game.choice.canRefuse'), true);
+  await tab.run('game.decide(false)');
+  const later = await tab.run(WAITING);
+  assert.ok(!later.includes('tax-collector'), 'not a second time on the same day');
+  await tab.run("while (!game.isDayOver) { goTo('asking'); setStock({ gold: -150 }); game.decide(false); }");
+  assert.equal(await tab.run('game.decisions'), 7);
+  await tab.run("goTo('summary'); game.goToSleep(); goTo('asking')");
+  assert.equal(await tab.run('game.queue.first.request.id'), 'tax-collector', 'the next day he comes again');
 });

@@ -76,8 +76,10 @@ export class HonestPlayer {
     this.applyAnswer(request, accepted, change);
     this.decisions += 1;
     this.audience.record(request, this.day, accepted, this.decisions);
-    const present = this.queue.map(({ name }) => name);
-    this.queue = [...others, this.audience.next(present)];
+    const stillToday = this.audience.countOf(this.day) - this.decisions;
+    const coming = this.audience.callCollector(others, stillToday, this.day, this.stock.amounts());
+    const present = [waiting, ...coming].map(({ name }) => name);
+    this.queue = [...coming, this.audience.next(present)];
   }
 
   // Some guests bring a part of it later, in games that have it (src/quests/effects.js).
@@ -94,8 +96,9 @@ export class HonestPlayer {
   }
 
   receiveLateGifts() {
-    const { stock, audience, day } = this;
+    const { stock, audience, day, happiest } = this;
     if (!audience.endDay) return;
+    if (happiest !== null) stock.changeTo({ ...stock.amounts(), happiness: happiest });
     const amounts = stock.amounts();
     const afterGifts = audience.endDay(day, amounts);
     stock.changeTo(afterGifts);
@@ -127,13 +130,12 @@ export class HonestPlayer {
 
   // The debts and the mood of the evening bring visitors, and some people leave.
   sleep() {
-    const { game: { realm, random }, audience, stock, happiest } = this;
+    const { game: { realm }, audience, stock } = this;
     this.pass(this.night);
-    if (happiest !== null) stock.changeTo({ ...stock.amounts(), happiness: happiest });
     const evening = stock.amounts();
     if (realm) {
       const envoys = audience.effects?.envoysOfTomorrow?.() ?? []; // whom Al Liance brings
-      const visitors = [...realm.realmVisitorsAfter(evening, random()), ...envoys];
+      const visitors = [...realm.realmVisitorsAfter(evening), ...envoys];
       const count = audience.countOf(this.day + 1);
       const ofTomorrow = this.queue.slice(0, count);
       const later = this.queue.slice(count);
@@ -144,7 +146,7 @@ export class HonestPlayer {
     this.day += 1;
     this.decisions = 0;
     this.morning = evening;
-    if (realm) stock.changeTo(realm.amountsOfMorning(evening, audience.morningGifts));
+    if (realm) stock.changeTo(realm.amountsOfMorning(evening));
     else stock.apply(audience.morningGifts);
   }
 

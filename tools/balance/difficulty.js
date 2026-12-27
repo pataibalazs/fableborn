@@ -32,11 +32,10 @@ function playKingdom(game, player, seed, start = null, days = DAYS) {
   kingdom.onDecision = (decision) => decisions.push(decision);
   let left = 0;
   for (let day = 1; day <= days; day += 1) {
-    if (day > 1) {
-      left += game.countOfLeaving(kingdom.stock.amounts());
-      kingdom.startNextDay();
-    }
+    if (day > 1) kingdom.startNextDay();
     kingdom.playDay();
+    const leavers = kingdom.audience.effects.arrived.find(({ id }) => id === 'leavers');
+    if (leavers) left -= leavers.change.people;
     const amounts = kingdom.stock.amounts();
     evenings.push({ mood: game.moodOf(amounts), amounts });
   }
@@ -128,7 +127,7 @@ function measure(game, player, kingdoms) {
 function measureRescue(game, player, people, kingdoms) {
   const runs = [];
   for (let seed = 1; seed <= kingdoms; seed += 1) {
-    const { evenings } = playKingdom(game, player, 'off', seed, { ...WORST, people }, RESCUE_DAYS);
+    const { evenings } = playKingdom(game, player, seed, { ...WORST, people }, RESCUE_DAYS);
     runs.push(evenings);
   }
   const daysUntil = (test) => {

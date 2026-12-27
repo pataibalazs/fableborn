@@ -60,7 +60,10 @@ class Kingdom {
 
   playDay() {
     const wanted = this.audience.countOf(this.day);
-    for (let decisions = 1; decisions <= wanted; decisions += 1) this.decide(decisions);
+    for (let decisions = 1; decisions <= wanted; decisions += 1) {
+      this.leftToday = wanted - decisions;
+      this.decide(decisions);
+    }
     this.receiveLateGifts();
     this.payUpkeep();
     this.audience.storybook.takeNews();
@@ -121,7 +124,16 @@ class Kingdom {
     if (isLasting) this.givers.push({ id, key: request.effect });
     const kindOfChoice = judgeInRealm({ change, request, role, before, canAccept, canRefuse });
     this.onDecision?.({ day: this.day, id, role: role ?? 'realm', request, change, refusal, accepted, before, differences, later, kindOfChoice, mood });
+    this.callCollector();
     this.sendAway(request);
+  }
+
+  // Whoever owes gold after an answer has the tax collector before him next, as in callCollector() of game.js.
+  callCollector() {
+    const { audience, stock, day, leftToday } = this;
+    const [first, ...waiting] = this.queue;
+    const coming = audience.callCollector(waiting, leftToday, day, stock.amounts());
+    this.queue = [first, ...coming];
   }
 
   // A yes can bring a part of it later. Older games know nothing of that.
@@ -149,8 +161,7 @@ class Kingdom {
     const { audience, game, stock } = this;
     const tomorrow = this.day + 1;
     const evening = stock.amounts();
-    const chance = game.random();
-    const becauseOfState = game.realmVisitorsAfter(evening, chance);
+    const becauseOfState = game.realmVisitorsAfter(evening);
     const envoys = audience.effects?.envoysOfTomorrow?.() ?? []; // older games have none
     const visitors = [...becauseOfState, ...envoys];
     const guestCount = audience.countOf(tomorrow);
@@ -221,7 +232,7 @@ class Kingdom {
     if (hasRealm(game)) {
       this.inviteForTomorrow();
       const evening = stock.amounts();
-      const morning = game.amountsOfMorning(evening, audience.morningGifts);
+      const morning = game.amountsOfMorning(evening);
       stock.changeTo(morning);
     } else stock.apply(audience.morningGifts);
     this.day += 1;

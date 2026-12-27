@@ -7,6 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { loadGame, GAME_FOLDER } = require('./load-game.js');
 const { Kingdom } = require('./kingdom.js');
+const { countOfUsefulPieces } = require('./realm.js');
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SEEDED_AUDIENCE = fs.readFileSync(path.join(__dirname, 'seeded-audience.js'), 'utf8');
@@ -16,7 +17,6 @@ function playInSimulator(seed, days) {
   const game = loadGame();
   vm.runInContext(`const VALIDATION_SEED = ${seed};\n${SEEDED_AUDIENCE}`, game.sandbox);
   game.Audience = vm.runInContext('Audience', game.sandbox);
-  if (game.realmVisitorsAfter) game.realmVisitorsAfter = vm.runInContext('realmVisitorsAfter', game.sandbox);
   let answers = 0;
   const player = { answer: () => isYes(answers, seed) }; // the kingdom turns it round when it is not possible
   const kingdom = new Kingdom(game, { player });
@@ -36,7 +36,7 @@ function playInSimulator(seed, days) {
 }
 
 // Runs in the page. The clock is moved by hand, so a day takes no time.
-function playInPage(seed, days, isYesHere) {
+function playInPage(seed, days, isYesHere, countOfPieces) {
   const lines = [];
   const FRAME = 1 / 30;
   const seconds = { waiting: 0, night: 0 };
@@ -56,11 +56,13 @@ function playInPage(seed, days, isYesHere) {
     }
     while (!game.isDayOver) {
       waitFor('asking', 'waiting');
-      const { request } = game.queue.first;
+      const { first } = game.queue;
+      if (first.request.sells) first.request = withPieces(first.request, countOfPieces(first.request, stockBar.amounts(), mostPiecesOf));
+      const { request } = first;
       const { canAccept = true, canRefuse = true } = game.choice ?? {};
       const wanted = isYesHere(answers, seed);
       const accepted = canRefuse ? wanted && canAccept : true;
-      game.answer(accepted); // not a click, because the buttons do not take two of them within one moment
+      game.decide(accepted); // the answer to the whole request, also when somebody has several questions
       if (game.state !== 'reacting') throw new Error('the answer did not count');
       answers += 1;
       lines.push([game.day, request.id, request.name, accepted, stockBar.amounts()]);
@@ -78,7 +80,7 @@ function writePage(folder, seed, days) {
   const seeded = `${audienceTag}<script>const VALIDATION_SEED = ${seed};\n${SEEDED_AUDIENCE}</script>`;
   const test = `<script>setTimeout(() => {
     let result;
-    try { result = (${playInPage})(${seed}, ${days}, ${isYes}); } catch (error) { result = { failure: error.message }; }
+    try { result = (${playInPage})(${seed}, ${days}, ${isYes}, ${countOfUsefulPieces}); } catch (error) { result = { failure: error.message }; }
     const element = document.createElement('pre');
     element.id = 'validation-result';
     element.textContent = encodeURIComponent(JSON.stringify({ ...result, errors: pageErrors }));
