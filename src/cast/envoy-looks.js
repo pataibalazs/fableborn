@@ -222,3 +222,29 @@
     PICTURE_LOOKS[together].id = `picture-${together}`.replace(' ', '-');
   });
 }
+
+// The one who buys from Shady Sid at night. Only his nose knows who he is.
+{
+  const { figure } = LOOK_TOOLS;
+  const { brown } = PALETTE;
+  const { light } = SKIN_TONES;
+  PICTURE_LOOKS['hooded-buyer'] = figure((brush) => {
+    brush(1, 10, 10, 14, brown[2]);
+    brush(0, 15, 12, 9, brown[2]);
+    brush(1, 11, 2, 12, brown[3]);
+    brush(9, 12, 2, 12, brown[1]);
+    brush(5, 11, 1, 13, brown[1]);
+    brush(9, 14, 5, 2, brown[3]);
+    brush(14, 14, 2, 2, light[3]);
+    brush(1, -2, 10, 12, brown[2]); // the hood
+    brush(0, 1, 12, 9, brown[2]);
+    brush(2, -3, 7, 1, brown[2]);
+    brush(1, -1, 2, 9, brown[3]);
+    brush(4, 1, 7, 8, OUTLINE);
+    brush(5, 0, 5, 1, OUTLINE);
+    brush(5, 3, 5, 5, light[2]);
+    brush(5, 4, 1, 2, OUTLINE);
+    brush(8, 4, 1, 2, OUTLINE);
+  });
+  PICTURE_LOOKS['hooded-buyer'].id = 'picture-hooded-buyer';
+}

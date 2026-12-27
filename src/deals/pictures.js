@@ -9,8 +9,8 @@ const TOWNSPEOPLE = [
   { hair: 'brown', top: 'blue' }, { hair: 'gold', top: 'red', skirt: true }, { hair: 'black', top: 'green' }, { hair: 'red', top: 'purple', skirt: true },
 ];
 
-function standingFigure(look, { isFlipped = false, isSmiling = false } = {}) {
-  const pose = { ...STANDING, smiling: isSmiling };
+function standingFigure(look, { isFlipped = false, isSmiling = false, isTired = false } = {}) {
+  const pose = { ...STANDING, smiling: isSmiling, eyesClosed: isTired };
   const { legs, body, head } = personSprite(look, pose, isFlipped, 1);
   const whole = blankSprite();
   [legs, body, head].forEach((part) => whole.stamp(part));
@@ -91,34 +91,6 @@ const drawPillar = (part, x, top, bottom, ramp) => {
 };
 
 // ---- the pictures
-function drawNightMarket(layer, { look }) {
-  const { red, plaster, wood, purple, gold, green, blue } = PALETTE;
-  drawEveningOutside(layer);
-  drawPictureMoon(layer, 86, 8, 4);
-  const stalls = [{ x: 3, cloth: red, goods: [gold, green, blue] }, { x: 58, cloth: purple, goods: [red, gold, green] }];
-  stalls.forEach(({ x, cloth, goods }) => layer.outlined((part) => {
-    drawPillar(part, x + 1, 18, 43, wood);
-    drawPillar(part, x + 30, 18, 43, wood);
-    for (let column = 0; column < 34; column += 1) {
-      const isColoured = Math.floor(column / 5) % 2 === 0;
-      const hang = column % 5 === 0 || column % 5 === 4 ? 9 : 11;
-      part.rect(x + column, 11, 1, hang, isColoured ? cloth[2] : plaster[4]);
-      part.dot(x + column, 11, isColoured ? cloth[3] : plaster[3]);
-    }
-    part.rect(x, 33, 34, 10, wood[2]);
-    part.rect(x, 33, 34, 2, wood[4]);
-    goods.forEach((ramp, i) => {
-      part.rect(x + 4 + i * 10, 28, 6, 5, ramp[2]);
-      part.rect(x + 4 + i * 10, 28, 6, 1, ramp[4]);
-    });
-  }));
-  [[20, 23], [75, 23]].forEach(([x, y]) => {
-    layer.rect(x - 2, y - 1, 5, 6, 'rgba(255, 206, 120, .3)');
-    layer.rect(x - 1, y, 3, 4, gold[4]);
-  });
-  putFigure(layer, look, 47);
-}
-
 function drawMug(part, x, y) {
   const { gold, white } = PALETTE;
   part.rect(x, y + 1, 4, 4, gold[3]);
@@ -202,93 +174,41 @@ function drawMugs(part, x, y, count) {
   for (let i = 0; i < count; i += 1) drawMug(part, x + i * 8, y);
 }
 
-// Somebody who sits on the floor, with the legs to the right: the upper half of a standing figure, and new legs.
-function drawSitter(layer, look, x, floor) {
+// Somebody who sits on the floor, with the legs to the front: the upper half of a standing figure, and new legs.
+function drawSitter(layer, look, x, floor, options = {}) {
   const { brown, black } = PALETTE;
   const hips = SPRITE.footY - 6;
   const upper = new PixelLayer(SPRITE.width, hips);
-  upper.stamp(standingFigure(look, { isSmiling: true }));
+  upper.stamp(standingFigure(look, options));
   layer.stamp(upper, x - SPRITE.footX, floor - 3 - hips);
   layer.outlined((part) => {
-    part.rect(x - 4, floor - 3, 12, 3, brown[3]);
-    part.rect(x + 8, floor - 5, 3, 5, black[3]);
+    const { isFlipped } = options;
+    part.rect(isFlipped ? x - 8 : x - 4, floor - 3, 12, 3, brown[3]);
+    part.rect(isFlipped ? x - 11 : x + 8, floor - 5, 3, 5, black[3]);
   });
 }
 
-// Two climb, one sits on the mat and one has a rest at the bar. The owner stands in the middle of it, with his own mug.
+// Two climb, one sits on the mat, and one has a rest and a mug and talks with the trainer.
 function drawBarNight(layer) {
-  const { wood } = PALETTE;
+  const { wood, skin } = PALETTE;
   const [low, reaching] = CLIMBING_POSES;
   const [climber, otherClimber, sitter, drinker] = TOWNSPEOPLE;
   drawBoulderHall(layer);
   drawClimber(layer, climber, 32, 4, low);
   drawClimber(layer, { ...otherClimber, hasLongHair: true }, 62, 6, reaching);
-  drawSitter(layer, sitter, 80, 45);
-  putFigure(layer, drinker, 11, 47, { isSmiling: true });
-  putFigure(layer, PICTURE_LOOKS['adam-wondra'], 44, 50, { isSmiling: true });
+  drawSitter(layer, sitter, 80, 45, { isSmiling: true });
   layer.outlined((part) => {
-    part.rect(2, 41, 28, 2, wood[4]);
-    part.rect(3, 43, 26, 9, wood[2]);
-    part.rect(16, 43, 1, 9, wood[1]);
-    drawMugs(part, 16, 36, 2);
+    part.rect(-2, 37, 16, 2, wood[4]);
+    part.rect(-2, 39, 15, 9, wood[2]);
+    part.rect(6, 39, 1, 9, wood[1]);
+    drawMugs(part, 2, 32, 1);
   });
-}
-
-function drawBeetle(part, x, y, ramp) {
-  const long = 7;
-  const high = 5;
-  part.rect(x + 1, y, long - 2, high, ramp[2]);
-  part.rect(x, y + 1, long, high - 2, ramp[2]);
-  part.rect(x + 1, y, long - 3, 1, ramp[4]);
-  part.rect(x + Math.floor(long / 2), y, 1, high, ramp[0]);
-  part.rect(x + long, y + 1, 2, 2, ramp[1]);
-  part.rect(x + long + 1, y - 1, 1, 2, ramp[1]); // the horn
-}
-
-// The museum has more beetles than walls.
-function drawBeetleDrawers(layer, { look }) {
-  const { green, red, blue, purple, orange, wood, plaster } = PALETTE;
-  const ramps = [green, red, blue, purple, orange];
-  drawEveningRoom(layer);
+  putFigure(layer, drinker, 21, 50, { isSmiling: true });
+  putFigure(layer, PICTURE_LOOKS['adam-wondra'], 49, 50, { isFlipped: true, isSmiling: true });
   layer.outlined((part) => {
-    part.rect(3, 3, 62, 42, wood[3]);
-    part.rect(3, 3, 62, 1, wood[4]);
-    part.rect(3, 44, 62, 1, wood[2]);
+    drawMug(part, 27, 35);
+    part.rect(25, 37, 2, 2, skin[3]);
   });
-  for (let row = 0; row < 4; row += 1) {
-    for (let column = 0; column < 4; column += 1) {
-      const x = 6 + column * 15;
-      const y = 6 + row * 9;
-      layer.rect(x, y, 12, 8, plaster[4]);
-      drawBeetle(layer, x + 1, y + 2, ramps[(column + row * 3) % ramps.length]);
-    }
-  }
-  putFigure(layer, look, 80, DEAL_PICTURE.ground, { isFlipped: true });
-}
-
-// The largest computer has a mouth, and gold falls out of it. Its owner has turned round to it, with the switch in his hand.
-function drawFlowingGold(layer, { look }) {
-  const { black, blue, green, red } = PALETTE;
-  const curve = [[12, 21], [18, 16], [24, 18], [35, 10]];
-  drawEveningRoom(layer, black);
-  layer.rect(4, 4, 40, 39, black[2]);
-  layer.rect(4, 4, 40, 1, black[4]);
-  for (let y = 6; y < 41; y += 4) {
-    layer.rect(5, y, 38, 3, black[1]);
-    for (let x = 6; x < 42; x += 2) layer.dot(x, y + 1, noiseAt(x, y) > 0.75 ? red[3] : green[4]);
-  }
-  layer.outlined((part) => part.rect(9, 8, 30, 17, blue[1]));
-  curve.slice(1).forEach(([x, y], i) => layer.line(...curve[i], x, y, green[4]));
-  layer.rect(33, 10, 3, 1, green[4]);
-  layer.rect(35, 10, 1, 3, green[4]);
-  layer.rect(17, 30, 14, 3, black[0]);
-  layer.outlined((part) => {
-    [[19, 31], [25, 33], [21, 37]].forEach(([x, y]) => drawPictureCoin(part, x, y));
-    for (let row = 0; row < 5; row += 1) {
-      for (let i = 0; i < 5 - row; i += 1) drawPictureCoin(part, 14 + i * 5 + Math.round(row * 2.5), 43 - row * 4);
-    }
-  });
-  putFigure(layer, look, 67, DEAL_PICTURE.ground, { isFlipped: true, isSmiling: true });
 }
 
 function drawSmallHouse(layer, x, y, light) {
@@ -428,75 +348,6 @@ function drawSoupWith(envoy) {
     }));
     plates.forEach((x) => layer.rect(x + 1, 36, 9, 1, orange[3]));
   };
-}
-
-// The upper half of the house of Glenn is not there yet, only squares, and a bar shows how far it is.
-function drawHalfLoadedHouse(layer, { look }) {
-  const { plaster, roof, gold, wood, black, green } = PALETTE;
-  const { width, height, ground } = DEAL_PICTURE;
-  const floor = ground - 4;
-  const house = new PixelLayer(width, height);
-  drawEveningOutside(layer);
-  house.outlined((part) => {
-    part.rect(12, 15, 38, floor - 15, plaster[3]);
-    part.rect(47, 15, 3, floor - 15, plaster[2]);
-    for (let row = 0; row < 9; row += 1) {
-      const inset = Math.floor((8 - row) * 0.9);
-      part.rect(10 + inset, 6 + row, 42 - inset * 2, 1, row % 3 === 2 ? roof[1] : roof[2]);
-    }
-    part.rect(16, 28, 6, 6, gold[4]);
-    part.rect(18, 28, 1, 6, plaster[1]);
-    part.rect(34, 28, 9, 15, wood[2]);
-    part.dot(41, 36, gold[3]);
-  });
-  layer.stamp(house);
-  for (let y = 4; y < 26; y += 4) {
-    for (let x = 8; x < 56; x += 4) {
-      const [, , , cover] = house.context.getImageData(x + 1, y + 1, 1, 1).data;
-      const isHouse = cover > 0;
-      if (isHouse) layer.rect(x, y, 4, 4, (x + y) % 8 ? '#f04fc0' : black[0]);
-    }
-  }
-  layer.outlined((part) => part.rect(12, 46, 38, 4, black[1]));
-  layer.rect(13, 47, 18, 2, green[3]);
-  putFigure(layer, look, 74);
-}
-
-function drawFloatingSupper(layer, { look }) {
-  const { orange, white, stone, gold, wood, red, brown, blue } = PALETTE;
-  drawEveningRoom(layer, PALETTE.purple);
-  putFigure(layer, look, 80);
-  layer.outlined((part) => { // the table has stayed
-    part.rect(8, 36, 34, 2, wood[4]);
-    part.rect(11, 38, 2, 8, wood[3]);
-    part.rect(37, 38, 2, 8, wood[3]);
-    part.rect(29, 34, 7, 1, stone[4]); // and so has the spoon
-    part.rect(34, 33, 3, 2, stone[4]);
-  });
-  layer.outlined((part) => {
-    part.rect(12, 26, 14, 2, white[4]);
-    part.rect(14, 28, 10, 3, white[2]);
-  });
-  [[13, 21, 5], [20, 17, 4], [15, 13, 3]].forEach(([x, y, size]) => {
-    layer.outlined((part) => part.rect(x, y, size, 3, orange[3]));
-    layer.dot(x, y, gold[4]);
-  });
-  layer.outlined((part) => ITEMS.hen(part, 36, 14, 1));
-  layer.outlined((part) => { // a sock and a hat are under the ceiling
-    part.rect(49, 1, 3, 6, red[3]);
-    part.rect(49, 5, 6, 3, red[3]);
-    part.rect(49, 2, 3, 1, white[4]);
-  });
-  layer.outlined((part) => {
-    part.rect(1, 1, 12, 2, blue[2]);
-    part.rect(4, 3, 6, 4, blue[2]);
-    part.rect(4, 3, 6, 1, gold[3]);
-  });
-  layer.outlined((part) => { // the chair leaves, too
-    part.rect(49, 21, 2, 15, brown[3]);
-    part.rect(49, 28, 10, 2, brown[4]);
-    part.rect(57, 30, 2, 6, brown[3]);
-  });
 }
 
 function drawMachine(part, x, y, width, height, ramp) {
@@ -640,12 +491,12 @@ function drawScreamingClock(layer) {
 
 // "words" stand on the card when the owner of the deal has nothing to say himself.
 const DEAL_PICTURES = {
-  'telon-pusk': { draw: drawFlowingGold, words: 'The barn hums all night. Gold falls out of it, and nobody can sleep.' },
+  'telon-pusk': { draw: drawServerHall, words: 'The machines learned a new word today. They drank the well for it.' },
   'shady-sid': { draw: drawNightMarket, words: 'Business was good tonight. Nobody has seen anything.' },
   'adam-wondra': { draw: drawBarNight, words: 'A full wall and a full bar. Nobody fell on anybody.' },
-  'barnaby-bugg': { draw: drawBeetleDrawers, words: 'The people love the beetles. The beetles love their supper.' },
+  'barnaby-bugg': { draw: drawBeetleMuseum, words: 'The people love the beetles. The beetles love their supper.' },
   'zark-muckerberg': { draw: drawHousesOnStrings, words: 'Every house is connected now. Nobody has left one for days.' },
-  'doctor-downside': { draw: drawFloatingSupper, words: 'Supper was above the table again.' },
+  'doctor-downside': { draw: drawFloatingHouses, words: 'Three houses are up in the air, and a neighbour, too.' },
 };
 const ALLIANCE_PICTURES = Object.fromEntries(ALLIANCES.map(({ envoy, title }) => [title, { draw: drawSoupWith(envoy) }]));
 const EVENT_PICTURES = { 'glitchy-glenn': { draw: drawHalfLoadedHouse } }; // for what happens only once, see EVENING_EVENTS
