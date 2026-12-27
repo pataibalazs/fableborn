@@ -7,7 +7,7 @@ const run = loadRules();
 const MOST_SEEN = {
   'jingle-the-jester': 6, 'finn-highwind': 5, 'tib-and-tab': 6, 'lina-gallop': 5, 'little-lucian-lark': 5, 'woody-the-woodcutter': 5, 'old-eustace': 5, 'norbert-nodd': 5,
 };
-const LONGEST = { words: 103, answer: 60 };
+const LONGEST = { bubble: 168, answer: 60 };
 const { guests } = run('new GuestBook()');
 const mostSeen = Object.keys(MOST_SEEN).map((id) => guests.get(id));
 
@@ -17,8 +17,8 @@ test('those who come most often have three more visits than before', () => {
 
 test('all their lines are there, short enough, and nobody in the game says the same', () => {
   const everything = [...guests.values()].flatMap(({ visits }) => visits.flatMap(({ words, thanks, sorry }) => [words, thanks, sorry]));
-  mostSeen.forEach(({ id, visits }) => visits.forEach(({ words, thanks, sorry }) => {
-    assert.ok(words.length <= LONGEST.words, `${id}: ${words}`);
+  mostSeen.forEach(({ id, visits }) => visits.forEach(({ words, bubbles, thanks, sorry }) => {
+    bubbles.forEach((bubble) => assert.ok(bubble.length <= LONGEST.bubble, `${id}: ${bubble}`));
     [thanks, sorry].forEach((answer) => assert.ok(answer.length > 0 && answer.length <= LONGEST.answer, `${id}: ${answer}`));
     [words, thanks, sorry].forEach((line) => assert.equal(everything.filter((other) => other === line).length, 1, line));
   }));

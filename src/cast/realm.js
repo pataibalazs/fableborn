@@ -36,6 +36,15 @@ const REALM_VISITORS = [
   },
 ];
 
+// The words of a visit can be several speech bubbles, see quests/bubbles.js.
+REALM_VISITORS.forEach(({ visits, forcedVisits = [] }) => {
+  const all = [...visits, ...forcedVisits];
+  all.forEach((visit) => {
+    const said = spokenWords(visit.words);
+    Object.assign(visit, said);
+  });
+});
+
 const REALM_WORDS = {
   // why Accept cannot be pressed: somebody asks for more than the king can borrow ...
   tooMuch: {

@@ -331,10 +331,10 @@ test('whoever speaks cannot be called, and says the right thing when his things 
   assert.equal(all, resting);
   await tab.run(`AdminPanel.only.change(() => AdminPanel.only.kingdom.setYesCount('${speaker}', 1))`);
   await closePanel(tab);
-  const spoken = await tab.run("({ state: game.state, words: game.queue.first.request.words, wanted: audience.guestBook.requestOf(game.queue.first.request.id).words, bubble: document.querySelector('#bubble .words').textContent })");
+  const spoken = await tab.run("({ state: game.state, words: game.queue.first.request.words, wanted: audience.guestBook.requestOf(game.queue.first.request.id).words, first: game.queue.first.request.bubbles[0], bubble: document.querySelector('#bubble .words').textContent })");
   assert.equal(spoken.state, 'asking');
   assert.equal(spoken.words, spoken.wanted);
-  assert.equal(spoken.bubble.replaceAll(/\s/g, ''), spoken.words.replaceAll(/\s/g, ''));
+  assert.equal(spoken.bubble.replaceAll(/\s/g, ''), spoken.first.replaceAll(/\s/g, ''));
   assert.equal(await tab.run('game.decisions'), 0);
 });
 

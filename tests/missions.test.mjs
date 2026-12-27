@@ -143,8 +143,8 @@ test('a save keeps the mission, and that its owner is on the way', async () => {
 
 test('all their words fit into the bubble', () => {
   const words = Object.values(run('MISSION_WORDS')).map(({ stop }) => stop);
-  words.forEach(({ words: asked, poor = '', thanks, sorry = '' }) => {
-    [asked, poor].forEach((line) => assert.ok(line.length <= 106, line));
+  words.forEach(({ bubbles, thanks, sorry = '' }) => {
+    bubbles.forEach((line) => assert.ok(line.length <= 168, line));
     [thanks, sorry].forEach((line) => assert.ok(line.length <= 66, line));
   });
 });

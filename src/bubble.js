@@ -1,4 +1,5 @@
-// The speech bubble: name ribbon, words that appear letter by letter, two answers.
+// The speech bubble: name ribbon, words that appear letter by letter, two answers. Somebody can speak in several bubbles, then
+// "Continue" stands in the place of the answers until the last one.
 const LETTERS_PER_SECOND = 42; // without a voice; with one the words take as long as the babble
 const SLOWEST_LETTERS = 32;
 const FASTEST_LETTERS = 75;
@@ -6,6 +7,9 @@ const VOICE_DELAY = 0.2; // seconds after the bubble starts to open
 const MARK_SECONDS = 0.45; // a hen, a lute or a bell is heard before the voice
 const RESIZE = { duration: 240, easing: 'cubic-bezier(.2, .8, .3, 1)' };
 const LONGEST_REASON_LINE = 48; // letters; a longer reason takes two lines
+const LONGEST_USUAL_WORDS = 126; // letters; with more the bubble is wider, see is-long in motion.css
+const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them
+const LOW_OVER_A_HEAD = 4; // squares; a bubble that should be so much higher has a short tail, or it would lie in a face
 const RANK_EMBLEMS = { noble: 'crown', church: 'faith', court: 'note' };
 
 // When a yes brings what it brings, see promiseOf() in quests/effects.js.
@@ -21,7 +25,9 @@ class SpeechBubble {
     this.name = root.querySelector('.name-text');
     this.emblem = root.querySelector('.emblem');
     this.wordsElement = root.querySelector('.words');
+    this.roomElement = root.querySelector('.words-room');
     this.answers = root.querySelector('.answers');
+    this.continueButton = root.querySelector('.continue');
     this.acceptButton = root.querySelector('.accept');
     this.refuseButton = root.querySelector('.refuse');
     this.flirtButton = root.querySelector('.flirt');
@@ -29,10 +35,14 @@ class SpeechBubble {
     this.comesLater = root.querySelector('.comes-later');
     this.counter = new PieceCounter(root.querySelector('.pieces'), (accepted) => (accepted ? this.acceptButton : this.refuseButton).click());
     this.announcer = document.getElementById('announcer');
+    window.addEventListener('resize', () => this.limitRaise());
     this.visitor = null;
+    this.bubbles = []; // what the visitor says before the answer
+    this.bubbleIndex = 0; // the one that can be read now
     this.letters = []; // one element for each letter
     this.letterCount = 0;
     this.lettersPerSecond = LETTERS_PER_SECOND;
+    this.wholeSeconds = 0; // how long the sentence has been there whole
     this.waitLeft = 0; // seconds until somebody starts to talk
     this.whatIsNext = null; // what happens when the wait is over
   }
@@ -42,28 +52,99 @@ class SpeechBubble {
     const hasMark = sound.isMarkHeard(request.mark);
     const delay = VOICE_DELAY + (hasMark ? MARK_SECONDS : 0);
     this.visitor = visitor;
+    this.bubbles = bubblesOf(request);
+    this.bubbleIndex = 0;
+    this.makeRoomFor(this.bubbles);
+    this.widen();
     this.name.textContent = translated(request.name);
     this.showRank(request.rank);
     this.answers.hidden = false;
-    this.flirtButton.hidden = !request.flirt;
+    this.showButtons();
     this.comesLater.hidden = true;
     this.counter.close();
     this.answers.classList.remove('is-given');
     this.answers.querySelectorAll('.is-chosen').forEach((button) => button.classList.remove('is-chosen'));
     sound.play('panel', { volume: 0.4 });
     if (hasMark) sound.play(request.mark, { volume: 0.4, delay: 0.1 });
-    this.say(request.words, 'ask', delay);
+    this.say(this.bubbles[0], 'ask', delay);
+    this.limitRaise();
     this.root.classList.add('is-open');
+  }
+
+  // It stays as wide as the longest bubble needs it until the guest goes.
+  widen() {
+    const lengths = this.bubbles.map((english) => translated(english).length);
+    const isLong = Math.max(...lengths) > LONGEST_USUAL_WORDS;
+    this.root.classList.toggle('is-long', isLong);
+  }
+
+  // For somebody tall the bubble goes up, see game.js. A long one goes only as far as there is room below the buttons at the top.
+  limitRaise() {
+    const { root } = this;
+    const isLong = root.classList.contains('is-long');
+    if (!isLong) {
+      root.style.removeProperty('--most-raise');
+      root.classList.remove('is-low');
+      return;
+    }
+    const square = root.offsetParent.offsetWidth / VIEW.width;
+    const top = root.offsetTop / square; // without the raise
+    const room = Math.max(0, Math.floor(top - BUTTONS_AT_THE_TOP));
+    const wanted = Number(root.style.getPropertyValue('--raise'));
+    root.style.setProperty('--most-raise', room);
+    root.classList.toggle('is-low', wanted - room >= LOW_OVER_A_HEAD);
+  }
+
+  get hasMore() {
+    return this.bubbleIndex < this.bubbles.length - 1;
+  }
+
+  // The answers come with the last bubble.
+  showButtons() {
+    const { hasMore } = this;
+    const { flirt } = this.visitor.request;
+    this.continueButton.hidden = !hasMore;
+    this.acceptButton.hidden = hasMore;
+    this.refuseButton.hidden = hasMore;
+    this.flirtButton.hidden = hasMore || !flirt;
+    if (hasMore) this.whyNot.hidden = true;
+  }
+
+  // The next bubble of the same person.
+  goOn() {
+    this.bubbleIndex += 1;
+    const words = this.bubbles[this.bubbleIndex];
+    sound.endVoice();
+    sound.play('button', { volume: 0.3 });
+    this.showButtons();
+    this.say(words, 'ask', VOICE_DELAY);
+  }
+
+  // Behind the words lie all bubbles of this visit, invisible. So there is room for the longest, and nothing moves when one
+  // follows the other.
+  makeRoomFor(bubbles) {
+    const sentences = bubbles.length > 1 ? bubbles : [];
+    const elements = sentences.map((english) => {
+      const words = translated(english);
+      const element = document.createElement('p');
+      element.append(...this.spelled(words));
+      return element;
+    });
+    this.roomElement.replaceChildren(...elements);
   }
 
   // The next question of somebody who has several.
   askNext(words) {
-    this.resized(() => this.say(words, 'ask', VOICE_DELAY));
+    this.resized(() => {
+      this.makeRoomFor([]);
+      this.say(words, 'ask', VOICE_DELAY);
+    });
   }
 
   // After the yes to a seller: a field for the number, and the same two buttons.
   askHowMany(sells, most) {
     this.resized(() => {
+      this.makeRoomFor([]);
       this.say(sells.ask, 'ask', 0);
       this.counter.open(sells, most);
     });
@@ -93,6 +174,7 @@ class SpeechBubble {
     this.whyNot.hidden = whyNot === '';
     this.whyNot.classList.toggle('has-two-lines', whyNot.length > LONGEST_REASON_LINE); // see motion.css
     if (whyNot) this.announcer.textContent += ` ${whyNot}`;
+    this.limitRaise();
   }
 
   // Somebody has pressed a button that does nothing now: the reason shakes its head.
@@ -122,6 +204,7 @@ class SpeechBubble {
       this.answers.hidden = true;
       this.counter.close();
       this.whyNot.hidden = true;
+      this.makeRoomFor([]);
       this.say(accepted ? request.thanks : request.sorry, mood, 0);
       if (promise) this.showPromise(promise);
     });
@@ -152,6 +235,7 @@ class SpeechBubble {
   resized(change) {
     const before = this.root.offsetHeight;
     change();
+    this.limitRaise();
     const after = this.root.offsetHeight;
     if (wantsLessMotion.matches || before === after) return;
     this.root.animate([{ height: `${before}px` }, { height: `${after}px` }], RESIZE);
@@ -165,6 +249,7 @@ class SpeechBubble {
     const wantedSpeed = seconds ? words.replaceAll(' ', '').length / seconds : LETTERS_PER_SECOND;
     this.lettersPerSecond = clamp(wantedSpeed, SLOWEST_LETTERS, FASTEST_LETTERS);
     this.letterCount = 0;
+    this.wholeSeconds = 0;
     this.placeLetters(words);
     this.announcer.textContent = `${translated(name)}: ${words}`;
     this.waitLeft = delay;
@@ -173,6 +258,13 @@ class SpeechBubble {
 
   // All letters are there from the start but invisible, so the bubble keeps its size while the words appear.
   placeLetters(words) {
+    const parts = this.spelled(words);
+    this.wordsElement.replaceChildren(...parts);
+    this.letters = [...this.wordsElement.querySelectorAll('.letter')];
+  }
+
+  // One element for each word and in it one for each letter, with a space behind every word.
+  spelled(words) {
     const wordElements = words.split(' ').map((word) => {
       const element = document.createElement('span');
       element.className = 'word';
@@ -184,14 +276,15 @@ class SpeechBubble {
       }));
       return element;
     });
-    this.letters = wordElements.flatMap((element) => [...element.children]);
-    this.wordsElement.replaceChildren(...wordElements.flatMap((element) => [element, ' ']));
+    return wordElements.flatMap((element) => [element, ' ']);
   }
 
   close() {
     this.root.classList.remove('is-open');
     this.visitor.isTalking = false;
     this.visitor = null;
+    this.bubbles = [];
+    this.bubbleIndex = 0;
     this.whatIsNext = null;
   }
 
@@ -208,8 +301,16 @@ class SpeechBubble {
     this.showLetters(delta);
   }
 
+  // The voice may still go on.
+  get isWhole() {
+    return !this.whatIsNext && this.letterCount >= this.letters.length;
+  }
+
   showLetters(delta) {
-    if (this.letterCount >= this.letters.length) return;
+    if (this.isWhole) {
+      this.wholeSeconds += delta;
+      return;
+    }
     const before = Math.floor(this.letterCount);
     this.letterCount = Math.min(this.letters.length, this.letterCount + delta * this.lettersPerSecond);
     this.letters.slice(before, Math.floor(this.letterCount)).forEach((letter) => letter.classList.add('is-said'));

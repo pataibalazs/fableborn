@@ -27,8 +27,11 @@ const guests = [...book.guests.values()].filter(({ comesToCourt }) => comesToCou
 const comes = (id) => guests.some((guest) => guest.id === id);
 const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(id)).map(([, value]) => value);
 
-function textsOfVisit({ words, thanks, sorry, news, wisdom, sells, flirt, questions }) {
-  return [words, thanks, sorry, wisdom, sells?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
+// Every speech bubble is shown alone, so each has a translation of its own.
+const bubblesOf = run('bubblesOf');
+
+function textsOfVisit({ words, bubbles, thanks, sorry, news, wisdom, sells, flirt, questions }) {
+  return [...bubblesOf({ words, bubbles }), thanks, sorry, wisdom, sells?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
 }
 
 function textsOfGuests() {
@@ -45,7 +48,7 @@ function textsOfTheEvening() {
   const events = ofThoseWhoCome(constant('EVENING_EVENTS')).flatMap(({ title, lines }) => [title, ...lines]);
   const ill = ofThoseWhoCome(constant('ILLNESS')).flatMap(({ lines }) => lines);
   const { tooRich, poor } = constant('TAKES_ALL');
-  return [...luck, ...events, ...ill, tooRich.words, poor.words, poor.thanks, poor.sorry];
+  return [...luck, ...events, ...ill, ...bubblesOf(tooRich), ...bubblesOf(poor), poor.thanks, poor.sorry];
 }
 
 function textsOfDeals() {
@@ -55,7 +58,7 @@ function textsOfDeals() {
   const lines = ofThoseWhoCome(linesOf).flat();
   const envoys = constant('ENVOYS').flatMap(({ announced, news, ...visit }) => [announced, ...textsOfVisit(visit), ...allTexts(news)]);
   const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
-  const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => allTexts(stop));
+  const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => textsOfVisit(stop));
   return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS'))];
 }
 
@@ -63,6 +66,14 @@ export function linesOfTheDiplomat() {
   const announced = constant('ENVOYS').map((envoy) => envoy.announced);
   const picture = constant('DEAL_PICTURES')['al-liance'].words;
   return { announced, picture };
+}
+
+// Only what is said before an answer.
+export function shownBubbles() {
+  const { tooRich, poor } = constant('TAKES_ALL');
+  const visitsOfGuests = guests.flatMap(({ visits }) => [...visits]);
+  const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
+  return [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => [...bubblesOf(visit)]);
 }
 
 function textsOfTheRealm() {

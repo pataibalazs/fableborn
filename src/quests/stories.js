@@ -308,9 +308,10 @@ STORY_TEXT.trim().split('\n').forEach((line) => {
     STORIES[id] = currentStory;
     return;
   }
-  const [words, thanks, sorry, changes, gift, effect] = cells;
+  const [text, thanks, sorry, changes, gift, effect] = cells;
+  const { words, bubbles } = spokenWords(text);
   const [yesText, noText = ''] = changes.split('/');
   const change = parseChange(yesText);
   const changeIfRefused = parseChange(noText);
-  currentStory.later.push({ words, thanks, sorry, change, changeIfRefused, gift: gift || '', effect: effect || '' });
+  currentStory.later.push({ words, bubbles, thanks, sorry, change, changeIfRefused, gift: gift || '', effect: effect || '' });
 });

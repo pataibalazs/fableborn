@@ -9,32 +9,43 @@ function filled(text = '', numbers = {}) {
   return parts.reduce((words, [name, number]) => words.replaceAll(`{${name}}`, String(number)), text);
 }
 
+// Everything that is said on a visit, with the numbers of now.
+function saidWithNumbers({ words, bubbles, thanks, sorry }, numbers) {
+  return {
+    words: filled(words, numbers), bubbles: bubbles.map((bubble) => filled(bubble, numbers)),
+    thanks: filled(thanks, numbers), sorry: filled(sorry, numbers),
+  };
+}
+
 // Somebody of the realm in the queue. What he says and takes is decided when he stands before the king, see readyRequest().
 function realmRequest({ id, isForced = false }) {
   const { name, rank, voice, visits } = realmVisitorsById.get(id);
   const look = REALM_LOOKS[id];
-  const [{ words, thanks, sorry }] = visits;
-  return { id, name, rank, look, ...voice, words, thanks, sorry, change: {}, changeIfRefused: {}, isForced };
+  const [{ words, bubbles, thanks, sorry }] = visits;
+  return { id, name, rank, look, ...voice, words, bubbles, thanks, sorry, change: {}, changeIfRefused: {}, isForced };
 }
 
 function taxRequest(request, day, amounts) {
   const { visits, forcedVisits } = realmVisitorsById.get(TAX_COLLECTOR);
   const isStillForced = request.isForced && amounts.gold < 0; // the ships may have come home in the night
   const list = isStillForced ? forcedVisits : visits;
-  const { words, thanks, sorry = '' } = inTurn(list, day);
+  const visit = inTurn(list, day);
   const { change, changeIfRefused } = taxFor(amounts);
   const leaving = Math.abs(change.people ?? 0);
   const numbers = { gold: change.gold, count: leaving || 'none' }; // "none of your people": the last ones never go
-  return { ...request, words: filled(words, numbers), thanks: filled(thanks, numbers), sorry: filled(sorry, numbers), change, changeIfRefused, isForced: isStillForced };
+  const said = saidWithNumbers(visit, numbers);
+  return { ...request, ...said, change, changeIfRefused, isForced: isStillForced };
 }
 
 function angryRequest(request, day, amounts) {
   const { visits } = realmVisitorsById.get(ANGRY_VILLAGERS);
   const possible = visits.filter(({ pays }) => isTheirTurn(pays, amounts));
-  const { pays, words, thanks, sorry } = inTurn(possible, day);
+  const visit = inTurn(possible, day);
+  const { pays } = visit;
   const { change, changeIfRefused } = calmingFor(pays, amounts);
   const numbers = { price: Math.abs(change[pays] ?? 0) };
-  return { ...request, words: filled(words, numbers), thanks: filled(thanks, numbers), sorry: filled(sorry, numbers), change, changeIfRefused };
+  const said = saidWithNumbers(visit, numbers);
+  return { ...request, ...said, change, changeIfRefused };
 }
 
 // The request as it is asked now. All the others are ready already.

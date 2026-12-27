@@ -27,13 +27,13 @@ const EMPTY_WORLD = { console, setTimeout, clearTimeout, AbortController, window
 
 // Returns a function that evaluates a piece of code among the game's constants.
 // "world" has the few things of a browser that a test wants to play with, "before" is code that runs first,
-// "after" has code that runs after a file.
-export function loadGame({ last = 'src/audience.js', without = [], more = [], world = {}, before = '', after = {} } = {}) {
+// "after" has code that runs after a file, and "replace" (a Map) has another code for some files.
+export function loadGame({ last = 'src/audience.js', without = [], more = [], world = {}, before = '', after = {}, replace = new Map() } = {}) {
   const context = vm.createContext({ ...EMPTY_WORLD, ...world });
   vm.runInContext(before, context);
   const wanted = gameScripts(last).filter((address) => address !== NEEDS_A_PAGE && !without.includes(address));
   [...wanted, ...more].forEach((address) => {
-    const code = readFileSync(gameFile(address), 'utf8');
+    const code = replace.get(address) ?? readFileSync(gameFile(address), 'utf8');
     vm.runInContext(code, context, { filename: address });
     if (after[address]) vm.runInContext(after[address], context);
   });

@@ -67,7 +67,7 @@
   [data-place='deals'] .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
   [data-place='deals'] .toast { left: calc(19vw + 50vw); }
   /* the board of the picture is too small for a finger, so the papers hang below it */
-  .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: 36dvh; background: #e5aa56; }
+  .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: calc(36dvh - 2.5em); background: #e5aa56; }
   .deal-list { grid-template-columns: minmax(0, 1fr); }
   .deal-bust { width: 14em; }
   .deal-paper h3 { font-size: 3.4em; }

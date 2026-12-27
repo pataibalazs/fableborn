@@ -117,6 +117,7 @@ test('everything that is said fits into the bubble, in every language and on eve
         const words = bubble.querySelector('.words');
         const isBad = (text) => {
           words.textContent = translated(text);
+          bubble.classList.toggle('is-long', translated(text).length > LONGEST_USUAL_WORDS); // as in widen()
           return words.scrollWidth > words.clientWidth + 1 || bubble.getBoundingClientRect().top < 0;
         };
         const tooLong = ${JSON.stringify(SPOKEN)}.filter(isBad);

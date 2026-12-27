@@ -63,6 +63,11 @@ const FrontMoments = {
     this.stepUntil(() => game.state === 'asking');
     this.step(3);
     game.finishTalk();
+    while (game.bubble.hasMore) { // the picture shows the two answers
+      game.goOn();
+      this.step(1);
+      game.finishTalk();
+    }
     this.quiet();
   },
 

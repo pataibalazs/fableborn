@@ -146,6 +146,12 @@ function luckyChips({ change, most }, { times, pays } = {}) {
 }
 
 // ---- the page
+// Several speech bubbles stand after each other, and each has its own translation.
+function everyBubble(request) {
+  const bubbles = bubblesOf(request);
+  return bubbles.map(translated).join(' ');
+}
+
 function sayingLine(label, text) {
   const line = document.createElement('p');
   const name = document.createElement('b');
@@ -162,11 +168,11 @@ function questionLines({ asks, rightAnswers }) {
 }
 
 function requestItem(request, role) {
-  const { words, thanks, sorry, wisdom, sells, questions, flirt } = request;
+  const { thanks, sorry, wisdom, sells, questions, flirt } = request;
   const item = document.createElement('li');
   const asked = document.createElement('p');
   asked.className = 'asked';
-  asked.textContent = translated(words);
+  asked.textContent = everyBubble(request);
   item.append(asked);
   if (questions) item.append(...questionLines(questions));
   if (sells) item.append(sayingLine('After the yes:', sells.ask));
