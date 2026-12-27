@@ -55,11 +55,15 @@ function aheadOf({ everyEvening, mostGold }) {
   return [tonight];
 }
 
-// What its owner says in the evening. "heard" are the envoys who have been here.
-function lineOfEvening({ id, line, isMission }, heard) {
+// What its owner says in the evening. "heard" are the envoys who have been here, "lastGifts" is what came the evening before: nobody
+// says the same again on the next evening.
+function lineOfEvening({ id, line, isMission }, heard, lastGifts) {
   const everyEvening = isMission ? EVENING_LINES_OF_MISSIONS[id] : undefined;
   if (isFriendship({ id, isMission })) return nextEnvoy(heard).announced;
-  return everyEvening ? pickLine(everyEvening) : line;
+  if (!everyEvening) return line;
+  const lastGift = lastGifts.find((gift) => gift.isDeal && gift.id === id);
+  const otherLines = everyEvening.filter((one) => one !== lastGift?.line);
+  return pickLine(otherLines.length > 0 ? otherLines : everyEvening);
 }
 
 // How it went, for the picture of the evening: what luck has decided, or whom Al Liance brings tomorrow.
@@ -329,6 +333,7 @@ class RunningEffects {
   // Returns the amounts after the evening of this day. "presents" are those that never end: [{ id, change }]. They come first.
   endDay(day, amounts, presents) {
     if (this.isPaid(day)) return amounts;
+    const lastGifts = this.arrived;
     this.paidOn = day;
     this.arrived = [];
     const withPresents = presents.reduce((before, gift) => this.receive(before, gift), amounts);
@@ -341,7 +346,7 @@ class RunningEffects {
       const part = { id: effect.id, change: partOfEvening(effect), evenings: eveningsLeftOf(next), ...deal };
       const outcome = outcomeOfEvening(effect, this.heard);
       if (outcome !== undefined) part.outcome = outcome;
-      const line = lineOfEvening(effect, this.heard);
+      const line = lineOfEvening(effect, this.heard, lastGifts);
       return line ? { ...part, line } : part;
     });
     const nextOnes = today.map((effect, index) => {

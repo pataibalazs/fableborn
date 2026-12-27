@@ -4,7 +4,10 @@ const SKY_COLORS = ['#1a1644', '#241c58', '#33266c', '#483280', '#66438f'];
 const MOON_COLORS = ['#e8d6b0', '#fff1c4', '#fff8e0', '#ffffff'];
 const MOON_SIZE = 14;
 const STAR_COUNT = 110;
-const TEXT_AREA = { left: 24, right: 108, top: 6 }; // no stars behind the words
+// No stars behind the words, and none so near that they look like a full stop.
+const TEXT_AREA = { left: 24, right: 108, top: 6 };
+const TITLE_AREA = { left: 30, right: 102 }; // above it
+const LOWEST_STAR = 28; // below it stand the sentences, which can be long
 const HOUSES_AT = [10, 20, 97, 108, 118];
 const HOUSE_SIZE = { width: 7, height: 6 };
 
@@ -17,12 +20,17 @@ function drawNightSky(layer) {
   }
 }
 
+function isFreeForStar({ x, y }) {
+  const area = y > TEXT_AREA.top ? TEXT_AREA : TITLE_AREA;
+  const isBehindText = x > area.left && x < area.right;
+  return !isBehindText && y <= LOWEST_STAR;
+}
+
 function drawStars(layer) {
   for (let i = 0; i < STAR_COUNT; i += 1) {
     const x = Math.floor(noiseAt(i, 1) * SKY_SIZE.width);
     const y = Math.floor(noiseAt(i, 2) * 44);
-    const isBehindText = x > TEXT_AREA.left && x < TEXT_AREA.right && y > TEXT_AREA.top;
-    if (isBehindText) continue;
+    if (!isFreeForStar({ x, y })) continue;
     const isBright = noiseAt(i, 3) > 0.6;
     layer.dot(x, y, isBright ? '#ffffff' : '#b7a4e6');
   }

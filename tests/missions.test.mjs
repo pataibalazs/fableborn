@@ -98,6 +98,24 @@ test('before the yes the bubble says that such a deal brings its goods every day
   assert.equal(promiseOf('doctor-downside'), null);
 });
 
+test('nobody says the same on two evenings in a row', () => {
+  const ids = Object.keys(run('EVENING_LINES_OF_MISSIONS')).filter((id) => run('EVENING_LINES_OF_MISSIONS')[id].length > 1);
+  assert.ok(ids.length > 0);
+  ids.forEach((id) => {
+    const effects = run('new RunningEffects()');
+    const later = run('missionOf')(id, 0);
+    effects.begin(id, { ...later, isMission: true });
+    let last = null;
+    for (let day = 1; day <= 40; day += 1) {
+      effects.endDay(day, START, []);
+      const gift = effects.arrived.find((one) => one.id === id);
+      if (!gift?.line) continue;
+      assert.notEqual(gift.line, last, `${id} on day ${day}`);
+      last = gift.line;
+    }
+  });
+});
+
 test('the king can switch off the picture of a deal: it stays off, also in a save, until the deal is signed again', () => {
   const audience = run('new Audience()');
   audience.begin(requestOf('telon-pusk'), 1);

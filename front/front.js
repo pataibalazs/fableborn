@@ -52,3 +52,13 @@
     buttons.forEach((button) => { button.textContent = translated(`Back to day ${day}`); });
   }
 }
+
+// Some links lead to the other address of the game. The language that somebody has chosen here goes along, see languageOfAddress().
+{
+  const chosen = savedLanguage();
+  const links = chosen ? document.querySelectorAll('a[href^="/"]') : [];
+  links.forEach((link) => {
+    const page = link.getAttribute('href');
+    if (page !== '/') link.setAttribute('href', `${page}?language=${chosen}`);
+  });
+}

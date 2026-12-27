@@ -18,6 +18,24 @@ function savedLanguage() {
   }
 }
 
+// The front page of the other address sends the language along, because a browser keeps a choice for one address only. From then on
+// it is a choice here, too. Null without one.
+const LANGUAGE_IN_ADDRESS = /([?&])language=(\w+)&?/;
+
+function languageOfAddress() {
+  const { pathname, search = '', hash } = location;
+  const [, before, id] = search.match(LANGUAGE_IN_ADDRESS) ?? [];
+  if (!isLanguage(id)) return null;
+  const rest = search.replace(LANGUAGE_IN_ADDRESS, before).replace(/[?&]$/, '');
+  history.replaceState(null, '', `${pathname}${rest}${hash}`);
+  try {
+    localStorage.setItem(LANGUAGE_KEY, id);
+  } catch {
+    // no storage, then only this page has it
+  }
+  return id;
+}
+
 // The first language of the browser that we have, or null. "hu-HU" is "hu".
 function browserLanguage() {
   const ids = navigator.languages.map((tag) => {
@@ -112,7 +130,7 @@ const translatedParts = (parts) => parts.map((part) => (typeof part === 'string'
 
 // ---- at the start of a page. page.js shows it again as soon as it is translated.
 {
-  const id = savedLanguage() ?? browserLanguage() ?? 'en';
+  const id = languageOfAddress() ?? savedLanguage() ?? browserLanguage() ?? 'en';
   if (id !== 'en') {
     document.documentElement.style.visibility = 'hidden';
     document.write(`<script src="src/languages/${id}.js"></script>`); // the next script waits for it

@@ -29,6 +29,24 @@ function startPage({ saved = null, languages = ['en-US'], hasStorage = true } = 
   return Object.assign(page, { context, language: vm.runInContext('language.id', context) });
 }
 
+test('a language in the address is a choice, and the address loses it', () => {
+  const store = {};
+  const shown = [];
+  const history = { replaceState: (state, title, address) => shown.push(address) };
+  const localStorage = { getItem: (key) => store[key] ?? null, setItem: (key, id) => { store[key] = id; } };
+  const open = (search) => {
+    const document = { documentElement: { style: {} }, written: '', write(html) { this.written = html; } };
+    const location = { pathname: '/play', search, hash: '' };
+    vm.runInContext(languageCode, vm.createContext({ navigator: { languages: ['es'] }, document, location, history, localStorage }));
+    return document.written;
+  };
+  assert.match(open('?language=hu'), /hu\.js/);
+  assert.match(open(''), /hu\.js/, 'it is kept');
+  assert.match(open('?a=1&language=de&b=2'), /de\.js/);
+  assert.match(open('?language=xx'), /de\.js/, 'nonsense changes nothing');
+  assert.deepEqual(shown, ['/play', '/play?a=1&b=2']);
+});
+
 function pageIn(id) {
   const { context, written } = startPage({ saved: id });
   if (id !== 'en') {

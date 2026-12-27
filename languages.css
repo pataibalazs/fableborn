@@ -7,7 +7,7 @@
 .foot .languages { flex-basis: 100%; justify-content: center; }
 .foot:has(.languages) { flex-wrap: wrap; }
 /* other languages need more room for the links at the top; this one stands at the foot, too, see front.css */
-@media (max-width: 900px) { html:not([lang='en']) .head nav a[href='/news'] { display: none; } }
+@media (max-width: 900px) { html:not([lang='en']) .head nav a[href^='/news'] { display: none; } }
 
 /* ---- in the game */
 .sound-row .languages { gap: 1em; font-size: 1.35em; }

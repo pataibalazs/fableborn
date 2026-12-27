@@ -143,7 +143,7 @@ h2 { font-size: clamp(32px, 3.4vw, 56px); font-weight: 800; line-height: 1.05; l
   .head { padding-block: 12px; }
   .head .languages { order: 4; justify-content: space-between; margin-top: -6px; }
   .head nav { order: 3; width: 100%; justify-content: space-between; font-size: 16px; }
-  .head nav a[href='/news'] { display: none; } /* there is no room for four links, and it stands at the foot of the page */
+  .head nav a[href^='/news'] { display: none; } /* there is no room for four links, and it stands at the foot of the page */
   .last .answer { font-size: 25px; }
   .robe ul { gap: 22px; }
   .robe li { grid-template-columns: 60px minmax(0, 1fr); align-items: start; gap: 12px; }

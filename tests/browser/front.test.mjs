@@ -147,6 +147,18 @@ test('the four languages stand at the top, and they cover neither the links nor 
   }
 });
 
+test('the chosen language goes along to the other pages, which can have another address', { skip }, async () => {
+  const tab = await openFront();
+  const LINKS = "[...document.querySelectorAll('a[href^=\"/\"]')].filter((link) => link.pathname !== '/').map((link) => link.search)";
+  const before = await tab.run(LINKS);
+  assert.ok(before.length > 5);
+  assert.deepEqual([...new Set(before)], [''], 'nothing is chosen yet');
+  await tab.run("localStorage.setItem('king-game-language', 'hu')");
+  await tab.reload();
+  await tab.run('document.fonts.ready.then(() => true)');
+  assert.deepEqual([...new Set(await tab.run(LINKS))], ['?language=hu']);
+});
+
 test('nothing moves for those who want it calm', { skip }, async () => {
   const tab = await browser.newPage({ width: 1400, height: 788 });
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

@@ -53,8 +53,7 @@ class DaySummary {
     const stars = Array.from({ length: STAR_COUNT }, (_, i) => ({
       x: Math.floor(noiseAt(i, 1) * SKY_SIZE.width), y: Math.floor(noiseAt(i, 2) * 44), isBright: noiseAt(i, 3) > 0.6,
     }));
-    const isBehindText = ({ x, y }) => x > TEXT_AREA.left && x < TEXT_AREA.right && y > TEXT_AREA.top;
-    const chosen = stars.filter((star) => star.isBright && !isBehindText(star)).slice(0, TWINKLING_STARS);
+    const chosen = stars.filter((star) => star.isBright && isFreeForStar(star)).slice(0, TWINKLING_STARS);
     this.root.prepend(...chosen.map(({ x, y }, i) => {
       const twinkle = document.createElement('i');
       twinkle.className = 'twinkle';
