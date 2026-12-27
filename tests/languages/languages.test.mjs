@@ -8,7 +8,7 @@ import { linesOfTheDiplomat, shownTexts, withoutValues } from './shown-texts.mjs
 
 const IDS = ['es', 'hu', 'de'];
 const MOST_MISSING = 0.03; // a new sentence is shown in English until somebody translates it
-const LONGEST_WORDS = 126; // letters in the speech bubble; the longest English ones have 125
+const LONGEST_WORDS = 190; // letters in the speech bubble; an English one has 168 at most, see tests/bubbles.mjs, and a translation may be a bit longer
 const LONGEST_NEWS = 104;
 const LONGEST_BELOW_A_PICTURE = 80;
 const LONGEST_BUTTON = 26;

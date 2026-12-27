@@ -111,7 +111,8 @@ on 10% of days 31-60, on 9% of days 61-100 and on 7% of days 101-150, when he ha
   villagers 3, and a yes to them brings back 70% of what is missing to 50 (at least 10).
 - Two noes a day are fine: 98% calm evenings. Three: 93%. Four: 73%, and an unrest around day 42.
 - Kingdoms of the older scale are converted once when they are opened: happiness / people * 50. The mark in the save is `happinessScale`.
-- The king begins with 150 gold: one big thing on the first days, but not a huge one. A 500 thing needs 300 gold in hand.
+- The king begins with 150 gold: one big thing on the first days, but not a huge one. A 500 thing needs 300 gold in hand, but the dearest
+  of today's guests asks for 250, since Telon Pusk pays the king.
 
 **Amounts for new visits** (`check-roles.js` checks them): a villager 10-30 gold, 3-10 bread or wood, 1-4 people; a funny guest costs or
 brings 10-40, a few big madnesses 100-500; trade 40-200, a few up to 300, and 5-30 bread or wood; lasting 20-100 or 150-500. Gold is

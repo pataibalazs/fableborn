@@ -429,14 +429,14 @@ test('from the worst situation a sensible king gets out of the unrest within fiv
   });
 });
 
-test('the dearest guest needs 300 gold in hand, and not one less', () => {
+test('the dearest guest needs 50 gold in hand, and not one less', () => {
   const { guests } = run('new GuestBook()');
   const changes = [...guests.values()].filter(({ comesToCourt }) => comesToCourt).flatMap(({ visits }) => visits.map(({ change }) => change ?? {}));
   const prices = changes.map(({ gold = 0 }) => gold);
   const dearest = Math.min(...prices);
   const missingWith = (gold) => rules.missingGoodFor({ gold: dearest }, { ...RICH, gold });
   const least = rules.STOCK_LIMITS.gold - dearest;
-  assert.equal(least, 300); // the largest data center costs 500
+  assert.equal(least, 50); // the second picture of Coco Splatt costs 250
   assert.equal(missingWith(least), undefined);
   assert.equal(missingWith(least - 1), 'gold');
 });
