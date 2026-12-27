@@ -30,8 +30,9 @@ class IdeasPage {
   }
 
   makeForm() {
+    const question = translated('What should be better? What is broken?');
     const form = new WordsForm({
-      label: 'What should be better? What is broken?', placeholder: 'What should be better? What is broken?', buttonText: 'Send', keepsDraft: true, page: this,
+      label: question, placeholder: question, buttonText: translated('Send'), keepsDraft: true, page: this,
       send: async (values) => {
         const { idea } = await askServer('/api/ideas', 'POST', values);
         this.learnName(idea.name);
@@ -66,7 +67,7 @@ class IdeasPage {
     if (address.searchParams.get('login') !== 'failed') return;
     address.searchParams.delete('login');
     history.replaceState(null, '', address);
-    this.form.message.textContent = 'Signing in did not work';
+    this.form.message.textContent = translated('Signing in did not work');
   }
 
   learnName(name) {
@@ -120,7 +121,9 @@ class IdeasPage {
   tellNotLoaded() {
     if (!this.next) this.list.replaceChildren();
     this.more.hidden = true;
-    this.note.replaceChildren('The ideas did not load. ', makeQuietButton('Try again', () => this.load()));
+    const words = translated('The ideas did not load.');
+    const againButton = makeQuietButton(translated('Try again'), () => this.load());
+    this.note.replaceChildren(`${words} `, againButton);
   }
 
   startList({ ideas, reader, loginReady }) {
@@ -131,7 +134,7 @@ class IdeasPage {
     this.shown.clear();
     this.list.replaceChildren();
     document.getElementById('order').hidden = ideas.length < 2;
-    this.note.textContent = ideas.length === 0 ? 'Nobody has said anything yet' : '';
+    this.note.textContent = ideas.length === 0 ? translated('Nobody has said anything yet') : '';
   }
 }
 

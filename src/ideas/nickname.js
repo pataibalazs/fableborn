@@ -14,23 +14,24 @@ class NicknameChange {
     const hasName = reader !== null && reader.name !== null;
     this.button.hidden = !hasName || !canWrite;
     if (this.button.hidden) this.close();
-    else this.button.textContent = `Nickname: ${reader.name}`;
+    else this.button.textContent = `${translated('Nickname')}: ${reader.name}`;
   }
 
   open() {
     const form = makeElement('form', 'writer-foot');
-    const label = makeElement('label', 'nickname', 'Nickname');
+    const label = makeElement('label', 'nickname', translated('Nickname'));
     const send = makeElement('button', 'send');
     this.input = makeElement('input');
-    this.message = makeElement('p', 'message', 'You can change it once a week');
+    this.message = makeElement('p', 'message', translated('You can change it once a week'));
     this.input.name = 'name';
     this.input.autocomplete = 'off';
     this.input.maxLength = 20;
     this.input.value = this.page.reader.name;
     this.message.setAttribute('role', 'status');
     label.append(this.input);
-    send.append(makeElement('span', '', 'Save'));
-    form.append(label, send, makeQuietButton('Cancel', () => this.cancel()));
+    send.append(makeElement('span', '', translated('Save')));
+    const cancelButton = makeQuietButton(translated('Cancel'), () => this.cancel());
+    form.append(label, send, cancelButton);
     closeWithEscape(form, () => this.cancel());
     form.addEventListener('submit', (event) => this.submit(event));
     this.place.replaceChildren(form, this.message);

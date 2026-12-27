@@ -116,6 +116,37 @@ test('it fits every window, and the button is in the middle below the throne', {
   }
 });
 
+test('the four languages stand at the top, and they cover neither the links nor the title nor the throne', { skip }, async () => {
+  for (const [width, height] of [[1440, 900], [1200, 800], ...SIZES]) {
+    const tab = await openFront({ width, height });
+    for (const id of ['en', 'es', 'hu', 'de']) {
+      await tab.run(`localStorage.setItem('king-game-language', '${id}')`);
+      await tab.reload();
+      await tab.run('document.fonts.ready.then(() => true)');
+      const { names, lines, covered, isQuiet } = await tab.run(`(() => {
+        const boxOfText = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+        const buttons = [...document.querySelectorAll('.head .languages button')];
+        const boxes = buttons.map(boxOfText);
+        const others = [...document.querySelectorAll('.head a, h1 span, .words p, .sit')].filter((node) => node.offsetWidth > 0);
+        const meets = (one, other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
+        const covered = others.filter((node) => boxes.some((box) => meets(box, node.getBoundingClientRect()))).map((node) => node.textContent);
+        const sizeOf = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+        const picture = document.querySelector('.picture').getBoundingClientRect();
+        const throneTop = picture.bottom - picture.height * 0.64;
+        if (boxes.some(({ bottom }) => bottom > throneTop)) covered.push('the throne');
+        return { names: buttons.map((button) => button.textContent), lines: new Set(boxes.map(({ top }) => Math.round(top))).size, covered, isQuiet: sizeOf('.head .languages button') < sizeOf('.sit') };
+      })()`);
+      const name = `${width}x${height} ${id}`;
+      assert.deepEqual(names, ['English', 'Español', 'Magyar', 'Deutsch'], name);
+      assert.equal(lines, 1, name);
+      assert.deepEqual(covered, [], name);
+      assert.equal(isQuiet, true, name);
+    }
+    await tab.run('localStorage.clear()');
+    await tab.close();
+  }
+});
+
 test('nothing moves for those who want it calm', { skip }, async () => {
   const tab = await browser.newPage({ width: 1400, height: 788 });
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

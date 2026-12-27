@@ -6,25 +6,36 @@ const LANGUAGES = [{ id: 'en', name: 'English' }, { id: 'es', name: 'Español' }
 // numbers and dates: how the browser writes them; units: 1e12, 1e9, 1e6 and 1e3 behind a short amount
 const language = { id: 'en', numbers: 'en-US', dates: 'en-GB', units: ['T', 'B', 'M', 'K'], comma: '.', words: new Map(), templates: [], known: new Map(), variants: new Map() };
 
+const isLanguage = (id) => LANGUAGES.some((one) => one.id === id);
+
+// What the player has chosen here, or null.
 function savedLanguage() {
   try {
     const id = localStorage.getItem(LANGUAGE_KEY);
-    const isKnown = LANGUAGES.some((one) => one.id === id);
-    return isKnown ? id : 'en';
+    return isLanguage(id) ? id : null;
   } catch {
-    return 'en'; // no storage
+    return null; // no storage
   }
 }
 
-// The page begins again in the new language. The game saves itself when a page is left.
+// The first language of the browser that we have, or null. "hu-HU" is "hu".
+function browserLanguage() {
+  const ids = navigator.languages.map((tag) => {
+    const [id] = tag.toLowerCase().split('-');
+    return id;
+  });
+  return ids.find(isLanguage) ?? null;
+}
+
+// The page begins again in the new language. The game saves itself when a page is left. The language that is shown already is
+// kept, too: from then on it is a choice, whatever the browser speaks.
 function chooseLanguage(id) {
-  if (id === language.id) return;
   try {
     localStorage.setItem(LANGUAGE_KEY, id);
   } catch {
     return; // it could not be kept, so nothing would change
   }
-  location.reload();
+  if (id !== language.id) location.reload();
 }
 
 // ---- sentences with values: "Day {day} is over" fits "Day 5 is over"
@@ -101,7 +112,7 @@ const translatedParts = (parts) => parts.map((part) => (typeof part === 'string'
 
 // ---- at the start of a page. page.js shows it again as soon as it is translated.
 {
-  const id = savedLanguage();
+  const id = savedLanguage() ?? browserLanguage() ?? 'en';
   if (id !== 'en') {
     document.documentElement.style.visibility = 'hidden';
     document.write(`<script src="src/languages/${id}.js"></script>`); // the next script waits for it

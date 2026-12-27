@@ -16,7 +16,7 @@ A map with a harbour, a kitchen, a forest and an inn was part of the game until 
 
 ## Languages
 
-English is the source and the default. The settings, the front page, `/characters` and `/privacy` offer Spanish, Hungarian and German, too; `/ideas` and the admin page are only in English. Saves, ids, rules and the server know only the English texts: a text is translated where it is shown, with `translated('English text')` of `src/languages/language.js`.
+English is the source. The game and all its pages are in English, Spanish, Hungarian and German; only the admin page has one language. A new player gets the first of these four that the browser asks for (`navigator.languages`), otherwise English, and a language that somebody has clicked always wins. On `/ideas` only our own words are translated, never what players wrote. Saves, ids, rules and the server know only the English texts: a text is translated where it is shown, with `translated('English text')` of `src/languages/language.js`.
 
 - **A new or changed sentence:** one line in each of `src/languages/es.js`, `hu.js` and `de.js`: `'English': 'Translation',`. Values stand in braces, `'Day {day} is over': 'Tag {day} ist vorbei'`; `{name}`, `{names}` and `{title}` can be several words, every other value is one. Until then the sentence is shown in English.
 - **What is missing:** `node --test tests/languages/*.test.mjs` prints it, and fails when it is more than 3%.

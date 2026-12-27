@@ -109,12 +109,19 @@ test('every page has the icon of the game', async () => {
   ICONS.forEach((path) => assert.equal(existsSync(new URL(path, ROOT)), true, path));
 });
 
-test('the other pages lead back to the game, not to the front page', async () => {
-  for (const name of ['admin.html', 'ideas.html', 'privacy.html']) {
+test('the other pages have the same two buttons at the top: to the front page and into the game', async () => {
+  const buttons = '<nav class="ways"><a class="way" href="/"><span>Back to the front page</span></a><a class="way into-game" href="/play"><span>Play</span></a></nav>';
+  for (const name of ['characters.html', 'news.html', 'ideas.html', 'privacy.html']) {
     const page = await readOwn(name);
-    assert.match(page, /href="\/play"/, name);
-    assert.doesNotMatch(page, /href="(\.?\/)"/, name);
+    assert.ok(page.includes(buttons), name);
+    assert.match(page, /href="ways\.css"/, name);
   }
+});
+
+test('the admin page leads back to the game, not to the front page', async () => {
+  const page = await readOwn('admin.html');
+  assert.match(page, /href="\/play"/);
+  assert.doesNotMatch(page, /href="(\.?\/)"/);
 });
 
 test('the front page looks for the same saved kingdom as the game', async () => {

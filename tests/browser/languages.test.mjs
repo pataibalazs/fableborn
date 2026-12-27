@@ -24,6 +24,14 @@ async function goToPage(tab, address) {
   await tab.goTo(`${page.server.address}${address}`);
 }
 
+// A page in a browser that speaks these languages, without a stored choice.
+async function openSpeaking(languages, address = '/news') {
+  const tab = await page.browser.newPage({ ...SIZES.wide, languages });
+  page.tabs.push(tab);
+  await goToPage(tab, address);
+  return tab;
+}
+
 async function openIn(id, size) {
   const tab = await page.open(size);
   await tab.run(`localStorage.setItem('${KEY}', '${id}')`);
@@ -38,6 +46,33 @@ test('the game starts in English and loads no other language', options, async ()
   assert.equal(await tab.run(dayText), 'Day 1');
   assert.equal(await tab.run("document.querySelectorAll('script[src$=\"/es.js\"], script[src$=\"/hu.js\"], script[src$=\"/de.js\"]').length"), 0);
   assertNoProblems(tab);
+});
+
+test('a new player gets the language of the browser, or English when we do not have it', options, async () => {
+  for (const [languages, id, heading] of [['hu-HU,hu,en', 'hu', 'Újdonságok'], ['de-AT', 'de', 'Neu'], ['fr', 'en', "What's new"]]) {
+    const tab = await openSpeaking(languages);
+    assert.deepEqual(await tab.run(`[${LANGUAGE_NOW}, ${HEADING}]`), [id, heading], languages);
+    assert.equal(await tab.run("getComputedStyle(document.documentElement).visibility"), 'visible');
+    assert.equal(await tab.run(`localStorage.getItem('${KEY}')`), null, 'nothing was chosen');
+    assertNoProblems(tab);
+  }
+  const game = await openSpeaking('hu-HU', '/play');
+  await whenReady(game);
+  assert.equal(await game.run(dayText), '1.\u00a0nap');
+});
+
+test('a choice wins over the browser, also that of English and of the language that is shown already', options, async () => {
+  const tab = await openSpeaking('hu-HU');
+  await choose(tab, 'en');
+  await tab.reload();
+  assert.equal(await tab.run(LANGUAGE_NOW), 'en');
+  await choose(tab, 'hu');
+  await tab.click(buttonOf('hu'));
+  assert.equal(await tab.run(`localStorage.getItem('${KEY}')`), 'hu');
+  const other = await openSpeaking('fr');
+  await other.click(buttonOf('en'));
+  assert.equal(await other.run(`localStorage.getItem('${KEY}')`), 'en');
+  assertNoProblems(other);
 });
 
 test('another language in the settings changes every text and keeps the game', options, async () => {
@@ -64,18 +99,19 @@ test('another language in the settings changes every text and keeps the game', o
 });
 
 test('the other pages use the same choice, and each has the four names', options, async () => {
+  page.answerFor = () => ({ body: { guests: null, ideas: [], next: null, reader: null, loginReady: true } });
   const tab = await page.open();
   await goToPage(tab, '/');
   await choose(tab, 'hu');
   const headings = [];
-  for (const address of ['/characters', '/privacy', '/news']) {
+  for (const address of ['/characters', '/privacy', '/news', '/ideas']) {
     await goToPage(tab, address);
     assert.equal(await tab.run(LANGUAGE_NOW), 'hu');
     assert.deepEqual(await tab.run("[...document.querySelectorAll('.languages button')].map((button) => button.textContent)"), ['English', 'Español', 'Magyar', 'Deutsch']);
     assert.equal(await tab.run("document.querySelector('.languages [aria-pressed=\"true\"]').lang"), 'hu');
     headings.push(await tab.run(HEADING));
   }
-  assert.deepEqual(headings, ['Kik jönnek a királyhoz', 'Adatvédelem', 'Újdonságok']);
+  assert.deepEqual(headings, ['Kik jönnek a királyhoz', 'Adatvédelem', 'Újdonságok', 'Szólj a királynak']);
   await goToPage(tab, '/play');
   await whenReady(tab);
   assert.equal(await tab.run(dayText), '1.\u00a0nap');
@@ -134,7 +170,7 @@ test('no page is wider than its window in any language', options, async () => {
   for (const width of [1024, 844, 820, 390, 360]) {
     await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile: false });
     for (const id of ['es', 'hu', 'de']) {
-      for (const address of ['/', '/characters', '/privacy', '/news']) {
+      for (const address of ['/', '/characters', '/privacy', '/news', '/ideas']) {
         await tab.run(`localStorage.setItem('${KEY}', '${id}')`);
         await goToPage(tab, address);
         await tab.run('document.fonts.ready.then(() => true)');
