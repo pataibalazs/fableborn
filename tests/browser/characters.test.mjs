@@ -92,14 +92,17 @@ test('the second page has every deal, with its evening picture and its numbers',
   await tab.run("document.querySelectorAll('.deal details').forEach((details) => { details.open = true; }); 0");
   const pictures = await tab.run("[...document.querySelectorAll('#deals-page .deal-picture')].map((canvas) => canvas.toDataURL())");
   assert.equal(new Set(pictures).size, missions.length); // one for each
+  const isFilled = await tab.run("[...document.querySelectorAll('.deal')].every((deal) => Math.abs(deal.clientWidth - deal.querySelector('.deal-picture').clientWidth) <= 1)");
+  assert.equal(isFilled, true, 'a picture is as wide as its column');
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
-    assert.match(text, /How long[^]*Result[^]*every (?:fourth )?evening[^]*At once[^]*Ended by the king[^]*Signed again[^]*When it is ended:/);
+    assert.match(text, /every (?:fourth )?evening[^]*Ended by the king[^]*Signed again/i);
+    assert.ok(text.split(/\s+/).length <= 50, `few words: ${text}`);
     assert.doesNotMatch(text, /for good|A bad/);
     assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });
   const data = texts.find((text) => text.includes('Data center'));
-  assert.match(data, /until the king ends it[^]*\+10[^]*−3[^]*\+100/);
+  assert.match(data, /At once[^]*\+100 to \+200[^]*Every evening[^]*\+10 to \+15[^]*−3/);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });
@@ -125,6 +128,42 @@ test('the number of everybody stands at the top, and the list can be narrowed to
     assert.equal(emptyHeadings, 0, text);
   }
   assert.deepEqual((await shown()).sort(), [...RANDOM].sort());
+  assert.deepEqual(tab.problems, []);
+  await tab.close();
+});
+
+test('an open card stays in its place, and its words are short and take the whole width below the row', { skip }, async () => {
+  const tab = await browser.newPage({ width: 1280, height: 800 });
+  await tab.goTo(`${server.address}/characters`);
+  await tab.until("document.querySelectorAll('#characters .character').length > 0");
+  const placeOf = (index) => tab.run(`(() => {
+    const card = document.querySelectorAll('.character')[${index}];
+    const { left } = card.getBoundingClientRect();
+    return { left, top: card.offsetTop };
+  })()`);
+  const press = (index, part) => tab.run(`document.querySelectorAll('.character')[${index}].querySelector('${part}').click()`);
+  const openOnes = () => tab.run("[...document.querySelectorAll('.character')].flatMap((card, index) => (card.querySelector('details').open ? [index] : []))");
+  const placeBefore = await placeOf(2);
+  await press(2, 'summary');
+  assert.deepEqual(await openOnes(), [2]);
+  assert.deepEqual(await placeOf(2), placeBefore);
+  const sides = await tab.run(`(() => {
+    const panel = document.querySelector('.character details[open] .opened').getBoundingClientRect();
+    const list = document.querySelector('.cards').getBoundingClientRect();
+    return [panel.left - list.left, panel.right - list.right].map(Math.round);
+  })()`);
+  assert.deepEqual(sides, [0, 0]);
+  await press(5, '.picture'); // the picture opens it, too, and only one is open
+  assert.deepEqual(await openOnes(), [5]);
+  await press(5, 'summary');
+  assert.deepEqual(await openOnes(), []);
+  const wordCounts = await tab.run(`[...document.querySelectorAll('.character > details')].map((details) => {
+    details.open = true;
+    const count = details.innerText.split(/\\s+/).length;
+    details.open = false;
+    return count;
+  })`);
+  wordCounts.forEach((count) => assert.ok(count <= 160, `${count} words on an open card`));
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });
