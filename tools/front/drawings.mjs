@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { openBrowser, pause, startServer } from '../../tests/browser/browser.mjs';
 
 const OWN = fileURLToPath(new URL('../../', import.meta.url));
-const GUESTS = { orlando: 'orlando-archwright', granny: 'granny-purl', toby: 'toby-tadpole', gwen: 'gwen-goosegirl', shape: 'black-shape' };
+const GUESTS = { banana: 'don-banana', granny: 'granny-purl', mimi: 'queen-mimi-the-small', kingsley: 'kingsley-knockoff', shape: 'black-shape' };
 const LINK_SIZE = { width: 1200, height: 630 }; // what the other sites ask for
 const LINK_GROUND = 60; // so much of the grass is left out below, to have room above the title
 const PHONE_ICON = { size: 180, square: 10, edge: 10 };

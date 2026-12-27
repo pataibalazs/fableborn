@@ -49,7 +49,7 @@ const REALM_WORDS = {
   // why Accept cannot be pressed: somebody asks for more than the king can borrow ...
   tooMuch: {
     gold: 'You can only borrow {most} gold. This needs {needed} in your purse.',
-    goldInDebt: 'You can only borrow {most} gold, and you already owe {debt}.',
+    goldInDebt: 'You can borrow {most} gold. You already owe {debt}.',
     bread: 'Nobody lends that much bread. First you need more of your own.',
     wood: 'Nobody lends that much wood. First you need more of your own.',
   },

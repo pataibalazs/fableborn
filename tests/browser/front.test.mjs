@@ -36,10 +36,10 @@ test('an answer changes the end of a story', { skip }, async () => {
   const first = '#cases li:first-child';
   await tab.run(`document.querySelector('${first}').scrollIntoView({ block: 'center' })`);
   const words = () => tab.run(`document.querySelector('${first}').innerText`);
-  assert.match(await words(), /It leans/);
+  assert.match(await words(), /Dinner: banana/);
   await tab.click(`${first} [data-answer="no"]`);
-  assert.match(await words(), /for the pigeons/);
-  assert.doesNotMatch(await words(), /It leans/);
+  assert.match(await words(), /lawyers/);
+  assert.doesNotMatch(await words(), /Dinner: banana/);
   const pressed = await tab.run(`[...document.querySelectorAll('${first} button')].map((button) => button.getAttribute('aria-pressed'))`);
   assert.deepEqual(pressed, ['false', 'true']);
   assert.deepEqual(problemsOf(tab), []);

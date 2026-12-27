@@ -19,7 +19,7 @@ class DayView {
   show(day, decisions, wanted) {
     this.setDotCount(wanted);
     this.name.textContent = translated(`Day ${day}`);
-    this.dotRow.title = translated(`${decisions} of ${wanted} decisions made`);
+    this.dotRow.dataset.name = translated(`${decisions} of ${wanted} decisions made`);
     this.dots.forEach((dot, i) => {
       dot.classList.toggle('is-done', i < decisions);
       dot.classList.toggle('is-new', i === decisions - 1);

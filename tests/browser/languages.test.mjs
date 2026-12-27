@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { shownTexts } from '../languages/shown-texts.mjs';
 import { assertNoProblems, options, SIZES, useBrowser, whenReady } from './realm-page.mjs';
+import { pause } from './browser.mjs';
 
 const page = useBrowser();
 const KEY = 'king-game-language';
@@ -112,6 +113,8 @@ test('long words on the buttons have room, also beside a third button and on a d
     assert.equal(letters, 0, id);
     await tab.run("document.querySelector('#deals-button').click()");
     await tab.until("places.now === 'deals' && !places.veil.isActive");
+    await tab.run("document.querySelector('.deal-end').click()");
+    await pause(650);
     await tab.run("document.querySelector('.deal-end').click()");
     const lines = await tab.run(`(() => {
       const text = document.createRange();

@@ -195,6 +195,57 @@ test('fast clicks on the same place never answer the next guest', options, async
   assert.deepEqual(await stateOf(tab), ['asking', 1, [true]]);
 });
 
+test('impatient presses: the first ones may come too soon, but one of them counts', options, async () => {
+  const tab = await openAtGuest();
+  await tab.run('hallInput.lastPress = performance.now() / 1000'); // a press has just counted
+  for (let i = 0; i < 6 && await tab.run('game.decisions') === 0; i += 1) {
+    await tab.press('d');
+    await pause(150); // never as long as the calm moment
+  }
+  assert.deepEqual(await stateOf(tab), ['reacting', 1, [false]]);
+});
+
+test('a mouse sees the names of the buttons and the numbers, a finger does not', options, async () => {
+  const tab = await openAtGuest();
+  const nameAt = (place, pointerType) => tab.run(`(() => {
+    const thing = document.querySelector('${place}');
+    thing.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: '${pointerType}' }));
+    const plate = document.querySelector('.name-tip');
+    const { left, right, top } = plate.getBoundingClientRect();
+    const isInWindow = plate.hidden || (left >= 0 && right <= innerWidth && top >= 0);
+    return [plate.hidden ? '' : plate.textContent, isInWindow];
+  })()`);
+  const names = { '#gear': 'Settings', '#album-button': 'Book of faces', '#trophies-button': 'Trophy room', '[data-key="wood"]': 'Wood', '[data-key="happiness"]': 'Happiness', '.day-dots i': '0 of 7 decisions made' };
+  for (const [place, name] of Object.entries(names)) {
+    assert.deepEqual(await nameAt(place, 'mouse'), [name, true]);
+    assert.deepEqual(await nameAt(place, 'touch'), ['', true]);
+  }
+  await nameAt('#gear', 'mouse');
+  assert.deepEqual(await nameAt('#room', 'mouse'), ['', true]);
+});
+
+test('a message waits until the window in front of it is closed', options, async () => {
+  const tab = await openAtGuest();
+  const isShown = () => tab.run("document.getElementById('toast').classList.contains('is-open')");
+  await tab.run("places.messages = []; places.announce('Hello'); settingsWindow.open(); step(20)");
+  assert.equal(await isShown(), false);
+  await tab.run("settingsWindow.dialog.close(); step(0.5)");
+  assert.equal(await isShown(), true);
+  await tab.run('settingsWindow.open(); step(20)');
+  assert.equal(await isShown(), true, 'its time stands still');
+  await tab.run('settingsWindow.dialog.close(); step(20)');
+  assert.equal(await isShown(), false);
+});
+
+test('the light in the morning only comes when nothing is poorer', options, async () => {
+  const tab = await openAtGuest();
+  const before = { gold: 1, wood: 1, bread: 1 };
+  const examples = [[{ gold: 2, wood: 1, bread: 1 }, true], [{ gold: 0, wood: 1, bread: 2 }, false], [{ gold: 0, wood: 1, bread: 1 }, false], [before, false]];
+  for (const [levels, isBetter] of examples) {
+    assert.equal(await tab.run(`isBetterHall(${JSON.stringify(levels)}, ${JSON.stringify(before)})`), isBetter);
+  }
+});
+
 test('somebody who taps the hall without a pause gets every sentence at once and never answers', options, async () => {
   const tab = await openAtGuest();
   await tab.press('a');

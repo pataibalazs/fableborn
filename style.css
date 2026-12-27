@@ -44,7 +44,7 @@ body {
   box-shadow: var(--p) 0 #1d1230, 0 var(--p) #1d1230; /* stands in the corner, so it has a frame on two sides */
 }
 .day { display: grid; gap: .35em; font-size: 1.5em; }
-.day-dots { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .2em; }
+.day-dots { pointer-events: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .2em; }
 .day-dots i { aspect-ratio: 1; border-radius: 50%; background: rgba(255, 246, 222, .28); }
 .day-dots i.is-done { background: #fccb42; }
 .stock { display: grid; gap: .35em; }
@@ -160,7 +160,7 @@ body {
 .answer-key { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .answers .answer { position: relative; }
-  .answer-key { display: block; position: absolute; right: calc(2.5 * var(--p)); top: 50%; translate: 0 -46%; font: inherit; font-size: .62em; opacity: .62; }
+  .answer-key { display: block; position: absolute; right: calc(2.5 * var(--p)); top: 50%; translate: 0 -46%; min-width: 1.5em; padding: .22em .3em .1em; font: inherit; font-size: .62em; line-height: 1; text-align: center; background: #fffaf0; border-radius: .2em; box-shadow: 0 0 0 .1em currentcolor, 0 .2em 0 .1em currentcolor; }
   html:not([lang='en']) .answers:has(.flirt:not([hidden])) .answer-key { display: none; } /* long words need the room beside a third button */
 }
 .answer.refuse { --edge: #c02c3c; --face: #ffe3dc; --face-shade: #f7b3a4; --letters: #821a3a; }

@@ -1,12 +1,12 @@
 // The five amounts on the left edge. When one changes, a small green or red number appears next to it, and the amount
-// itself follows the goods that fly there (see goods.js).
+// itself follows the goods that fly there (see goods.js). Each of them opens a small window, see goods-window.js and mood-window.js.
 const CHANGE_SHOWN_FOR = 2000; // milliseconds, a bit longer than the CSS animation
 const STOCK_ITEMS = [
   { key: 'gold', label: 'Gold', amount: 150 },
   { key: 'bread', label: 'Bread', amount: 40 },
   { key: 'wood', label: 'Wood', amount: 20 },
   { key: 'people', label: 'People', amount: 15 },
-  { key: 'happiness', label: 'Happiness', amount: 50, isButton: true }, // from 0 to 100, 50 is average; opens mood-window.js
+  { key: 'happiness', label: 'Happiness', amount: 50 }, // from 0 to 100, 50 is average
 ];
 
 // The heart beside the happiness, from the saddest on. "to" is the greatest happiness that still has it.
@@ -44,11 +44,12 @@ class StockBar {
     this.entries = new Map();
     this.heartPictures = {}; // drawn once each
     STOCK_ITEMS.forEach((item) => {
-      const label = document.createElement(item.isButton ? 'button' : 'span');
+      const label = document.createElement('button');
       const number = document.createElement('b');
       label.className = 'stock-label';
-      if (item.isButton) label.type = 'button';
-      label.title = translated(item.label);
+      label.type = 'button';
+      label.dataset.key = item.key;
+      label.dataset.name = translated(item.label); // see name-tips.js
       label.innerHTML = iconPicture(item.key);
       label.append(number);
       element.append(label);
@@ -67,6 +68,12 @@ class StockBar {
     number.classList.toggle('is-below', written < 0);
     number.style.fontSize = number.textContent.length > 4 ? '.86em' : '';
     if (key === 'happiness') this.showHeart(written);
+    else this.nameForReaders(key, number.textContent);
+  }
+
+  nameForReaders(key, amount) {
+    const { label } = this.entries.get(key);
+    label.setAttribute('aria-label', `${label.dataset.name}: ${amount}`);
   }
 
   showHeart(happiness) {

@@ -6,7 +6,7 @@ import { assertNoProblems, options, pressKey, SIZES, tapWithFinger, useBrowser }
 
 const folder = process.env.PICTURES;
 const page = useBrowser();
-const COUNTER = 'button.stock-label';
+const COUNTER = '[data-key="happiness"]';
 const windowNow = (tab) => tab.run(`(() => {
   const dialog = document.querySelector('#mood');
   const textOf = (name) => dialog.querySelector(name).textContent;
@@ -62,6 +62,46 @@ test('the window tells the truth about the evening', options, async () => {
     const { gold, people } = await tab.run('stockBar.amounts()');
     assert.deepEqual([gold, people], [150, 400 + promised]);
   }
+});
+
+test('the window says how much of the joy the night takes', options, async () => {
+  const tab = await page.open();
+  await tab.run("goTo('asking')");
+  for (const [happiness, isTold] of [[70, true], [51, true], [50, false], [30, false]]) {
+    await setAmounts(tab, { people: 100, happiness, bread: 50 });
+    await openWindow(tab);
+    const [text, isHidden] = await tab.run("(() => { const { textContent, hidden } = document.querySelector('.mood-melt'); return [textContent, hidden]; })()");
+    await tab.click('#mood-close');
+    const morning = await tab.run('amountsOfMorning(stockBar.amounts()).happiness');
+    assert.equal(isHidden, !isTold);
+    assert.equal(Number(text.match(/\d+/)?.[0] ?? 0), happiness - morning);
+  }
+});
+
+test('the other four numbers have a window, too', options, async () => {
+  const tab = await page.open();
+  await tab.run("goTo('asking')");
+  await setAmounts(tab, { gold: -120, bread: 40, wood: 12000, people: 100, happiness: 50 });
+  const examples = [
+    ['gold', 'Gold', '−120', /pay 50 gold/, /owe up to 200/], ['bread', 'Bread', '40', /eat 5 loaves/, /hungry/],
+    ['wood', 'Wood', '12.0K', /^$/, /owe up to 20 wood/], ['people', 'People', '100', /10 new people/, /unhappy people leave/],
+  ];
+  for (const [key, title, amount, news, rule] of examples) {
+    await tab.click(`[data-key="${key}"]`);
+    const shown = await tab.run(`(() => {
+      const dialog = document.querySelector('#goods-window');
+      const textOf = (name) => dialog.querySelector(name).textContent;
+      return { isOpen: dialog.open, title: textOf('h2'), amount: textOf('.goods-amount'), news: textOf('.goods-news'), rule: textOf('.goods-rule') };
+    })()`);
+    assert.equal(shown.isOpen, true, key);
+    assert.deepEqual([shown.title, shown.amount], [title, amount]);
+    assert.match(shown.news, news);
+    assert.match(shown.rule, rule);
+    await tab.until("document.querySelector('#goods-window').getAnimations({ subtree: true }).every(({ playState }) => playState === 'finished')");
+    await tab.click('#goods-close');
+  }
+  assert.equal(await tab.run('game.decisions'), 0);
+  assertNoProblems(tab);
 });
 
 test('the heart is sad, calm or happy', options, async () => {

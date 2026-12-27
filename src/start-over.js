@@ -1,6 +1,6 @@
 // The button in the settings that starts the whole game again: the kingdom, the trophies and the book of faces
 // are gone, here and in the account. Only the name of the kingdom stays. It takes two taps.
-const START_OVER = { from: 0.6, to: 6 }; // seconds in which the second tap counts, so a double tap forgets nothing
+const SECOND_TAP = { from: 0.6, to: 6 }; // seconds in which the second tap counts, so a double tap forgets nothing; also in deals/place.js
 const START_OVER_WORDS = {
   sure: 'Yes, restart',
   warning: 'Really? Your kingdom, your trophies and your book of faces will be gone for good.',
@@ -21,7 +21,7 @@ class StartOver {
   tap() {
     const now = performance.now() / 1000;
     if (this.askedAt === null) this.ask(now);
-    else if (now - this.askedAt > START_OVER.from) this.restart();
+    else if (now - this.askedAt > SECOND_TAP.from) this.restart();
   }
 
   ask(now) {
@@ -30,7 +30,7 @@ class StartOver {
     this.label.textContent = translated(START_OVER_WORDS.sure);
     this.hint.textContent = translated(START_OVER_WORDS.warning);
     sound.play('refuse', { volume: 0.2 });
-    this.timer = setTimeout(() => this.reset(), START_OVER.to * 1000);
+    this.timer = setTimeout(() => this.reset(), SECOND_TAP.to * 1000);
   }
 
   restart() {

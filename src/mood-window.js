@@ -21,6 +21,12 @@ function moodNewsFor(amounts) {
   return `If it stays like this, ${shortAmount(arriving)} new people come in the evening.`;
 }
 
+// How much of the joy is gone in the morning, or '' when nothing is.
+function meltNewsFor(amounts) {
+  const melting = happinessThatMelts(amounts);
+  return melting === 0 ? '' : `People get used to good things: ${melting} of it will be gone by morning.`;
+}
+
 class MoodWindow {
   constructor(dialog, stockBar) {
     this.dialog = dialog;
@@ -49,11 +55,15 @@ class MoodWindow {
     const { word, about } = moodWordFor(happiness);
     const icon = heartFor(happiness);
     const share = (happiness / HAPPINESS_RULES.most) * 100;
+    const meltNews = meltNewsFor(amounts);
+    const meltElement = dialog.querySelector('.mood-melt');
     dialog.querySelector('.mood-heart').innerHTML = iconPicture(icon);
     dialog.querySelector('.mood-word').textContent = translated(word);
     dialog.querySelector('.mood-amount').textContent = translated(`${happiness} of ${HAPPINESS_RULES.most}`);
     dialog.querySelector('.mood-about').textContent = translated(about);
     dialog.querySelector('.mood-mark').style.left = `${share}%`;
     dialog.querySelector('.mood-news').textContent = translated(moodNewsFor(amounts));
+    meltElement.textContent = meltNews && translated(meltNews);
+    meltElement.hidden = meltNews === '';
   }
 }

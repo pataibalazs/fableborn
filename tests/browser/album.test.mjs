@@ -87,7 +87,7 @@ test('people who get an answer come into the book, and stay there', options, asy
   const tab = await openGame();
   assert.equal(await hasMark(tab), false);
   const first = await answerNext(tab, true);
-  assert.equal(await tab.run("document.getElementById('toast').textContent"), 'Royal seal: Somebody at the Door');
+  assert.equal(await tab.run("document.getElementById('toast').textContent"), 'New royal seal in your book: Somebody at the Door');
   const second = await answerNext(tab, false);
   assert.equal(await hasMark(tab), true);
 

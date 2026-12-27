@@ -19,6 +19,13 @@ const leaveRoom = async (tab) => {
 const PAPERS = "[...document.querySelectorAll('.deal-list li')].map((paper) => paper.innerText)";
 const firstNow = (tab) => tab.run('({ id: game.queue.first.request.id, words: game.queue.first.request.words, canRefuse: game.choice.canRefuse })');
 
+// The first tap asks, the second one ends the deal.
+async function endDeal(tab, button) {
+  await tab.click(button);
+  await pause(650);
+  await tab.click(button);
+}
+
 test('nothing runs at first, and the board says so', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
@@ -38,6 +45,12 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   assert.match(papers[1], /Night market[^]*with Shady Sid[^]*Since day 1[^]*\+25[^]*End the deal/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
   await tab.click('.deal-list li:first-child .deal-end');
+  assert.match((await tab.run(PAPERS))[0], /Really end it\?/);
+  await tab.click('.deal-list li:first-child .deal-end'); // the second half of a double click
+  assert.equal(await tab.run("audience.effects.missionOf('telon-pusk').isStopping === undefined"), true);
+  await tab.run('places.room.takeQuestionBack()'); // as after some seconds
+  assert.match((await tab.run(PAPERS))[0], /End the deal/);
+  await endDeal(tab, '.deal-list li:first-child .deal-end');
   assert.match((await tab.run(PAPERS))[0], /Over\. An angry visit is coming/);
   assert.equal(await tab.run("document.querySelector('.deal-end').disabled"), true);
   assert.match(await tab.run("document.querySelector('.secretary-words').textContent"), /Telon Pusk knows it/);
@@ -164,7 +177,7 @@ test('an invention is shown only after its first evening, and the device that fl
   assert.match(secret, /At once[^]*−60/);
   assert.match(device, /Floating machine[^]*until you end it[^]*Each time[^]*−15/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/missions-more.png`);
-  await tab.click('.deal-list li:last-child .deal-end');
+  await endDeal(tab, '.deal-list li:last-child .deal-end');
   await leaveRoom(tab);
   await tab.run("game.decide(false); goTo('reacting'); goTo('asking')");
   assert.equal((await firstNow(tab)).id, 'stop-doctor-downside');

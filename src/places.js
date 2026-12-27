@@ -104,10 +104,11 @@ class Places {
     this.messages.push(text);
   }
 
-  // One after the other, and never while the king is busy with something else.
+  // One after the other, and never while the king is busy with something else: in front of an open window nobody would see it.
   updateToast(delta) {
     const isShown = this.toast.classList.contains('is-open');
-    if (this.veil.isActive) return;
+    const isWindowOpen = document.querySelector('dialog[open]') !== null;
+    if (this.veil.isActive || isWindowOpen) return;
     this.toastLeft -= delta;
     if (this.toastLeft > 0) return;
     if (isShown) {

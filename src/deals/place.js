@@ -1,5 +1,5 @@
 // The room of the deals, behind the button at the foot of the hall. Every deal that runs has a paper on the board: with whom,
-// since when, how often it brings something and how much, and a red button that ends it, see quests/missions.js. The papers
+// since when, how often it brings something and how much, and a red button that ends it with a second tap, see quests/missions.js. The papers
 // scroll, the secretary below them always stays in sight.
 Object.assign(BACKGROUND, { deals: { 'music-night': 0.2, hall: 0.12 } }); // what can be heard there, see sound.js
 
@@ -16,6 +16,7 @@ const SECRETARY_WORDS = {
   ended: (name) => `${name} knows it already, Your Majesty. I can hear the footsteps.`,
 };
 const NO_DEALS = 'Nothing is going on now. Some guests start something that takes days. Then a paper here says what it brings and what it costs.';
+const REALLY_END = 'Really end it?';
 const MANY_DEALS = 5;
 
 const signedAmount = (amount) => (amount > 0 ? `+${amount}` : `\u2212${Math.abs(amount)}`);
@@ -92,6 +93,7 @@ class DealsPlace extends Place {
     this.board.append(this.list, this.empty);
     this.words = this.add('p', 'secretary-words');
     this.words.setAttribute('aria-live', 'polite');
+    this.asked = null; // the button that waits for its second tap
     this.pictures = null; // drawn when the king comes for the first time
   }
 
@@ -149,11 +151,41 @@ class DealsPlace extends Place {
     face.className = 'face';
     face.textContent = isStopping ? translated('Over. An angry visit is coming') : translated('End the deal');
     button.append(face);
-    button.addEventListener('click', () => this.end(id));
+    button.addEventListener('click', () => this.tapEnd(button, id));
     return button;
   }
 
+  // The first tap only asks, so a slip ends nothing. After a while the question goes away again.
+  tapEnd(button, id) {
+    const now = performance.now() / 1000;
+    if (this.asked?.button !== button) this.askBeforeEnd(button, now);
+    else if (now - this.asked.at > SECOND_TAP.from) this.end(id);
+  }
+
+  askBeforeEnd(button, now) {
+    this.takeQuestionBack();
+    const face = button.firstElementChild;
+    const words = { face: face.textContent, label: button.getAttribute('aria-label') };
+    const timer = setTimeout(() => this.takeQuestionBack(), SECOND_TAP.to * 1000);
+    this.asked = { button, words, at: now, timer };
+    button.classList.add('is-sure');
+    face.textContent = translated(REALLY_END);
+    button.setAttribute('aria-label', translated(REALLY_END));
+    sound.play('refuse', { volume: 0.2 });
+  }
+
+  takeQuestionBack() {
+    if (!this.asked) return;
+    const { button, words, timer } = this.asked;
+    clearTimeout(timer);
+    button.classList.remove('is-sure');
+    button.firstElementChild.textContent = words.face;
+    button.setAttribute('aria-label', words.label);
+    this.asked = null;
+  }
+
   end(id) {
+    this.takeQuestionBack();
     const { name } = this.game.audience.personOf(id);
     this.game.stopMission(id);
     sound.play('refuse', { volume: 0.3 });

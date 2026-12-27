@@ -49,7 +49,7 @@ class HallInput {
     const now = performance.now() / 1000;
     const sinceLast = now - this.lastPress;
     this.isTooSoon = sinceLast < SECONDS_BETWEEN_PRESSES;
-    this.lastPress = now;
+    if (!this.isTooSoon) this.lastPress = now; // a press that does not count does not make the next one wait
   }
 
   // Nothing lies over the hall and the king is not on his way.

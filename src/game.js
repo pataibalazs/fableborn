@@ -24,6 +24,14 @@ const PLAN_PATIENCE = 3.2; // seconds; so long the doors stay closed when the gu
 
 const hasPicture = ({ isDeal, isQuiet }) => isDeal === true && !isQuiet;
 
+// The light only comes for good news: something is richer, and nothing is poorer.
+function isBetterHall(levels, levelsBefore) {
+  const steps = ['gold', 'wood', 'bread'].map((key) => levels[key] - levelsBefore[key]);
+  const isRicher = steps.some((step) => step > 0);
+  const isPoorer = steps.some((step) => step < 0);
+  return isRicher && !isPoorer;
+}
+
 class Game {
   // "saved" is what pack() returned when the game was closed.
   constructor(canvas, { bubble, stock, goods, newsCards, summary, dayView, audience, saved = null }) {
@@ -94,8 +102,8 @@ class Game {
     this.lasting.renew(day);
     this.town.mood = moodOf(morning);
     const room = this.buildRoom(this.readLevels());
-    const isRicher = this.room && ['gold', 'wood', 'bread'].some((key) => room.levels[key] > this.room.levels[key]);
-    if (isRicher && !wantsLessMotion.matches) this.nextRoom = room;
+    const isBetter = this.room !== null && isBetterHall(room.levels, this.room.levels);
+    if (isBetter && !wantsLessMotion.matches) this.nextRoom = room;
     else this.room = room;
     this.renewalTime = 0;
     const townPeople = this.townPeopleOf(this.morningStock);

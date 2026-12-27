@@ -78,7 +78,7 @@ test('gold that comes in while somebody waits opens the way to a yes', options, 
   await askFor(tab, { gold: -10 }, { gold: -195 });
   assert.equal(await tab.run(REASON), 'Nobody lends the king any more.');
   await tab.run('{ setStock({ gold: -189 }); game.queue.first.request.change.gold = -12; step(0.1); }');
-  assert.equal(await tab.run(REASON), 'You can only borrow 200 gold, and you already owe 189.', 'the sentence follows the gold');
+  assert.equal(await tab.run(REASON), 'You can borrow 200 gold. You already owe 189.', 'the sentence follows the gold');
   await tab.run('{ setStock({ gold: -188 }); step(0.1); }');
   assert.equal(await tab.run(REASON), '');
   await tab.click('#accept');

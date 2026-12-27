@@ -26,6 +26,8 @@ const gearButton = document.getElementById('gear');
 gearButton.innerHTML = gearPicture();
 gearButton.addEventListener('click', () => settingsWindow.open());
 const moodWindow = new MoodWindow(document.getElementById('mood'), stockBar);
+const goodsWindow = new GoodsWindow(document.getElementById('goods-window'), stockBar);
+const nameTips = new NameTips(document.querySelector('.stage'));
 const soundButton = new SoundButton(document.getElementById('sound'));
 
 const oldPlaces = new OldPlaces(saved);
@@ -42,7 +44,7 @@ game.onAnswer = (request, accepted) => {
   const isStoryEnd = isStoryOver(request, accepted, audience.guestBook);
   const visit = { id: request.id, day: game.day, accepted, isStoryOver: isStoryEnd };
   const earnedSeals = album.meet(visit);
-  earnedSeals.forEach(({ title }) => places.announce(`Royal seal: ${title}`));
+  earnedSeals.forEach(({ title }) => places.announce(`New royal seal in your book: ${title}`));
   const gift = accepted && trophyBroughtBy(request.id, audience.guestBook.planner.history);
   if (gift) places.announce(`On the shelf: ${gift.title}`);
 };
