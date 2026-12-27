@@ -1315,7 +1315,7 @@ learnLanguage({
     'The duck is free! It says thank you.': 'Die Ente ist frei! Sie sagt danke.',
     'Then we skate on it. The duck goes first.': 'Dann laufen wir darauf Schlittschuh. Die Ente zuerst.',
     'Builds a sauna that makes people happy and brings a bit of gold every evening. It needs so much power that no data center and no network can run beside it.': 'Baut eine Sauna, die alle freut und jeden Abend etwas Gold bringt. Sie braucht so viel Strom, dass daneben kein Rechenzentrum und kein Netzwerk läuft.',
-    'Opens a warm bath for everybody. Your people love it, and it brings a few coins every evening. No data center and no network can run beside it.': 'Öffnet ein warmes Bad für alle. Dein Volk liebt es, und es bringt jeden Abend ein paar Münzen. Daneben läuft kein Rechenzentrum und kein Netzwerk.',
+    'Opens a warm bath that your people love, and it brings a few coins every evening. No data center and no network can run beside it.': 'Öffnet ein warmes Bad, das dein Volk liebt, und es bringt jeden Abend ein paar Münzen. Daneben läuft kein Rechenzentrum und kein Netzwerk.',
     '{name} loses the deal and comes back angry tomorrow.': '{name} verliert den Deal und kommt morgen wütend wieder.',
     'Conflict!': 'Konflikt!',
     'There is not enough power for both!': 'Der Strom reicht nicht für beide!',
