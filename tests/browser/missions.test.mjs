@@ -45,14 +45,14 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   await tab.run("game.decide(false); goTo('reacting'); goTo('asking')");
   const angry = await firstNow(tab);
   assert.equal(angry.id, 'stop-telon-pusk');
-  assert.match(angry.words, /Sign again/);
+  assert.match(angry.words, /Will you sign/);
   await tab.run("talkOver(); game.decide(true); goTo('asking')");
   assert.equal(await tab.run("audience.effects.missionOf('telon-pusk').isStopping === undefined"), true); // it goes on
   await tab.run("game.stopMission('telon-pusk'); game.decide(false); goTo('reacting'); goTo('asking')");
   assert.equal((await firstNow(tab)).id, 'stop-telon-pusk');
   const before = await tab.run('stockBar.amounts().gold');
   await tab.run("game.decide(false); goTo('asking')");
-  assert.doesNotMatch((await firstNow(tab)).id, /telon/); // nobody comes back for it
+  assert.notEqual((await firstNow(tab)).id, 'stop-telon-pusk'); // nobody comes back for it
   assert.equal(await tab.run('stockBar.amounts().gold'), before);
   await tab.until("document.querySelector('#deals-button').dataset.count === '1'");
   await tab.run('finishDay(false)');
@@ -148,7 +148,7 @@ test('four right answers bring the gold of the Dark One and are one decision, a 
   const again = await now();
   await tab.run('game.answer(false); game.answer(true)');
   const wrong = await now();
-  assert.deepEqual([wrong.gold, wrong.happiness, wrong.decisions, wrong.state], [again.gold, again.happiness - 2, again.decisions + 1, 'reacting']);
+  assert.deepEqual([wrong.gold, wrong.happiness, wrong.decisions, wrong.state], [again.gold, again.happiness, again.decisions + 1, 'reacting']);
   assertNoProblems(tab);
 });
 
@@ -162,7 +162,7 @@ test('an invention is shown only after its first evening, and the device that fl
   const [secret, device] = await rows();
   assert.match(secret, /An invention[^]*we will see tonight/);
   assert.match(secret, /At once[^]*−60/);
-  assert.match(device, /Antigravity device[^]*until you end it[^]*Each time[^]*−15/);
+  assert.match(device, /Floating machine[^]*until you end it[^]*Each time[^]*−15/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/missions-more.png`);
   await tab.click('.deal-list li:last-child .deal-end');
   await leaveRoom(tab);

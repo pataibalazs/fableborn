@@ -3,7 +3,7 @@
 // things too. visit: with which yes the thing comes, drawing: see drawings.js
 const TROPHY_GIFTS = [
   { guest: 'odo-bigpumpkin', visit: 1, drawing: 'pumpkin', title: 'Pumpkin Behind You', words: 'He could not put it down. Now you cannot pick it up.' },
-  { guest: 'paloma-daub', visit: 1, drawing: 'painting', title: 'The Wall That Won', words: 'It does nothing at all, and it does it very well.' },
+  { guest: 'paloma-daub', visit: 1, drawing: 'painting', title: 'A Wall Full of Paint', words: 'It does nothing at all, and it does it very well.' },
   { guest: 'a-quiet-stranger', visit: 3, drawing: 'mug', title: 'Cup, Thrown Away', words: 'Diogenes does not need it. Now you have one more.' },
   { guest: 'sir-cedric-clatterby', visit: 4, drawing: 'chest', title: 'Chest of Three Robbers', words: 'They robbed each other. You only kept the rest.' },
   { guest: 'scarlet-the-pirate', visit: 3, drawing: 'map', title: 'Map of This Room', words: 'The X is only a spot of jam.' },

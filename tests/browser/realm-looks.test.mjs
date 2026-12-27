@@ -59,7 +59,7 @@ for (const [name, size] of Object.entries(SIZES)) {
       await pause(700);
       if (folder) await tab.picture(`${folder}/too-dear-${id}-${name}.png`);
       const reason = await tab.run("document.querySelector('.why-not').textContent");
-      assert.equal(reason, 'People lend at most 200 gold. For this you need 300 in your purse.');
+      assert.equal(reason, 'You can only borrow 200 gold. This needs 300 in your purse.');
       const parts = await tab.run(`(${BOXES})('.gear, .stock-label, #bubble .name, .answers .answer, .why-not')`);
       parts.forEach((box) => assert.ok(isInside(box, screen), `${id}: ${box.name}`));
       assertApart(parts);

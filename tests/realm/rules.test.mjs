@@ -46,8 +46,8 @@ test('the reason beside a grey button is true: what people lend, what is needed 
   assert.equal(reason({ gold: -500 }, { gold: 150 }), 'You can only borrow 200 gold. This needs 300 in your purse.');
   assert.equal(reason({ gold: -201 }, { gold: 0 }), 'You can only borrow 200 gold. This needs 1 in your purse.');
   assert.equal(reason({ gold: -200 }, { gold: -20 }), 'You can only borrow 200 gold, and you already owe 20.');
-  assert.equal(reason({ gold: -100 }, { gold: -120 }), 'People lend at most 200 gold, and you owe 120 already.');
-  assert.equal(reason({ gold: -12 }, { gold: -189 }), 'People lend at most 200 gold, and you owe 189 already.');
+  assert.equal(reason({ gold: -100 }, { gold: -120 }), 'You can only borrow 200 gold, and you already owe 120.');
+  assert.equal(reason({ gold: -12 }, { gold: -189 }), 'You can only borrow 200 gold, and you already owe 189.');
   [-190, -200].forEach((gold) => assert.equal(reason({ gold: -20 }, { gold }), rules.REALM_WORDS.blocked.gold));
   ['bread', 'wood'].forEach((key) => {
     assert.equal(reason({ [key]: -25 }, { [key]: 5 }), '');

@@ -116,7 +116,7 @@ test('whoever is not ranked is told why in one line', options, async () => {
   world.trouble = 'marked';
   const tab = await openRanking();
   assert.match(await textOf(tab, FOOT), /^This kingdom was changed with the admin panel, so it is not ranked\. A new kingdom will be\.$/);
-  const later = [[{ trouble: 'impossible' }, /do not add up/], [{ isHidden: true, trouble: 'impossible' }, /^An admin has taken/], [{ isHidden: false, trouble: null, isSaved: false }, /as soon as it is saved/]];
+  const later = [[{ trouble: 'impossible' }, /has wrong numbers/], [{ isHidden: true, trouble: 'impossible' }, /^An admin has taken/], [{ isHidden: false, trouble: null, isSaved: false }, /as soon as it is saved/]];
   for (const [change, words] of later) {
     Object.assign(world, change);
     await tab.run(`document.querySelector('${WINDOW}').close()`);

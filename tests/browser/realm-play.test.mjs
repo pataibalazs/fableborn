@@ -40,7 +40,7 @@ for (const [name, size] of Object.entries(SIZES)) {
     const tab = await page.open(size);
     await askFor(tab, { gold: -251 }, { gold: 50 });
     const reason = await tab.run(REASON);
-    assert.equal(reason, 'People lend at most 200 gold. For this you need 51 in your purse.');
+    assert.equal(reason, 'You can only borrow 200 gold. This needs 51 in your purse.');
     assert.ok(await tab.run(`document.getElementById('announcer').textContent.includes('${reason}')`), 'it is also read aloud');
     await pressInEveryWay(tab, 'accept', 'a');
     assert.equal(await decisionsOf(tab), 0);
@@ -78,7 +78,7 @@ test('gold that comes in while somebody waits opens the way to a yes', options, 
   await askFor(tab, { gold: -10 }, { gold: -195 });
   assert.equal(await tab.run(REASON), 'Nobody lends the king any more.');
   await tab.run('{ setStock({ gold: -189 }); game.queue.first.request.change.gold = -12; step(0.1); }');
-  assert.equal(await tab.run(REASON), 'People lend at most 200 gold, and you owe 189 already.', 'the sentence follows the gold');
+  assert.equal(await tab.run(REASON), 'You can only borrow 200 gold, and you already owe 189.', 'the sentence follows the gold');
   await tab.run('{ setStock({ gold: -188 }); step(0.1); }');
   assert.equal(await tab.run(REASON), '');
   await tab.click('#accept');
@@ -272,7 +272,7 @@ test('the first evening with a debt says once how far it can go, also when the p
   await tab.run("goTo('asking'); setStock({ gold: 500, bread: 200, wood: 200 }); finishDay(false); goTo('summary');");
   assert.deepEqual(await told(), [], 'no debt');
   await tab.run("goOn(); finishDay(false); setStock({ gold: -20 }); goTo('summary'); game.openSummary();");
-  const line = 'You owe 20 gold. People lend a king up to 200. Bill Overdue is on his way.';
+  const line = 'You owe 20 gold. You can only borrow 200. Bill Overdue is coming.';
   assert.deepEqual(await told(), [line]);
   await tab.run('saveKingdom()');
   await reopen(tab);
