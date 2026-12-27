@@ -245,6 +245,12 @@ The people love us, Your Majesty. Me a little more. Eighty gold for one more spe
 You are all upside down, Your Majesty. Or I am. One of us needs help, and it is not me. // I am an inventor. With my new device, hats float, chairs float, even my mother floats. // The device lets things float. One hundred and fifty gold, and oil every evening. Shall I switch it on? | Hold on to something. Not to me. | Then stay down there. Up there. Whatever. | g-150 h0 / h-1 | The new device works. Nobody knows what it is good for. | The children would have loved to float. Now they have to jump.
 I have invented a device, Your Majesty! Your chair could float, and people would pay to see it. One hundred and fifty gold, and oil every evening. Shall we get rich? | It works! What is it good for? Good question. | You will regret it when everything falls. | g-150 h0 / h-1 | A chair hangs under the ceiling. Everybody agrees that it is up there. | The chair stays on the floor. Doctor Downside calls that old fashioned.
 My device lets things float, Your Majesty. The new one is larger, so whole houses float. One hundred and fifty gold, and oil every evening. Shall I bring it? | Please do not look for the switch. There is none. | I would shake my head. But then I start to spin. | g-150 h0 / h-1 | The larger device is here. It does the same, but louder. | Doctor Downside shook his head and is still spinning.
+# madame-dusa | Madame Dusa | special |  | trade | 8 | none | evening
+I am Madame Dusa, Your Majesty. Whoever I look at turns into gold. Give me five of your people, and tonight they are golden statues, and yours to spend. Do you agree? | This way, please. Chin up. That is how you will stay. | As you like. They are softer this way. | p-5 h-2 / h1 |  | A lady with snakes left alone. She looked at nobody, to be polite.
+Madame Dusa again, the one with the snakes. One look from me, and people turn into gold. I need ten of your people, and tonight all their gold is yours. May I? | Look at me, everybody. Not at the snakes. They are shy. | Then we practise on a turnip. The turnip trusts me. | p-10 h-2 / h1 |  | Somebody has looked at a turnip for a whole day. The turnip is gold now.
+Madame Dusa, Your Majesty. My eyes turn people into gold. It does not hurt, they only stop talking. Fifteen of your people, and you get the gold tonight. Shall I? | The tall ones at the back, please. And nobody sneezes. | Then I close my eyes and go. Is there a step? Ow. | p-15 h-2 / h1 |  | A lady left with her eyes closed. She apologised to three doors.
+Madame Dusa, Your Majesty. I had my eyes checked: they still turn people into gold. Give me twenty-five of your people, and tonight the gold is yours. Deal? | The eye doctor is gold now, too. He was very pleased. | All those small letters, for nothing. | p-25 h-2 / h1 |  | The eye doctor says that her eyes are fine. He says it very stiffly.
+Madame Dusa, with a larger offer. I look at forty of your people, all at once, and they turn into gold. It is better for my neck, and you get the gold tonight. Yes? | Forty! I need a hill to see them all. Is that hill free? | Then we go home. So many heads, and nobody says a word. | p-40 h-2 / h1 |  | A lady walked home with all her snakes. None of them said a word.
 `;
 
 // Who is still the way he was, see stories.js and the files of the cast.
@@ -343,13 +349,25 @@ const EVENING_LINES_OF_MISSIONS = {
   ],
 };
 // What happens only once, in the evening after the yes. It has a card with a picture, see deals/pictures.js. "lines" has one for
-// each visit.
+// each visit, and so has "changes" when it is not always the same "change".
 const EVENING_EVENTS = {
   'glitchy-glenn': {
     title: 'A house for Glenn', change: { gold: 150, happiness: -8 },
     lines: [
       'I moved in! Here is the r-rent. My house is only half l-loaded, but the screaming is complete.',
       'My neighbours saw the new half t-tonight. They ran. They forgot their shoes. Here is the r-rent.',
+    ],
+  },
+  // The people have gone with the yes. All of them together bring more from visit to visit, but each of them less: 12 gold at first
+  // and 8 at last, because the town grows. It is always less than Giga Chadwick takes for a new one.
+  'madame-dusa': {
+    title: 'People of gold', changes: [{ gold: 60 }, { gold: 110 }, { gold: 150 }, { gold: 225 }, { gold: 320 }],
+    lines: [
+      'All five are gold! The last one was just scratching his head.',
+      'Ten people, and all of them gold! One still wanted to ask something.',
+      'Gold from head to toe! One of them had an itch. Now he has it for ever.',
+      'All of them are gold! One was still thinking about it. He still is.',
+      'Forty, and all gold! One raised his hand to ask when it starts.',
     ],
   },
 };
@@ -406,7 +424,7 @@ const EATERS = { grumbold: { share: 0.1, least: 2 }, 'ragnar-lothbrok': { share:
 const PARTY_GUESTS = ['sir-rave-of-the-crab'];
 
 // Nobody wants to see them too often: they never come before their time.
-const GUESTS_WITH_PATIENCE = [...Object.keys(EATERS), 'mawrice', 'monky', 'kingsley-knockoff'].filter((id) => id !== 'grumbold');
+const GUESTS_WITH_PATIENCE = [...Object.keys(EATERS), 'mawrice', 'monky', 'kingsley-knockoff', 'madame-dusa'].filter((id) => id !== 'grumbold');
 
 // He comes when the people are unhappy, before all the others. In good times he only comes now and then. After his work the angry
 // villagers stay at home for some days.
@@ -534,7 +552,8 @@ function addTodaysExtras(id, visit, index) {
     Object.assign(visit, { mission, mostLuck: { gold: mostGoldOfAll } }); // the ranking has to know it
   }
   if (id in EVENING_EVENTS) {
-    const { change, lines } = EVENING_EVENTS[id];
+    const { changes, lines } = EVENING_EVENTS[id];
+    const change = changes ? changes[index] : EVENING_EVENTS[id].change;
     Object.assign(visit, { event: { change, line: lines[index] }, mostLuck: { gold: change.gold } });
   }
   if (id in ILLNESS) visit.isIll = true;
