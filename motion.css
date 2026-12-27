@@ -5,9 +5,7 @@
 .panel.is-open { transition: transform .34s var(--spring), opacity .1s; }
 .bubble { align-content: start; translate: 0 calc(-1 * min(var(--raise, 0), var(--most-raise, 99)) * var(--p)); } /* higher above a tall speaker, see game.js */
 .bubble.is-high .name { left: 32%; } /* or it would lie behind the buttons at the top */
-.bubble:has(.why-not:not([hidden])) { --most-raise: 13; } /* with one more line the name would go behind the buttons at the top */
-.bubble:has(.why-not.has-two-lines:not([hidden])) { --most-raise: 8; }
-/* long words: wider towards the throne, and its smaller letters are still easy to read. How far up it may go is in bubble.js */
+/* long words, or a reason below them: wider towards the throne, and its smaller letters are still easy to read. How far up it may go is in bubble.js */
 .bubble.is-long { left: calc(79 * var(--p)); width: 58em; padding-block: calc(5 * var(--p)) calc(3.5 * var(--p)); transform-origin: 38% 112%; }
 .bubble.is-long.is-open { transition: transform .34s var(--spring), opacity .1s, translate .24s var(--soft); }
 .bubble.is-long :is(.words, .words-room) { font-size: 1.9em; }
@@ -16,9 +14,6 @@
 .bubble.is-long .name { left: 32%; }
 .bubble:has(.words-room p) .words { align-self: center; } /* a short one in the room of a longer one */
 @media (max-aspect-ratio: 1/1) { /* on an upright phone the numbers are close above: a bit lower and flatter */
-  .bubble:has(.why-not.has-two-lines:not([hidden])) { --most-raise: 0; bottom: calc(75 * var(--p)); }
-  .bubble:has(.why-not.has-two-lines:not([hidden])) .face { height: calc(8 * var(--p)); }
-  .why-not.has-two-lines { font-size: 2.15em; }
   .bubble.is-long { left: 13em; bottom: calc(75 * var(--p)); width: 56.5em; gap: .9em; transform-origin: 63% 112%; }
   .bubble.is-long :is(.words, .words-room) { font-size: 2.35em; line-height: 1.16; }
   .bubble.is-long .why-not { font-size: 2em; line-height: 1.15; }

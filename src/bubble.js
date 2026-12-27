@@ -6,8 +6,9 @@ const FASTEST_LETTERS = 75;
 const VOICE_DELAY = 0.2; // seconds after the bubble starts to open
 const MARK_SECONDS = 0.45; // a hen, a lute or a bell is heard before the voice
 const RESIZE = { duration: 240, easing: 'cubic-bezier(.2, .8, .3, 1)' };
-const LONGEST_REASON_LINE = 48; // letters; a longer reason takes two lines
 const LONGEST_USUAL_WORDS = 126; // letters; with more the bubble is wider, see is-long in motion.css
+const TALL = 13; // squares that the bubble goes up; so high there is less room for words
+const LONGEST_WORDS_OF_TALL = 85;
 const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them
 const LOW_OVER_A_HEAD = 4; // squares; a bubble that should be so much higher has a short tail, or it would lie in a face
 const RANK_EMBLEMS = { noble: 'crown', church: 'faith', court: 'note' };
@@ -47,7 +48,8 @@ class SpeechBubble {
     this.whatIsNext = null; // what happens when the wait is over
   }
 
-  ask(visitor) {
+  // "whyNot" is the reason that will stand below the last words, or ''.
+  ask(visitor, whyNot) {
     const { request } = visitor;
     const hasMark = sound.isMarkHeard(request.mark);
     const delay = VOICE_DELAY + (hasMark ? MARK_SECONDS : 0);
@@ -55,7 +57,8 @@ class SpeechBubble {
     this.bubbles = bubblesOf(request);
     this.bubbleIndex = 0;
     this.makeRoomFor(this.bubbles);
-    this.widen();
+    this.root.classList.remove('is-long');
+    this.widen(whyNot);
     this.name.textContent = translated(request.name);
     this.showRank(request.rank);
     this.answers.hidden = false;
@@ -71,11 +74,14 @@ class SpeechBubble {
     this.root.classList.add('is-open');
   }
 
-  // It stays as wide as the longest bubble needs it until the guest goes.
-  widen() {
+  // Long words need a wider and so a flatter bubble, and so does a reason below them. It stays wide until the guest goes.
+  widen(whyNot) {
+    const raise = Number(this.root.style.getPropertyValue('--raise'));
+    const mostLetters = raise >= TALL ? LONGEST_WORDS_OF_TALL : LONGEST_USUAL_WORDS;
     const lengths = this.bubbles.map((english) => translated(english).length);
-    const isLong = Math.max(...lengths) > LONGEST_USUAL_WORDS;
-    this.root.classList.toggle('is-long', isLong);
+    const hasLongWords = Math.max(...lengths) > mostLetters;
+    const hasReason = whyNot !== '';
+    if (hasLongWords || hasReason) this.root.classList.add('is-long');
   }
 
   // For somebody tall the bubble goes up, see game.js. A long one goes only as far as there is room below the buttons at the top.
@@ -172,8 +178,8 @@ class SpeechBubble {
     this.refuseButton.setAttribute('aria-disabled', String(!canRefuse));
     this.whyNot.textContent = whyNot;
     this.whyNot.hidden = whyNot === '';
-    this.whyNot.classList.toggle('has-two-lines', whyNot.length > LONGEST_REASON_LINE); // see motion.css
     if (whyNot) this.announcer.textContent += ` ${whyNot}`;
+    this.widen(reason); // the purse can change while somebody waits
     this.limitRaise();
   }
 

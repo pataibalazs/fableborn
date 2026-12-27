@@ -209,7 +209,7 @@ class Game {
     const raise = Math.max(0, figureOf(first.look).height - UNDER_BUBBLE);
     this.bubble.root.style.setProperty('--raise', raise); // see motion.css
     this.bubble.root.classList.toggle('is-high', raise >= VERY_TALL);
-    this.bubble.ask(first);
+    this.bubble.ask(first, this.choice.whyNot);
     this.shownChoice = null;
     this.showChoice();
   }

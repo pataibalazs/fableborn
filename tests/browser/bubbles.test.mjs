@@ -217,12 +217,12 @@ const isApart = (one, other) => one.right <= other.left + 1 || other.right <= on
 const TALL = ['attila-the-hungry', 'horrible-beast', 'al-liance', 'grumbold', 'adam-wondra', 'mawrice', 'osmund-threeroof', 'paloma-daub'];
 
 for (const [sizeName, size] of Object.entries(ALL_SIZES)) {
-  test(`${sizeName}: 168 letters, and 210 in another language, cover no button, number or name, also for the tallest guests`, options, async () => {
+  test(`${sizeName}: usual words, 168 letters, and 210 in another language cover no button, number or name, also for the tallest guests`, options, async () => {
     const tab = await page.open(size);
-    await tab.run(`goTo('asking'); setStock({ gold: 0 }); ${HOLD} document.fonts.ready.then(() => true)`);
-    for (const length of [168, 210]) {
+    await tab.run(`goTo('asking'); setStock({ gold: -180 }); ${HOLD} document.fonts.ready.then(() => true)`);
+    for (const length of [80, 123, 168, 210]) {
       for (const id of TALL) {
-        for (const gold of [-10, -251]) { // the second one has the line that says why
+        for (const gold of [10, -251]) { // the king is in debt, so the second one has the line that says why
           await tab.run(`${speak([longText(length)], { id, gold })} tick(0.1); talkOver(); tick(0.7)`);
           await pause(300); // the bubble goes to its height
           const { bubble, name, others, answers, letters, letterSize, width } = await tab.run(PLACES);

@@ -319,7 +319,7 @@ test('with a blocked Accept the A key and a tap in the hall change nothing, and 
   assertNoProblems(tab);
 });
 
-test('the reason is read with the buttons, and the name of the tallest guest stays under the buttons at the top', options, async () => {
+test('the reason is read with the buttons, and neither the bubble nor the name of the tallest guest lies behind the buttons at the top', options, async () => {
   const tab = await page.open();
   await tab.run(`{
     goTo('asking');
@@ -337,13 +337,19 @@ test('the reason is read with the buttons, and the name of the tallest guest sta
     isBlocked: document.querySelector('#accept').getAttribute('aria-disabled'),
     readWith: ['accept', 'refuse'].map((id) => document.getElementById(id).getAttribute('aria-describedby')),
     reason: document.querySelector('#why-not').textContent,
-    name: document.querySelector('#bubble .name').getBoundingClientRect().top,
-    row: document.querySelector('#gear').getBoundingClientRect().bottom,
+    bubbleTop: document.querySelector('#bubble').getBoundingClientRect().top,
+    nameTop: document.querySelector('#bubble .name').getBoundingClientRect().top,
+    nameRight: document.querySelector('#bubble .name').getBoundingClientRect().right,
+    rowBottom: document.querySelector('#gear').getBoundingClientRect().bottom,
+    rowLeft: Math.min(...[...document.querySelectorAll('.gear:not(.deals-button)')].filter((button) => button.offsetWidth > 0).map((button) => button.getBoundingClientRect().left)),
   })`);
   assert.equal(seen.isBlocked, 'true');
   assert.deepEqual(seen.readWith, ['why-not', 'why-not']);
   assert.notEqual(seen.reason, '');
-  assert.ok(seen.name > seen.row, JSON.stringify(seen));
+  const isBeside = seen.nameRight < seen.rowLeft;
+  const isBelow = seen.nameTop > seen.rowBottom;
+  assert.ok(seen.bubbleTop > seen.rowBottom, JSON.stringify(seen));
+  assert.ok(isBeside || isBelow, JSON.stringify(seen));
   assertNoProblems(tab);
 });
 
