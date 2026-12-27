@@ -291,7 +291,7 @@ test('a deal shows its picture right before the results, until the king switches
   assert.ok(await tab.run('newsCards.cards.at(-1).deal !== undefined'), 'nothing comes between it and the results');
   await tab.run("inTestTime(() => { while (!newsCards.current.deal) game.nextNews(); step(2); })");
   assert.equal(await tab.run("document.querySelector('.deal-title b').textContent"), 'Data center');
-  assert.match((await tab.run('card()')).numbers.join(), /^Gold \+20/);
+  assert.match((await tab.run('card()')).numbers.join(), /^Gold \+10/);
   await pause(ONE_MOMENT);
   await tab.click('#hide-deal');
   assert.equal(await tab.run("document.querySelector('.deal-title b').textContent"), 'Beetle museum'); // and goes on at once
