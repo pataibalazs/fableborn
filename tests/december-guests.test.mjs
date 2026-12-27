@@ -1,7 +1,7 @@
 // The eight guests of December 26, 2026: who dies after a no, what the evening brings, and how long it stays calm.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadRules } from './realm/kingdom.mjs';
+import { loadRules, withoutRealm } from './realm/kingdom.mjs';
 import { openPage } from './open-page.mjs';
 
 const run = loadRules();
@@ -25,7 +25,7 @@ test('Kingsley always does harm, in four ways', () => {
   const seen = new Set();
   for (let i = 0; i < 200; i += 1) {
     audience.begin(requestOf('kingsley-knockoff'), 1);
-    const after = plain(audience.endDay(i + 1, START));
+    const after = withoutRealm(run, START, plain(audience.endDay(i + 1, START)));
     const changes = Object.keys(START).filter((key) => after[key] !== START[key]);
     assert.equal(changes.length, 1);
     const [key] = changes;
@@ -45,7 +45,7 @@ test('Al Liance comes alone, and his deal brings nothing but people: news on eve
   const told = [];
   for (let day = 1; day <= 40; day += 1) {
     const { effects } = page.audience;
-    const evening = plain(page.audience.endDay(day, START));
+    const evening = withoutRealm(run, START, plain(page.audience.endDay(day, START)));
     assert.deepEqual(evening, START, `day ${day}`);
     const news = effects.arrived.filter(({ id }) => id === 'al-liance');
     const coming = plain(effects.envoysOfTomorrow());
@@ -101,7 +101,7 @@ test('an older friendship of Al Liance that brought something every evening goes
     const { audience } = await openPage({ saved });
     const [{ left, isOpen, title, soFar }] = plain(audience.effects.running);
     assert.deepEqual([left, isOpen, title, soFar], [{}, true, undefined, { gold: 20 }]);
-    assert.deepEqual(plain(audience.endDay(1, START)), START);
+    assert.deepEqual(withoutRealm(run, START, plain(audience.endDay(1, START))), START);
   }
 });
 
@@ -110,7 +110,7 @@ test('Doctor Downside costs fifteen gold every evening until he is stopped, and 
   audience.begin(requestOf('doctor-downside'), 1);
   let amounts = { ...START };
   for (let day = 1; day <= 40; day += 1) {
-    const after = plain(audience.endDay(day, amounts));
+    const after = withoutRealm(run, amounts, plain(audience.endDay(day, amounts)));
     assert.equal(after.gold - amounts.gold, -15);
     assert.ok(audience.effects.arrived.find(({ id }) => id === 'doctor-downside').line);
     amounts = { ...after, happiness: START.happiness };

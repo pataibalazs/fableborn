@@ -235,7 +235,7 @@ class PanelKingdom {
         this.swapDays(id, other.request.id);
         requests[planned] = other.request;
       } else this.takeDay(id, other.request.id, this.dayOfPlace(place));
-      this.sendHome(other);
+      queue.sendHome(other);
       queue.visitors[place] = this.newVisitor(id);
     }
     const [called] = queue.visitors.splice(place, 1);
@@ -256,13 +256,6 @@ class PanelKingdom {
     const request = this.requestOf(id);
     queue.leaving = queue.leaving.filter((visitor) => visitor.request.id !== id);
     return new Visitor(request, QUEUE_ENTRANCE.x, QUEUE_ENTRANCE.y);
-  }
-
-  sendHome(visitor) {
-    const { queue } = this.game;
-    const wayOut = [{ x: QUEUE_ENTRANCE.x, y: QUEUE_ENTRANCE.y }];
-    queue.leaving.push(visitor);
-    visitor.walk(wayOut, { speed: EXIT_SPEED, onArrive: () => queue.removeLeaving(visitor) });
   }
 
   swapDays(id, otherId) {

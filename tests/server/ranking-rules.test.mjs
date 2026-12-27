@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { FIRST_NUMBERS } from '../../lib/ranking-first-numbers.mjs';
+import { NINTH_NUMBERS } from '../../lib/ranking-ninth-numbers.mjs';
 import { NUMBERS } from '../../lib/ranking-numbers.mjs';
+import { mostArrivals } from '../../lib/town-growth.mjs';
 import { FASTEST, TROUBLE, judge } from '../../lib/ranking-rules.mjs';
 import { SECOND_NUMBERS } from '../../lib/ranking-second-numbers.mjs';
 import { readNumbers, textOf } from '../../tools/ranking/write-numbers.mjs';
@@ -78,10 +80,10 @@ test('somebody who taps as fast as the game allows is ranked, and faster is not 
   assert.deepEqual([isBelieved(mostNights, mostNights), isBelieved(mostNights + 1, mostNights + 1)], [true, false]);
 });
 
-// ---- the people who come every morning by themselves
-const ARRIVALS_TEST = { skip: NUMBERS.arrivals ? false : 'nobody arrives by himself in this game' };
+// ---- the people who come every evening by themselves
+const mostArriving = (people) => mostArrivals(people, NUMBERS.growth);
 
-test('in the happiest kingdom everybody who arrives is believed, with every save, with each one alone, and after many days', ARRIVALS_TEST, () => {
+test('in the happiest kingdom everybody who arrives is believed, with every save, with each one alone, and after many days', () => {
   for (const seed of [1, 2, 3, 4]) {
     const player = begin(seed, { happiest: 100 });
     const first = judgeNow(player);
@@ -97,8 +99,7 @@ test('in the happiest kingdom everybody who arrives is believed, with every save
   }
 });
 
-test('of the people who arrive in the nights as many are believed as the happiest kingdom can get, and hardly more', ARRIVALS_TEST, () => {
-  const { peopleForOne, factor } = NUMBERS.arrivals;
+test('of the people who arrive in the evenings as many are believed as the happiest kingdom can get, and hardly more', () => {
   for (const people of [15, 100, 1000, 50000]) {
     const player = begin(5, { says: () => false });
     player.playDay();
@@ -108,25 +109,26 @@ test('of the people who arrive in the nights as many are believed as the happies
     for (const nights of [1, 7, 30]) {
       const later = begin(5, { says: () => false });
       while (later.day < player.day + nights) later.playDay();
-      let most = people;
-      for (let night = 0; night < nights; night += 1) most += Math.floor(factor * Math.sqrt(most / peopleForOne));
+      const mornings = Array.from({ length: nights });
+      const withArrivals = (crowd) => mornings.reduce((before) => before + mostArriving(before), crowd);
+      const most = withArrivals(people);
       const isBelieved = (count) => {
         const kingdom = change(later.save(), (copy) => { copy.stock.people = count; });
         return judge({ kingdom, savedAt: later.now, notes, now: later.now }).trouble === null;
       };
       const others = left.people + (NUMBERS.mornings.people + NUMBERS.innPerDay) * nights; // presents of the morning, and the inn
-      const mostWithOthers = (Math.sqrt(people + others) + (factor * nights) / (2 * Math.sqrt(peopleForOne))) ** 2 + 1;
+      const mostWithOthers = withArrivals(people + others) + 1;
       assert.ok(isBelieved(most), `${people} people, ${nights} nights: ${most}`);
-      assert.ok(!isBelieved(Math.ceil(mostWithOthers)), `${people} people, ${nights} nights: more than ${mostWithOthers}`);
+      assert.ok(!isBelieved(mostWithOthers), `${people} people, ${nights} nights: more than ${mostWithOthers}`);
     }
   }
 });
 
-test('without a night nobody arrives, and the same night does not bring people twice', ARRIVALS_TEST, () => {
+test('without a night nobody arrives, and the same night does not bring people twice', () => {
   const player = begin(6, { says: () => false });
   while (player.day < 4) player.playDay();
   const { notes } = judgeNow(player);
-  const arriving = Math.floor(NUMBERS.arrivals.factor * Math.sqrt(player.stock.amounts().people / NUMBERS.arrivals.peopleForOne));
+  const arriving = mostArriving(player.stock.amounts().people);
   const { left } = notes.proof; // who can still come from the inn today
   const isBelieved = (more) => {
     const kingdom = change(player.save(), (copy) => { copy.stock.people += more; });
@@ -147,7 +149,40 @@ test('without a night nobody arrives, and the same night does not bring people t
   assert.ok(taken <= left.people + arriving + NUMBERS.innPerDay + NUMBERS.mornings.people + 1, `${taken} people were invented in one night`);
 });
 
-test('those who arrived pay taxes as well, also when they have left again', ARRIVALS_TEST, () => {
+test('the evening is believed with its tax and its new people, but only once a day', () => {
+  for (const seed of [11, 12, 13]) {
+    const player = begin(seed, { happiest: 100 });
+    let { notes } = judgeNow(player);
+    while (player.day < 30) {
+      const wanted = player.audience.countOf(player.day);
+      while (player.decisions < wanted) player.answerOne();
+      player.receiveLateGifts();
+      player.pass(11 * MINUTE);
+      const evening = judgeNow(player, notes);
+      assert.deepEqual([evening.trouble, judgeNow(player).trouble], [null, null], `seed ${seed}, evening ${player.day}`);
+      player.sleep();
+      player.pass(11 * MINUTE);
+      const morning = judgeNow(player, evening.notes);
+      assert.deepEqual([morning.trouble, judgeNow(player).trouble], [null, null], `seed ${seed}, morning ${player.day}`);
+      notes = morning.notes;
+    }
+  }
+  const poor = begin(14, { says: () => false });
+  playUntil(poor, 5);
+  const { notes } = judgeNow(poor);
+  const lie = change(poor.save(), (copy) => { copy.stock.gold += NUMBERS.eveningTax + 1; });
+  assert.equal(judge({ kingdom: lie, savedAt: poor.now, notes, now: poor.now }).trouble, TROUBLE.impossible);
+});
+
+test('in the older games never more people arrived than today, so a page that is still open there stays in the ranking', () => {
+  const { peopleForOne, factor } = NINTH_NUMBERS.arrivals;
+  for (let people = 0; people < 100000; people += 1) {
+    const arrivedThen = Math.floor(factor * Math.sqrt(people / peopleForOne));
+    assert.ok(arrivedThen <= mostArriving(people), `${people} people`);
+  }
+});
+
+test('those who arrived pay taxes as well, also when they have left again', () => {
   for (const seed of [31, 32, 33]) {
     const isRich = ({ change: asked = {} }) => (asked.gold ?? 0) < 0;
     const player = begin(seed, { happiest: 100, says: (request) => isRich(request) || request.id === NUMBERS.taxes.collector });

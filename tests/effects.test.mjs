@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadGame } from './load-game.mjs';
 import { openPage } from './open-page.mjs';
+import { withoutRealm } from './realm/kingdom.mjs';
 
 const run = loadGame({ last: 'src/save.js', without: ['src/day-plan.js', 'src/sound.js'] });
 const plain = (value) => JSON.parse(JSON.stringify(value)); // an object of this file, not of the game
@@ -95,7 +96,7 @@ test('an evening is paid once, happiness stays on its scale, and presents withou
   const presents = [{ id: 'dame-tally-coffers', change: { gold: 1 } }];
   const first = effects.endDay(3, { ...START, happiness: 99 }, presents);
   assert.deepEqual([first.gold, first.happiness], [106, 100]);
-  assert.deepEqual(plain(effects.arrived), [{ id: 'x', change: { gold: 5, happiness: 1 }, evenings: 1 }, { id: 'dame-tally-coffers', change: { gold: 1 } }]);
+  assert.deepEqual(plain(effects.arrived), [{ id: 'dame-tally-coffers', change: { gold: 1 } }, { id: 'x', change: { gold: 5, happiness: 1 }, evenings: 1 }]);
   assert.equal(effects.endDay(3, first, presents), first);
   const second = effects.endDay(4, first, presents);
   assert.equal(second.gold, 112);
@@ -109,7 +110,8 @@ test('a save keeps what is still to come, and an evening that is opened again do
   audience.guestBook.morningGifts = { people: 1 };
   const beforeEvening = page.save();
   const paid = plain(audience.endDay(1, START));
-  assert.deepEqual([paid.gold, paid.people], [START.gold + 9, START.people + 1]);
+  const paidByGuests = withoutRealm(page.run, START, paid);
+  assert.deepEqual([paidByGuests.gold, paidByGuests.people], [START.gold + 9, START.people + 1]);
   const evening = page.save();
   assert.deepEqual(evening.effects.running, [{ id: WEEK, left: { gold: 51 }, evenings: 6 }]);
 
@@ -117,8 +119,10 @@ test('a save keeps what is still to come, and an evening that is opened again do
   assert.deepEqual(plain(early.audience.endDay(1, START)), paid);
   const late = await openPage({ saved: evening });
   assert.deepEqual(plain(late.audience.endDay(1, paid)), paid);
-  assert.deepEqual(plain(late.audience.effects.arrived), [{ id: WEEK, change: { gold: 9 }, evenings: 6 }, { id: 'doug-deepwell', change: { people: 1 } }]);
-  assert.equal(late.audience.endDay(2, paid).gold, paid.gold + 9);
+  const { arrived } = late.audience.effects;
+  assert.deepEqual(Array.from(arrived, ({ id }) => id), ['taxes', 'newcomers', 'doug-deepwell', WEEK]);
+  assert.deepEqual(plain(arrived.slice(2)), [{ id: 'doug-deepwell', change: { people: 1 } }, { id: WEEK, change: { gold: 9 }, evenings: 6 }]);
+  assert.equal(late.audience.endDay(2, paid).gold, paid.gold + 50 + 9);
 });
 
 test('an older save has nothing to come, and nonsense is no kingdom', async () => {

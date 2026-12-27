@@ -22,6 +22,13 @@ export function loadRules(seed = 1) {
   return run;
 }
 
+// What every evening brings by itself, whatever the guests do: the tax and the new people. Without it the rest can be compared.
+export function withoutRealm(run, before, after) {
+  const rest = { ...after };
+  run('giftsOfRealm')(before).forEach(({ change }) => Object.entries(change).forEach(([key, amount]) => { rest[key] -= amount; }));
+  return rest;
+}
+
 export class TestKingdom {
   constructor({ seed = 1, amounts, day = 1, run = loadRules(seed) }) {
     this.run = run;
@@ -63,8 +70,9 @@ export class TestKingdom {
       if (accepted) audience.begin(request, this.day);
       audience.beginMagic(request, accepted);
       audience.record(request, this.day, accepted, decisions);
+      const [, ...waiting] = this.queue;
+      this.queue = audience.callCollector(waiting, count - decisions, this.day, this.amounts);
       seen.push({ request, accepted, canAccept, canRefuse, role, before: amounts, after: this.amounts, later });
-      this.queue.shift();
       this.callNext();
     }
     this.amounts = audience.endDay(this.day, this.amounts);
@@ -90,7 +98,7 @@ export class TestKingdom {
   sleep() {
     const { audience, rules } = this;
     const evening = this.amounts;
-    const visitors = [...rules.realmVisitorsAfter(evening, this.random()), ...audience.effects.envoysOfTomorrow()];
+    const visitors = [...rules.realmVisitorsAfter(evening), ...audience.effects.envoysOfTomorrow()];
     this.queue = audience.makeRoomFor(visitors, this.queue, this.day + 1);
     this.amounts = rules.amountsOfMorning(evening);
     audience.storybook.takeNews();

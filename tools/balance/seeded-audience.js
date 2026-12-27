@@ -30,15 +30,16 @@
       beginAgain();
       super.record(...answer);
     }
-  };
-  // Whether the tax collector comes is decided in the night, when the page has used chance for other things.
-  const hasRealm = typeof realmVisitorsAfter !== 'undefined';
-  if (hasRealm) {
-    const realVisitorsAfter = realmVisitorsAfter;
-    realmVisitorsAfter = (evening) => {
+
+    // Some guests bring something else every time, and some of it is only decided in the evening.
+    begin(...yes) {
       beginAgain();
-      const chance = Math.random();
-      return realVisitorsAfter(evening, chance);
-    };
-  }
+      super.begin(...yes);
+    }
+
+    endDay(...evening) {
+      beginAgain();
+      return super.endDay(...evening);
+    }
+  };
 }

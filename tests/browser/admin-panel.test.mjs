@@ -310,7 +310,7 @@ test('the next guest: found by name, any visit, while somebody speaks and in the
   await turnTo(tab, 'guests');
   await tab.run("AdminPanel.only.guests.openId = 'celeste-farsight'; AdminPanel.only.showPage()");
   assert.match(await tab.run("document.querySelector('.panel-next').textContent"), /^First tomorrow/);
-  assert.match(await tab.run("document.querySelector('.panel-warning').textContent"), /tax collector or the angry villagers may go first/);
+  assert.match(await tab.run("document.querySelector('.panel-warning').textContent"), /In debt the tax collector goes first/);
   await tab.click(key('visit-celeste-farsight-0'));
   await closePanel(tab);
   assert.equal(await tab.run("document.querySelector('.summary').classList.contains('is-open')"), true);

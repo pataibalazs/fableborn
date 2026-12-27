@@ -47,7 +47,7 @@ const HELP = `
   };
   var kingdomNow = () => ({
     day: game.day, decisions: game.decisions, stock: stockBar.amounts(), morning: game.morningStock,
-    guests: game.openRequests.map(({ id, isForced }) => id + (isForced ? ' forced' : '')),
+    guests: game.openRequests.map(({ id }) => id),
   });
 `;
 

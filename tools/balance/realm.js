@@ -25,18 +25,22 @@ function judgeInRealm({ change, before, canAccept, canRefuse, request }) {
   return isFelt ? 'dilemma' : 'small';
 }
 
-const PIECES_KEPT = 30; // a king who thinks buys until he has so many of them ...
-const GOLD_KEPT = 20; // ... and has so much gold left
-
-// The request of somebody who sells pieces, with the number that a king who thinks would ask for.
-function withUsefulPieces(game, request, amounts) {
-  if (!request.sells) return request;
+// How many pieces a king who thinks would ask for: he keeps so many of them and so much gold. validate.js also uses it in the page.
+function countOfUsefulPieces(request, amounts, mostPiecesOf) {
+  const kept = { pieces: 30, gold: 20 };
   const { good, price } = request.sells;
-  const missing = PIECES_KEPT - amounts[good];
-  const payable = Math.floor((amounts.gold - GOLD_KEPT) / price);
-  const most = game.mostPiecesOf(request, amounts);
+  const missing = kept.pieces - amounts[good];
+  const payable = Math.floor((amounts.gold - kept.gold) / price);
+  const most = mostPiecesOf(request, amounts);
   const wanted = Math.min(missing, payable, most);
-  return game.withPieces(request, Math.max(1, wanted));
+  return Math.max(1, wanted);
 }
 
-module.exports = { hasRealm, withUsefulPieces, possibleAnswers, judgeInRealm };
+// The request of somebody who sells pieces, with that number.
+function withUsefulPieces(game, request, amounts) {
+  if (!request.sells) return request;
+  const count = countOfUsefulPieces(request, amounts, game.mostPiecesOf);
+  return game.withPieces(request, count);
+}
+
+module.exports = { hasRealm, countOfUsefulPieces, withUsefulPieces, possibleAnswers, judgeInRealm };

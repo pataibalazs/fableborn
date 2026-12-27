@@ -31,7 +31,7 @@ class PanelGuests {
     const note = 'The guest comes instead of the one who waits there now, so the day stays as long as it is. A guest who begins again with an earlier visit loses what the later ones brought.';
     const hint = panelElement('p', 'panel-hint', note);
     if (!isTomorrow) return [next, field, hint, this.list];
-    const warning = panelElement('p', 'panel-hint panel-warning', 'In debt or unrest, the tax collector or the angry villagers may go first.');
+    const warning = panelElement('p', 'panel-hint panel-warning', 'In debt the tax collector goes first, and in unrest the angry villagers may come before.');
     return [next, warning, field, hint, this.list];
   }
 

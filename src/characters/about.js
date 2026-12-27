@@ -54,6 +54,6 @@ const ABOUT_CHARACTERS = {
   'madame-dusa': 'A calm lady with snakes for hair. She looks at some of your people, and in the evening they are gold, but you never get them back.',
   'just-norman': 'The only one who knows that this is a game. He makes a little gold from nothing, and then he tells everybody.',
   'the-dark-one': 'Nothing but a shadow, and he asks four questions in Chinese. Answer all of them right, and he leaves a lot of gold.',
-  'tax-collector': 'Comes when you are in debt. He fills your purse, but some of your people move away.',
+  'tax-collector': 'Comes at once when you are in debt, and every day until it is paid. He brings you 200 gold from your people, and they are less happy.',
   'angry-villagers': 'Come when the people are unhappy. Pay them and it gets quiet, or refuse and it gets worse.',
 };

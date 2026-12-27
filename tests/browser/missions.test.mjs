@@ -90,7 +90,7 @@ const bring = (id) => `goTo('asking'); { const next = game.queue.visitors[1]; ne
 
 test('the king says how many logs he wants, with the keys, the buttons and the field', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock({ gold: -160, wood: 10 }); ${bring('timber-tom')}`);
+  await tab.run(`goTo('asking'); ${bring('timber-tom')} setStock({ gold: -160, wood: 10 });`);
   const before = await tab.run('({ ...stockBar.amounts(), decisions: game.decisions })');
   await tab.run('game.answer(true)');
   const field = () => tab.run("({ isOpen: !document.querySelector('.pieces').hidden, value: document.querySelector('.pieces input').value, cost: document.querySelector('.pieces-cost').textContent.trim(), hasFocus: document.activeElement === document.querySelector('.pieces input') })");

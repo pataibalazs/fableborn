@@ -79,7 +79,8 @@ export function shownBubbles() {
 function textsOfTheRealm() {
   const visitors = constant('REALM_VISITORS').filter(({ id }) => !id.startsWith('stop-'));
   const visits = visitors.flatMap(({ name, visits: usual, forcedVisits = [] }) => [name, ...[...usual, ...forcedVisits].flatMap(textsOfVisit)]);
-  return [...visits, ...allTexts(constant('REALM_WORDS'))];
+  const rowsOfEvening = run('[...ROWS_OF_REALM.values()]').map(({ name }) => name);
+  return [...visits, ...rowsOfEvening, ...allTexts(constant('REALM_WORDS'))];
 }
 
 // ---- the rooms and windows

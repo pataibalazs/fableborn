@@ -4,7 +4,7 @@
 // deals/pictures.js. The results of the day come after them, see summary.js.
 const CARD_TIMES = { counting: 0.6, firstNumber: 0.3, numberGap: 0.12 }; // seconds; nobody has to wait for them
 const ARRIVALS_TITLE = 'What came in this evening';
-const MOST_ARRIVALS = 5; // rows; the others share the last one
+const MOST_ARRIVALS = 6; // rows, with those of the taxes and the people; the others share the last one
 
 // How long somebody goes on with it. Nothing for the last time.
 function eveningsText(evenings) {

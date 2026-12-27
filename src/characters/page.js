@@ -70,7 +70,7 @@ function requestsOfTheRealm(id) {
   const forcedDays = [...forcedVisits.keys()];
   const usual = days.map((day) => readyRequest(realmRequest({ id }), day, EXAMPLE_KINGDOM));
   const toThePoor = days.map((day) => readyRequest(realmRequest({ id }), day, POOR_KINGDOM));
-  const forced = forcedDays.map((day) => readyRequest(realmRequest({ id, isForced: true }), day, KINGDOM_IN_DEBT));
+  const forced = forcedDays.map((day) => readyRequest(realmRequest({ id }), day, KINGDOM_IN_DEBT));
   const ofAngryOnes = id === ANGRY_VILLAGERS ? toThePoor : [];
   const everything = [...usual, ...ofAngryOnes, ...forced];
   return everything.filter((request, index) => !isSameAsBefore(request, everything.slice(0, index)));
