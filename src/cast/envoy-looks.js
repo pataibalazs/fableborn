@@ -81,6 +81,7 @@
     brush(5, 7, 4, 1, P.grey[4]);
     brush(5, 8, 3, 6, P.grey[4]); // a thin beard
     brush(7, 9, 1, 5, P.grey[3]);
+    if (pose.smiling) drawMouth(brush, pose, skin[1]); // the beard hides the mouth until then
     brush(14, 12, 6, 4, P.leaf[3]);
     brush(14, 12, 6, 1, P.leaf[4]);
     brush(20, 13, 2, 1, P.leaf[3]);

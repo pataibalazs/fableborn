@@ -29,6 +29,18 @@ const HAIR_STYLES = {
   spiky(brush, hair) { [[1, -2], [4, -3], [7, -2], [10, -1]].forEach(([x, y]) => brush(x, y, 2, 3 - (y === -3 ? 0 : 1), hair[3])); },
 };
 
+// The mouth of a head that is drawn with a brush: two squares, open while somebody talks. After a yes it stands one row lower and
+// has two corners above it, so the smile never touches the eyes. The corners of red lips have the colour of the skin.
+const SMILE_CORNERS = [5, 8];
+function drawMouth(brush, pose, color, cornerColor = color) {
+  if (pose.mouthOpen) {
+    brush(6, 7, 2, 2, '#7a1f2e');
+    return;
+  }
+  brush(6, pose.smiling ? 8 : 7, 2, 1, color);
+  if (pose.smiling) SMILE_CORNERS.forEach((x) => brush(x, 7, 1, 1, cornerColor));
+}
+
 const pickRows = (rows, indexes) => indexes.map((index) => (index < 0 ? rows[rows.length + index] : rows[index]));
 const widenRow = (row) => `${row.slice(0, 6)}${row[5]}${row[6]}${row.slice(6)}`;
 
