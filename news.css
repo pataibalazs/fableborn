@@ -1,0 +1,6 @@
+/* The page that says what has changed in the game. Everything else is in ideas.css. */
+.news section { margin-top: 64px; }
+.news h2 { margin: 0; padding-bottom: 10px; border-bottom: 4px solid var(--outline); font-size: 30px; }
+.news h3 { margin-top: 32px; font-size: 22px; line-height: 1.2; font-weight: 800; }
+.news p { margin-top: 6px; }
+.scene { display: block; width: 100%; max-width: 480px; height: auto; margin-top: 12px; image-rendering: pixelated; }

@@ -67,14 +67,14 @@ test('the other pages use the same choice, and each has the four names', options
   await goToPage(tab, '/');
   await choose(tab, 'hu');
   const headings = [];
-  for (const address of ['/characters', '/privacy']) {
+  for (const address of ['/characters', '/privacy', '/news']) {
     await goToPage(tab, address);
     assert.equal(await tab.run(LANGUAGE_NOW), 'hu');
     assert.deepEqual(await tab.run("[...document.querySelectorAll('.languages button')].map((button) => button.textContent)"), ['English', 'Español', 'Magyar', 'Deutsch']);
     assert.equal(await tab.run("document.querySelector('.languages [aria-pressed=\"true\"]').lang"), 'hu');
     headings.push(await tab.run(HEADING));
   }
-  assert.deepEqual(headings, ['Kik jönnek a királyhoz', 'Adatvédelem']);
+  assert.deepEqual(headings, ['Kik jönnek a királyhoz', 'Adatvédelem', 'Újdonságok']);
   await goToPage(tab, '/play');
   await whenReady(tab);
   assert.equal(await tab.run(dayText), '1.\u00a0nap');
@@ -131,7 +131,7 @@ test('no page is wider than its window in any language', options, async () => {
   for (const width of [1024, 844, 820, 390, 360]) {
     await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile: false });
     for (const id of ['es', 'hu', 'de']) {
-      for (const address of ['/', '/characters', '/privacy']) {
+      for (const address of ['/', '/characters', '/privacy', '/news']) {
         await tab.run(`localStorage.setItem('${KEY}', '${id}')`);
         await goToPage(tab, address);
         await tab.run('document.fonts.ready.then(() => true)');
