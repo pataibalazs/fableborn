@@ -36,3 +36,11 @@ test('nor in two scripts of the page Tell the king', () => {
   assert.equal(addresses.length, 10);
   assert.deepEqual(problems, []);
 });
+
+test('nor in two scripts of the page of the characters', () => {
+  const page = readFileSync(gameFile('characters.html'), 'utf8');
+  const addresses = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, address]) => address);
+  const { problems } = problemsIn(addresses);
+  assert.ok(addresses.length > 40);
+  assert.deepEqual(problems, []);
+});

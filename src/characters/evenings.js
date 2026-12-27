@@ -23,7 +23,7 @@ function titleOfOutcome(id, outcome) {
 }
 
 // [{ outcome, title }], empty for most guests. Only what can end in several ways has an outcome.
-function eveningsOf(id) {
+function eveningCardsOf(id) {
   const outcomes = Object.keys(OUTCOME_PICTURES[id] ?? {});
   if (outcomes.length > 0) return outcomes.map((outcome) => ({ outcome, title: titleOfOutcome(id, outcome) }));
   const hasPicture = pictureOfDeal(id) !== undefined;
@@ -40,7 +40,7 @@ function eveningPictureItem({ id, look }, { outcome, title }) {
 
 // A list of elements, because most guests have none.
 function eveningPicturesOnCard({ id, looks }) {
-  const evenings = eveningsOf(id);
+  const evenings = eveningCardsOf(id);
   if (evenings.length === 0) return [];
   const [{ look }] = looks;
   const pictures = document.createElement('div');
