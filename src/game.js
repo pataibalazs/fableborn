@@ -470,15 +470,18 @@ class Game {
     differences.forEach(({ key, difference }) => this.stock.move(key, difference));
   }
 
-  // Whoever left something to luck comes back and tells how it went. What happens only once has a picture instead of the guest.
+  // Whoever left something to luck comes back and tells how it went. What happens only once has a picture instead of the guest,
+  // and so has an outcome with a picture of its own, see deals/outcome-pictures.js.
   cardsOfLuck() {
     const { arrived } = this.audience.effects;
     const known = arrived.filter(({ id, line, isDeal }) => line && !isDeal && this.audience.personOf(id));
-    return known.map(({ id, change, line }) => {
+    return known.map(({ id, change, line, outcome }) => {
       const { name, look } = this.audience.personOf(id);
       const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
       const event = EVENING_EVENTS[id];
-      return event ? { ...card, deal: { id, look, title: event.title, isOnce: true } } : card;
+      if (event) return { ...card, deal: { id, look, title: event.title, isOnce: true } };
+      const hasOwnPicture = outcomePicture(id, outcome) !== undefined;
+      return hasOwnPicture ? { ...card, deal: { id, look, title: name, outcome, isOnce: true } } : card;
     });
   }
 

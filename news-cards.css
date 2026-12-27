@@ -33,6 +33,8 @@
 /* the card of a deal: its picture in a frame, with the title on the upper edge */
 .has-deal .news-guest { position: relative; padding-bottom: 0; background: none; align-items: center; }
 .has-deal .news-guest canvas { box-shadow: 0 0 0 .3em #1d1230, 0 0 0 .7em #b5631e, 0 0 0 1em #1d1230; }
+/* a very long sentence: smaller letters in the same place, so the button does not move */
+.has-long-words .news-words { min-height: calc(2.5em / .85); max-width: calc(22em / .85); font-size: calc(2.4em * .85); }
 .deal-title { position: absolute; top: -.1em; left: 50%; display: flex; align-items: baseline; gap: .6em; padding: .1em .7em 0; translate: -50% 0; font-size: 1.6em; line-height: 1.35; white-space: nowrap; color: #2b1225; background: #fccb42; box-shadow: 0 0 0 .18em #1d1230; }
 .deal-title b { font-weight: 800; }
 .deal-title small { font-size: .85em; font-weight: 700; }
@@ -66,6 +68,7 @@
 @media (max-aspect-ratio: 1/1) {
   .news-guest { height: 16em; }
   .news-words { max-width: 15em; min-height: 3.75em; font-size: 3em; }
+  .has-long-words .news-words { max-width: calc(15em / .85); min-height: calc(3.75em / .85); font-size: calc(3em * .85); }
   .news-changes { gap: 1.2em; margin-inline: -2.5em; }
   .news-changes li { gap: .3em; }
   .news-changes img { width: 4.6em; height: 3em; }

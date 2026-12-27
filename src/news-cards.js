@@ -4,6 +4,7 @@
 // deals/pictures.js. The results of the day come after them, see summary.js.
 const CARD_TIMES = { counting: 0.6, firstNumber: 0.3, numberGap: 0.12 }; // seconds; nobody has to wait for them
 const ARRIVALS_TITLE = 'What came in this evening';
+const LONG_WORDS = 96; // letters; more than this beside a picture is written a little smaller
 const MOST_ARRIVALS = 6; // rows, with those of the taxes and the people; the others share the last one
 
 // How long somebody goes on with it. Nothing for the last time.
@@ -106,6 +107,8 @@ class NewsCards {
     const canHide = Boolean(deal) && !deal.isOnce;
     this.root.classList.toggle('has-deal', Boolean(deal));
     this.root.classList.toggle('can-hide', canHide);
+    const isLong = translated(words).length > LONG_WORDS;
+    this.root.classList.toggle('has-long-words', Boolean(deal) && isLong);
     this.hideButton.hidden = !canHide;
     this.guest.hidden = Boolean(arrivals);
     this.changes.hidden = Boolean(arrivals);
@@ -120,8 +123,8 @@ class NewsCards {
     this.skipButton.classList.toggle('is-gone', this.isLast); // there is nothing left to skip
     this.time = 0;
     this.countUp();
-    const speakers = deal ? [deal.title, name] : [name];
-    const speaker = speakers.map(translated).join(', ');
+    const speakers = new Set(deal ? [deal.title, name] : [name]); // the title can be the name
+    const speaker = [...speakers].map(translated).join(', ');
     const spokenName = speaker ? `${speaker}. ` : '';
     const spokenArrivals = arrivals ? this.arrivals.innerText : '';
     this.announcer.textContent = `${spokenTitle}${spokenName}${translated(words)} ${spokenChanges.join(', ')}${spokenArrivals}`;
