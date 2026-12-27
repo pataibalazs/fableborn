@@ -109,6 +109,17 @@ function readLeastGold(game) {
   return limits?.gold ?? 0;
 }
 
+// Who gives a part of the gold that the king has, and how many days pass between two of his visits. What he gives at least stands
+// with the guests.
+function readPurseGift(game) {
+  const gift = readOrNull(game, 'GIFT_FOR_ANSWERS');
+  if (!gift) return null;
+  const { guest, share } = gift;
+  const { guests } = new game.GuestBook();
+  const { days } = guests.get(guest);
+  return { guest, share, days };
+}
+
 // ---- what the end of every day brings by itself (src/realm-rules.js)
 const readEveningTax = (game) => readOrNull(game, 'EVENING_TAX') ?? 0;
 
@@ -152,6 +163,7 @@ export function readNumbers() {
     facts,
     leastGold: readLeastGold(game),
     taxes: readTaxes(game),
+    purseGift: readPurseGift(game),
     harbour,
   };
 }

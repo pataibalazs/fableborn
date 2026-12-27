@@ -95,9 +95,14 @@ on 10% of days 31-60, on 9% of days 61-100 and on 7% of days 101-150, when he ha
 - **Every answer moves the happiness,** which is a scale of its own from 0 to 100, however many people there are. 50 is average, below 40
   they grumble, below 20 there is unrest. A yes to a villager or a funny guest brings 6, to lasting 2, to trade 1; a no costs 3, 2, 1 and 1.
   From 50 on a yes adds only 40% of its step (at least 1), and every morning a quarter of what stands above 50 melts. So a normal king
-  settles a little above the average, and 100 is hard to reach and harder to keep. A tax costs 12, a hungry night 2, a no to the angry
+  settles a little above the average, and 100 is hard to reach and harder to keep. A tax costs 12, a hungry night 5, a no to the angry
   villagers 3, and a yes to them brings back 70% of what is missing to 50 (at least 10).
 - Two noes a day are fine: next to no unrest and little grumbling (`tests/economy.test.mjs`).
+- **A large town stays exciting** (December 27, 2026). Grumbold, Ragnar and Attila take a tenth of the people after a no, and the others
+  lose 3 happiness, 5 above 50 people, 7 above 120 and 10 above 330. Above 300 people one of them comes at least every four days. An
+  evening without enough bread brings only half of the new people, and above 300 people the baker sells up to 100 loaves. With the player
+  of `tests/economy.test.mjs` who thinks a little ("sensible", 120 kingdoms) the town of day 60 has 1200 people in the middle, before it had 3400.
+- The Dark One gives a fifth of the king's gold for four right answers, but at least 100. The ranking counts this in `giftOfPurse()`.
 - Kingdoms of the older scale are converted once when they are opened: happiness / people * 50. The mark in the save is `happinessScale`.
 - The king begins with 150 gold: one big thing on the first days, but not a huge one. A 500 thing needs 300 gold in hand, but the dearest
   of today's guests asks for 250, since Telon Pusk pays the king.

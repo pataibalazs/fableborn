@@ -15,7 +15,7 @@ const HAPPINESS_RULES = {
   unrestBelow: 20, // and below this they are angry
   yes: { villager: 6, funny: 6, trade: 1, lasting: 2 }, // a joke pays in happiness
   yesToHappy: { share: 0.2, least: 1 }, // so much of the step for a yes is left from the average on
-  hunger: 2, // lost every morning while there is less than no bread
+  hunger: 5, // lost every morning while there is less than no bread
   gettingUsed: { share: 0.35, least: 1 }, // so much of what stands above the average is gone every morning: people get used to good things
 };
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
@@ -62,6 +62,18 @@ const UNREST_RULES = {
   peopleWhoStay: 5, // the last ones never leave, and nobody can take them
   takesPlaceOf: 'villager',
 };
+
+// Those who attack when they get nothing: a no takes a part of the people, and the larger the town, the sadder are the others.
+const ATTACK_RULES = {
+  share: 0.1,
+  sadness: [{ above: 330, happiness: 10 }, { above: 120, happiness: 7 }, { above: 50, happiness: 5 }], // of people; in a smaller town what stands with the visit
+  largeTown: 300, // with more people than this ...
+  restDays: 4, // ... one of them comes when none has been planned for so many days
+  takesPlaceOf: 'trade',
+};
+
+const HUNGRY_SHARE = 0.5; // so many of the new people still come on an evening without enough bread
+const SUPPERS_TO_WARN = 2;
 
 const TAX_COLLECTOR = 'tax-collector';
 const ANGRY_VILLAGERS = 'angry-villagers';
@@ -207,9 +219,23 @@ function loavesFor({ people }) {
   return Math.min(MOST_LOAVES, wanted);
 }
 
-// What the end of the day brings by itself, and what it takes: [{ id, change }]. "amounts" are those after the last answer.
-function giftsOfRealm(amounts) {
+// How many come when the people may be hungry. "breadToCome" is what guests still bring this evening.
+function newcomersFor(amounts, breadToCome = 0) {
   const arriving = arrivalsFor(amounts);
+  const breadAfterSupper = amounts.bread + breadToCome - loavesFor(amounts);
+  return breadAfterSupper < 0 ? Math.ceil(arriving * HUNGRY_SHARE) : arriving;
+}
+
+// For how many evenings the bread is enough, when nothing changes. A town that is too small to eat any has enough for ever.
+function suppersLeft(amounts) {
+  const loaves = loavesFor(amounts);
+  if (loaves === 0) return Infinity;
+  return Math.max(0, Math.floor(amounts.bread / loaves));
+}
+
+// What the end of the day brings by itself, and what it takes: [{ id, change }]. "amounts" are those after the last answer.
+function giftsOfRealm(amounts, breadToCome = 0) {
+  const arriving = newcomersFor(amounts, breadToCome);
   const leaving = countOfLeaving(amounts);
   const loaves = loavesFor(amounts);
   const gifts = [{ id: TAXES, change: { gold: taxOf(amounts) } }];
@@ -260,9 +286,11 @@ function realmVisitorsAfter(evening) {
 
 // ---- what the two visitors ask
 // "taxDays" are the days on which he has collected something: the more of them lately, the angrier the people are.
+const countOfLateTaxes = (taxDays, day) => taxDays.filter((taxDay) => day - taxDay <= DEBT_RULES.lately).length;
+
 function offerOfCollector(taxDays = [], day = 1) {
-  const { gold, unhappiness, relief, lately } = DEBT_RULES;
-  const times = taxDays.filter((taxDay) => day - taxDay <= lately).length;
+  const { gold, unhappiness, relief } = DEBT_RULES;
+  const times = countOfLateTaxes(taxDays, day);
   const step = Math.min(times, unhappiness.length - 1);
   return { change: { gold, happiness: -unhappiness[step] }, changeIfRefused: { happiness: relief } };
 }

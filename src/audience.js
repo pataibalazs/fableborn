@@ -46,7 +46,10 @@ class Audience {
 
   // The day is over: what it brings by itself, and what earlier answers and those of today bring now. Returns the new amounts; the second time they stay as they are.
   endDay(day, amounts) {
-    const presents = [...giftsOfRealm(amounts), ...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
+    const presentsForEver = [...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
+    const breadForEver = presentsForEver.reduce((sum, { change }) => sum + (change.bread ?? 0), 0);
+    const breadToCome = breadForEver + this.effects.breadTonight;
+    const presents = [...giftsOfRealm(amounts, breadToCome), ...presentsForEver];
     const evening = this.effects.endDay(day, amounts, presents);
     this.noteMood(evening);
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
@@ -116,8 +119,15 @@ class Audience {
     return this.guestBook.guests.get(id)?.role;
   }
 
-  // Lets the visitors of realm-visitors.js take places among the first requests of a day. Returns the new requests.
+  // Lets the visitors of realm-visitors.js take places among the first requests of a day, and then the attackers of a large town:
+  // one of the visitors may have taken the place of the attacker who was planned. Returns the new requests.
   makeRoomFor(visitors, requests, day) {
+    const withVisitors = this.withPlacesFor(visitors, requests, day);
+    const attackers = this.attackersFor(day);
+    return this.withPlacesFor(attackers, withVisitors, day);
+  }
+
+  withPlacesFor(visitors, requests, day) {
     const { planner, guests } = this.guestBook;
     const isExpected = ({ id }) => requests.some((request) => request.id === id); // the admin panel can move somebody to the next day
     const isKeptCalm = this.effects.running.some(({ keepsCalm }) => keepsCalm);
@@ -128,7 +138,28 @@ class Audience {
     const { requests: coming, leaving } = withRealmVisitors(requests, newVisitors, (id) => this.roleOf(id));
     const guestsWhoLeave = leaving.filter(({ id }) => guests.has(id));
     guestsWhoLeave.forEach(({ id }) => planner.forget(id, day));
+    const guestsWhoCome = newVisitors.filter(({ request }) => coming.includes(request)); // the attackers
+    guestsWhoCome.forEach(({ id }) => planner.markPlanned(id, day));
     return coming;
+  }
+
+  // A large town is never safe for long: when no attacker has been planned for some days, the one who was here longest ago takes
+  // the place of another guest on this day. A list with one visitor for withPlacesFor(), or with nobody. The history of the guests
+  // knows it all, so nothing more is saved.
+  attackersFor(day) {
+    const { largeTown, restDays } = ATTACK_RULES;
+    const isLarge = this.people !== undefined && this.people > largeTown;
+    if (!isLarge) return [];
+    const { planner } = this.guestBook;
+    const attackers = Object.keys(EATERS);
+    const lastDays = attackers.map((id) => planner.history.get(id).lastPlanned);
+    const lastDay = Math.max(...lastDays);
+    if (day - lastDay < restDays) return []; // also when one is expected already
+    const free = attackers.filter((id) => planner.mayCome(id));
+    const [id] = planner.longestAgoFirst(free);
+    if (!id) return [];
+    const request = this.introduce(this.guestBook.requestOf(id));
+    return [{ id, request }];
   }
 
   // As soon as the king owes gold, the tax collector is the very next one, but only once a day. "requests" are those who wait,

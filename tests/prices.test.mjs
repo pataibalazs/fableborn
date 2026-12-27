@@ -111,6 +111,7 @@ const realmCode = realmFiles.map((file) => readFileSync(gameFile(file), 'utf8'))
 const { REALM_VISITORS, REALM_WORDS } = vm.runInNewContext(`${realmCode}\n({ REALM_VISITORS, REALM_WORDS })`);
 const [taxCollector, villagers] = ['tax-collector', 'angry-villagers'].map((id) => REALM_VISITORS.find((visitor) => visitor.id === id));
 const LONGEST_NUMBER = '500';
+const LONGEST_REQUEST = 180;
 const withNumber = (text) => text.replace(/\{\w+\}/g, LONGEST_NUMBER);
 
 test('the tax collector and the villagers have enough to say, and nothing is said twice', () => {
@@ -120,9 +121,11 @@ test('the tax collector and the villagers have enough to say, and nothing is sai
   const freeOnes = villagers.visits.filter(({ pays }) => pays === 'nothing');
   assert.ok(freeOnes.length >= 1, 'a king without anything hears a request, too');
   const visits = [...taxCollector.visits, ...taxCollector.forcedVisits, ...villagers.visits];
-  const lines = visits.flatMap(({ words, thanks, sorry }) => [words, thanks, sorry]).filter(Boolean);
+  const lines = visits.flatMap(({ words, again, thanks, sorry }) => [words, again, thanks, sorry]).filter(Boolean);
   assert.equal(new Set(lines).size, lines.length);
-  visits.flatMap(({ bubbles }) => bubbles).forEach((bubble) => assert.ok(withNumber(bubble).length <= 168, bubble));
+  const agains = taxCollector.visits.map(({ again }) => again);
+  const spoken = [...visits.flatMap(({ bubbles }) => bubbles), ...agains];
+  spoken.forEach((bubble) => assert.ok(withNumber(bubble).length <= LONGEST_REQUEST, bubble));
   [...taxCollector.visits, ...villagers.visits].forEach(({ words, sorry }) => assert.ok(sorry, words));
   taxCollector.forcedVisits.forEach(({ words, sorry }) => assert.equal(sorry, undefined, words)); // nobody can refuse
 });
@@ -133,6 +136,12 @@ test('they say the amount exactly where there is one, and the collector says who
     assert.deepEqual(placesIn(words), ['gold gold'], words);
     assert.match(words, /([Yy]our people|they) will be less happy/);
   });
+  taxCollector.visits.forEach(({ words, again }) => {
+    assert.match(words, /^You owe gold, Your Majesty! /);
+    assert.match(again, /^You owe gold again! /);
+    assert.match(again, /have just paid, so they will be angry/);
+    assert.deepEqual(placesIn(again), ['gold gold'], again);
+  });
   const wanted = { gold: ['price gold'], bread: ['price loaves'], wood: ['price logs'], nothing: [] };
   villagers.visits.forEach(({ pays, words }) => {
     assert.deepEqual(placesIn(words), wanted[pays], words);
@@ -141,11 +150,12 @@ test('they say the amount exactly where there is one, and the collector says who
 });
 
 test('evening lines and reasons are short', () => {
-  const { blocked, tooMuch, forced, firstDebt, morning, ...evening } = REALM_WORDS;
+  const { blocked, tooMuch, forced, firstDebt, morning, lastSupper, lastSuppers, ...evening } = REALM_WORDS;
   Object.entries(evening).forEach(([kind, lines]) => {
     assert.ok(lines.length >= 2, kind);
     lines.forEach((line) => assert.ok(withNumber(line).length <= 64, line));
   });
+  [lastSupper, lastSuppers].forEach((line) => assert.ok(line.length <= 64, line));
   ['leaving'].forEach((kind) => evening[kind].forEach((line) => assert.match(line, /^\{count\} people /)));
   assert.deepEqual(Object.keys(blocked).sort(), ['bread', 'gold', 'people', 'wood']);
   [...Object.values(blocked), forced].forEach((line) => assert.ok(line.length <= 45, line));
