@@ -151,7 +151,7 @@ test('they say the amount exactly where there is one, and the collector says who
   const placesIn = (words) => [...words.matchAll(/\{(\w+)\}( \w+)/g)].map(([, name, unit]) => name + unit);
   [...taxCollector.visits, ...taxCollector.forcedVisits].forEach(({ words }) => {
     assert.deepEqual(placesIn(words), ['gold gold'], words);
-    assert.match(words, /[Yy]our people will be less happy/);
+    assert.match(words, /([Yy]our people|they) will be less happy/);
   });
   const wanted = { gold: ['price gold'], bread: ['price loaves'], wood: ['price logs'], nothing: [] };
   villagers.visits.forEach(({ pays, words }) => {

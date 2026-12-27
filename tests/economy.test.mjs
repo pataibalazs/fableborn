@@ -12,6 +12,7 @@ const { REALM_PLAYERS } = require('../tools/balance/players.js');
 
 const KINGDOMS = 30;
 const DAYS = 60;
+const MOST_GOLD_ON_THE_LAST_DAY = 1500; // in the middle; it was 400 before the people paid 50 gold every evening
 const SMALL_THING = [15, 75]; // gold
 const BIG_THING = [100, 250];
 const game = loadGame();
@@ -102,7 +103,7 @@ test('he makes debts, but hardly ever sleeps with one, and is never stuck', () =
 
 test('prices still mean something on day 60, and at least two decisions a day are hard on day 30', () => {
   const gold = sensible.map(({ evenings }) => evenings.at(-1).amounts.gold);
-  assert.ok(middleOf(gold) <= 400, `${middleOf(gold)} gold on day ${DAYS}`);
+  assert.ok(middleOf(gold) <= MOST_GOLD_ON_THE_LAST_DAY, `${middleOf(gold)} gold on day ${DAYS}`);
   const later = sensible.flatMap(({ decisions }) => decisions.filter(({ day }) => day >= 25 && day <= 35));
   const dilemmas = later.filter(({ kindOfChoice }) => kindOfChoice === 'dilemma');
   const aDay = dilemmas.length / KINGDOMS / 11;

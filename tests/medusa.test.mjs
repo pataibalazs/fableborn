@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NUMBERS } from '../lib/ranking-numbers.mjs';
-import { loadRules } from './realm/kingdom.mjs';
+import { loadRules, withoutRealm } from './realm/kingdom.mjs';
 
 const ID = 'madame-dusa';
 const START = { gold: 100, bread: 50, wood: 50, people: 100, happiness: 50 };
@@ -42,10 +42,12 @@ test('the people go at once, and the gold of this visit comes in the same evenin
     for (let i = 0; i < 20; i += 1) {
       const audience = run('new Audience()');
       audience.begin(request, 1);
-      const after = plain(audience.endDay(1, START));
+      const evening = audience.endDay(1, START);
+      const after = plain(withoutRealm(run, START, evening));
       assert.deepEqual(after, { ...START, gold: START.gold + visit.event.change.gold });
       assert.equal(audience.effects.arrived[0].line, visit.event.line);
-      assert.deepEqual(plain(audience.endDay(2, START)), START);
+      const nextEvening = audience.endDay(2, START);
+      assert.deepEqual(plain(withoutRealm(run, START, nextEvening)), START);
     }
   });
 });
