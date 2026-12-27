@@ -371,7 +371,7 @@ learnLanguage({
     'This dragon has eaten a knight already, Your Majesty, and it sits on his gold. Eighty gold for better armour, and I fight it tonight. If I win, the gold is yours. Yes?': 'Dieser Drache hat schon einen Ritter gefressen, Majestät, und sitzt auf dessen Gold. Achtzig Gold für eine bessere Rüstung, und heute Abend kämpfe ich. Siege ich, gehört das Gold Euch. Ja?',
     'One knight is not even a pair.': 'Ein Ritter ist noch nicht mal ein Paar.',
     'Then it waits for somebody else. It has time.': 'Dann wartet er auf einen anderen. Er hat Zeit.',
-    'A dark knight in new armour went to a dragon. Nobody had told the dragon.': 'Ein dunkler Ritter in neuer Rüstung ging zu einem Drachen. Dem Drachen hatte keiner Bescheid gesagt.',
+    'A dark knight in new armour went to a dragon. Nobody had told the dragon.': 'Ein dunkler Ritter in neuer Rüstung ging zu einem Drachen. Der Drache wusste von nichts.',
     'A dragon snores so loudly that two villages cannot sleep. Fifty gold, Your Majesty, and I fight it tonight. If I win, its gold is yours. If not, it snores on. May I?': 'Ein Drache schnarcht, und zwei Dörfer liegen wach. Fünfzig Gold, Majestät, und heute Abend kämpfe ich. Siege ich, gehört sein Gold Euch. Wenn nicht, schnarcht er weiter. Darf ich?',
     'I will be very quiet. And then it will be, too.': 'Ich werde sehr leise sein. Und danach er auch.',
     'Then buy two pillows for everybody.': 'Dann kauft jedem zwei Kissen.',
