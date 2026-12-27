@@ -16,8 +16,9 @@ test('all eight come to the court, and what they say fits into the bubble', () =
   NEW_ONES.forEach((id) => {
     const { comesToCourt, visits } = guests.get(id);
     assert.equal(comesToCourt, true, id);
-    visits.forEach(({ words, thanks, sorry }) => {
-      assertFits(words, id);
+    visits.forEach((visit) => {
+      const { thanks, sorry } = visit;
+      assertFits(visit, id);
       [thanks, sorry].forEach((line) => assert.ok(line.length <= 66, `${id}: ${line}`));
     });
   });

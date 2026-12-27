@@ -226,8 +226,20 @@ class Game {
     return { canAccept, canRefuse, whyNot };
   }
 
-  // Ships can bring gold while somebody is waiting for his answer.
+  // The guest has more to say: his next bubble. After it the buttons need a calm moment again, see hall-input.js.
+  goOn() {
+    const { bubble } = this;
+    if (this.state !== 'asking' || !bubble.hasMore) return;
+    bubble.resized(() => {
+      bubble.goOn();
+      this.showChoice();
+    });
+    this.timedSeconds = 0;
+  }
+
+  // Ships can bring gold while somebody is waiting for his answer. Before the last bubble there is nothing to choose.
   showChoice() {
+    if (this.bubble.hasMore) return;
     const { choice, shownChoice } = this;
     const isShown = shownChoice?.whyNot === choice.whyNot && shownChoice.canAccept === choice.canAccept && shownChoice.canRefuse === choice.canRefuse;
     if (isShown) return;
@@ -236,7 +248,7 @@ class Game {
   }
 
   answer(accepted) {
-    if (this.state !== 'asking') return;
+    if (this.state !== 'asking' || this.bubble.hasMore) return;
     const { request } = this.queue.first;
     const { canAccept, canRefuse } = this.choice;
     const isPossible = accepted ? canAccept : canRefuse;
@@ -248,7 +260,7 @@ class Game {
 
   // Only some guests have this third button, see FLIRTS. The deal is off, but nobody goes away sad.
   flirt() {
-    if (this.state !== 'asking') return;
+    if (this.state !== 'asking' || this.bubble.hasMore) return;
     const { first } = this.queue;
     if (!first.request.flirt) return;
     first.request = withFlirt(first.request);
@@ -394,10 +406,9 @@ class Game {
     this.queue.sendFirstAway();
   }
 
-  // A tap in the hall: a sentence stands there whole, and after an answer the next guest comes at once.
+  // A tap in the hall: after an answer the next guest comes at once. While somebody asks, see goOn() in hall-input.js.
   // The day never ends faster than usual, and nobody gets an answer.
   hurry() {
-    if (this.state === 'asking') this.finishTalk();
     if (this.state === 'reacting') this.goOnAfterAnswer();
     if (this.state === 'arriving') this.queue.hurry(HURRY);
   }

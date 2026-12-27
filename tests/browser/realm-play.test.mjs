@@ -349,6 +349,7 @@ test('with the forced tax the D key and a tap change nothing, and A pays', optio
   await pause(450);
   await tab.clickAt(HALL); // the whole sentence, with its number
   assert.ok(await tab.run('!game.bubble.whatIsNext'));
+  await tab.run('talkOver(); step(0.7)');
   await pause(450);
   await tab.press('d', { times: 5 });
   assert.deepEqual(await tab.run('[game.state, game.decisions]'), ['asking', 0]);

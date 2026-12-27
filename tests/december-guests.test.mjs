@@ -76,7 +76,7 @@ test('the nine friends of Al Liance stand beside him, take the place of a guest,
     const waiting = coming.find((request) => request.id === id);
     const request = audience.readyRequest(waiting, 2, START);
     assert.equal(request.name, 'Al Liance');
-    assert.ok(request.words.length <= 106, request.words);
+    request.bubbles.forEach((bubble) => assert.ok(bubble.length <= 168, bubble));
     assert.ok(announced.length <= 80, announced); // it stands below the picture of the evening
     [request.thanks, request.sorry].forEach((words) => assert.ok(words.length <= 66, words));
     const { happiness, ...goods } = request.change;

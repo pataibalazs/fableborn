@@ -111,13 +111,14 @@ test('many of the trophies cost gold', () => {
 });
 
 test('requests fit into the speech bubble', () => {
-  allVisits.forEach(({ name, words }) => assertFits(words, name));
+  allVisits.forEach((visit) => assertFits(visit, visit.name));
 });
 
 test('the last of several bubbles says the whole price, and only a few guests need more than one', () => {
-  const inSeveral = allVisits.filter(({ words }) => bubblesOf(words).length > 1);
-  inSeveral.forEach(({ id, name, words, change }) => {
-    const lastBubble = bubblesOf(words).at(-1);
+  const inSeveral = allVisits.filter((visit) => bubblesOf(visit).length > 1);
+  inSeveral.forEach((visit) => {
+    const { id, name, change } = visit;
+    const lastBubble = [...bubblesOf(visit)].at(-1);
     assert.equal(describePriceProblem(lastBubble, change ?? {}, PRICE_TALK[id]), null, name);
   });
   const share = inSeveral.length / allVisits.length;
@@ -125,7 +126,8 @@ test('the last of several bubbles says the whole price, and only a few guests ne
 });
 
 // ---- the tax collector and the angry villagers
-const realmCode = readFileSync(gameFile('src/cast/realm.js'), 'utf8');
+const realmFiles = ['src/quests/bubbles.js', 'src/cast/realm.js'];
+const realmCode = realmFiles.map((file) => readFileSync(gameFile(file), 'utf8')).join('\n');
 const { REALM_VISITORS, REALM_WORDS } = vm.runInNewContext(`${realmCode}\n({ REALM_VISITORS, REALM_WORDS })`);
 const [taxCollector, villagers] = ['tax-collector', 'angry-villagers'].map((id) => REALM_VISITORS.find((visitor) => visitor.id === id));
 const LONGEST_NUMBER = '500';
@@ -140,7 +142,7 @@ test('the tax collector and the villagers have enough to say, and nothing is sai
   const visits = [...taxCollector.visits, ...taxCollector.forcedVisits, ...villagers.visits];
   const lines = visits.flatMap(({ words, thanks, sorry }) => [words, thanks, sorry]).filter(Boolean);
   assert.equal(new Set(lines).size, lines.length);
-  visits.forEach(({ words }) => assert.ok(withNumber(words).length <= 103, words));
+  visits.flatMap(({ bubbles }) => bubbles).forEach((bubble) => assert.ok(withNumber(bubble).length <= 168, bubble));
   [...taxCollector.visits, ...villagers.visits].forEach(({ words, sorry }) => assert.ok(sorry, words));
   taxCollector.forcedVisits.forEach(({ words, sorry }) => assert.equal(sorry, undefined, words)); // nobody can refuse
 });

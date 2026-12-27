@@ -6,6 +6,7 @@
 // roughly what for. One bubble has 168 letters at most. " // " stands between several bubbles, with 106 letters each: the last one
 // says the wish and the price, and makes sense alone.
 // Every other line is one visit: "words | thanks | sorry | what a yes changes / what a no changes | evening line for a yes | for a no"
+// The words can be several speech bubbles, one after the other, with " // " between them, see bubbles.js.
 // g gold, b bread, w wood, p people, h happiness; without an h the happiness follows from the role, see realm-rules.js.
 const TODAYS_CAST_TEXT = `
 # granny-purl | Granny Turbo | village |  | funny | 4 | hints | evening
@@ -457,14 +458,15 @@ function readCastChange(text) {
 }
 
 function readCastVisit(cells) {
-  const [words, thanks, sorry, changes, yesNews = '', noNews = ''] = cells;
+  const [text, thanks, sorry, changes, yesNews = '', noNews = ''] = cells;
+  const { words, bubbles } = spokenWords(text);
   const [yesText, noText = ''] = changes.split('/');
   const change = readCastChange(yesText);
   const changeIfRefused = readCastChange(noText);
   const news = {};
   if (yesNews) news.yes = yesNews;
   if (noNews) news.no = noNews;
-  return { words, thanks, sorry, change, changeIfRefused, news, gift: '', effect: '' };
+  return { words, bubbles, thanks, sorry, change, changeIfRefused, news, gift: '', effect: '' };
 }
 
 // What a quest brings home: the price again, and more.
@@ -666,7 +668,8 @@ function requestForAll(request, { gold }) {
   const { most, tooRich, poor } = TAKES_ALL;
   const visits = TODAYS_CAST.get(TAKES_ALL.guest).visits;
   const usual = visits.find(({ thanks }) => thanks === request.thanks) ?? visits[0];
-  if (gold <= 0) return { ...request, ...poor, isLucky: false };
-  const words = gold > most ? tooRich.words : usual.words;
-  return { ...request, words, change: { gold: -Math.min(gold, most) } };
+  const askedOfPoor = spokenWords(poor.words);
+  if (gold <= 0) return { ...request, ...poor, ...askedOfPoor, isLucky: false };
+  const { words, bubbles } = gold > most ? spokenWords(tooRich.words) : usual;
+  return { ...request, words, bubbles, change: { gold: -Math.min(gold, most) } };
 }

@@ -105,7 +105,8 @@ function dealItem(guest) {
   names.append(title, owner, outcomeBadge(guest));
   item.dataset.outcome = outcomeOf(guest);
   head.append(dealBust({ id, look }), names);
-  item.append(pictures, head, rowsAsList(dealRows(guest)), sayingLine('When it is ended:', MISSION_WORDS[id].stop.words));
+  const saidWhenEnded = everyBubble(MISSION_WORDS[id].stop);
+  item.append(pictures, head, rowsAsList(dealRows(guest)), sayingLine('When it is ended:', saidWhenEnded));
   return item;
 }
 

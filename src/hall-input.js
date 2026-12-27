@@ -1,4 +1,4 @@
-// What the player does in the hall: the two answers, the news and the way to the next day, their keys, and a tap that skips waiting.
+// What the player does in the hall: the two answers, the next bubble of somebody who has more to say, the news and the way to the next day, their keys, and a tap that skips waiting.
 const ANSWER_KEYS = { a: 'accept', d: 'refuse', f: 'flirt' };
 // The buttons need a calm moment before a press: what comes sooner is the rest of a double click, or a tap to go on.
 const SECONDS_BETWEEN_PRESSES = 0.4;
@@ -13,6 +13,7 @@ class HallInput {
     this.places = places;
     this.newsCards = newsCards;
     this.summary = summary;
+    this.continueButton = stage.querySelector('#continue'); // only there while somebody has more to say
     this.acceptButton = stage.querySelector('#accept');
     this.refuseButton = stage.querySelector('#refuse');
     this.flirtButton = stage.querySelector('#flirt'); // only there for some guests
@@ -28,6 +29,7 @@ class HallInput {
 
   listen() {
     this.stage.addEventListener('click', (event) => this.notePress(event), { capture: true }); // before the buttons hear it
+    this.continueButton.addEventListener('click', () => this.goOn());
     this.acceptButton.addEventListener('click', () => this.answer(true));
     this.refuseButton.addEventListener('click', () => this.answer(false));
     this.flirtButton.addEventListener('click', () => this.flirt());
@@ -37,7 +39,7 @@ class HallInput {
     this.hideDealButton.addEventListener('click', () => this.hideDeal());
     this.stage.addEventListener('click', (event) => this.tap(event));
     document.addEventListener('keydown', (event) => this.pressKey(event));
-    const afterWindow = () => this.focusEvening();
+    const afterWindow = () => this.focusAfterWindow();
     this.stage.addEventListener('close', afterWindow, { capture: true }); // a window closes, "close" does not bubble
   }
 
@@ -68,6 +70,15 @@ class HallInput {
 
   flirt() {
     if (this.canAnswer) this.game.flirt();
+  }
+
+  // First the sentence stands there whole, and only then the next one comes. So a double click never skips a sentence.
+  goOn() {
+    const { game } = this;
+    const { bubble } = game;
+    if (game.state !== 'asking') return;
+    if (!bubble.isWhole) game.finishTalk();
+    else if (bubble.wholeSeconds >= SECONDS_BETWEEN_PRESSES) game.goOn();
   }
 
   goToSleep() {
@@ -102,6 +113,7 @@ class HallInput {
     const isDoubleClick = this.game.state === 'reacting' && this.game.stateTime < SECONDS_BETWEEN_PRESSES;
     if (isElsewhere || isDoubleClick || !this.isInHall) return;
     if (this.game.state === 'news') this.readOn();
+    else if (this.game.state === 'asking') this.goOn();
     else this.game.hurry();
   }
 
@@ -115,7 +127,7 @@ class HallInput {
       if (isButtonKey) event.preventDefault(); // a key that is held down presses a button only once
       return;
     }
-    if (isButtonKey) this.pressEveningButton(event);
+    if (isButtonKey) this.pressToGoOn(event);
     else if (key === 'Escape') this.leaveNews();
     else this.pressAnswer(key);
   }
@@ -128,20 +140,29 @@ class HallInput {
     if (!button.hidden) button.click();
   }
 
-  // A button with the focus hears the key itself.
-  pressEveningButton(event) {
+  // Space and Enter: the next bubble, or the button of the evening. A button with the focus hears the key itself.
+  pressToGoOn(event) {
+    const { state } = this.game;
     const isForButton = event.target.closest?.('button, a');
-    const button = { news: this.nextNewsButton, summary: this.nextDayButton }[this.game.state];
-    if (isForButton || !button) return;
+    const button = { news: this.nextNewsButton, summary: this.nextDayButton }[state];
+    const isAsking = state === 'asking';
+    if (isForButton || (!button && !isAsking)) return;
     event.preventDefault();
-    button.click();
+    if (isAsking) this.goOn();
+    else button.click();
   }
 
   leaveNews() {
     if (this.game.state === 'news') this.skipNewsButton.click();
   }
 
-  // When a window was open in the evening, the focus went back to the button that had opened it.
+  // When a window was open, the focus went back to the button that had opened it, and Space would open it again.
+  focusAfterWindow() {
+    const isMoreToSay = this.game.state === 'asking' && this.game.bubble.hasMore;
+    if (isMoreToSay) this.continueButton.focus({ preventScroll: true });
+    else this.focusEvening();
+  }
+
   focusEvening() {
     if (this.game.state === 'news') this.newsCards.takeFocus();
     if (this.game.state === 'summary') this.summary.takeFocus();

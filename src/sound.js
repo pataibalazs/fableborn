@@ -24,6 +24,7 @@ const MOODS = ['ask', 'happy', 'sad'];
 const HAPPY_SCALE = [0, 2, 4, 7, 9, 12, 14, 16]; // half tones; gains climb it, losses go down
 const STEP_VOLUME = 0.16;
 const VOICE_VOLUME = 0.55;
+const VOICE_FADE = 0.02; // seconds
 const HAS_VOICES = false; // the babble is switched off, people speak only in writing
 
 class GameSound {
@@ -34,6 +35,7 @@ class GameSound {
     this.files = new Map(); // the same as audio elements, for a page opened from a file, where nothing can be decoded
     this.context = null;
     this.knob = null; // for all short sounds
+    this.voice = null; // the last sentence that somebody has begun
     this.isMuted = this.savedMute();
     this.isAllowed = false;
     this.canDecode = true;
@@ -162,14 +164,15 @@ class GameSound {
     });
   }
 
-  // "tone" is in half tones, "delay" in seconds.
+  // "tone" is in half tones, "delay" in seconds. Returns what can be ended early, or null, see endVoice().
   play(name, { volume = 0.6, tone = 0, delay = 0 } = {}) {
-    if (this.isSilent) return;
+    if (this.isSilent) return null;
     const speed = 2 ** (tone / 12);
     const buffer = this.buffers.get(name);
-    if (buffer) this.playBuffer(buffer, volume, speed, delay);
-    else if (delay > 0) setTimeout(() => this.play(name, { volume, tone }), delay * 1000); // perhaps it is decoded by then
+    if (buffer) return this.playBuffer(buffer, volume, speed, delay);
+    if (delay > 0) setTimeout(() => this.play(name, { volume, tone }), delay * 1000); // perhaps it is decoded by then
     else this.playFile(name, volume, speed);
+    return null;
   }
 
   // A sound that is known in advance starts a bit earlier, by the time it needs to reach the loudspeaker.
@@ -183,6 +186,7 @@ class GameSound {
     gain.gain.value = volume;
     source.connect(gain).connect(this.knob);
     source.start(context.currentTime + Math.max(0, delay + PICTURE_DELAY - latency));
+    return { source, gain };
   }
 
   playFile(name, volume, speed) {
@@ -203,9 +207,19 @@ class GameSound {
   // mood: ask | happy | sad. Returns the length of the babble, so that the words can keep pace with it.
   say(voice, mood, delay = 0, tone = 0, volume = VOICE_VOLUME) {
     if (!HAS_VOICES || !voice || this.isSilent) return null;
-    this.play(`${voice}-${mood}`, { volume, delay, tone });
+    this.voice = this.play(`${voice}-${mood}`, { volume, delay, tone });
     const seconds = this.lengthOf(`${voice}-${mood}`);
     return seconds && seconds / 2 ** (tone / 12);
+  }
+
+  // Whoever goes on speaking does not babble over his own last sentence. It fades, so nothing clicks.
+  endVoice() {
+    if (!this.voice) return;
+    const { source, gain } = this.voice;
+    const now = this.context.currentTime;
+    gain.gain.setTargetAtTime(0, now, VOICE_FADE);
+    source.stop(now + 5 * VOICE_FADE);
+    this.voice = null;
   }
 
   step() {

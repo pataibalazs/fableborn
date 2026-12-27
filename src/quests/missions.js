@@ -52,6 +52,8 @@ function addMissionVisitor(id, { name, rank, voice, look, visit }) {
 Object.entries(MISSION_WORDS).forEach(([guestId, { voice, stop }]) => {
   const { name, rank } = TODAYS_CAST.get(guestId);
   const owner = { name, rank, voice, look: TODAYS_LOOKS[guestId] };
+  const said = spokenWords(stop.words);
+  Object.assign(stop, said);
   addMissionVisitor(`${STOP_VISIT}${guestId}`, { ...owner, visit: stop });
 });
 

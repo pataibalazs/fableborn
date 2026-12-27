@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { gameFile } from '../load-game.mjs';
-import { linesOfTheDiplomat, shownTexts, withoutValues } from './shown-texts.mjs';
+import { linesOfTheDiplomat, shownBubbles, shownTexts, withoutValues } from './shown-texts.mjs';
 
 const IDS = ['es', 'hu', 'de'];
 const MOST_MISSING = 0.03; // a new sentence is shown in English until somebody translates it
-const LONGEST_WORDS = 190; // letters in the speech bubble; an English one has 168 at most, see tests/bubbles.mjs, and a translation may be a bit longer
+const LONGEST_WORDS = 126; // letters in the speech bubble; the longest English ones have 125
+const LONGEST_BUBBLE = 210; // before the answer; the longest English ones may have 168
 const LONGEST_NEWS = 104;
 const LONGEST_BELOW_A_PICTURE = 80;
 const LONGEST_BUTTON = 26;
@@ -83,12 +84,14 @@ test('no line stands in a file without being shown', () => {
 });
 
 test('what is said and the news are not longer than their places', () => {
+  const bubbles = new Set(shownBubbles());
   const isNews = (text) => !/[?(]/.test(text);
   IDS.forEach((id) => {
     const { translated } = pageIn(id);
     const spoken = [...places.guests, ...places.evening, ...places.deals, ...places.realm];
     const tooLong = spoken.filter((text) => {
       const { length } = translated(text);
+      if (bubbles.has(text)) return length > LONGEST_BUBBLE;
       const wasLong = text.length > LONGEST_NEWS - 10;
       const most = isNews(text) && !wasLong ? LONGEST_NEWS : LONGEST_WORDS;
       return length > most;
