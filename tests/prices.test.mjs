@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import { assertFits, bubblesOf } from './bubbles.mjs';
 import { gameFile, loadGame } from './load-game.mjs';
 
 const require = createRequire(import.meta.url);
@@ -85,7 +86,7 @@ test('there are small prices and big ones', () => {
   const big = prices.filter((price) => price >= 100);
   assert.ok(prices.length >= 25, `${prices.length} prices`);
   assert.ok(big.length >= 4, `${big.length} big ones`);
-  assert.equal(Math.max(...prices), 500); // the largest data center
+  assert.equal(Math.max(...prices), 250); // the second picture of Coco Splatt
   prices.forEach((price) => assert.equal(price % 5, 0, `${price} is a round number`));
 });
 
@@ -110,7 +111,17 @@ test('many of the trophies cost gold', () => {
 });
 
 test('requests fit into the speech bubble', () => {
-  paying.forEach(({ name, words }) => assert.ok(words.length <= 106, `${name}: ${words.length}`));
+  allVisits.forEach(({ name, words }) => assertFits(words, name));
+});
+
+test('the last of several bubbles says the whole price, and only a few guests need more than one', () => {
+  const inSeveral = allVisits.filter(({ words }) => bubblesOf(words).length > 1);
+  inSeveral.forEach(({ id, name, words, change }) => {
+    const lastBubble = bubblesOf(words).at(-1);
+    assert.equal(describePriceProblem(lastBubble, change ?? {}, PRICE_TALK[id]), null, name);
+  });
+  const share = inSeveral.length / allVisits.length;
+  assert.ok(share > 0 && share <= 1 / 3, `${inSeveral.length} of ${allVisits.length}`); // people want to be quick
 });
 
 // ---- the tax collector and the angry villagers
