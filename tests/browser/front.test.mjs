@@ -31,19 +31,26 @@ async function openFront(size = { width: 1400, height: 788 }) {
 
 const problemsOf = (tab) => tab.problems.filter((problem) => !problem.includes('/api/'));
 
-test('an answer changes the end of a story', { skip }, async () => {
+test('an answer shows in the bubble what the guest says and what comes of it, and the same button brings the question back', { skip }, async () => {
   const tab = await openFront();
-  const first = '#cases li:first-child';
+  const first = '#cases > li:first-child';
   await tab.run(`document.querySelector('${first}').scrollIntoView({ block: 'center' })`);
   const words = () => tab.run(`document.querySelector('${first}').innerText`);
-  assert.doesNotMatch(await words(), /Dinner: banana|lawyers/); // nothing is told before an answer
+  const height = () => tab.run(`document.querySelector('${first}').offsetHeight`);
+  const heightBefore = await height();
+  assert.match(await words(), /boss of all bananas/);
+  assert.doesNotMatch(await words(), /eats bananas|lawyers/); // nothing is told before an answer
   await tab.click(`${first} [data-answer="yes"]`);
-  assert.match(await words(), /Dinner: banana/);
+  assert.match(await words(), /eats bananas[^]*−40[^]*\+20[^]*\+2/);
+  assert.doesNotMatch(await words(), /boss of all bananas/);
   await tab.click(`${first} [data-answer="no"]`);
-  assert.match(await words(), /lawyers/);
-  assert.doesNotMatch(await words(), /Dinner: banana/);
+  assert.match(await words(), /lawyers[^]*You keep your gold/);
+  assert.doesNotMatch(await words(), /eats bananas/);
   const pressed = await tab.run(`[...document.querySelectorAll('${first} button')].map((button) => button.getAttribute('aria-pressed'))`);
   assert.deepEqual(pressed, ['false', 'true']);
+  assert.equal(await height(), heightBefore, 'nothing jumps');
+  await tab.click(`${first} [data-answer="no"]`);
+  assert.match(await words(), /boss of all bananas/);
   assert.deepEqual(problemsOf(tab), []);
   await tab.close();
 });

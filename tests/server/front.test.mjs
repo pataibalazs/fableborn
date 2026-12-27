@@ -111,13 +111,24 @@ test('every language has a flag', async () => {
 });
 
 test('the pages say little', async () => {
-  const MOST_WORDS = { 'front.html': 140, 'news.html': 60, 'characters.html': 20, 'ideas.html': 40, 'privacy.html': 330 };
+  // The front page: more than half of them are the answers of the three guests, and nobody sees those before a click.
+  const MOST_WORDS = { 'front.html': 300, 'news.html': 60, 'characters.html': 20, 'ideas.html': 40, 'privacy.html': 330 };
   for (const [name, most] of Object.entries(MOST_WORDS)) {
     const page = await readOwn(name);
     const [, body] = page.split('<body>');
     const words = body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/);
     assert.ok(words.length <= most, `${name}: ${words.length} words`);
   }
+});
+
+test('the guests of the front page say what they say in the game, and bring the same', async () => {
+  const page = await readOwn('front.html');
+  const cast = await readOwn('src/quests/todays-cast.js');
+  const questions = valuesOf(page, /<p class="ask">([^<]+)</g);
+  const replies = valuesOf(page, /<div class="(?:yes|no)">\s*<p>([^<]+)</g);
+  assert.equal(questions.length, 3);
+  assert.equal(replies.length, 6);
+  [...questions, ...replies].forEach((words) => assert.ok(cast.includes(words), words));
 });
 
 test('every page has the icon of the game', async () => {

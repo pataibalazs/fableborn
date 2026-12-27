@@ -1,33 +1,42 @@
-// Every guest gets two answers. What comes of it is only shown after one of them.
+// Every guest gets two answers. What the guest says then, and what comes of it, stands in the bubble in place of the question.
 {
   const ANSWERS = ['yes', 'no'];
+  const BUTTON_WORDS = { yes: 'Accept', no: 'Refuse' }; // the same as in the game
 
-  function choose(entry, chosen) {
+  function show(entry, answered) {
     ANSWERS.forEach((answer) => {
-      const isChosen = answer === chosen;
+      const isAnswered = answer === answered;
       const button = entry.querySelector(`[data-answer="${answer}"]`);
-      entry.classList.toggle(`has-${answer}`, isChosen);
-      button.setAttribute('aria-pressed', String(isChosen));
+      entry.classList.toggle(`has-${answer}`, isAnswered);
+      button.setAttribute('aria-pressed', String(isAnswered));
     });
+  }
+
+  // The same button again brings the question back.
+  function choose(entry, answer) {
+    const isTakenBack = entry.classList.contains(`has-${answer}`);
+    const answered = isTakenBack ? null : answer;
+    show(entry, answered);
   }
 
   function addAnswers(entry) {
     const place = entry.querySelector('.pick');
-    const question = place.previousElementSibling.textContent;
-    place.setAttribute('role', 'group'); // three times yes and no: a reader hears which question they answer
-    place.setAttribute('aria-label', question);
+    const name = entry.querySelector('h3').textContent;
+    place.setAttribute('role', 'group'); // three times the same two buttons: a reader hears who gets the answer
+    place.setAttribute('aria-label', name);
     ANSWERS.forEach((answer) => {
       const button = document.createElement('button');
+      const words = BUTTON_WORDS[answer];
       button.type = 'button';
       button.dataset.answer = answer;
-      button.textContent = translated(answer);
+      button.textContent = translated(words);
       button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => choose(entry, answer));
       place.append(button);
     });
   }
 
-  const entries = document.querySelectorAll('#cases li');
+  const entries = document.querySelectorAll('#cases > li');
   entries.forEach(addAnswers);
 }
 
