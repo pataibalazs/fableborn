@@ -8,6 +8,7 @@ const CODE_WITH_TEXTS = [
   'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'goods-window', 'conflict-window', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
   'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main', 'ideas/server', 'ideas/words-form', 'ideas/nickname', 'ideas/post', 'ideas/page',
 ].map((name) => `src/${name}.js`);
+const CODE_OF_PAGES = ['front/front.js'];
 // What the server says when something does not work is shown on the page Tell the king.
 const SERVER_WITH_TEXTS = ['ideas', 'http', 'visitor', 'serve'].map((name) => `lib/${name}.mjs`);
 // Only somebody who does not use our page could get these. The name of a kingdom has its own words, see NAME_TROUBLES in gate.js.
@@ -147,7 +148,7 @@ function withoutValues(text) {
 export function shownTexts() {
   const places = {
     guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), realm: textsOfTheRealm(), rooms: textsOfRooms(),
-    code: CODE_WITH_TEXTS.flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
+    code: [...CODE_WITH_TEXTS, ...CODE_OF_PAGES].flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
   };
   const seen = new Set();
   const entries = Object.entries(places).map(([place, texts]) => {

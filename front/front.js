@@ -48,7 +48,7 @@
   const day = savedDay();
   const hasKingdom = day !== null;
   if (hasKingdom) {
-    const buttons = document.querySelectorAll('.sit .face, .last .face');
+    const buttons = document.querySelectorAll('.answer > .face');
     buttons.forEach((button) => { button.textContent = translated(`Back to day ${day}`); });
   }
 }

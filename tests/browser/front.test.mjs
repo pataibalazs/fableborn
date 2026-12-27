@@ -84,6 +84,24 @@ test('kings who have played before go on where they stopped', { skip }, async ()
   }
 });
 
+test('the way back into the kingdom is said in every language, and fits a phone', { skip }, async () => {
+  const words = { en: 'Back to day 123', es: 'Volver al día 123', hu: 'Vissza: 123. nap', de: 'Zurück zu Tag 123' };
+  const tab = await openFront({ width: 360, height: 640 });
+  const saved = JSON.stringify({ version: 2, day: 123 });
+  await tab.run(`localStorage.setItem('${SAVED_KEY}', '${saved}')`);
+  for (const [id, expected] of Object.entries(words)) {
+    await tab.run(`localStorage.setItem('king-game-language', '${id}')`);
+    await tab.reload();
+    await tab.run('document.fonts.ready.then(() => true)');
+    const shown = await tab.run("[...document.querySelectorAll('.sit, .last')].map((button) => button.innerText)");
+    assert.deepEqual(shown, [expected, expected], id);
+    const over = await tab.run('document.documentElement.scrollWidth - innerWidth');
+    assert.ok(over <= 0, `${id} can be moved sideways by ${over}`);
+  }
+  await tab.run('localStorage.clear()');
+  await tab.close();
+});
+
 test('something unreadable in the storage does no harm', { skip }, async () => {
   const tab = await openFront();
   for (const text of ['{', 'null', '{"version":1,"day":9}', '{"version":2}']) {
@@ -99,7 +117,7 @@ test('something unreadable in the storage does no harm', { skip }, async () => {
 test('it fits every window, and the button is in the middle below the throne', { skip }, async () => {
   for (const [width, height] of SIZES) {
     const tab = await openFront({ width, height });
-    const { over, off, isCrossed } = await tab.run(`(() => {
+    const { over, off, isCrossed, below, gap } = await tab.run(`(() => {
       const boxOf = (selector) => document.querySelector(selector).getBoundingClientRect();
       const button = boxOf('.sit');
       const picture = boxOf('.picture');
@@ -108,12 +126,17 @@ test('it fits every window, and the button is in the middle below the throne', {
       const over = document.documentElement.scrollWidth - innerWidth;
       const off = Math.abs((button.left + button.right) - (picture.left + picture.right)) / 2;
       const isCrossed = title.top < head.bottom - 20; // the box of these letters is higher than they are
-      return { over, off, isCrossed };
+      const night = boxOf('.night');
+      const square = picture.height / 296;
+      const steps = picture.bottom - 69 * square; // the last row of the throne in the picture
+      return { over, off, isCrossed, below: night.bottom - button.bottom, gap: button.top - steps };
     })()`);
     const name = `${width}x${height}`;
     assert.ok(over <= 0, `${name} can be moved sideways by ${over}`);
     assert.ok(off <= 1, `${name}: the button is ${off} beside the throne`);
     assert.equal(isCrossed, false, `${name}: the title runs into the links`);
+    assert.ok(below >= 24, `${name}: only ${below} below the button`);
+    assert.ok(gap >= 6, `${name}: the button is ${gap} from the steps`);
     await tab.close();
   }
 });
