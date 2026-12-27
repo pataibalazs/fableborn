@@ -258,39 +258,35 @@ function drawServerFloor(layer, see, far) {
   }
 }
 
-// What is left for the people: a flash for the electricity and a drop for the water, and next to each an almost empty bar.
-function drawEmptyGauges(layer, x, y) {
-  const { gold, blue, red } = PALETTE;
-  layer.outlined((part) => part.rect(x, y, 24, 17, SERVER_CASE[3]));
-  layer.rect(x + 1, y + 1, 22, 15, '#101a3c');
-  [[4, 0, 2], [3, 1, 2], [2, 2, 4], [4, 3, 2], [3, 4, 2], [3, 5, 1]].forEach(([left, row, wide]) => layer.rect(x + left, y + 2 + row, wide, 1, gold[3]));
-  [[4, 0, 1], [4, 1, 1], [3, 2, 3], [2, 3, 5], [2, 4, 5], [3, 5, 3]].forEach(([left, row, wide]) => layer.rect(x + left, y + 9 + row, wide, 1, blue[4]));
-  [[3, 3], [10, 1]].forEach(([row, full]) => {
-    layer.rect(x + 9, y + row, 13, 4, SERVER_CASE[4]);
-    layer.rect(x + 10, y + row + 1, 11, 2, SERVER_CASE[0]);
-    layer.rect(x + 10, y + row + 1, full, 2, red[3]);
-  });
+// What is left for the people, on a large screen beside the owner: a flash for the electricity and a drop for the water, and
+// next to each an almost empty bar.
+const FLASH_ROWS = [[5, 5], [4, 5], [3, 5], [2, 8], [1, 8], [4, 4], [3, 4], [3, 3], [2, 3], [2, 2]]; // [left, wide] of each row
+const DROP_ROWS = [[4, 1], [4, 2], [3, 3], [3, 4], [2, 6], [1, 7], [1, 8], [1, 8], [2, 6], [3, 4]];
+
+function drawGauge(layer, x, y, { rows, ramp, full }) {
+  const { red } = PALETTE;
+  const bar = { left: x + 13, wide: 26 };
+  rows.forEach(([left, wide], row) => layer.rect(x + left, y + row, wide, 1, ramp[3]));
+  rows.forEach(([left], row) => layer.rect(x + left, y + row, 1, 1, ramp[4]));
+  layer.rect(bar.left, y + 1, bar.wide, 8, SERVER_CASE[4]);
+  layer.rect(bar.left + 1, y + 2, bar.wide - 2, 6, SERVER_CASE[0]);
+  layer.rect(bar.left + 2, y + 3, full, 4, red[3]);
+  layer.rect(bar.left + 2, y + 3, full, 1, red[4]);
+  for (let part = 1; part < 4; part += 1) layer.rect(bar.left + part * 6 + 1, y + 6, 1, 2, SERVER_CASE[3]); // the marks on it
 }
 
-// Somebody without water and light: he sits on the floor, his bucket is empty and his lamp is dark.
-function drawThirstyMan(layer, x, floor) {
-  const { blue, red, wood, stone, orange } = PALETTE;
-  layer.line(x + 13, floor - 1, 95, floor - 5, orange[2]); // his electricity goes to the machines
+function drawEmptyGauges(layer, x, floor) {
+  const { gold, blue } = PALETTE;
+  const top = floor - 40;
   layer.outlined((part) => {
-    part.rect(x + 9, floor - 3, 5, 3, stone[2]);
-    part.rect(x + 10, floor - 8, 3, 5, stone[1]);
-    part.rect(x + 9, floor - 7, 5, 3, stone[1]);
+    [x + 8, x + 35].forEach((left) => part.rect(left, top + 31, 3, 9, SERVER_CASE[2])); // it stands on two legs
+    [x + 5, x + 32].forEach((left) => part.rect(left, floor - 1, 9, 1, SERVER_CASE[3]));
+    part.rect(x, top, 46, 32, SERVER_CASE[3]);
   });
-  drawSitter(layer, { hair: 'black', top: 'green' }, x, floor, { isFlipped: true, isTired: true });
-  layer.outlined((part) => {
-    part.rect(x - 22, floor - 6, 8, 6, wood[3]);
-    part.rect(x - 22, floor - 6, 1, 6, wood[4]);
-    part.rect(x - 19, floor - 6, 1, 6, wood[1]);
-    part.rect(x - 15, floor - 6, 2, 6, wood[0]);
-  });
-  layer.dot(x - 12, floor - 1, blue[4]); // the last drop
-  layer.rect(x - 3, floor - 11, 2, 3, red[3]); // the tongue
-  layer.outlined((part) => [[-10, 20], [8, 21], [10, 15]].forEach(([right, up]) => part.rect(x + right, floor - up, 1, 2, blue[4]))); // he sweats
+  layer.rect(x, top, 46, 1, SERVER_CASE[4]);
+  layer.rect(x + 2, top + 2, 42, 28, '#101a3c');
+  drawGauge(layer, x + 3, top + 5, { rows: FLASH_ROWS, ramp: gold, full: 4 });
+  drawGauge(layer, x + 3, top + 18, { rows: DROP_ROWS, ramp: blue, full: 2 });
 }
 
 function drawServerHall(layer, { look }) {
@@ -306,10 +302,9 @@ function drawServerHall(layer, { look }) {
   }
   drawServerRow(layer, see, { X: -44, far });
   drawServerRow(layer, see, { X: 44, far });
-  drawEmptyGauges(layer, 36, 5);
   drawGlow(layer, 48, 18, 14, '147, 216, 246', 0.05);
   putFigure(layer, look, 25, 49, { isSmiling: true });
-  drawThirstyMan(layer, 70, 49);
+  drawEmptyGauges(layer, 45, 49);
 }
 
 // ---- the museum of the beetles
@@ -409,16 +404,16 @@ function drawFloatingHouses(layer, { look }) {
   drawEveningOutside(layer);
   fillCorners(layer, [[0, 40], [24, 36], [60, 38], [96, 35], [96, 52], [0, 52]], grass[1]);
   [[0, 40, 24, 36], [24, 36, 60, 38], [60, 38, 96, 35]].forEach((edge) => layer.line(...edge, grass[2]));
-  drawHouseOnRopes(layer, { x: 4, y: 22, ground: 43, light: gold[3] });
-  drawHouseOnRopes(layer, { x: 24, y: 10, ground: 46, light: blue[4] });
-  drawHouseOnRopes(layer, { x: 41, y: 24, ground: 43, light: gold[4] });
-  drawFloatShadow(layer, 60, 48, 13);
-  layer.line(65, 36, 61, 45, gold[2]);
+  drawHouseOnRopes(layer, { x: 2, y: 22, ground: 43, light: gold[3] });
+  drawHouseOnRopes(layer, { x: 19, y: 10, ground: 46, light: blue[4] });
+  drawHouseOnRopes(layer, { x: 35, y: 24, ground: 43, light: gold[4] });
+  drawFloatShadow(layer, 54, 48, 13);
+  layer.line(59, 36, 55, 45, gold[2]);
   layer.outlined((part) => {
-    part.rect(58, 44, 6, 5, stone[2]);
-    part.rect(58, 44, 6, 1, stone[4]);
+    part.rect(52, 44, 6, 5, stone[2]);
+    part.rect(52, 44, 6, 1, stone[4]);
   });
-  putFigure(layer, neighbour, 65, 38, { isSmiling: true });
+  putFigure(layer, neighbour, 59, 38, { isSmiling: true });
   putFigure(layer, look, 81, 50, { isFlipped: true });
 }
 
