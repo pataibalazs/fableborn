@@ -10,9 +10,9 @@ function albumElement(tag, className, text = '') {
 }
 
 function timesText(count) {
-  if (count === 1) return 'Came once';
-  if (count === 2) return 'Came twice';
-  return `Came ${count} times`;
+  if (count === 1) return translated('Came once');
+  if (count === 2) return translated('Came twice');
+  return translated(`Came ${count} times`);
 }
 
 class AlbumWindow {
@@ -42,7 +42,7 @@ class AlbumWindow {
     const pages = [...groupPages, { name: SEAL_PAGE, title: 'Royal seals' }];
     return pages.map(({ name, title }) => {
       const button = albumElement('button', 'album-tab');
-      const label = albumElement('span', 'album-tab-name', title);
+      const label = albumElement('span', 'album-tab-name', translated(title));
       const count = albumElement('span', 'album-tab-count');
       button.type = 'button';
       button.dataset.page = name;
@@ -57,7 +57,7 @@ class AlbumWindow {
     const { hasNews } = this.album;
     const label = hasNews ? 'Book of faces, with somebody new' : 'Book of faces';
     this.button.classList.toggle('has-news', hasNews);
-    this.button.setAttribute('aria-label', label);
+    this.button.setAttribute('aria-label', translated(label));
   }
 
   open() {
@@ -91,7 +91,7 @@ class AlbumWindow {
   showCounts() {
     const met = this.album.metCount();
     const total = this.album.members.length;
-    this.counter.textContent = `${met} of ${total}`;
+    this.counter.textContent = translated(`${met} of ${total}`);
     this.tabs.forEach(({ name, button, count }) => {
       const { done, all, isNew } = this.countsOf(name);
       const isOpen = name === this.page;
@@ -133,13 +133,13 @@ class AlbumWindow {
     if (!isMet) {
       const mark = albumElement('span', 'face-name', '?');
       mark.setAttribute('role', 'img');
-      mark.setAttribute('aria-label', 'Somebody you have not met yet');
+      mark.setAttribute('aria-label', translated('Somebody you have not met yet'));
       card.append(mark);
       return card;
     }
     if (member.rank) card.dataset.rank = member.rank;
-    if (face.isNew) card.append(albumElement('span', 'album-new', 'New'));
-    card.append(albumElement('h3', 'face-name', member.name), this.faceNotes(face));
+    if (face.isNew) card.append(albumElement('span', 'album-new', translated('New')));
+    card.append(albumElement('h3', 'face-name', translated(member.name)), this.faceNotes(face));
     return card;
   }
 
@@ -147,11 +147,11 @@ class AlbumWindow {
     const notes = albumElement('div', 'face-notes');
     const firstDay = day > 0 ? `First met on day ${day}` : 'An old friend'; // from a time before the book
     const visits = timesText(yes + no);
-    const first = albumElement('span', 'face-day', firstDay);
+    const first = albumElement('span', 'face-day', translated(firstDay));
     const times = albumElement('span', 'face-times', visits);
     const answers = albumElement('span', 'face-answers');
-    const accepted = albumElement('b', 'face-yes', `${yes} yes`);
-    const refused = albumElement('b', 'face-no', `${no} no`);
+    const accepted = albumElement('b', 'face-yes', translated(`${yes} yes`));
+    const refused = albumElement('b', 'face-no', translated(`${no} no`));
     accepted.classList.toggle('is-none', yes === 0);
     refused.classList.toggle('is-none', no === 0);
     answers.append(accepted, refused);
@@ -165,9 +165,9 @@ class AlbumWindow {
     const card = albumElement('li', isEarned ? 'seal-card' : 'seal-card is-empty');
     const frame = albumElement('div', 'seal-picture');
     this.toPaint.push(() => frame.append(sealCanvas(seal, isEarned)));
-    card.append(frame, albumElement('h3', 'seal-title', seal.title));
-    if (isEarned) card.append(albumElement('p', 'seal-words', seal.words));
-    if (known?.isNew) card.append(albumElement('span', 'album-new', 'New'));
+    card.append(frame, albumElement('h3', 'seal-title', translated(seal.title)));
+    if (isEarned) card.append(albumElement('p', 'seal-words', translated(seal.words)));
+    if (known?.isNew) card.append(albumElement('span', 'album-new', translated('New')));
     return card;
   }
 

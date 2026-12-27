@@ -66,19 +66,20 @@ class DaySummary {
   }
 
   // Each result is { key, label, amount, difference }, each guest { name, look, accepted, isForced }, news are short sentences.
-  open(day, results, guests, news = []) {
+  open(day, results, guests, englishNews = []) {
+    const news = englishNews.map(translated);
     const { firstRow, rowGap, counting, newsGap } = SUMMARY_TIMES;
     const newsStart = firstRow + results.length * rowGap + counting;
     this.time = 0;
     this.counters = [];
-    const title = `Day ${day} is over`;
+    const title = translated(`Day ${day} is over`);
     const items = results.map((result, i) => this.createItem(result, firstRow + i * rowGap));
-    const spokenResults = results.map(({ label, amount }) => `${label}: ${shortAmount(amount)}`);
+    const spokenResults = results.map(({ label, amount }) => `${translated(label)}: ${shortAmount(amount)}`);
     this.title.textContent = title;
     this.list.replaceChildren(...items);
     this.newsList.replaceChildren(...news.map((text, i) => this.createNews(text, newsStart + i * newsGap)));
     const lastStart = newsStart + news.length * newsGap;
-    const mood = eveningMood(guests);
+    const mood = translated(eveningMood(guests));
     this.root.style.setProperty('--last', lastStart);
     this.secondsToButton = wantsLessMotion.matches ? LEAST_SECONDS_TO_BUTTON : lastStart;
     this.mood.textContent = mood;
@@ -129,7 +130,7 @@ class DaySummary {
     const change = document.createElement('span');
     item.innerHTML = iconPicture(key);
     name.className = 'what';
-    name.textContent = label;
+    name.textContent = translated(label);
     const before = amount - difference;
     const longest = Math.max(eveningAmount(before).length, eveningAmount(amount).length);
     this.writeAmount(total, before);

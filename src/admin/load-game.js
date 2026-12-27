@@ -3,7 +3,7 @@
 // The scripts of this page are modules, so their names never get in the way of the game's names.
 const GAME_PAGE = 'index.html';
 const LAST_GAME_SCRIPT = 'src/audience.js'; // everybody is known after this one
-const NOT_NEEDED = ['src/day-plan.js']; // only the game asks for the plan of today
+const NOT_NEEDED = ['src/day-plan.js', 'src/languages/language.js', 'src/languages/page.js']; // only the game asks for the plan of today and has several languages
 
 async function gameScripts() {
   const response = await fetch(GAME_PAGE);

@@ -22,16 +22,21 @@ function heartFor(happiness) {
 }
 
 const AMOUNT_COLORS = { usual: '#fff6de', belowZero: '#ff8f7a' }; // as in style.css
-const AMOUNT_UNITS = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+const AMOUNT_UNITS = [1e12, 1e9, 1e6, 1e3]; // their letters depend on the language, see languages/language.js
 
 // 9999, then 10.0K, 123K, 2.5M: there is little room for the amounts. Never more than there really is. Debts have a real
 // minus sign.
 function shortAmount(amount) {
   if (amount < 0) return `\u2212${shortAmount(-amount)}`;
   if (amount < 10000) return String(amount);
-  const [size, letter] = AMOUNT_UNITS.find(([unit]) => amount >= unit);
+  const index = AMOUNT_UNITS.findIndex((unit) => amount >= unit);
+  const size = AMOUNT_UNITS[index];
+  const letter = language.units[index];
   const isLong = amount >= size * 100;
-  return `${isLong ? Math.floor(amount / size) : (Math.floor(amount / (size / 10)) / 10).toFixed(1)}${letter}`;
+  if (isLong) return `${Math.floor(amount / size)}${letter}`;
+  const tenths = Math.floor(amount / (size / 10));
+  const digits = (tenths / 10).toFixed(1).replace('.', language.comma);
+  return `${digits}${letter}`;
 }
 
 class StockBar {
@@ -43,7 +48,7 @@ class StockBar {
       const number = document.createElement('b');
       label.className = 'stock-label';
       if (item.isButton) label.type = 'button';
-      label.title = item.label;
+      label.title = translated(item.label);
       label.innerHTML = iconPicture(item.key);
       label.append(number);
       element.append(label);
@@ -67,7 +72,7 @@ class StockBar {
   showHeart(happiness) {
     const { label } = this.entries.get('happiness');
     const icon = heartFor(happiness);
-    label.setAttribute('aria-label', `Happiness: ${happiness} of ${HAPPINESS_RULES.most}`);
+    label.setAttribute('aria-label', translated(`Happiness: ${happiness} of ${HAPPINESS_RULES.most}`));
     if (icon === this.shownHeart) return;
     this.shownHeart = icon;
     this.heartPictures[icon] ??= iconAddress(icon);

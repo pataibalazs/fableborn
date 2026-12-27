@@ -13,6 +13,7 @@ const SECRETARY_WORDS = {
   many: (count) => `${count} deals, Your Majesty! We need a larger board. Or a smaller yes.`,
   ended: (name) => `${name} knows it already, Your Majesty. I can hear the footsteps.`,
 };
+const NO_DEALS = 'Nothing is running. Some guests start things that go on for days. Then a paper hangs here, with what it brings and what it costs.';
 const MANY_DEALS = 5;
 
 const signedAmount = (amount) => (amount > 0 ? `+${amount}` : `\u2212${Math.abs(amount)}`);
@@ -37,16 +38,16 @@ function eveningsAhead({ evenings, isOpen }) {
 // "mostGold" when the gold is not the same every evening.
 function dealChanges(change, mostGold) {
   const entries = Object.entries(change).filter(([, amount]) => amount !== 0);
-  if (entries.length === 0) return ['nothing'];
+  if (entries.length === 0) return [translated('nothing')];
   return entries.map(([key, amount]) => {
     const part = document.createElement('span');
     const name = document.createElement('span');
     part.className = amount < 0 ? 'deal-change is-loss' : 'deal-change';
     part.innerHTML = iconPicture(key);
     name.className = 'only-for-readers';
-    name.textContent = ` ${key}`;
+    name.textContent = ` ${translated(key)}`;
     const isChanging = key === 'gold' && mostGold !== undefined;
-    const text = isChanging ? `${signedAmount(amount)} to ${signedAmount(mostGold)}` : signedAmount(amount);
+    const text = isChanging ? translated(`${signedAmount(amount)} to ${signedAmount(mostGold)}`) : signedAmount(amount);
     part.append(text, name);
     return part;
   });
@@ -80,12 +81,12 @@ class DealsPlace extends Place {
     this.board = this.add('div', 'deal-board');
     this.board.tabIndex = 0;
     this.board.setAttribute('role', 'region');
-    this.board.setAttribute('aria-label', 'The board with the deals');
+    this.board.setAttribute('aria-label', translated('The board with the deals'));
     this.list = document.createElement('ul');
     this.list.className = 'deal-list';
     this.empty = document.createElement('p');
     this.empty.className = 'deal-paper deal-empty';
-    this.empty.textContent = 'Nothing is running. Some guests start things that go on for days. Then a paper hangs here, with what it brings and what it costs.';
+    this.empty.textContent = translated(NO_DEALS);
     this.board.append(this.list, this.empty);
     this.words = this.add('p', 'secretary-words');
     this.words.setAttribute('aria-live', 'polite');
@@ -101,7 +102,7 @@ class DealsPlace extends Place {
     this.time = 0;
     this.board.scrollTop = 0;
     this.write();
-    this.words.textContent = secretaryWords(this.deals.length);
+    this.words.textContent = translated(secretaryWords(this.deals.length));
   }
 
   write() {
@@ -121,15 +122,15 @@ class DealsPlace extends Place {
     const names = document.createElement('div');
     const table = document.createElement('dl');
     paper.className = isStopping ? 'deal-paper is-ended' : 'deal-paper';
-    heading.textContent = title;
-    owner.textContent = `with ${name}`;
+    heading.textContent = translated(title);
+    owner.textContent = translated(`with ${name}`);
     names.append(heading, owner);
     head.append(dealBust({ id, look }), names);
     dealLines(deal, this.game.day).forEach(([label, parts]) => {
       const term = document.createElement('dt');
       const value = document.createElement('dd');
-      term.textContent = label;
-      value.append(...parts);
+      term.textContent = translated(label);
+      value.append(...translatedParts(parts));
       table.append(term, value);
     });
     paper.append(head, table, this.endButton(deal, title));
@@ -142,9 +143,9 @@ class DealsPlace extends Place {
     button.type = 'button';
     button.className = 'answer refuse deal-end';
     button.disabled = isStopping === true;
-    button.setAttribute('aria-label', isStopping ? `${title} is over` : `End the deal: ${title}`);
+    button.setAttribute('aria-label', isStopping ? translated(`${title} is over`) : translated(`End the deal: ${title}`));
     face.className = 'face';
-    face.textContent = isStopping ? 'Over. An angry visit is coming' : 'End the deal';
+    face.textContent = isStopping ? translated('Over. An angry visit is coming') : translated('End the deal');
     button.append(face);
     button.addEventListener('click', () => this.end(id));
     return button;
@@ -155,7 +156,7 @@ class DealsPlace extends Place {
     this.game.stopMission(id);
     sound.play('refuse', { volume: 0.3 });
     this.write();
-    this.words.textContent = SECRETARY_WORDS.ended(name);
+    this.words.textContent = translated(SECRETARY_WORDS.ended(name));
     this.board.focus({ preventScroll: true });
   }
 
@@ -178,7 +179,7 @@ class DealsButton {
   constructor(button, places) {
     Object.assign(this, { button, places });
     this.shownCount = null;
-    this.button.innerHTML = `${pictureOf(drawIcon('deals'))}<span>Deals</span>`;
+    this.button.innerHTML = `${pictureOf(drawIcon('deals'))}<span>${translated('Deals')}</span>`;
     this.button.addEventListener('click', () => places.go('deals'));
   }
 
@@ -187,6 +188,6 @@ class DealsButton {
     if (count === this.shownCount) return;
     this.shownCount = count;
     this.button.dataset.count = count > 0 ? count : '';
-    this.button.setAttribute('aria-label', count > 0 ? `Deals, ${count} running` : 'Deals');
+    this.button.setAttribute('aria-label', count > 0 ? translated(`Deals, ${count} running`) : translated('Deals'));
   }
 }

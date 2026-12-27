@@ -17,7 +17,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.answer = answer;
-      button.textContent = answer;
+      button.textContent = translated(answer);
       button.addEventListener('click', () => choose(entry, answer));
       place.append(button);
     });
@@ -49,6 +49,6 @@
   const hasKingdom = day !== null;
   if (hasKingdom) {
     const buttons = document.querySelectorAll('.sit .face, .last .face');
-    buttons.forEach((button) => { button.textContent = `Back to day ${day}`; });
+    buttons.forEach((button) => { button.textContent = translated(`Back to day ${day}`); });
   }
 }

@@ -9,15 +9,16 @@ const MOOD_WORDS = [
 ];
 
 const moodWordFor = (happiness) => MOOD_WORDS.find(({ to }) => happiness <= to);
-const countedPeople = (count, kind = '') => (count === 1 ? `1 ${kind}person` : `${shortAmount(count)} ${kind}people`);
 
 // What the night brings when nothing changes any more today.
 function moodNewsFor(amounts) {
   const arriving = arrivalsFor(amounts);
   const leaving = countOfLeaving(amounts);
-  if (leaving > 0) return `If it stays like this, ${countedPeople(leaving)} will leave tonight, and nobody new will come.`;
+  if (leaving === 1) return 'If it stays like this, 1 person will leave tonight, and nobody new will come.';
+  if (leaving > 0) return `If it stays like this, ${shortAmount(leaving)} people will leave tonight, and nobody new will come.`;
   if (arriving === 0) return 'If it stays like this, nobody new will come tomorrow.';
-  return `If it stays like this, ${countedPeople(arriving, 'new ')} will come tomorrow.`;
+  if (arriving === 1) return 'If it stays like this, 1 new person will come tomorrow.';
+  return `If it stays like this, ${shortAmount(arriving)} new people will come tomorrow.`;
 }
 
 class MoodWindow {
@@ -49,10 +50,10 @@ class MoodWindow {
     const icon = heartFor(happiness);
     const share = (happiness / HAPPINESS_RULES.most) * 100;
     dialog.querySelector('.mood-heart').innerHTML = iconPicture(icon);
-    dialog.querySelector('.mood-word').textContent = word;
-    dialog.querySelector('.mood-amount').textContent = `${happiness} of ${HAPPINESS_RULES.most}`;
-    dialog.querySelector('.mood-about').textContent = about;
+    dialog.querySelector('.mood-word').textContent = translated(word);
+    dialog.querySelector('.mood-amount').textContent = translated(`${happiness} of ${HAPPINESS_RULES.most}`);
+    dialog.querySelector('.mood-about').textContent = translated(about);
     dialog.querySelector('.mood-mark').style.left = `${share}%`;
-    dialog.querySelector('.mood-news').textContent = moodNewsFor(amounts);
+    dialog.querySelector('.mood-news').textContent = translated(moodNewsFor(amounts));
   }
 }

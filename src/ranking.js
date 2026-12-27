@@ -26,9 +26,9 @@ function podiumPicture() {
   return pictureOf(box);
 }
 
-// 1,234 or -200, with a real minus sign
+// 1,234 or -200, with a real minus sign; every language has its own way to write it
 function wholeAmount(amount) {
-  const digits = Math.abs(amount).toLocaleString('en-US');
+  const digits = Math.abs(amount).toLocaleString(language.numbers);
   return amount < 0 ? `\u2212${digits}` : digits;
 }
 
@@ -49,14 +49,14 @@ class RankingWindow {
     this.dialog = makeElement('dialog', 'wardrobe ranking-window');
     this.dialog.setAttribute('aria-labelledby', 'ranking-title');
     const top = makeElement('header', 'wardrobe-top');
-    const heading = makeElement('h2', '', 'Ranking');
+    const heading = makeElement('h2', '', translated('Ranking'));
     heading.id = 'ranking-title';
     const closeButton = makeAnswer('Close');
     closeButton.addEventListener('click', () => this.dialog.close());
     top.append(heading, closeButton);
     this.tabs = RANKINGS.map((ranking) => this.makeTab(ranking));
     const tabRow = makeElement('nav', 'ranking-tabs');
-    tabRow.setAttribute('aria-label', 'What is compared');
+    tabRow.setAttribute('aria-label', translated('What is compared'));
     tabRow.append(...this.tabs);
     this.list = makeElement('ol', 'ranking-list');
     this.words = makeElement('p', 'ranking-words');
@@ -71,7 +71,7 @@ class RankingWindow {
 
   makeTab({ key, label }) {
     const tab = makeElement('button', 'ranking-tab');
-    const name = makeElement('span', '', label);
+    const name = makeElement('span', '', translated(label));
     tab.type = 'button';
     tab.dataset.ranking = key;
     tab.innerHTML = iconPicture(key);
@@ -123,7 +123,7 @@ class RankingWindow {
   }
 
   say(words) {
-    this.words.textContent = words;
+    this.words.textContent = translated(words);
     this.words.hidden = words === '';
   }
 
@@ -132,7 +132,7 @@ class RankingWindow {
     const placeText = makeElement('b', 'ranking-place', String(place));
     const nameText = makeElement('span', 'ranking-name', name);
     nameText.dir = 'auto'; // some languages are written from right to left
-    const dayText = makeElement('span', 'ranking-day', `Day ${day}`);
+    const dayText = makeElement('span', 'ranking-day', translated(`Day ${day}`));
     const amountText = makeElement('b', 'ranking-amount', wholeAmount(amount));
     amountText.classList.toggle('is-below', amount < 0); // debts
     if (place <= 3) row.dataset.place = place;
@@ -166,7 +166,7 @@ class RankingWindow {
     const reason = isHidden ? 'hidden' : trouble;
     const isWaiting = !reason && !isSaved;
     const text = isWaiting ? RANKING_WORDS.unsaved : RANKING_WORDS[reason];
-    return text ? [makeElement('p', 'ranking-hint', text)] : [];
+    return text ? [makeElement('p', 'ranking-hint', translated(text))] : [];
   }
 
   // ---- for admins

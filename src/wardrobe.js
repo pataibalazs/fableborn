@@ -24,7 +24,7 @@ class Wardrobe {
     button.className = 'seat-card';
     canvas.width = SEAT_PICTURE.width;
     canvas.height = SEAT_PICTURE.height;
-    title.textContent = seat.title;
+    title.textContent = translated(seat.title);
     button.append(canvas, title);
     button.addEventListener('click', () => this.choose(seat));
     this.list.append(button);

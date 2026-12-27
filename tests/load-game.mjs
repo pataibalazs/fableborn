@@ -17,6 +17,8 @@ export function gameScripts(last) {
   return all.slice(0, end);
 }
 
+const NEEDS_A_PAGE = 'src/languages/page.js';
+
 // Nothing is drawn here, so a canvas only has to be there.
 const matchMedia = () => ({ matches: false, addEventListener() {} });
 const nothing = new Proxy(() => nothing, { get: () => nothing, set: () => true });
@@ -29,7 +31,7 @@ const EMPTY_WORLD = { console, setTimeout, clearTimeout, AbortController, window
 export function loadGame({ last = 'src/audience.js', without = [], more = [], world = {}, before = '', after = {} } = {}) {
   const context = vm.createContext({ ...EMPTY_WORLD, ...world });
   vm.runInContext(before, context);
-  const wanted = gameScripts(last).filter((address) => !without.includes(address));
+  const wanted = gameScripts(last).filter((address) => address !== NEEDS_A_PAGE && !without.includes(address));
   [...wanted, ...more].forEach((address) => {
     const code = readFileSync(gameFile(address), 'utf8');
     vm.runInContext(code, context, { filename: address });

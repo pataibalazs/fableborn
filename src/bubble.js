@@ -10,9 +10,9 @@ const RANK_EMBLEMS = { noble: 'crown', church: 'faith', court: 'note' };
 
 // When a yes brings what it brings, see promiseOf() in quests/effects.js.
 function promiseText({ evenings, isUnsure = false }) {
-  if (isUnsure) return 'this evening we will know';
-  if (evenings === null) return 'every day';
-  return evenings === 1 ? 'this evening' : `for ${evenings} days`;
+  if (isUnsure) return translated('this evening we will know');
+  if (evenings === null) return translated('every day');
+  return evenings === 1 ? translated('this evening') : translated(`for ${evenings} days`);
 }
 
 class SpeechBubble {
@@ -42,7 +42,7 @@ class SpeechBubble {
     const hasMark = sound.isMarkHeard(request.mark);
     const delay = VOICE_DELAY + (hasMark ? MARK_SECONDS : 0);
     this.visitor = visitor;
-    this.name.textContent = request.name;
+    this.name.textContent = translated(request.name);
     this.showRank(request.rank);
     this.answers.hidden = false;
     this.flirtButton.hidden = !request.flirt;
@@ -85,7 +85,8 @@ class SpeechBubble {
   }
 
   // What the king can answer, and one line that says why something is not possible, or ''.
-  showChoice({ canAccept, canRefuse, whyNot }) {
+  showChoice({ canAccept, canRefuse, whyNot: reason }) {
+    const whyNot = reason && translated(reason);
     this.acceptButton.setAttribute('aria-disabled', String(!canAccept));
     this.refuseButton.setAttribute('aria-disabled', String(!canRefuse));
     this.whyNot.textContent = whyNot;
@@ -143,7 +144,8 @@ class SpeechBubble {
     this.comesLater.innerHTML = icons.join('');
     this.comesLater.append(when);
     this.comesLater.hidden = false;
-    this.announcer.textContent += ` ${keys.join(', ')} ${when.textContent}.`;
+    const goods = keys.map(translated);
+    this.announcer.textContent += ` ${goods.join(', ')} ${when.textContent}.`;
   }
 
   // Changes what is inside, and lets the bubble grow or shrink softly.
@@ -156,14 +158,15 @@ class SpeechBubble {
   }
 
   // mood: ask | happy | sad
-  say(words, mood, delay) {
+  say(english, mood, delay) {
     const { name, voice, tone, volume } = this.visitor.request;
+    const words = translated(english);
     const seconds = sound.say(voice, mood, delay, tone, volume);
     const wantedSpeed = seconds ? words.replaceAll(' ', '').length / seconds : LETTERS_PER_SECOND;
     this.lettersPerSecond = clamp(wantedSpeed, SLOWEST_LETTERS, FASTEST_LETTERS);
     this.letterCount = 0;
     this.placeLetters(words);
-    this.announcer.textContent = `${name}: ${words}`;
+    this.announcer.textContent = `${translated(name)}: ${words}`;
     this.waitLeft = delay;
     this.whatIsNext = () => { this.visitor.isTalking = true; };
   }

@@ -1,0 +1,22 @@
+/* The names of the languages, side by side: at the foot of the front page, at the top of the other pages, and as a row in the settings. */
+.languages { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.languages button { min-height: 44px; padding: 6px 0; border: 0; color: inherit; background: none; font: inherit; font-size: 16px; text-underline-offset: 5px; cursor: pointer; }
+.languages button:hover { text-decoration: underline 1px; }
+.languages button[aria-pressed='true'] { font-weight: 800; text-decoration: underline 3px; }
+.foot .languages { flex-basis: 100%; justify-content: center; }
+.foot:has(.languages) { flex-wrap: wrap; }
+
+/* ---- in the game */
+.sound-row .languages { gap: .7em; font-size: 1.35em; }
+.sound-row .languages button {
+  min-height: 0; padding: .45em .8em .3em; font-size: 1em; font-weight: 800; line-height: 1.1; color: #70535e;
+  background: #ecdcc6; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #dcc6a4;
+}
+.sound-row .languages button:hover { text-decoration: none; }
+.sound-row .languages button[aria-pressed='true'] { color: #1c5b45; text-decoration: none; background: #dcf0cf; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #a9d891; }
+.sound-row .languages button:focus-visible { outline: none; background: #fff18e; }
+@media (max-aspect-ratio: 1/1) {
+  .sound-row:has(.languages) { flex-wrap: wrap; gap: .6em; }
+  .sound-row .languages { gap: .5em; font-size: 2.2em; }
+  .sound-row .languages button { padding-block: .7em .5em; }
+}

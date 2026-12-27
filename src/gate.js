@@ -112,8 +112,8 @@ class PlayGate {
   show({ title, words }, content, foot = []) {
     clearTimeout(this.quietTimer);
     this.dialog.classList.remove('is-quiet');
-    this.title.textContent = title;
-    this.words.textContent = words;
+    this.title.textContent = translated(title);
+    this.words.textContent = translated(words);
     this.content.replaceChildren(...content);
     this.foot.replaceChildren(...foot);
     this.isShut = true;
@@ -142,7 +142,7 @@ class PlayGate {
   async tellTrouble() {
     const isKingdomHere = playedDay() !== null;
     const { title, words } = GATE_WORDS.stuck;
-    const allWords = isKingdomHere ? `${words} ${SAFE_HERE}` : words;
+    const allWords = isKingdomHere ? `${translated(words)} ${translated(SAFE_HERE)}` : words;
     const { row, pressed } = this.makeStep('Try again');
     this.show({ title, words: allWords }, [row]);
     await pressed;
@@ -211,8 +211,8 @@ class PlayGate {
     const form = makeElement('form', 'gate-form');
     const field = makeElement('input', 'name-field');
     Object.assign(field, { name: 'kingdom', value: name, required: true, maxLength: 48, autocomplete: 'off', spellcheck: false, dir: 'auto' });
-    field.setAttribute('aria-label', 'Name of your kingdom');
-    const message = makeElement('p', 'name-message', NAME_RULE);
+    field.setAttribute('aria-label', translated('Name of your kingdom'));
+    const message = makeElement('p', 'name-message', translated(NAME_RULE));
     message.setAttribute('role', 'status');
     const button = makeAnswer('Name it');
     button.type = 'submit';
@@ -226,7 +226,7 @@ class PlayGate {
         const { kingdomName, trouble } = await this.sendName(field.value);
         button.disabled = false;
         if (kingdomName) resolve(kingdomName);
-        else message.textContent = trouble;
+        else message.textContent = translated(trouble);
       });
     });
     return { form, named };

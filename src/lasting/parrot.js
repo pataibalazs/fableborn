@@ -21,8 +21,9 @@ const PARROT_LABEL = { bottom: 37, height: 6, padding: 1.6, font: "700 46px 'Bal
 function drawParrotWord(painter, word) {
   const { bottom, height, padding, font, ink } = PARROT_LABEL;
   const { context } = painter;
+  const shownWord = translated(word);
   context.font = font;
-  const wordWidth = context.measureText(word).width / ROOM_SCALE;
+  const wordWidth = context.measureText(shownWord).width / ROOM_SCALE;
   const width = Math.ceil(wordWidth + padding * 2);
   const left = PARROT_PLACE.x - Math.round(width / 2);
   const top = bottom - height;
@@ -33,7 +34,7 @@ function drawParrotWord(painter, word) {
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = ink;
-  context.fillText(word, wordX, wordY);
+  context.fillText(shownWord, wordX, wordY);
 }
 
 class Parrot extends Resident {

@@ -28,8 +28,8 @@ class StartOver {
   ask(now) {
     this.askedAt = now;
     this.button.classList.add('is-sure');
-    this.label.textContent = START_OVER_WORDS.sure;
-    this.hint.textContent = START_OVER_WORDS.warning;
+    this.label.textContent = translated(START_OVER_WORDS.sure);
+    this.hint.textContent = translated(START_OVER_WORDS.warning);
     sound.play('refuse', { volume: 0.2 });
     this.timer = setTimeout(() => this.reset(), START_OVER.to * 1000);
   }

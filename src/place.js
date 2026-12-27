@@ -21,7 +21,7 @@ class Place {
     this.time = 0;
     this.root = document.createElement('section');
     this.root.className = `place place-${name}`;
-    this.root.setAttribute('aria-label', PLACES[name].title);
+    this.root.setAttribute('aria-label', translated(PLACES[name].title));
   }
 
   enter() {}

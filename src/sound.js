@@ -342,7 +342,7 @@ class SoundButton {
 
   show() {
     const word = document.createElement('span');
-    word.textContent = sound.isMuted ? 'Off' : 'On';
+    word.textContent = sound.isMuted ? translated('Off') : translated('On');
     this.button.innerHTML = soundPicture(!sound.isMuted);
     this.button.append(word);
     this.button.setAttribute('aria-pressed', String(!sound.isMuted));

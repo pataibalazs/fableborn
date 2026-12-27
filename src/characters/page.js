@@ -80,8 +80,8 @@ function goodChip(key, text) {
   chip.className = 'chip';
   chip.innerHTML = iconPicture(key);
   name.className = 'only-for-readers';
-  name.textContent = ` ${GOOD_NAMES[key]}`;
-  chip.append(text, name);
+  name.textContent = ` ${translated(GOOD_NAMES[key])}`;
+  chip.append(translated(text), name);
   return chip;
 }
 
@@ -129,7 +129,7 @@ function effectLine(request, accepted, role) {
   if (accepted && request.isWedding) parts.push('every evening', ...chipsOf(WEDDING.everyEvening));
   if (parts.length === 0) parts.push('nothing changes');
   line.className = 'effect';
-  line.append(...parts);
+  line.append(...translatedParts(parts));
   return line;
 }
 
@@ -144,15 +144,15 @@ function luckyChips({ change, most }, { times, pays } = {}) {
 function sayingLine(label, text) {
   const line = document.createElement('p');
   const name = document.createElement('b');
-  name.textContent = label;
-  line.append(name, ` ${text}`);
+  name.textContent = translated(label);
+  line.append(name, ` ${translated(text)}`);
   return line;
 }
 
 // The questions after the first one, and which answers are the right ones.
 function questionLines({ asks, rightAnswers }) {
   const others = asks.slice(1).map((words) => sayingLine('Then:', words));
-  const answers = rightAnswers.map((isYes) => (isYes ? 'yes' : 'no'));
+  const answers = rightAnswers.map((isYes) => (isYes ? translated('yes') : translated('no')));
   return [...others, sayingLine('Right answers:', answers.join(', '))];
 }
 
@@ -161,7 +161,7 @@ function requestItem(request, role) {
   const item = document.createElement('li');
   const asked = document.createElement('p');
   asked.className = 'asked';
-  asked.textContent = words;
+  asked.textContent = translated(words);
   item.append(asked);
   if (questions) item.append(...questionLines(questions));
   if (sells) item.append(sayingLine('After the yes:', sells.ask));
@@ -180,9 +180,9 @@ function luckItem(title, side, rule) {
   const lines = side.lines.map((text) => sayingLine('', text));
   const chips = luckyChips(side, rule);
   heading.className = 'asked';
-  heading.textContent = title;
+  heading.textContent = translated(title);
   line.className = 'effect';
-  line.append(...(chips.length > 0 ? chips : ['nothing comes back']));
+  line.append(...(chips.length > 0 ? chips : [translated('nothing comes back')]));
   item.append(heading, ...lines, line);
   return item;
 }
@@ -194,7 +194,7 @@ function inventionItems() {
   const { evenings } = MISSIONS['professor-oops'];
   const itemFor = (kind, part) => ({ title, everyEvening, line }) => {
     const item = luckItem(`${title}, a ${kind} one (${part}% of them are)`, { change: everyEvening, lines: [line] });
-    item.lastChild.prepend(`on each of ${evenings} evenings `);
+    item.lastChild.prepend(`${translated(`on each of ${evenings} evenings`)} `);
     return item;
   };
   return [...good.map(itemFor('good', percent)), ...bad.map(itemFor('bad', 100 - percent))];
@@ -218,7 +218,7 @@ function luckItems(id) {
 function badgeOf(kind, text) {
   const badge = document.createElement('p');
   badge.className = `timing is-${kind}`;
-  badge.textContent = text;
+  badge.textContent = translated(text);
   return badge;
 }
 
@@ -244,7 +244,7 @@ function outcomeBadge(character) {
   const outcome = outcomeOf(character);
   const badge = document.createElement('p');
   badge.className = `outcome is-${outcome}`;
-  badge.textContent = OUTCOME_WORDS[outcome];
+  badge.textContent = translated(OUTCOME_WORDS[outcome]);
   return badge;
 }
 
@@ -270,7 +270,7 @@ function statistics(characters) {
     const name = document.createElement('dt');
     const number = document.createElement('dd');
     row.className = `is-${kind}`;
-    name.textContent = text;
+    name.textContent = translated(text);
     number.textContent = count;
     row.append(number, name);
     return row;
@@ -298,7 +298,7 @@ function filterButton(page, { outcome, text, count }) {
   button.type = 'button';
   button.setAttribute('aria-pressed', outcome === 'all');
   number.textContent = count;
-  button.append(text, ' ', number);
+  button.append(translated(text), ' ', number);
   button.addEventListener('click', () => {
     const buttons = [...button.parentElement.children];
     buttons.forEach((other) => other.setAttribute('aria-pressed', other === button));
@@ -318,7 +318,7 @@ function outcomeFilter(page, characters, textForAll) {
   const buttons = [everybody, ...others].map((choice) => filterButton(page, choice));
   filter.className = 'filter';
   filter.setAttribute('role', 'group');
-  filter.setAttribute('aria-label', 'Outcome');
+  filter.setAttribute('aria-label', translated('Outcome'));
   filter.append(...buttons);
   return filter;
 }
@@ -329,7 +329,7 @@ function allWords({ id, role, requests }) {
   const summary = document.createElement('summary');
   const list = document.createElement('ol');
   const items = requests.map((request) => requestItem(request, role));
-  summary.textContent = 'All words and effects';
+  summary.textContent = translated('All words and effects');
   list.append(...items, ...luckItems(id));
   details.append(summary, list);
   return details;
@@ -349,8 +349,8 @@ function characterItem(character) {
   picture.className = 'picture';
   canvases.forEach((canvas) => canvas.setAttribute('aria-hidden', 'true'));
   picture.append(...canvases);
-  title.textContent = name;
-  about.textContent = ABOUT_CHARACTERS[id];
+  title.textContent = translated(name);
+  about.textContent = translated(ABOUT_CHARACTERS[id]);
   item.dataset.outcome = isSoon ? 'soon' : outcomeOf(character);
   badges.className = 'badges';
   if (isSoon) badges.append(badgeOf('soon', SOON_TITLE));
@@ -365,7 +365,7 @@ function characterGroup(title, characters) {
   const heading = document.createElement('h2');
   const list = document.createElement('ul');
   const items = characters.map(characterItem);
-  heading.textContent = title;
+  heading.textContent = translated(title);
   list.append(...items);
   section.append(heading, list);
   return section;

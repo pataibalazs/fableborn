@@ -316,8 +316,8 @@ class AccountWindow {
   // Every button closes the window, also the small ones at the bottom. Returns the value of the chosen one, or null when it was only closed.
   open({ title, words, cards = [], buttons, smallButtons = [], withPrivacy = false }) {
     const top = makeElement('header', 'wardrobe-top');
-    const heading = makeElement('h2', '', title);
-    const text = makeElement('p', 'account-words', words);
+    const heading = makeElement('h2', '', translated(title));
+    const text = makeElement('p', 'account-words', translated(words));
     const list = makeElement('div', 'account-answers');
     heading.id = 'account-title';
     top.append(heading);
@@ -347,9 +347,9 @@ function kingdomCard(title, { kingdom, savedAt }) {
   const card = makeElement('section', 'account-card');
   const { day, stock } = kingdom;
   const gold = shortAmount(Math.floor(stock.gold));
-  const time = new Date(savedAt).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  const lines = [`Day ${day}`, `${gold} gold, ${stock.people} people`, time];
-  const heading = makeElement('h3', '', title);
+  const time = new Date(savedAt).toLocaleString(language.dates, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const lines = [translated(`Day ${day}`), translated(`${gold} gold, ${stock.people} people`), time];
+  const heading = makeElement('h3', '', translated(title));
   const rows = lines.map((line) => makeElement('p', '', line));
   card.append(heading, ...rows);
   return card;
@@ -393,7 +393,7 @@ class Account {
   showButton() {
     const label = this.user ? `Signed in as ${this.user.name}` : 'Sign in';
     this.button.innerHTML = playerPicture(this.user !== null);
-    this.button.setAttribute('aria-label', label);
+    this.button.setAttribute('aria-label', translated(label));
     this.button.hidden = false;
   }
 

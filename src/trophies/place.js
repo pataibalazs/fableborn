@@ -74,7 +74,7 @@ class TrophyPlace extends Place {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'answer trophy-walk';
-    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-label', translated(label));
     button.innerHTML = `<span class="face">${pixelSvg(direction < 0 ? 'arrowLeft' : 'arrowRight')}</span>`;
     button.addEventListener('click', () => this.walk(direction));
     return button;
@@ -84,7 +84,7 @@ class TrophyPlace extends Place {
     this.card = this.add('dialog', 'wardrobe trophy-card');
     this.card.innerHTML = `<canvas class="trophy-picture" aria-hidden="true"></canvas>
       <h2 id="trophy-title"></h2><p class="trophy-words"></p><p class="trophy-giver"></p>
-      <button class="answer accept" type="button"><span class="face">Put it back</span></button>`;
+      <button class="answer accept" type="button"><span class="face">${translated('Put it back')}</span></button>`;
     this.card.setAttribute('aria-labelledby', 'trophy-title');
     this.card.querySelector('button').addEventListener('click', () => this.card.close());
     this.card.addEventListener('close', () => sound.play('button'));
@@ -115,7 +115,7 @@ class TrophyPlace extends Place {
   nameSpot({ button, gift, seal, isFound }) {
     const { title } = gift ?? seal;
     button.classList.toggle('is-found', isFound);
-    button.setAttribute('aria-label', isFound ? title : 'An empty place');
+    button.setAttribute('aria-label', isFound ? translated(title) : translated('An empty place'));
   }
 
   // ---- walking along the gallery
@@ -159,7 +159,7 @@ class TrophyPlace extends Place {
 
   // ---- the plate under the picture
   say(words) {
-    this.plate.textContent = words;
+    this.plate.textContent = translated(words);
     this.wordsLeft = TROPHY_WORDS_SECONDS;
   }
 
@@ -169,7 +169,8 @@ class TrophyPlace extends Place {
     const spots = isAtSeals ? this.seals : this.gifts;
     const found = spots.filter(({ isFound }) => isFound);
     const name = isAtSeals ? 'Royal seals' : 'Gifts';
-    const text = `${name}: ${found.length} of ${spots.length}`;
+    const count = translated(`${found.length} of ${spots.length}`);
+    const text = `${translated(name)}: ${count}`;
     if (this.plate.textContent !== text) this.plate.textContent = text;
   }
 
@@ -181,9 +182,9 @@ class TrophyPlace extends Place {
       return;
     }
     const { title, words } = spot.gift ?? spot.seal;
-    this.card.querySelector('h2').textContent = title;
-    this.card.querySelector('.trophy-words').textContent = words;
-    this.card.querySelector('.trophy-giver').textContent = this.giverText(spot);
+    this.card.querySelector('h2').textContent = translated(title);
+    this.card.querySelector('.trophy-words').textContent = translated(words);
+    this.card.querySelector('.trophy-giver').textContent = translated(this.giverText(spot));
     this.drawCard(spot);
     this.card.showModal();
     sound.play('panel', { volume: 0.6 });

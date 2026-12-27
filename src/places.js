@@ -85,7 +85,7 @@ class Places {
     this.gearButton.disabled = this.isAway; // his seat is not here
     this.dealsButton.hidden = this.isAway;
     this.trophiesButton.disabled = this.isAway; // he is there already
-    this.canvas.setAttribute('aria-label', this.isAway ? PLACES[name].title : this.hallLabel);
+    this.canvas.setAttribute('aria-label', this.isAway ? translated(PLACES[name].title) : this.hallLabel);
     sound.time = this.isAway ? name : 'day';
     this.room?.enter();
     document.activeElement?.blur(); // so the space bar belongs to the place, not to the button at the top
@@ -117,7 +117,7 @@ class Places {
   }
 
   showToast(text) {
-    this.toast.textContent = text;
+    this.toast.textContent = translated(text);
     this.toast.classList.add('is-open');
     this.toastLeft = this.messages.length > 0 ? TOAST_SECONDS.more : TOAST_SECONDS.last;
   }

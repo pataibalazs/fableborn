@@ -22,20 +22,20 @@ function makeElement(tag, className, text = '') {
 
 function makeAnswer(text, kind = 'accept') {
   const button = makeElement('button', `answer ${kind}`);
-  const face = makeElement('span', 'face', text);
+  const face = makeElement('span', 'face', translated(text));
   button.type = 'button';
   button.append(face);
   return button;
 }
 
 function makePrivacyLink() {
-  const link = makeElement('a', 'account-link', 'What is stored about you');
+  const link = makeElement('a', 'account-link', translated('What is stored about you'));
   link.href = '/privacy';
   return link;
 }
 
 function makeLinkButton(text) {
-  const button = makeElement('button', 'account-link', text);
+  const button = makeElement('button', 'account-link', translated(text));
   button.type = 'button';
   return button;
 }

@@ -30,7 +30,7 @@ class PieceCounter {
   open(sells, most) {
     Object.assign(this, { sells, most });
     const usual = Math.min(USUAL_PIECES, most);
-    this.limit.textContent = `${most} at most`;
+    this.limit.textContent = translated(`${most} at most`);
     this.root.hidden = false;
     this.write(usual);
   }

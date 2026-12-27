@@ -8,9 +8,9 @@ const MOST_ARRIVALS = 5; // rows; the others share the last one
 
 // How long somebody goes on with it. Nothing for the last time.
 function eveningsText(evenings) {
-  if (evenings === undefined) return 'every day';
+  if (evenings === undefined) return translated('every day');
   if (evenings === 0) return '';
-  return evenings === 1 ? '1 more day' : `${evenings} more days`;
+  return evenings === 1 ? translated('1 more day') : translated(`${evenings} more days`);
 }
 
 // The title of a deal on the edge of its picture, and how long it still runs. Nothing about that when it happens only once.
@@ -19,8 +19,8 @@ function dealTitle({ title, evenings, isOnce }) {
   const name = document.createElement('b');
   const until = document.createElement('small');
   line.className = 'deal-title';
-  name.textContent = title;
-  const howLong = evenings === 0 ? 'the last time' : eveningsText(evenings);
+  name.textContent = translated(title);
+  const howLong = evenings === 0 ? translated('the last time') : eveningsText(evenings);
   until.textContent = isOnce ? '' : howLong;
   line.append(name, until);
   return line;
@@ -80,7 +80,7 @@ class NewsCards {
   open(day, cards, { sky, moon }) {
     this.cards = cards;
     this.index = 0;
-    this.title.textContent = `Day ${day} is over`;
+    this.title.textContent = translated(`Day ${day} is over`);
     this.root.style.backgroundImage = `url(${sky})`;
     this.moon.style.backgroundImage = `url(${moon})`;
     this.root.classList.remove('is-leaving');
@@ -99,7 +99,7 @@ class NewsCards {
     const { name, words, changes, arrivals, deal } = this.current;
     const isFirst = this.index === 0;
     const items = changes.map((change, i) => this.createChange(change, i));
-    const spokenChanges = changes.map(({ label, difference }) => `${label} ${changeText(difference)}`);
+    const spokenChanges = changes.map(({ label, difference }) => `${translated(label)} ${changeText(difference)}`);
     const spokenTitle = isFirst ? `${this.title.textContent}. ` : '';
     this.root.classList.toggle('has-arrivals', Boolean(arrivals));
     const canHide = Boolean(deal) && !deal.isOnce;
@@ -119,10 +119,11 @@ class NewsCards {
     this.skipButton.classList.toggle('is-gone', this.isLast); // there is nothing left to skip
     this.time = 0;
     this.countUp();
-    const speaker = deal ? `${deal.title}, ${name}` : name;
+    const speakers = deal ? [deal.title, name] : [name];
+    const speaker = speakers.map(translated).join(', ');
     const spokenName = speaker ? `${speaker}. ` : '';
     const spokenArrivals = arrivals ? this.arrivals.innerText : '';
-    this.announcer.textContent = `${spokenTitle}${spokenName}${words} ${spokenChanges.join(', ')}${spokenArrivals}`;
+    this.announcer.textContent = `${spokenTitle}${spokenName}${translated(words)} ${spokenChanges.join(', ')}${spokenArrivals}`;
     sound.play('news', { volume: 0.4 });
   }
 
@@ -157,7 +158,7 @@ class NewsCards {
     face.className = 'arrival-guest';
     if (look) face.append(eveningFigure(arrival));
     who.className = 'arrival-name';
-    who.textContent = name;
+    who.textContent = translated(name);
     what.className = 'arrival-goods';
     changes.forEach((change) => what.append(this.createArrivalNumber(change)));
     until.textContent = eveningsText(evenings);
@@ -170,7 +171,7 @@ class NewsCards {
     const good = document.createElement('span');
     const number = document.createElement('b');
     good.innerHTML = iconPicture(key);
-    good.title = label;
+    good.title = translated(label);
     number.className = `change ${changeKind(difference)}`;
     number.textContent = changeText(difference);
     good.append(number);
@@ -179,7 +180,7 @@ class NewsCards {
 
   showWords(words) {
     const line = document.createElement('span');
-    line.textContent = words;
+    line.textContent = translated(words);
     this.words.replaceChildren(line);
   }
 
@@ -189,7 +190,7 @@ class NewsCards {
     const start = CARD_TIMES.firstNumber + index * CARD_TIMES.numberGap;
     const longest = changeText(difference).length;
     item.innerHTML = iconPicture(key);
-    item.title = label;
+    item.title = translated(label);
     item.style.setProperty('--start', start);
     number.className = `change ${changeKind(difference)}`;
     number.style.minWidth = `${longest}ch`; // the others stay in place

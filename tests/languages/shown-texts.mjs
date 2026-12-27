@@ -1,0 +1,130 @@
+// Every sentence that a player can read today, in English: those of the guests who come, of the realm, the deals, the evening,
+// the rooms, the windows and the pages. The tests of the languages look each of them up.
+import { readFileSync } from 'node:fs';
+import { gameFile, loadGame } from '../load-game.mjs';
+
+const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html'];
+const CODE_WITH_TEXTS = [
+  'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
+  'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/page', 'start-over', 'main',
+].map((name) => `src/${name}.js`);
+const MORE_FILES = ['src/characters/about.js'];
+// Always the same in every language: the name of the game, signs, and the guest who speaks Chinese.
+const NEEDS_NO_WORDS = /^[^a-z]*$|^King Game$|^King$|^Game$/i;
+const SAMPLE = '7'; // in the place of a value
+
+const run = loadGame({ last: 'src/ranking.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], more: [...MORE_FILES, 'src/gate.js'], before: 'var BACKGROUND = {};' });
+const plain = (value) => JSON.parse(JSON.stringify(value ?? null));
+const constant = (name) => plain(run(name));
+const allTexts = (value) => {
+  if (typeof value === 'string') return [value];
+  return value && typeof value === 'object' ? Object.values(value).flatMap(allTexts) : [];
+};
+
+// ---- who comes to the king
+const book = run('new GuestBook()');
+const guests = [...book.guests.values()].filter(({ comesToCourt }) => comesToCourt);
+const comes = (id) => guests.some((guest) => guest.id === id);
+const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(id)).map(([, value]) => value);
+
+function textsOfVisit({ words, thanks, sorry, news, wisdom, sells, flirt, questions }) {
+  return [words, thanks, sorry, wisdom, sells?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
+}
+
+function textsOfGuests() {
+  const newsLines = constant('NEWS_LINES');
+  return guests.flatMap(({ id, name, visits }) => {
+    const oldLines = visits.map((visit, index) => (visit.news ? null : newsLines[id]?.[index]));
+    const keepsakes = visits.map((visit, index) => run('keepsakeLineAt')(id, index + 1));
+    return [name, ...visits.flatMap(textsOfVisit), ...allTexts(oldLines), ...keepsakes];
+  });
+}
+
+function textsOfTheEvening() {
+  const luck = ofThoseWhoCome(constant('LUCK')).flatMap(({ good, bad, outcomes = [] }) => [good, bad, ...outcomes].flatMap((side) => side?.lines ?? []));
+  const events = ofThoseWhoCome(constant('EVENING_EVENTS')).flatMap(({ title, lines }) => [title, ...lines]);
+  const ill = ofThoseWhoCome(constant('ILLNESS')).flatMap(({ lines }) => lines);
+  const { tooRich, poor } = constant('TAKES_ALL');
+  return [...luck, ...events, ...ill, tooRich.words, poor.words, poor.thanks, poor.sorry];
+}
+
+function textsOfDeals() {
+  const titles = ofThoseWhoCome(constant('MISSIONS')).map(({ title }) => title);
+  const lines = ofThoseWhoCome(constant('EVENING_LINES_OF_MISSIONS')).flat();
+  const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
+  const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => allTexts(stop));
+  return [...titles, ...lines, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS')), ...textsOfJourney()];
+}
+
+function textsOfJourney() {
+  const { friends = [], troubles = [], presents = [], ...others } = constant('JOURNEY');
+  const presentLines = presents.map(({ line }) => line);
+  const isSentence = (text) => text.includes(' ');
+  return comes('al-liance') ? [...friends, ...troubles, ...presentLines, ...allTexts(others).filter(isSentence)] : [];
+}
+
+function textsOfTheRealm() {
+  const visitors = constant('REALM_VISITORS').filter(({ id }) => !id.startsWith('stop-'));
+  const visits = visitors.flatMap(({ name, visits: usual, forcedVisits = [] }) => [name, ...[...usual, ...forcedVisits].flatMap(textsOfVisit)]);
+  return [...visits, ...allTexts(constant('REALM_WORDS'))];
+}
+
+// ---- the rooms and windows
+function textsOfRooms() {
+  const titled = ['ROYAL_SEALS', 'TROPHY_GIFTS'].flatMap((name) => constant(name).flatMap(({ title, words }) => [title, words]));
+  const seats = run('SEATS').map(({ title }) => title);
+  const about = Object.entries(constant('ABOUT_CHARACTERS')).map(([, text]) => text);
+  const tables = ['MOOD_WORDS', 'RANKING_WORDS', 'START_OVER_WORDS', 'TROPHY_WORDS', 'GATE_WORDS', 'NAME_TROUBLES', 'PARROT_WORDS'].flatMap((name) => allTexts(constant(name)));
+  const single = ['ARRIVALS_TITLE', 'SAFE_HERE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_DEALS', 'EVERY_EVENING'].map(constant);
+  const labels = ['STOCK_ITEMS', 'RANKINGS'].flatMap((name) => constant(name).map(({ label }) => label));
+  const places = Object.values(constant('PLACES')).map(({ title }) => title);
+  const groups = Object.values(constant('ALBUM_GROUPS')).map(({ title }) => title);
+  return [...titled, ...seats, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
+}
+
+// ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()
+const LITERAL = /'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
+const isSentence = (text) => /^[A-Z+×$].*[a-z]|^\S+ \S+.*[a-z]/.test(text);
+const NO_TEXT = /[<>=#]|^7?(?:px|s|ch|\.mp3)$|(?:^| )is-7|place-7|^(?:answer|change|timing|outcome) |^[a-z]+(?:-[a-z]+)+|^[\w-]+(?: [\w-]*(?:-[\w-]*)+)+$|^[A-Z][a-z]+(?:[A-Z][a-z]+)+$|^(?:Arrow|Escape|Enter|Content-Type|POST|PUT)/;
+const ONLY_FOR_ADMINS = /admin panel|Admin panel|^Hide|^Show|^Hidden|The admin/;
+
+export function textsOfCode(address) {
+  const code = readFileSync(gameFile(address), 'utf8').replace(/^\s*\/\/.*$|\s\/\/ .*$/gm, '');
+  const literals = [...code.matchAll(LITERAL)].map(([, quoted, template]) => (quoted ?? template).replace(/\\'/g, "'"));
+  const called = [...code.matchAll(/translated\('([^']+)'\)/g)].map(([, text]) => text);
+  const written = literals.filter((text) => isSentence(text) && !ONLY_FOR_ADMINS.test(text));
+  const filled = [...written, ...called].map((text) => text.replace(/\$\{[^{}]*\}/g, SAMPLE));
+  return filled.filter((text) => !NO_TEXT.test(text) && !text.includes('${'));
+}
+
+// ---- written in the pages
+const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&nbsp;': '\u00a0' };
+const readable = (html) => html.replace(/&\w+;|&#39;/g, (sign) => ENTITIES[sign] ?? sign).replace(/\s+/g, ' ').trim();
+
+export function textsOfPage(address) {
+  const html = readFileSync(gameFile(address), 'utf8').replace(/<!--.*?-->|<script.*?<\/script>|<style.*?<\/style>/gs, '');
+  const texts = [...html.matchAll(/>([^<>]+)</g)].map(([, text]) => text);
+  const attributes = [...html.matchAll(/\s(?:alt|aria-label|placeholder|title)="([^"]+)"/g)].map(([, text]) => text);
+  return [...texts, ...attributes].map(readable);
+}
+
+function withoutValues(text) {
+  return text.replace(/\{\w+\}/g, SAMPLE);
+}
+
+// { "where": [texts] }, every text once and with a number in the place of its values
+export function shownTexts() {
+  const places = {
+    guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), realm: textsOfTheRealm(), rooms: textsOfRooms(),
+    code: CODE_WITH_TEXTS.flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage),
+  };
+  const seen = new Set();
+  const entries = Object.entries(places).map(([place, texts]) => {
+    const wanted = texts.filter((text) => text && !NEEDS_NO_WORDS.test(withoutValues(text)));
+    const fresh = wanted.filter((text) => !seen.has(text) && seen.add(text));
+    return [place, fresh];
+  });
+  return Object.fromEntries(entries);
+}
+
+export { SAMPLE, withoutValues };

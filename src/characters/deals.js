@@ -8,12 +8,12 @@ const isSameChange = (one, other) => JSON.stringify(one) === JSON.stringify(othe
 function changesWithOr(changes, mostGold) {
   const different = changes.filter((change, index) => changes.findIndex((other) => isSameChange(change, other)) === index);
   const filled = different.filter((change) => !isEmptyChange(change));
-  if (filled.length === 0) return ['nothing'];
+  if (filled.length === 0) return [translated('nothing')];
   return filled.flatMap((change, index) => {
     const choice = document.createElement('span');
     choice.className = 'choice';
     choice.append(...eveningChips({ everyEvening: change, mostGold }));
-    return index === 0 ? [choice] : [OR, choice];
+    return index === 0 ? [choice] : [translated(OR), choice];
   });
 }
 
@@ -54,8 +54,8 @@ function rowsAsList(rows) {
   rows.forEach(([label, parts]) => {
     const term = document.createElement('dt');
     const value = document.createElement('dd');
-    term.textContent = label;
-    value.append(...parts);
+    term.textContent = translated(label);
+    value.append(...translatedParts(parts));
     list.append(term, value);
   });
   return list;
@@ -67,10 +67,10 @@ function eveningFigureOf(deal, { title, words, parts = [] }) {
   const caption = document.createElement('figcaption');
   const name = document.createElement('b');
   const effect = document.createElement('span');
-  name.textContent = title;
+  name.textContent = translated(title);
   effect.className = 'effect';
   effect.append(...parts);
-  caption.append(name, words);
+  caption.append(name, translated(words));
   if (parts.length > 0) caption.append(effect);
   figure.append(dealPicture(deal), caption);
   return figure;
@@ -102,8 +102,8 @@ function dealItem(guest) {
   item.className = figures.length > 1 ? 'deal has-many' : 'deal';
   pictures.className = 'evenings';
   pictures.append(...figures);
-  title.textContent = MISSIONS[id].title;
-  owner.textContent = `with ${name}`;
+  title.textContent = translated(MISSIONS[id].title);
+  owner.textContent = translated(`with ${name}`);
   names.append(title, owner, outcomeBadge(guest));
   item.dataset.outcome = outcomeOf(guest);
   head.append(dealBust({ id, look }), names);
@@ -119,7 +119,7 @@ function countOfDeals(count) {
   list.className = 'statistics';
   row.className = 'is-all';
   number.textContent = count;
-  name.textContent = 'deals';
+  name.textContent = translated('deals');
   row.append(number, name);
   list.append(row);
   return list;

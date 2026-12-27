@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="ranking.css">
 <link rel="stylesheet" href="mood.css">
 <link rel="stylesheet" href="deals.css">
+<link rel="stylesheet" href="languages.css">
+<script src="src/languages/language.js"></script>
 </head>
 <body>
 <main class="stage">
@@ -101,6 +103,10 @@
       <h3 id="sound-title">Sound</h3>
       <button id="sound" class="sound-switch" type="button" aria-labelledby="sound-title"></button>
     </div>
+    <div class="sound-row">
+      <h3 id="language-title">Language</h3>
+      <div class="languages" role="group" aria-labelledby="language-title"></div>
+    </div>
     <div class="sound-row start-over-row">
       <h3>New game</h3>
       <p id="start-over-hint" class="start-over-hint" aria-live="polite">Everything begins again on day 1.</p>
@@ -136,6 +142,7 @@
   </dialog>
   <p id="announcer" class="only-for-readers" aria-live="polite"></p>
 </main>
+<script src="src/languages/page.js"></script>
 <script src="src/day-plan.js"></script>
 <script src="src/palette.js"></script>
 <script src="src/pixels.js"></script>

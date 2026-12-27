@@ -30,7 +30,7 @@ function showEveningGuests(row, guests) {
   row.hidden = guests.length === 0;
 }
 
-const namesOf = (guests) => guests.map(({ name }) => name).join(', ');
+const namesOf = (guests) => guests.map(({ name }) => translated(name)).join(', ');
 
 // Whoever took what the king could not refuse is neither happy nor unhappy. The news tell about it.
 const hadAnAnswer = ({ isForced }) => !isForced;
@@ -42,9 +42,9 @@ function eveningGuestsText(guests) {
   const happy = answered.filter(({ accepted }) => accepted);
   const others = answered.filter(({ accepted }) => !accepted);
   const parts = [];
-  if (happy.length > 0) parts.push(`They got a yes: ${namesOf(happy)}.`);
-  if (others.length > 0) parts.push(`They got a no: ${namesOf(others)}.`);
-  if (forced.length > 0) parts.push(`The king had no choice: ${namesOf(forced)}.`);
+  if (happy.length > 0) parts.push(translated(`They got a yes: ${namesOf(happy)}.`));
+  if (others.length > 0) parts.push(translated(`They got a no: ${namesOf(others)}.`));
+  if (forced.length > 0) parts.push(translated(`The king had no choice: ${namesOf(forced)}.`));
   return parts.join(' ');
 }
 
