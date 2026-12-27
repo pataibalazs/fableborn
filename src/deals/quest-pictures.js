@@ -1090,3 +1090,291 @@ function drawKingsleyKings(layer, { look }) {
     part.rect(40, 43, 50, 1, wood[1]);
   });
 }
+
+// ==== guests whose yes always turns out the same way ====
+const putHen = (layer, x, floor, side = 1) => {
+  const { body, head } = drawHen(side);
+  [body, head].forEach((part) => layer.stamp(part, x - HEN_SPRITE.width / 2, floor - HEN_SPRITE.floor));
+};
+
+// ==== Bridget Again ====
+function drawWeddingCake(part, x, floor) {
+  const { white, pink, red } = PALETTE;
+  for (let row = 0; row < 7; row += 1) { // seven floors
+    const half = 13 - row * 1.5;
+    const y = floor - 5 * (row + 1);
+    part.rect(x - half, y, half * 2, 5, white[3]);
+    part.rect(x + half - 3, y, 3, 5, white[1]);
+    part.rect(x - half, y, half * 2, 1, pink[3]);
+    for (let left = -half + 1; left < half - 1; left += 3) part.rect(x + left, y + 1, 1, 1, pink[3]);
+  }
+  part.rect(x - 1, floor - 38, 3, 3, red[3]);
+}
+
+// The cake is so high that nobody can see who the groom is this time.
+function drawBridgetCake(layer, { look }) {
+  const { purple, wood, gold } = PALETTE;
+  const groom = { id: 'quest-groom-hidden', hair: 'brown', top: 'black', legs: 'black', hat: 'tall' };
+  drawEveningRoom(layer, [purple[0], purple[1]]);
+  [10, 86].forEach((x) => drawGlow(layer, x, 11, 12));
+  [10, 86].forEach((x) => layer.outlined((part) => { // candles on the wall
+    part.rect(x - 2, 15, 5, 2, gold[2]);
+    part.rect(x, 11, 1, 4, PALETTE.white[4]);
+    part.rect(x, 8, 1, 3, gold[4]);
+  }));
+  putFigure(layer, groom, 65, 47, { isFlipped: true });
+  putFigure(layer, look, 26, 47, { isSmiling: true });
+  layer.outlined((part) => {
+    part.rect(39, 43, 30, 2, wood[4]);
+    [42, 63].forEach((x) => part.rect(x, 45, 3, 5, wood[2]));
+  });
+  layer.outlined((part) => drawWeddingCake(part, 54, 43));
+}
+
+// All her weddings hang on the wall: always the same bride, and never the same groom.
+const PAST_GROOMS = [
+  { hair: 'black' }, { hair: 'brown', hat: 'white' }, { hair: 'grey', hat: 'gold', beard: 'grey' }, { hair: 'red', beard: 'red' },
+];
+
+function drawWeddingPhoto(layer, x, y, { hair, hat, beard }) {
+  const { gold, skin, roof, white, blue } = PALETTE;
+  layer.outlined((part) => part.rect(x, y, 17, 14, gold[2]));
+  layer.rect(x, y, 17, 1, gold[4]);
+  layer.rect(x + 1, y + 1, 15, 12, blue[4]);
+  layer.rect(x + 2, y + 3, 6, 9, white[4]); // the bride with her veil
+  layer.rect(x + 3, y + 3, 4, 2, roof[3]);
+  layer.rect(x + 4, y + 5, 4, 3, skin[3]);
+  layer.rect(x + 3, y + 2, 4, 1, gold[3]);
+  layer.rect(x + 2, y + 9, 6, 4, white[2]);
+  layer.rect(x + 9, y + 3, 5, 2, PALETTE[hair][2]);
+  layer.rect(x + 9, y + 5, 4, 3, skin[3]);
+  layer.rect(x + 9, y + 9, 6, 4, PALETTE.black[2]);
+  if (hat) layer.rect(x + 8, y + 2, 7, 2, PALETTE[hat][3]);
+  if (beard) layer.rect(x + 9, y + 7, 5, 3, PALETTE[beard][3]);
+  [[5, 6], [7, 6], [10, 6], [12, 6]].forEach(([left, down]) => layer.dot(x + left, y + down, OUTLINE));
+}
+
+function drawBridgetPhotos(layer, { look }) {
+  const { teal, white, red } = PALETTE;
+  const groom = { id: 'quest-groom', hair: 'gold', top: 'black', legs: 'black', front: (brush) => { brush(4, 10, 3, 5, white[4]); brush(4, 10, 3, 1, red[2]); } };
+  drawEveningRoom(layer, [teal[0], teal[1]]);
+  PAST_GROOMS.forEach((past, i) => drawWeddingPhoto(layer, 5 + i * 23, 3, past));
+  putFigure(layer, look, 39, 48, { isSmiling: true });
+  putFigure(layer, groom, 60, 48, { isFlipped: true, isSmiling: true });
+}
+
+// ==== Sir Rave of the Crab ====
+const DANCERS = [
+  { id: 'quest-dancer-one', hair: 'orange', top: 'green', legs: 'brown' },
+  { id: 'quest-dancer-two', skin: 'tan', hair: 'black', top: 'gold', legs: 'blue' },
+  { id: 'quest-dancer-three', hair: 'brown', top: 'blue', legs: 'black' },
+  { id: 'quest-dancer-four', skin: 'brown', hair: 'black', top: 'purple', legs: 'brown' },
+];
+
+// The town dances, and so do the hens. The crab dances on a box in the middle.
+function drawRaveNight(layer, { look }) {
+  const { wood, red, gold, green, blue } = PALETTE;
+  const lights = [red[3], gold[3], green[3], blue[3]];
+  const [one, two] = DANCERS.map((dancer) => withArmsUp(dancer));
+  drawEveningOutside(layer);
+  for (let x = 0; x < DEAL_PICTURE.width; x += 1) layer.dot(x, 2 + Math.round(Math.sin((x / 48) * Math.PI) ** 2 * 3), wood[1]);
+  for (let i = 0; i < 12; i += 1) {
+    const x = 4 + i * 8;
+    const y = 3 + Math.round(Math.sin((x / 48) * Math.PI) ** 2 * 3);
+    layer.rect(x, y, 2, 3, lights[i % 4]);
+  }
+  layer.outlined((part) => drawWoodenBox(part, 27, 39, 42, 48));
+  putFigure(layer, look, 48, 39);
+  putPosed(layer, one, 9, 46, { legs: 'stride', smiling: true });
+  putPosed(layer, two, 87, 46, { legs: 'stride', isFlipped: true, smiling: true });
+  putHen(layer, 20, 51, 1);
+  putHen(layer, 76, 51, -1);
+}
+
+// In the morning everybody walks sideways.
+function drawRaveMorning(layer, { look }) {
+  const { orange, gold, pink, blue } = PALETTE;
+  drawBandedSky(layer, [blue[3], blue[4], pink[4], orange[4], gold[4]]);
+  fillDisc(layer, 80, 37, 10, gold[3]);
+  drawMeadow(layer, 39);
+  putFigure(layer, look, 23, 48);
+  DANCERS.slice(0, 3).forEach((dancer, i) => putPosed(layer, withArmsUp(dancer), 55 + i * 16, 47, { legs: 'stride', smiling: true }));
+}
+
+// ==== Goldie the Wish Fish ====
+function drawGoldHeap(layer, corners, coins) {
+  layer.outlined((part) => {
+    fillCorners(part, corners, PALETTE.gold[2]);
+    coins.forEach(([x, y]) => drawPictureCoin(part, x, y));
+  });
+}
+
+const kingOnHisFeet = () => ({ ...TODAYS_LOOKS['kingsley-knockoff'], id: 'quest-king' });
+
+function drawGoldieGold(layer, { look }) {
+  const { red } = PALETTE;
+  drawEveningRoom(layer, red);
+  drawGoldHeap(layer, [[28, 48], [40, 24], [50, 14], [58, 24], [72, 48]], [
+    [47, 13], [42, 20], [51, 20], [37, 27], [46, 27], [55, 27], [33, 34], [41, 35], [50, 34], [59, 34], [29, 42], [37, 42], [45, 42], [54, 42], [62, 42],
+  ]);
+  putFigure(layer, { ...kingOnHisFeet(), animal: (sprite, pose) => { kingOnHisFeet().animal(sprite, pose); armOfKingUp()(sprite); } }, 14);
+  putFigure(layer, look, 83, 48, { isFlipped: true });
+}
+
+function drawGoldieGeese(layer, { look }) {
+  const goose = CAST.find(({ id }) => id === 'gregory-honk').look;
+  drawEveningOutside(layer);
+  putFigure(layer, goose, 62, 42, { isFlipped: true });
+  putFigure(layer, goose, 84, 44, { isFlipped: true });
+  putFigure(layer, goose, 38, 44);
+  drawGoldHeap(layer, [[26, 49], [34, 38], [48, 38], [57, 49]], [[33, 38], [39, 35], [45, 38], [29, 43], [37, 43], [45, 43], [51, 44]]);
+  putFigure(layer, goose, 74, 50, { isFlipped: true });
+  putFigure(layer, look, 13, 47);
+}
+
+// ==== Isabella Rose ====
+function drawFlowerArch(layer, x, floor) {
+  const { leaf, red, pink, white } = PALETTE;
+  const flowers = [red[3], pink[3], white[4]];
+  layer.outlined((part) => {
+    for (let angle = 0; angle <= 180; angle += 3) {
+      const turn = (angle * Math.PI) / 180;
+      part.rect(x - Math.cos(turn) * 23 - 1, 23 - Math.sin(turn) * 19, 4, 4, leaf[2]);
+    }
+    [x - 24, x + 22].forEach((left) => part.rect(left, 23, 4, floor - 23, leaf[2]));
+  });
+  for (let i = 0; i <= 12; i += 1) {
+    const turn = (i * 15 * Math.PI) / 180;
+    layer.rect(x - Math.cos(turn) * 23, 23 - Math.sin(turn) * 19 + 1, 2, 2, flowers[i % 3]);
+  }
+  [28, 34, 40].forEach((y, i) => [x - 23, x + 23].forEach((left) => layer.rect(left, y, 2, 2, flowers[i % 3])));
+}
+
+const RICE = [[19, 23], [17, 18], [22, 17], [20, 12], [27, 13], [30, 18], [24, 9]]; // the same on the other side
+
+function drawIsabellaWedding(layer, { look }) {
+  const { white } = PALETTE;
+  const [one, two] = DANCERS.map((dancer) => withArmsUp(dancer));
+  drawBandedSky(layer, SUNSET);
+  drawMeadow(layer, 40);
+  drawFlowerArch(layer, 47, 47);
+  putFigure(layer, one, 10, 47, { isSmiling: true });
+  putFigure(layer, two, 86, 47, { isFlipped: true, isSmiling: true });
+  putFigure(layer, kingOnHisFeet(), 39, 47);
+  putFigure(layer, look, 58, 47, { isFlipped: true });
+  RICE.forEach(([x, y]) => [x, 95 - x].forEach((left) => layer.rect(left, y, 1, 2, white[4])));
+  putHen(layer, 24, 51);
+}
+
+function drawIsabellaThrone(layer, { look }) {
+  const { blue, red } = PALETTE;
+  const { body, head } = kingSprite(false, 3);
+  drawEveningRoom(layer, blue);
+  layer.rect(4, 46, 88, 6, red[2]);
+  layer.rect(4, 46, 88, 1, red[3]);
+  drawThroneFor(layer, 30, 44, 3);
+  drawThroneFor(layer, 70, 44, 3);
+  [body, head].forEach((part) => layer.stamp(part, 18, 12));
+  putFigure(layer, look, 70, 49, { isFlipped: true });
+}
+
+// ==== Giga Chadwick ====
+const chadwickWith = (look, name, drawArm) => {
+  const animal = (layer, pose) => {
+    look.animal(layer, pose);
+    layer.context.clearRect(29, 34, 6, 12);
+    drawArm(layer);
+  };
+  return { ...look, id: `${look.id}-${name}`, animal };
+};
+const flexedArm = (layer) => {
+  const { white, skin } = PALETTE;
+  layer.rect(28, 33, 5, 4, white[3]);
+  layer.rect(32, 32, 5, 5, skin[3]);
+  layer.rect(32, 36, 5, 1, skin[2]);
+  layer.rect(34, 25, 4, 8, skin[3]);
+  layer.rect(37, 26, 1, 7, skin[2]);
+  layer.rect(33, 22, 4, 4, skin[3]);
+};
+const armWithAxe = (layer) => {
+  const { white, skin, wood, stone } = PALETTE;
+  layer.rect(33, 11, 2, 19, wood[3]);
+  layer.rect(35, 11, 4, 7, stone[3]);
+  layer.rect(38, 10, 2, 9, stone[4]);
+  layer.rect(28, 32, 4, 5, white[3]);
+  layer.rect(31, 27, 4, 7, skin[3]);
+  layer.rect(32, 23, 4, 5, skin[3]);
+};
+
+// Somebody who lifts a whole log over the head.
+function withLogOverHead({ id, skin = 'light', hair, top, legs }) {
+  const { figure, chest, headOf, shortHair } = LOOK_TOOLS;
+  const tone = SKIN_TONES[skin];
+  const cloth = PALETTE[top];
+  const { wood } = PALETTE;
+  const look = figure((brush, pose, drawLegsOf) => {
+    drawLegsOf(PALETTE[legs]);
+    chest(brush, cloth, tone, { left: 'none', right: 'none', long: 8 });
+    [[-1, 3], [11, 2]].forEach(([x, shade]) => {
+      brush(x, 8, 3, 5, cloth[shade]);
+      brush(x, 0, 2, 8, cloth[shade]);
+      brush(x, -4, 2, 4, tone[3]);
+    });
+    headOf(brush, pose, { skin: tone });
+    shortHair(brush, PALETTE[hair]);
+    brush(-5, -9, 22, 5, wood[2]);
+    brush(-5, -9, 22, 1, wood[3]);
+    brush(14, -9, 3, 5, wood[4]);
+    brush(15, -7, 1, 1, wood[2]);
+  });
+  return { ...look, id };
+}
+
+function drawChadwickTraining(layer, { look }) {
+  const [one, two, three] = DANCERS.map((dancer) => withLogOverHead({ ...dancer, id: `${dancer.id}-log` }));
+  drawBandedSky(layer, SUNSET);
+  drawMeadow(layer, 40);
+  putFigure(layer, chadwickWith(look, 'flexes', flexedArm), 11, 48);
+  [one, two, three].forEach((person, i) => putFigure(layer, person, 39 + i * 22, 47, { isFlipped: true }));
+}
+
+// A lady on a chair, seen from behind.
+function drawLadyOnChair(layer, { hair, top, isLong }, x, floor) {
+  const { wood } = PALETTE;
+  const ramp = PALETTE[hair];
+  drawFromBehind(layer, { hair, top }, x, floor);
+  layer.outlined((part) => {
+    if (isLong) {
+      part.rect(x - 4, floor - 16, 8, 7, ramp[2]);
+      part.rect(x - 4, floor - 16, 3, 6, ramp[3]);
+      return;
+    }
+    part.rect(x - 2, floor - 27, 5, 4, ramp[3]);
+    part.rect(x + 1, floor - 27, 2, 4, ramp[2]);
+  });
+  if (isLong) layer.rect(x - 4, floor - 17, 8, 1, ramp[2]);
+  layer.outlined((part) => {
+    part.rect(x - 6, floor - 11, 2, 12, wood[4]);
+    part.rect(x + 4, floor - 11, 2, 12, wood[3]);
+    [9, 5].forEach((up) => part.rect(x - 5, floor - up, 10, 2, wood[3]));
+  });
+}
+
+function drawChadwickLadies(layer, { look }) {
+  const { wood } = PALETTE;
+  const ladies = [{ hair: 'red', top: 'blue', isLong: true }, { hair: 'black', top: 'pink' }, { hair: 'gold', top: 'purple', isLong: true }];
+  drawEveningOutside(layer);
+  layer.outlined((part) => [[1, 43], [1, 39], [1, 35]].forEach(([x, y]) => { // what he has done already
+    part.rect(x, y, 9, 3, wood[3]);
+    part.rect(x + 8, y, 2, 3, wood[4]);
+  }));
+  putFigure(layer, chadwickWith(look, 'chops', armWithAxe), 22, 47);
+  layer.outlined((part) => {
+    part.rect(35, 42, 13, 7, wood[2]);
+    part.rect(35, 41, 13, 2, wood[4]);
+    part.rect(39, 31, 6, 10, wood[3]);
+    part.rect(39, 31, 6, 2, wood[4]);
+  });
+  ladies.forEach((lady, i) => drawLadyOnChair(layer, lady, 58 + i * 15, 51));
+  layer.outlined((part) => [[29, 47], [33, 45]].forEach(([x, y]) => drawPictureCoin(part, x, y)));
+}
