@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadRules } from './realm/kingdom.mjs';
-import { openPage } from './open-page.mjs';
+import { MONDAY, openPage, TUESDAY } from './open-page.mjs';
 
 const run = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -68,6 +68,7 @@ test('a deal of an older kingdom that would have ended goes on, with the same nu
     { ...old, id: 'adam-wondra', left: { gold: 70 }, evenings: 3, nights: 'gbg', goodNight: { gold: 35 }, badNight: { gold: -15, happiness: -1 } },
   ];
   saved.effects.running.push(...running);
+  saved.queue[1] = { id: 'stop-barnaby-bugg' }; // whose deal rests is on his way
   saved.effects.arrived.push({ id: 'shady-sid', isDeal: true, change: { gold: 30 }, evenings: 2 });
   const { audience } = await openPage({ saved });
   const deals = plain(audience.effects.running);
@@ -181,4 +182,46 @@ test('all their words fit into the bubble', () => {
     bubbles.forEach((line) => assert.ok(line.length <= 168, line));
     [thanks, sorry].forEach((line) => assert.ok(line.length <= 66, line));
   });
+});
+
+// ---- a deal that the king has ended, and a page that is opened again
+const QUEUE_LENGTH = 6;
+
+async function pageWithEndedDeal(placeOfOwner) {
+  const page = await openPage();
+  page.audience.begin(requestOf('shady-sid'), 1);
+  page.audience.effects.askToStop('shady-sid');
+  const visitor = page.run('realmRequest')({ id: 'stop-shady-sid' });
+  if (placeOfOwner === 'queue') page.queue[QUEUE_LENGTH - 1] = visitor;
+  if (placeOfOwner === 'outside') page.audience.guestBook.requests[0] = visitor;
+  return page;
+}
+
+const whereIsSid = ({ audience, queue }) => {
+  const everybody = [...queue, ...audience.guestBook.requests];
+  return everybody.filter(({ id }) => id === 'stop-shady-sid').length;
+};
+
+test('the angry owner is still on the way after closing the page, also when he waits outside or the date brings other guests', async () => {
+  for (const place of ['queue', 'outside']) {
+    const page = await pageWithEndedDeal(place);
+    let saved = page.save();
+    for (const date of [MONDAY, TUESDAY, TUESDAY]) {
+      const opened = await openPage({ date, saved });
+      assert.equal(whereIsSid(opened), 1, `${place}, ${date}`);
+      assert.equal(opened.audience.effects.missionOf('shady-sid').isStopping, true);
+      saved = opened.save();
+    }
+  }
+});
+
+test('an ended deal whose owner is nowhere is over when the page opens, so he can offer a new one', async () => {
+  const page = await pageWithEndedDeal('nowhere');
+  page.audience.begin(requestOf('telon-pusk'), 1);
+  page.audience.begin(requestOf('zark-muckerberg'), 1);
+  page.audience.effects.cutOff('zark-muckerberg'); // he is invited again every evening
+  assert.equal(page.audience.isBusy('shady-sid'), true);
+  const { audience } = await openPage({ saved: page.save() });
+  assert.deepEqual(plain(audience.effects.missions.map(({ id }) => id)), ['telon-pusk', 'zark-muckerberg']);
+  assert.equal(audience.isBusy('shady-sid'), false);
 });

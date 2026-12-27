@@ -214,6 +214,7 @@ function unpackAudience(audience, { queue, stories, guests, effects, magic = nul
   const isFromBeforeTheRoles = isOldMix(guests.mix);
   if (isFromBeforeTheRoles || audience.isExpectingOthers) audience.leaveOthersOut(day, decisions);
   audience.beginDate(day, decisions);
+  audience.endForgottenDeals();
 }
 
 function unpackGuests(audience, { day, place, plannedDay, morningGifts, bigDays, coming, history, counts, planDate = '', brothers = {} }) {
@@ -229,8 +230,15 @@ function unpackGuests(audience, { day, place, plannedDay, morningGifts, bigDays,
   Object.assign(guestBook, {
     plannedDay, morningGifts, planDate,
     guestCounts: new Map(Object.entries(counts).map(([number, count]) => [Number(number), count])),
-    requests: coming.filter((id) => guestBook.guests.has(id)).map((id) => guestBook.requestOf(id)),
+    requests: coming.map((id) => expectedRequest(guestBook, id)).filter(Boolean),
   });
+}
+
+// Somebody who was on the way, but not in the queue yet: a guest, or a visitor of the realm. Undefined for all others.
+function expectedRequest(guestBook, id) {
+  const isVisitor = isOfTheRealm({ id }) && !isAboutOldDeal({ id });
+  if (isVisitor) return realmRequest({ id });
+  return guestBook.guests.has(id) ? guestBook.requestOf(id) : undefined;
 }
 
 // Returns all requests by their names.
