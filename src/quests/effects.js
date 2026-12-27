@@ -275,10 +275,30 @@ class RunningEffects {
     if (mission) mission.isStopping = true;
   }
 
+  // Which deals would have to stop when this one starts, see POWER_SIDES.
+  rivalsOf(id) {
+    const rivals = rivalsInPower(id);
+    return this.missions.filter((mission) => rivals.includes(mission.id) && !mission.isStopping);
+  }
+
+  // There is no power left for it. It rests like one that the king has ended, but its owner only comes tomorrow.
+  cutOff(id) {
+    this.askToStop(id);
+    const mission = this.missionOf(id);
+    if (mission) mission.isCutOff = true;
+  }
+
+  // Whoever has lost his power stands before the king on the next morning, and on the one after that if nobody made room for him.
+  angryOwnersOfTomorrow() {
+    const cutOff = this.missions.filter(({ isCutOff }) => isCutOff);
+    return cutOff.map(({ id }) => ({ id: `${POWER_VISIT}${id}` }));
+  }
+
   goOnWith(id) {
     const mission = this.missionOf(id);
     if (!mission?.isStopping) return;
     delete mission.isStopping;
+    delete mission.isCutOff;
     delete mission.isQuiet; // signed again, so its picture comes again as well
   }
 

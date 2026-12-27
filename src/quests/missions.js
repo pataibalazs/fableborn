@@ -29,6 +29,14 @@ const MISSION_WORDS = {
     voice: { voice: 'ben', tone: 1 },
     stop: { words: 'You left my network?! Nobody leaves, Your Majesty! You only have to read nine hundred pages. Do you come back?', thanks: 'I knew that you would stay. I always know.', sorry: 'What a pity that you go. Here are nine more questions.' },
   },
+  'sven-sweatson': {
+    voice: { voice: 'bear', tone: 2 },
+    stop: { words: 'You put out my fire, Your Majesty? Eleven people are still sitting in there and want to sweat! Sign here, and it gets hot again. Yes?', thanks: 'Good! More water on the stones. Sssss!', sorry: 'Then I open the door. Now everybody is cold.' },
+  },
+  'baron-bubbles': {
+    voice: { voice: 'basil', tone: 4 },
+    stop: { words: 'You pulled out the plug, Your Majesty! The water is gone, and forty people are sitting there with soap on their heads! Shall I fill it again?', thanks: 'Here comes the water! Close your eyes!', sorry: 'Then they go home with the soap on. It will rain soon.' },
+  },
   'al-liance': {
     voice: { voice: 'robin', tone: -2 },
     stop: { words: 'You sent my friends home, Your Majesty! They came from so far away! Shall they come again with their offers?', thanks: 'Wonderful! They were all still waiting at the door.', sorry: 'Then I say goodbye to them for you.' },
@@ -39,8 +47,32 @@ const MISSION_WORDS = {
   },
 };
 
-const isAboutMission = ({ id }) => id.startsWith(STOP_VISIT);
-const missionGuestOf = ({ id }) => id.replace(STOP_VISIT, '');
+// Some deals need so much power that they cannot run beside those of the other side. Whoever signs one of them cuts off the others
+// at once. Their owners come on the next morning, angry, and want to sign again; that is a conflict once more.
+const POWER_SIDES = [['telon-pusk', 'zark-muckerberg'], ['sven-sweatson', 'baron-bubbles']];
+const POWER_VISIT = 'power-';
+const POWER_WORDS = {
+  'telon-pusk': { words: 'You took my power, Your Majesty! My boxes were just thinking about the whole universe. And now? Dark! Only because some people want to sit around and be warm! // Sign here, and my data center hums again, and I pay you every evening. Then the others will be cold. Will you sign?', thanks: 'Ha! It hums again! Tell them to buy a sweater.', sorry: 'Then I go to the moon. Nobody is warm there!' },
+  'zark-muckerberg': { words: 'You switched off my network, Your Majesty! The pictures were gone, and people had to talk to each other! Only because somebody wants to be warm! // Sign here, and everybody can look at everybody again. I pay you every evening, and the others will be cold. Will you sign?', thanks: 'Good. I missed them. I still saw them, of course.', sorry: 'Then I write them letters. To everybody. Every day.' },
+  'sven-sweatson': { words: 'It is COLD in my sauna, Your Majesty! Eleven people sit there in their towels, and I can hear their teeth. You gave our power to boxes with wires! // Sign here, and I make it hot again, and I pay you every evening. Then the boxes stay dark. Will you sign?', thanks: 'Good! Uncle Olaf is thawing already.', sorry: 'Then I sweat alone. I am so angry, it works.' },
+  'baron-bubbles': { words: 'My bath is ICE, Your Majesty! The duck is stuck in it! You gave our power to boxes with wires! // Sign here, and the water gets warm again, and everybody is happy. Then the boxes stay dark. Will you sign?', thanks: 'The duck is free! It says thank you.', sorry: 'Then we skate on it. The duck goes first.' },
+};
+
+const isAboutMission = ({ id }) => id.startsWith(STOP_VISIT) || id.startsWith(POWER_VISIT);
+const missionGuestOf = ({ id }) => id.replace(STOP_VISIT, '').replace(POWER_VISIT, '');
+
+// Whose deal a yes to this request would start or start again; undefined when it is about none.
+function dealSignedBy(request) {
+  if (isAboutMission(request)) return missionGuestOf(request);
+  return request.mission ? request.id : undefined;
+}
+
+// Who cannot have a deal while this one has.
+function rivalsInPower(guestId) {
+  const others = POWER_SIDES.filter((side) => !side.includes(guestId));
+  const needsPower = others.length < POWER_SIDES.length;
+  return needsPower ? others.flat() : [];
+}
 
 // They stand beside the tax collector and the angry villagers: nobody plans them.
 function addMissionVisitor(id, { name, rank, voice, look, visit }) {
@@ -55,6 +87,11 @@ Object.entries(MISSION_WORDS).forEach(([guestId, { voice, stop }]) => {
   const said = spokenWords(stop.words);
   Object.assign(stop, said);
   addMissionVisitor(`${STOP_VISIT}${guestId}`, { ...owner, visit: stop });
+  const power = POWER_WORDS[guestId];
+  if (!power) return;
+  const saidAboutPower = spokenWords(power.words);
+  Object.assign(power, saidAboutPower);
+  addMissionVisitor(`${POWER_VISIT}${guestId}`, { ...owner, visit: power });
 });
 
 // What somebody says who comes about a mission.

@@ -181,6 +181,12 @@ Horst is the best beetle in my museum, Your Majesty. People love him! His own ro
 # zark-muckerberg | Zark Muckerberg | special |  | trade | 9 | now
 I build a network, Your Majesty. Everybody can see what the others eat. Some will be jealous and sad, but I pay you every evening. May I? | Great. Now nobody talks to anybody any more. | I knew that you would say no. I read your diary. | h0 / h1
 In my network people see big castles, Your Majesty. Then they look at their small huts and cry. But I pay you every evening. Shall I start it? | Perfect. Now they only look at my network. | No problem. I will ask again tomorrow. And tonight. | h0 / h1
+# sven-sweatson | Sven Sweatson | special |  | trade | 9 | now
+I am Sven, Your Majesty. I build saunas: hot rooms where people sit and sweat. It needs a lot of power and costs 100 gold. But then I pay you every evening. Yes? | Come in, but leave the crown outside. It gets hot. | Then I go home and sweat there. Alone. | g-100 h0
+Your people are so stiff, Your Majesty! They go into my sauna and come out soft like butter. It needs a lot of power and costs 100 gold. Then I pay you every evening. Yes? | Good! Two hours in the heat, then a jump into the snow. | What a cold answer. I know a hot room against that. | g-100 h0
+# baron-bubbles | Baron Bubbles | special |  | trade | 9 | now
+I am Baron Bubbles. I want to open a big warm bath for the whole town. It needs a lot of power and costs 150 gold, and a bit more every evening. People will love it! Yes? | Everybody into the water! The duck goes first. | Then I stay dirty. That is your fault, Your Majesty. | g-150 h0
+I smell of roses, Your Majesty. Your people do not. My warm bath for everybody needs a lot of power and costs 150 gold, and a bit more every evening. Shall I open it? | Tomorrow you will smell it. Or rather, you will not! | Then please open a window, Your Majesty. | g-150 h0
 # lumber-jill | Lumber Jill | village |  | villager | 6 | now
 I cut all this wood before breakfast, Your Majesty. The whole cart costs a few coins. Do you buy it? | Good. Watch your toes! | What a pity. It was very straight wood. | g-20 w15 h0
 I gave this tree your name, Your Majesty. Then I cut it down. All its wood costs a few coins. Do you buy it? | He was a good tree. A bit loud. | Then the tree with your name stays in my garden. | g-20 w15 h0
@@ -335,6 +341,8 @@ const MISSIONS = {
   'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20, happiness: 1 }, { gold: 20, happiness: 1 }], mostGold: 30 },
   'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
   'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
+  'sven-sweatson': { title: 'Sauna', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 10, happiness: 2 }, { gold: 10, happiness: 2 }] },
+  'baron-bubbles': { title: 'Town bath', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -5, happiness: 4 }, { gold: -5, happiness: 4 }] },
   'al-liance': { title: 'Friends everywhere', evenings: OPEN_END, isOpen: true, everyEvening: [{}, {}, {}] }, // he only brings people, see envoys.js
   'doctor-downside': { title: 'Floating machine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -15 }, { gold: -15 }, { gold: -15 }] },
 };

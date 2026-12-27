@@ -243,10 +243,22 @@ class Game {
     const { request } = this.queue.first;
     const { canAccept, canRefuse } = this.choice;
     const isPossible = accepted ? canAccept : canRefuse;
+    const rivals = accepted ? this.audience.rivalsOf(request) : [];
     if (!isPossible) this.bubble.pointAtReason();
+    else if (rivals.length > 0) this.askAboutConflict(request, rivals);
     else if (request.questions) this.answerQuestion(accepted);
     else if (request.sells && accepted) this.buyPieces();
     else this.decide(accepted);
+  }
+
+  // The yes would end other deals at once, so the king is asked again, see conflict-window.js. With a no nothing has happened yet.
+  askAboutConflict(request, rivals) {
+    const newcomer = dealSignedBy(request);
+    const signAnyway = () => {
+      const isStillAsked = this.state === 'asking' && this.queue.first.request === request;
+      if (isStillAsked && this.choice.canAccept) this.decide(true);
+    };
+    this.onConflict({ newcomer, rivals: rivals.map(({ id }) => id) }, signAnyway);
   }
 
   // Only some guests have this third button, see FLIRTS. The deal is off, but nobody goes away sad.
@@ -604,7 +616,8 @@ class Game {
     const { audience, queue } = this;
     const tomorrow = this.day + 1;
     const becauseOfState = realmVisitorsAfter(this.stock.amounts());
-    const visitors = [...becauseOfState, ...audience.effects.envoysOfTomorrow()];
+    const { effects } = audience;
+    const visitors = [...becauseOfState, ...effects.angryOwnersOfTomorrow(), ...effects.envoysOfTomorrow()];
     const requests = queue.visitors.map(({ request }) => request);
     const guestCount = audience.countOf(tomorrow);
     const ofTomorrow = requests.slice(0, guestCount);

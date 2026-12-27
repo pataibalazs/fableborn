@@ -157,6 +157,23 @@
       <p class="mood-news goods-news"></p>
     </div>
   </dialog>
+  <dialog id="conflict" class="wardrobe conflict" aria-labelledby="conflict-title">
+    <h2 id="conflict-title">Conflict!</h2>
+    <div class="conflict-stage">
+      <div class="conflict-side conflict-left"></div>
+      <div class="conflict-side conflict-right"></div>
+      <strong class="conflict-versus" aria-hidden="true">VS</strong>
+    </div>
+    <div class="conflict-page">
+      <p class="conflict-reason">There is not enough power for both!</p>
+      <div class="conflict-warnings"></div>
+      <p class="conflict-question">Are you sure?</p>
+      <div class="answers">
+        <button id="conflict-yes" class="answer accept" type="button"><span class="face">Yes, do it<kbd class="answer-key" aria-hidden="true">A</kbd></span></button>
+        <button id="conflict-no" class="answer refuse" type="button"><span class="face">No, wait<kbd class="answer-key" aria-hidden="true">D</kbd></span></button>
+      </div>
+    </div>
+  </dialog>
   <p id="announcer" class="only-for-readers" aria-live="polite"></p>
 </main>
 <script src="src/languages/page.js"></script>
@@ -225,6 +242,7 @@
 <script src="src/stock.js"></script>
 <script src="src/mood-window.js"></script>
 <script src="src/goods-window.js"></script>
+<script src="src/conflict-window.js"></script>
 <script src="src/name-tips.js"></script>
 <script src="src/goods.js"></script>
 <script src="src/day-view.js"></script>

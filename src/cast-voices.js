@@ -154,6 +154,8 @@ const CAST_VOICES = {
   'adam-wondra': { voice: 'woody', tone: 2 },
   'barnaby-bugg': { voice: 'ambrose', tone: 4 },
   'zark-muckerberg': { voice: 'ben', tone: 1 },
+  'sven-sweatson': { voice: 'bear', tone: 2 },
+  'baron-bubbles': { voice: 'basil', tone: 4 },
   'glitchy-glenn': { voice: 'gus', tone: 5 },
   mawrice: { voice: 'bear', tone: -2 },
   'ragnar-lothbrok': { voice: 'gus', tone: -4 },

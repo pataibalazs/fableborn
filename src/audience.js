@@ -272,6 +272,7 @@ class Audience {
   record(request, day, accepted, decisionsToday) {
     if (this.guestBook.guests.has(request.id)) this.recordGuest(request, day, accepted, decisionsToday);
     if (isAboutMission(request)) this.settleMission(request, accepted);
+    if (accepted) this.cutOffRivals(request);
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
     if (request.id === TAX_COLLECTOR) this.noteCollector(day, accepted);
     if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
@@ -290,6 +291,17 @@ class Audience {
     this.effects.moveDay(difference);
     this.taxDays = this.taxDays.map((day) => day + difference).filter((day) => day > 0);
     if (this.angryDay !== NO_EVENING) this.angryDay = Math.max(NO_EVENING, this.angryDay + difference);
+  }
+
+  // The deals that a yes to this request would end, because there is not enough power for both.
+  rivalsOf(request) {
+    const guestId = dealSignedBy(request);
+    return guestId ? this.effects.rivalsOf(guestId) : [];
+  }
+
+  cutOffRivals(request) {
+    const rivals = this.rivalsOf(request);
+    rivals.forEach(({ id }) => this.effects.cutOff(id));
   }
 
   // The answer to somebody whose deal the king has ended. He asks for the opposite, so with a no it stays ended.

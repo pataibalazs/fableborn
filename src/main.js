@@ -27,6 +27,8 @@ gearButton.innerHTML = gearPicture();
 gearButton.addEventListener('click', () => settingsWindow.open());
 const moodWindow = new MoodWindow(document.getElementById('mood'), stockBar);
 const goodsWindow = new GoodsWindow(document.getElementById('goods-window'), stockBar);
+const conflictWindow = new ConflictWindow(document.getElementById('conflict'), audience);
+game.onConflict = (conflict, goOn) => conflictWindow.ask(conflict, goOn);
 const nameTips = new NameTips(document.querySelector('.stage'));
 const soundButton = new SoundButton(document.getElementById('sound'));
 

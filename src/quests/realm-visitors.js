@@ -93,7 +93,7 @@ function placeToTake(requests, wantedRole, roleOf) {
 
 function roleToReplace(visitor) {
   if (visitor.id === TAX_COLLECTOR) return DEBT_RULES.takesPlaceOf;
-  if (isEnvoy(visitor)) return ENVOY_RULES.takesPlaceOf;
+  if (isEnvoy(visitor) || isAboutMission(visitor)) return ENVOY_RULES.takesPlaceOf;
   return UNREST_RULES.takesPlaceOf;
 }
 

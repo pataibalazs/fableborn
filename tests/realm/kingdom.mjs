@@ -98,7 +98,7 @@ export class TestKingdom {
   sleep() {
     const { audience, rules } = this;
     const evening = this.amounts;
-    const visitors = [...rules.realmVisitorsAfter(evening), ...audience.effects.envoysOfTomorrow()];
+    const visitors = [...rules.realmVisitorsAfter(evening), ...audience.effects.angryOwnersOfTomorrow(), ...audience.effects.envoysOfTomorrow()];
     this.queue = audience.makeRoomFor(visitors, this.queue, this.day + 1);
     this.amounts = rules.amountsOfMorning(evening);
     audience.storybook.takeNews();
