@@ -14,7 +14,7 @@ function putPerson(layer, id, x, y, { flipped = false, sad = false, happy = fals
 const NIGHT_LEAF = mixRamp(PALETTE.leaf, '#241c58', 0.38);
 const NIGHT_BARK = mixRamp(PALETTE.brown, '#241c58', 0.3);
 
-const NIGHT = { width: 800, height: 268 };
+const NIGHT = { width: 800, height: 296 };
 const THRONE = { x: 400, base: 208, size: 1.95 }; // size: how many times larger than in the hall
 const HOUSES = [22, 35, 90, 200, 214, 306, 320, 470, 486, 497, 515, 600, 690, 703, 742];
 const WAITING = [['don-banana', 272, 221], ['granny-purl', 244, 225], ['kingsley-knockoff', 212, 222]];
@@ -271,7 +271,7 @@ function litNight(dark, extra) {
   return lit;
 }
 
-// Returns the picture, and alone the squares that are brighter while the light breathes in.
+// Returns the picture, and alone the squares that are brighter when the light has come up.
 function nightPicture() {
   const dark = new PixelLayer(NIGHT.width, NIGHT.height);
   nightSky(dark);
