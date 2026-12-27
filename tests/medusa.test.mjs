@@ -45,7 +45,8 @@ test('the people go at once, and the gold of this visit comes in the same evenin
       const evening = audience.endDay(1, START);
       const after = plain(withoutRealm(run, START, evening));
       assert.deepEqual(after, { ...START, gold: START.gold + visit.event.change.gold });
-      assert.equal(audience.effects.arrived[0].line, visit.event.line);
+      const told = audience.effects.arrived.filter(({ line }) => line === visit.event.line);
+      assert.equal(told.length, 1);
       const nextEvening = audience.endDay(2, START);
       assert.deepEqual(plain(withoutRealm(run, START, nextEvening)), START);
     }
