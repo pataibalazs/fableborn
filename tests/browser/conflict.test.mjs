@@ -12,7 +12,7 @@ const bringing = (id, running) => `
   setStock({ gold: 600 });
   ${JSON.stringify(running)}.forEach((other) => audience.begin(audience.guestBook.requestOf(other), game.day));
   game.queue.first.look = audience.personOf('${id}').look;
-  game.queue.first.request = { ...game.queue.first.request, ...audience.guestBook.requestOf('${id}'), isForced: false };
+  game.queue.first.request = audience.introduce(audience.guestBook.requestOf('${id}'));
   game.startAsking(); talkOver(); step(1);
 `;
 const windowNow = (tab) => tab.run(`(() => {
