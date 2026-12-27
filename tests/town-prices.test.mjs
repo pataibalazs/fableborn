@@ -82,6 +82,7 @@ for (const [name, id] of Object.entries(LANGUAGES)) {
       if (price >= 100) assert.ok(isNumberSaid, place);
       else if (price > 0) assert.ok(!isNumberSaid, place);
       assert.ok(!said.includes('{'), place);
+      if (id) assert.ok(!said.includes('Bigger town'), place);
       if (id) request.bubbles.forEach((bubble) => assert.notEqual(translated(bubble), bubble, place));
       request.bubbles.forEach((bubble) => assert.ok(translated(bubble).length <= 270, `${translated(bubble).length} letters, ${place}`));
     }));

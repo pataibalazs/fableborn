@@ -717,8 +717,8 @@ function drawKingFor(level, eyesClosed) {
 }
 
 function guardLookFor(level) {
-  const look = { top: 'blue', legs: 'black', hat: 'helmet', tabard: true, item: 'halberd' };
-  if (level === 0) return { ...look, top: 'brown', legs: 'brown', hat: null, tabard: false, item: 'stick' };
+  const look = { top: 'blue', legs: 'black', hat: 'helmet', tabard: true, item: 'spear' };
+  if (level === 0) return { ...look, top: 'brown', legs: 'brown', hat: null, tabard: false };
   if (level === 1) return { ...look, tabard: false };
   return look;
 }

@@ -52,11 +52,20 @@ const ITEMS = {
     layer.dot(bodyX + 5 * side, headTop + 1, PALETTE.gold[2]);
     layer.dot(bodyX + 3 * side, headTop + 1, OUTLINE);
   },
-  halberd(layer, x, y, side) {
-    layer.line(x, y + 8, x, y - 19, PALETTE.wood[4]);
-    layer.rect(x - 1, y - 25, 2, 6, PALETTE.stone[4]);
-    layer.rect(x - 5, y - 19, 4, 5, PALETTE.stone[4]);
-    layer.rect(x - 5, y - 15, 4, 1, PALETTE.stone[2]);
-    layer.rect(x + 1, y - 18, 2, 3, PALETTE.stone[3]);
+  // A spear that stands on the floor: a leaf of bright steel, a red ribbon below it and a strong shaft.
+  spear(layer, x, y) {
+    const { wood, stone, white, red, gold } = PALETTE;
+    layer.rect(x, y - 16, 2, 25, wood[3]);
+    layer.rect(x, y - 16, 1, 25, wood[4]);
+    layer.rect(x, y - 27, 2, 1, white[4]);
+    layer.rect(x - 1, y - 26, 4, 2, white[4]);
+    layer.rect(x - 2, y - 24, 6, 4, white[4]);
+    layer.rect(x - 1, y - 20, 4, 2, white[4]);
+    layer.rect(x + 1, y - 26, 1, 8, stone[3]);
+    layer.rect(x + 2, y - 26, 1, 8, stone[4]);
+    layer.rect(x + 3, y - 24, 1, 4, stone[4]);
+    layer.rect(x - 1, y - 18, 4, 2, gold[3]);
+    layer.rect(x - 2, y - 16, 2, 4, red[3]);
+    layer.rect(x + 2, y - 16, 2, 3, red[2]);
   },
 };

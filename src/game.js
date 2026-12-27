@@ -59,7 +59,7 @@ class Game {
     this.debtLine = null; // what this evening says about the first debt
     this.king = new King(THRONE.x, THRONE.y - 3);
     this.seat = royalSteps;
-    this.guard = new Guard(10, 106);
+    this.guard = new Guard(10, 95);
     this.hen = null;
     this.leastTown = leastTown; // the town never looks smaller than for so many people, see withTown() in save.js
     this.town = new Town(this.townPeopleOf(morning));
