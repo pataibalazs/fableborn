@@ -316,6 +316,7 @@ function filterButton(page, { kind, text, count }) {
   button.addEventListener('click', () => {
     const buttons = [...button.parentElement.children];
     buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    closeCards();
     showOnly(page, kind);
   });
   return button;
@@ -361,11 +362,79 @@ function aboutLine(id) {
   return about;
 }
 
-function allWords({ id, role, requests }) {
+function listOfWords(items) {
   const list = document.createElement('ol');
-  const items = requests.map((request) => requestItem(request, role));
-  list.append(...items, ...luckItems(id));
+  list.append(...items);
   return list;
+}
+
+// One picture stands beside the words, two stand below them. More than that would push everything else away.
+const MOST_PICTURES = 2;
+
+// An open card says who it is and shows one visit. All the other visits are folded away once more.
+function openedCard(character) {
+  const { id, role, requests } = character;
+  const panel = document.createElement('div');
+  const words = document.createElement('div');
+  const requestItems = requests.map((request) => requestItem(request, role));
+  const [firstVisit, ...otherVisits] = requestItems;
+  const otherItems = [...otherVisits, ...luckItems(id)];
+  const pictures = eveningPicturesOnCard(character);
+  const pictureCount = pictures.flatMap((row) => [...row.children]).length;
+  const areFew = pictureCount <= MOST_PICTURES;
+  const shownPictures = areFew ? pictures : [];
+  const foldedPictures = areFew ? [] : pictures;
+  panel.className = 'opened';
+  words.append(aboutLine(id), listOfWords([firstVisit]));
+  panel.append(words, ...shownPictures);
+  if (otherItems.length > 0) panel.append(foldedAway(...foldedPictures, listOfWords(otherItems)));
+  return panel;
+}
+
+// ---- an open card: it stays in its place, and its words take the whole width below its row
+const OPEN_CARDS = '.character > details[open]';
+
+function placeUnderRow(details) {
+  const panel = details.querySelector('.opened');
+  const cardBox = details.getBoundingClientRect();
+  const listBox = details.closest('ul').getBoundingClientRect();
+  const fromLeft = cardBox.left - listBox.left;
+  panel.style.setProperty('--from-left', `${fromLeft}px`);
+}
+
+function placeOpenCards() {
+  document.querySelectorAll(OPEN_CARDS).forEach(placeUnderRow);
+}
+
+function closeCards() {
+  document.querySelectorAll(OPEN_CARDS).forEach((details) => { details.open = false; });
+}
+
+// Only one card is open. What was pressed stays where it is, also when a card above it closes.
+function openOrClose(details) {
+  const summary = details.querySelector('summary');
+  const willOpen = !details.open;
+  const topBefore = summary.getBoundingClientRect().top;
+  closeCards();
+  details.open = willOpen;
+  if (willOpen) placeUnderRow(details);
+  const topAfter = summary.getBoundingClientRect().top;
+  window.scrollBy(0, topAfter - topBefore);
+  if (!willOpen) return;
+  const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const behavior = isCalm ? 'instant' : 'smooth';
+  details.scrollIntoView({ block: 'nearest', behavior });
+}
+
+// The picture opens the card as well.
+function listenToCard(picture, details) {
+  const summary = details.querySelector('summary');
+  picture.addEventListener('click', () => openOrClose(details));
+  summary.addEventListener('click', (event) => {
+    event.preventDefault();
+    openOrClose(details);
+  });
+  details.addEventListener('toggle', placeOpenCards); // the search of the browser opens it, too
 }
 
 function characterItem(character) {
@@ -375,7 +444,6 @@ function characterItem(character) {
   const title = document.createElement('h3');
   const badges = document.createElement('div');
   const canvases = looks.map((look) => faceCanvas(look, true));
-  const about = aboutLine(id);
   item.className = 'character';
   if (looks.length > 1) item.classList.add('has-several');
   if (looks.length > 4) item.classList.add('has-many'); // a row of its own
@@ -386,12 +454,19 @@ function characterItem(character) {
   badges.className = 'badges';
   if (isSoon) {
     item.dataset.kinds = 'soon';
-    item.append(picture, title, foldedAway(about));
+    const panel = document.createElement('div');
+    panel.className = 'opened';
+    panel.append(aboutLine(id));
+    const announcement = foldedAway(panel);
+    listenToCard(picture, announcement);
+    item.append(picture, title, announcement);
     return item;
   }
+  const details = foldedAway(openedCard(character));
+  listenToCard(picture, details);
   item.dataset.kinds = kindsOf(character).join(' ');
   badges.append(...badgesOf(character));
-  item.append(picture, title, badges, foldedAway(about, ...eveningPicturesOnCard(character), allWords(character)));
+  item.append(picture, title, badges, details);
   return item;
 }
 
@@ -401,6 +476,7 @@ function characterGroup(title, characters) {
   const list = document.createElement('ul');
   const items = characters.map(characterItem);
   heading.textContent = translated(title);
+  list.className = 'cards';
   list.append(...items);
   section.append(heading, list);
   return section;
@@ -423,3 +499,4 @@ function showCharacters() {
 }
 
 showCharacters();
+window.addEventListener('resize', placeOpenCards);
