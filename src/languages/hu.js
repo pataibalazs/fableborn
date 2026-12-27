@@ -1292,7 +1292,7 @@ learnLanguage({
     'The duck is free! It says thank you.': 'Kiszabadult a kacsa! Köszöni szépen.',
     'Then we skate on it. The duck goes first.': 'Akkor korizunk rajta. A kacsa megy elsőnek.',
     'Builds a sauna that makes people happy and brings a bit of gold every evening. It needs so much power that no data center and no network can run beside it.': 'Szaunát épít, ami örömet és minden este egy kis aranyat hoz. Annyi áram kell hozzá, hogy mellette sem adatközpont, sem hálózat nem mehet.',
-    'Opens a warm bath for everybody. Your people love it, and it brings a few coins every evening. No data center and no network can run beside it.': 'Meleg fürdőt nyit mindenkinek. A néped imádja, és minden este hoz pár érmét. Mellette sem adatközpont, sem hálózat nem mehet.',
+    'Opens a warm bath that your people love, and it brings a few coins every evening. No data center and no network can run beside it.': 'Meleg fürdőt nyit, amit imád a néped, és minden este hoz pár érmét. Mellette sem adatközpont, sem hálózat nem mehet.',
     '{name} loses the deal and comes back angry tomorrow.': '{name} elveszíti az üzletet, és holnap mérgesen visszajön.',
     'Conflict!': 'Konfliktus!',
     'There is not enough power for both!': 'Nincs elég áram mindkettőhöz!',

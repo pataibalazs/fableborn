@@ -1292,7 +1292,7 @@ learnLanguage({
     'The duck is free! It says thank you.': '¡El pato está libre! Os da las gracias.',
     'Then we skate on it. The duck goes first.': 'Entonces patinamos encima. El pato va primero.',
     'Builds a sauna that makes people happy and brings a bit of gold every evening. It needs so much power that no data center and no network can run beside it.': 'Construye una sauna que alegra a la gente y trae un poco de oro cada noche. Necesita tanta electricidad que a su lado no funciona ningún centro de datos ni ninguna red.',
-    'Opens a warm bath for everybody. Your people love it, and it brings a few coins every evening. No data center and no network can run beside it.': 'Abre un baño caliente para todos. A tu gente le encanta, y da unas monedas cada noche. A su lado no funciona ningún centro de datos ni ninguna red.',
+    'Opens a warm bath that your people love, and it brings a few coins every evening. No data center and no network can run beside it.': 'Abre un baño caliente que a tu gente le encanta, y da unas monedas cada noche. A su lado no funciona ningún centro de datos ni ninguna red.',
     '{name} loses the deal and comes back angry tomorrow.': '{name} pierde el trato y mañana vuelve con enfado.',
     'Conflict!': '¡Conflicto!',
     'There is not enough power for both!': '¡No hay electricidad para los dos!',
