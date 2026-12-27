@@ -47,6 +47,21 @@ test('the window says how content the people are, and how many come or go', opti
   assertNoProblems(tab);
 });
 
+test('below 40 the window tells what helps', options, async () => {
+  const tab = await page.open();
+  await tab.run("goTo('asking')");
+  for (const [happiness, isHelping] of [[0, true], [39, true], [40, false], [80, false]]) {
+    await setAmounts(tab, { people: 100, happiness });
+    await openWindow(tab);
+    const help = await tab.run("(({ textContent, offsetParent }) => ({ textContent, isSeen: offsetParent !== null }))(document.querySelector('.mood-help'))");
+    assert.equal(help.isSeen, isHelping, `at ${happiness}`);
+    assert.equal(help.textContent, 'Almost every yes makes them happier. Some deals make them sad every evening.');
+    const isScrolling = await tab.run("(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight + 1)(document.querySelector('#mood .mood-page'))");
+    assert.equal(isScrolling, false, `everything is seen at once at ${happiness}`);
+    await tab.click('#mood-close');
+  }
+});
+
 test('the window tells the truth about the evening', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");

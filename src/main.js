@@ -38,7 +38,8 @@ stockBar.apply(restOfHarbour);
 const places = new Places(document.querySelector('.stage'), { game, stockBar, goods });
 const dealsButton = new DealsButton(document.getElementById('deals-button'), places);
 const startOver = new StartOver(document.getElementById('start-over'), document.getElementById('start-over-hint'), settingsWindow.dialog);
-const hallInput = new HallInput(document.querySelector('.stage'), { game, places, newsCards, summary: daySummary });
+const hurryHint = new HurryHint(document.getElementById('hurry-hint'), game);
+const hallInput = new HallInput(document.querySelector('.stage'), { game, places, newsCards, summary: daySummary, hurryHint });
 
 // ---- The book of faces notes everybody who gets an answer. A new seal is only a line of news.
 const albumWindow = new AlbumWindow(document.getElementById('album'), document.getElementById('album-button'), album);
@@ -85,6 +86,7 @@ function nextFrame(time) {
   places.draw();
   magicView.update(delta, magicNow(places));
   dealsButton.showCount();
+  hurryHint.update();
   untilSave -= delta;
   if (untilSave <= 0) saveKingdom();
   requestAnimationFrame(nextFrame);

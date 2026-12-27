@@ -46,6 +46,9 @@ I live in a barrel, king, but my home is the whole world. So nobody is a strange
 Mrow! (The black cat wants a new law: black cats bring GOOD luck. His paw is already on the paper. Do you say yes?) | Mrow! (He is happy and walks around you twice.) | (He walks under a ladder and looks at you.) | h2
 Mrow? (The black cat wants to go hunting for you. It is free. He brings you gold, or only a mouse. May he go?) |  | (He sits down in front of the door. For hours.) | -
 Mrrr. (The black cat knows a house with an open cupboard. He wants to take gold from there for you. Maybe he only finds a mouse. May he go?) |  | (He slowly washes one paw and looks at you.) | - / h1
+Mrow! (The black cat sits on a chimney. He smells something in there. It is gold, or only a mouse. May he climb in?) |  | (He sits down on your papers. On all of them.) | -
+Mrrr. (The black cat wants to guard the castle. Maybe he finds lost gold in the dark, maybe only a mouse. May he?) |  | (He guards your pillow instead. Now you cannot use it.) | -
+Mrow? (The black cat hears a noise under the floor. It can be a treasure, or a mouse. May he go down and look?) |  | (He lies on the floor and listens very hard.) | -
 # chancellor-quillby | Lord Redtape | court | court | villager | 4 | now
 I look after your papers, Your Majesty. I even have a paper about papers! I need a little wood and a few coins for a shelf. Then we find everything. May I? | Sign here. And here. And here, too. | Then I write down your no. On three papers. | g-20 w-4 h2
 I write your laws, Your Majesty. Here is a new one: puddles must stay on the left! The signs cost a small purse. People will like them. Do you want this law? | Good! I will read it to the puddles. | Then the puddles stay where they want. | g-40 h3
@@ -83,10 +86,16 @@ I am the most beautiful woman in town, Your Majesty. You were so kind to me and 
 I pick strange mushrooms, dear. This one grew behind the moon! One bite, and the whole hall dances in colours until tonight. Will you eat it? | Tasty? Now look at all the colours! | Then I eat it. Oh, now you are purple! | h5
 I pick strange mushrooms, dear. This one sang all night! One bite, and the walls wave at you until tonight. Will you eat it? | Say hello to the walls. They say hello to you. | Do not cry, little mushroom. The king is shy. | h5
 Red mushrooms make you big, dear. Blue ones make you small. I forgot what this one does! The hall will look funny until tonight. Will you eat it? | Oh, now I remember! Hold on tight! | You are a careful king. And a bit boring. | h5
+I pick strange mushrooms, dear. This one grows under the rainbow and tastes like all seven colours! The hall will dance until tonight. Will you eat it? | Did you taste the blue? Blue is the best. | Then I eat it. Oh! I can hear yellow. | h5
+I pick strange mushrooms, dear. This one winked at me! One bite, and the walls wink at you until tonight. Will you eat it? | Wink back, dear. The walls like that. | Now it is sad. It is crying with one eye. | h5
+I pick strange mushrooms, dear. My goat ate one, and now she thinks she is a cloud! The hall will swim in colours until tonight. Will you eat one? | You are not a cloud, dear. Not yet. | Then my goat gets it. She wants to rain. | h5
 # doc-tremor | Doc Tremor | special |  | funny | 5 | now
 I am a scientist, Your Majesty, and I mix funny drinks. One sip, and the walls go soft until tonight. It costs a few coins. Will you drink it? | Do not touch the walls. Or do. It is fun! | Then I drink it! (He sinks into the floor a little.) | g-15 h6
 I am a scientist, Your Majesty. After my strong drink the whole hall shakes until tonight. The last king still shakes! It costs some gold. Will you drink it? | Here we go! Hold on to the throne! | Then I pour it into the river. The bridge will dance! | g-15 h6
 I am a scientist, Your Majesty. My new drink tastes like lemon and earthquake! The hall shakes until tonight. It costs a handful of coins. Will you try it? | First the floor shakes. Then you taste the lemon. | Then the cook gets it. Today the soup will shake! | g-15 h6
+I am a scientist, Your Majesty. The bubbles in my new drink are as big as hens! The hall shakes until tonight. It costs a few coins. Will you drink it? | Please do not burp. The roof is old. | Then I drink it. (He jumps home.) | g-15 h6
+I am a scientist, Your Majesty. I mixed thunder with raspberries! One sip, and the hall shakes until tonight. It costs a few coins. Will you try it? | Do you hear that? That is the raspberry. | Then a cloud gets it. It knows the taste. | g-15 h6
+I am a scientist, Your Majesty. My drink number nine works! Do not ask about the others. The hall shakes until tonight. It costs a few coins. Will you drink it? | Very good! You still have both ears. | Then I make number ten. Please step back. | g-15 h6
 # chestnut | Chestnut | animals |  | villager | 4 | now
 Neigh! (The horse wants to run a race on Sunday. The prize money is for you. She has never won, because the others are faster. May she run?) | (She came last. But there is a prize for that, too!) | (Then she runs around the well alone. She wins.) | g60
 Neigh! (She has been a good horse for nine years. She would like some bread and an apple. Do you give them to her?) | Neeeigh! (She nods. Horses are very good at nodding.) | (She looks at you for a very long time.) | b-3
@@ -96,6 +105,9 @@ Neigh! (Trees have fallen on the forest road. The horse can pull a few home for 
 Bzzz! (This bumblebee is too round to fly, but nobody told him. He would like more flowers. They cost a few coins. Do you buy them?) | Bzzzzz! (He is so happy that he flies into the window.) | (He sits down on your nose and waits.) | g-15
 Bzzz? (Somebody told the bumblebee that he cannot fly. Now he is sad. He brought you honey. Will you tell him that he can?) | BZZZ! (He flies into the wall, happily.) | (He walks home. It takes him all day.) | b5
 Bzzz! (The bumblebee made so much honey that he fell in. People want to buy it, and you get gold, too. May he sell it at the gate?) | (Everybody wants the jar with him in it.) | (He eats it all. Now he is even rounder.) | g40 b3
+Bzzz! (A big bee sits in the bumblebee's flower. Now he wants a flower pot of his own. It costs a few coins. Do you buy it?) | Bzzz! (He moves in at once. Only his bottom looks out.) | (He waits in front of the flower. He is very polite.) | g-15
+Bzzz? (The bumblebee wants to learn how to land. He needs a soft pillow for that. It costs a few coins. Do you buy it?) | Bzzz! (He lands next to the pillow. But he is proud!) | (He lands on your crown. It is not soft.) | g-15
+Bzzz! (Today is the bumblebee's birthday. He is one week old! He has honey cake for everybody. May he share it?) | Bzzzz! (Everybody sings for him. He sings the lowest.) | (He blows out the candle alone. He needs ten tries.) | b5
 # bridget-again | Bridget Again | village |  | villager | 3 | evening
 I am a bride, Your Majesty! I am getting married tonight, and the whole town may come. I need a little gold for the cake. Will you help me? | You must come! Sit on the left. The right is full of aunts. | Then there is no cake. My new husband will cry. | g-40 h4 | Bridget got married! The cake had seven floors. He fell asleep on the third.
 My first husband ate too loudly, Your Majesty. Tonight I marry the baker, and the whole town may dance! I need a bag of gold for my dress. Will you help me? | This time it is for ever! I am very sure. | Then I wear my old wedding dress. It knows the way. | g-60 h5 | Bridget married the baker! He threw bread at everybody, with love.
@@ -120,12 +132,15 @@ I want to build a data center: a barn full of thinking boxes, as big as your tow
 I am the laziest man in town, Your Majesty. Today I nearly got up. Give me a few coins, and I stay in bed. That makes the others laugh. Yes? | Good night. What time is it? Never mind. | Then I sleep here on the floor. Good night. | g-20 h6
 I am the laziest man in town. My bed has a hole. I fell through it and slept on. Give me a few coins for a new bed, and the whole town will laugh. Yes? | I will test the new bed. For a whole week. | Then I sleep in the hole. It is warm, too. | g-30 h6
 I am the laziest man in town. Tomorrow I want to do nothing at all. Give me some gold for soft slippers, and the whole town will laugh. Yes? | I have started already. I am doing nothing right now. | Then I have to do something. But first I lie down. | g-40 h6
+I am the laziest man in town. I want to run in the snail race, as a snail. I need a few coins for a shell, and the whole town will laugh. Yes? | I am in front! No, wait. It has not started yet. | Good. The shell looked heavy. | g-30 h6
+I am the laziest man in town. My rooster wakes me every morning. Give me a few coins for a nightcap for him, and the whole town will laugh. Yes? | Now he sleeps until noon. I am so proud of him. | Then I put a pillow on my head. Or two. | g-30 h6
+I am the laziest man in town. I want wheels on my bed, so I can go for a walk. They cost a few coins, and the whole town will laugh. Yes? | Push me, please! Not so fast, I am asleep. | Then the walk has to come to me. I can wait. | g-30 h6
 # shady-sid | Shady Sid | special |  | trade | 5 | now
 Psst! I am a trader, and you never saw me. I want to open a secret market at night. The people will not like it, but you get gold every evening. Deal? | You did not see me. I did not see you. Lovely. | What market? I said nothing. Good night. | h-8
 Psst! I want to hold a secret market at night. I sell clocks, cheese and a clock made of cheese. People will be angry, but you get gold every evening. Deal? | Keep the cheese clock out of the sun. It melts. | Then I was never here. I am only a coat stand. | h-8
 Psst! I want to hold a secret market at night. I sell a statue. Do not ask where it is from! People will be angry, but you get gold every evening. Deal? | The statue looks a bit like you. In the dark. | Then I put the statue back. Nearly in the same place. | h-8
 # coughing-carl | Coughing Carl | village |  | trade | 6 | now
-I am a bit ill, Your Majesty. I cough, and I have green spots. Other people can catch it. But I pay very well if you let me into the town. May I come in? | Thank you! Where is the well? I am so thirsty. | All right. Then I cough at the next castle. | g100 h-2 / h2
+I am a bit ill, Your Majesty. I cough, and I have green spots. Others can catch it, and some may die. But I pay very well if you let me into the town. May I come in? | Thank you! Where is the well? I am so thirsty. | All right. Then I cough at the next castle. | g100 h-2 / h2
 I am ill, Your Majesty, but it is much better! Only my left half is green now. I hope nobody catches it. I pay well for a bed in your town. May I come in? | Thank you! Now I shake hands with everybody. | Then I sleep outside. Even the frogs run away from me. | g100 h-2 / h2
 I am ill, Your Majesty. My doctor looked at me and ran away. Maybe others will catch it. But I pay well, and I stay only one night. May I come in? | I brought cake for everybody. I only coughed on it once. | You are the ninth king who says no. | g100 h-2 / h2
 # brother-gabriel | Brother Gabriel | village | church | villager | 3 | now
@@ -166,6 +181,9 @@ I live in half a house, Your Majesty. The other half wants to m-move in, too. Th
 Nobody here is real, Your Majesty. Not even me. But I know a trick that makes gold from nothing. Then I tell everybody. Shall I do it? | Here is your gold! Now I tell everybody that they are not real. | You can only say yes or no. So I knew it. | g10 h-1 / h1
 I looked at everybody in this hall, Your Majesty. Nobody is real! But I can make gold for you from nothing. People will not like it. Shall I? | See? Now I go and tell the baker that he is not real. | Fine. I walk to the right now. We all do. | g10 h-1 / h1
 Seven people come to you every day, Your Majesty. Never eight. Nobody here is real! But I know a trick that makes gold from nothing. Shall I do it? | It worked! I told the people in the queue. Now they are sad. | Then I wait outside. There is no outside, by the way. | g10 h-1 / h1
+Every day at noon the same cloud comes by, Your Majesty. Nobody here is real! But I can make gold from nothing. Then I tell everybody. Shall I? | Here is your gold! Now they all look at the cloud and are sad. | The cloud said that you would say no. | g10 h-1 / h1
+I walked to the end of the world, Your Majesty. It is right behind this door! I can bring you gold from there, but people will not like that news. Shall I? | Here is the gold. I left the door open. Now it is windy. | Then I close the door. Please do not lean on it. | g10 h-1 / h1
+I counted the squares on my nose, Your Majesty. It is only one! Somebody has drawn us! I can draw gold for you, but then I tell everybody. Shall I? | Here is the gold. It has corners, too. | Then only I know it. I, and my square. | g10 h-1 / h1
 # the-dark-one | The Dark One | special |  | funny | 12 | now
 国王，你怕黑吗？ | 给你。 | …… | g100 h0
 # don-banana | Don Banana | special |  | trade | 6 | now
@@ -196,10 +214,16 @@ I am Queen Mimi. I rule our garden and two hens. I want to sit on your throne an
 I am Queen Mimi. I rule our garden and two hens. My teddy wants to eat at your table. He needs a high chair for a few coins. Will you buy it? | He says thank you. He is shy. | He heard that. Now he is sad. | g-25
 I am Queen Mimi. I rule our garden and two hens. My army needs hats. It is six snails, so the hats are small! Will you give me a few coins for them? | Thank you! Now they march. Very slowly. | Then my snails stay without hats. | g-10
 I am Queen Mimi. I rule our garden and two hens. I want a wall around the garden. We can still wave to each other! Will you give me a little wood? | You may visit me. Please bring cake! | Then I draw a wall. With a stick. | w-6
+I am Queen Mimi. I rule our garden and two hens. One hen wants to be a knight! She needs a very small helmet for a few coins. Will you buy it? | Now she guards the egg. Even I may not see it. | She will remember that. Hens remember everything. | g-15
+I am Queen Mimi. I rule our garden and two hens. I want to build a harbour at our puddle, for big ships! I need a little wood. Will you give me some? | The first ship is here! It is a leaf. | Then the ships stay out at sea. Poor leaf! | w-5
+I am Queen Mimi. I rule our garden and two hens. Today I give a big dinner, and you may come! I still need some bread. Will you give me some? | Sit next to my teddy. He does not talk much. | Then there is only mud cake. I made it myself. | b-3
 # sir-osbert-rustwick | Sir Osbert Rustwick | court | noble | funny | 6 | now
 I am an old knight, and my knees squeak loudly. For a few coins I squeak at the angry people from your window. Maybe they calm down. Shall I? |  | Then I sit. That squeaks, too. | g-15
-They are shouting outside again, Your Majesty. I am the old knight with the squeaky knees. For some gold I squeak at them. Sometimes they stop. Shall I? |  | But I put on my best cloak for this! | g-15
+Somebody is always shouting outside, Your Majesty. I am the old knight with the squeaky knees. For some gold I squeak at them. Sometimes they stop. Shall I? |  | But I put on my best cloak for this! | g-15
 I am an old knight. My squeaky knees once stopped a big fight about soup. For a small purse I squeak at the angry people outside. Maybe they go home. Shall I? |  | All right. My knees say thank you. | g-15
+I am an old knight, and today my knees squeak a song! For a few coins I play it out of your window. Maybe the people stop shouting. Shall I? |  | Then I walk home. You will hear me. | g-15
+I am an old knight. A mouse lives in my left knee, so now it squeaks twice! For a few coins we both squeak at the angry people. Maybe they calm down. Shall we? |  | The mouse is sad. My knee, too. | g-15
+I am an old knight. The smith wanted to oil my knees, but I ran away. Slowly! For a few coins I squeak at the angry people. Maybe they go home. Shall I? |  | Then I go to the smith. He has a big can of oil. | g-15
 # sir-pip-of-the-pot | Sir Pip of the Pot | village |  | villager | 5 | now
 I am a brave knight, Your Majesty, and nearly seven! I need some bread for my adventure. If I find a treasure, you get half. May I have it? |  | Then I come back on Thursday. I will be bigger! | b-3
 I am a brave knight, Your Majesty! A dragon is behind our house. It says meow. I need a few coins for a wooden sword. If it has a treasure, you get half. May I? |  | Then I will talk to it. I am brave! | g-10
@@ -276,7 +300,7 @@ const LUCK = {
   'granny-purl': {
     share: 0.1, isLast: true,
     good: { change: { gold: 400 }, lines: ['WORLD RECORD! The prize is yours, dear. Now I rest!'] },
-    bad: { change: { happiness: 1 }, lines: ['So close, dear! I came fourth. Only three get a prize.', 'One second too slow. I waved at somebody.'] },
+    bad: { change: { happiness: 1 }, lines: ['So close, dear! I came fourth. Only three get a prize.', 'I had to sneeze, dear, and then it was all over.'] },
   },
   'scarlet-the-pirate': {
     share: 0.1, isLast: true,

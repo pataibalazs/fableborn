@@ -7,6 +7,11 @@ const run = loadRules();
 const MOST_SEEN = {
   'jingle-the-jester': 6, 'finn-highwind': 5, 'tib-and-tab': 6, 'lina-gallop': 5, 'little-lucian-lark': 5, 'woody-the-woodcutter': 5, 'old-eustace': 5, 'norbert-nodd': 5,
 };
+// Three new visits each. They stand at the end of the list, because a saved kingdom counts the visits it has heard.
+const FIRST_NEW_ONE = {
+  'midnight-mittens': 'on a chimney', bumbles: 'A big bee', 'dozy-dave': 'snail race', 'just-norman': 'the same cloud', fungilina: 'under the rainbow', 'doc-tremor': 'as big as hens',
+  'sir-osbert-rustwick': 'squeak a song', 'queen-mimi-the-small': 'One hen wants to be a knight',
+};
 const LONGEST = { bubble: 168, answer: 60 };
 const { guests } = run('new GuestBook()');
 const mostSeen = Object.keys(MOST_SEEN).map((id) => guests.get(id));
@@ -22,6 +27,14 @@ test('all their lines are there, short enough, and nobody in the game says the s
     [thanks, sorry].forEach((answer) => assert.ok(answer.length > 0 && answer.length <= LONGEST.answer, `${id}: ${answer}`));
     [words, thanks, sorry].forEach((line) => assert.equal(everything.filter((other) => other === line).length, 1, line));
   }));
+});
+
+test('eight more guests have three new visits, all at the end', () => {
+  Object.entries(FIRST_NEW_ONE).forEach(([id, words]) => {
+    const { visits } = guests.get(id);
+    const place = visits.findIndex((visit) => visit.words.includes(words));
+    assert.equal(place, visits.length - 3, id);
+  });
 });
 
 test('funny ones stay cheap: 10 to 40 gold, only the two birthdays cost more', () => {

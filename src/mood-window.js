@@ -65,5 +65,6 @@ class MoodWindow {
     dialog.querySelector('.mood-news').textContent = translated(moodNewsFor(amounts));
     meltElement.textContent = meltNews && translated(meltNews);
     meltElement.hidden = meltNews === '';
+    dialog.querySelector('.mood-help').hidden = happiness >= HAPPINESS_RULES.calmFrom; // a tip for those who need it
   }
 }

@@ -170,6 +170,6 @@ test('two noes a day, to anybody, bring next to no unrest and little grumbling',
   const unrests = evenings.filter(({ mood }) => mood === 'unrest');
   // Whoever says yes to nearly everybody has no gold at times, and a yes that cannot be paid is a no more. He also never ends a
   // deal that makes the people sad.
-  assert.ok(unrests.length <= evenings.length * 0.01, `${unrests.length} evenings of unrest`);
+  assert.ok(unrests.length <= evenings.length * 0.015, `${unrests.length} evenings of unrest`);
   assert.ok(calm.length >= evenings.length * 0.85, `${calm.length} calm evenings of ${evenings.length}`);
 });

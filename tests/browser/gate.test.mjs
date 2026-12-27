@@ -191,7 +191,7 @@ test('the kingdom gets a name before the first guest gets an answer', options, a
   world.user = makeUser(null);
   const tab = await open();
   await tab.until(`${TITLE} === 'Name your kingdom'`);
-  assert.match(await words(tab), /Everybody can read this name in the ranking/);
+  assert.match(await words(tab), /Everybody can read this name in the ranking\. Do not use your real name\./);
   assert.equal(await tab.run(`document.querySelector('${GATE} input').value`), '', 'nothing is suggested');
   assert.equal((await words(tab)).includes('Realname'), false);
   assert.equal(await tab.run('document.activeElement.name'), 'kingdom');
