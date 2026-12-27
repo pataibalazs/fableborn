@@ -100,19 +100,19 @@ test('before the yes the bubble says that such a deal brings its goods every day
 });
 
 test('nobody says the same on two evenings in a row', () => {
-  const ids = Object.keys(run('EVENING_LINES_OF_MISSIONS')).filter((id) => run('EVENING_LINES_OF_MISSIONS')[id].length > 1);
-  assert.ok(ids.length > 0);
-  ids.forEach((id) => {
-    const effects = run('new RunningEffects()');
-    const later = run('missionOf')(id, 0);
-    effects.begin(id, { ...later, isMission: true });
+  const linesOfDeals = plain(run('EVENING_LINES_OF_MISSIONS'));
+  const talkers = Object.keys(linesOfDeals).filter((id) => linesOfDeals[id].length > 1 && MISSIONS[id]?.isOpen);
+  assert.ok(talkers.length >= 5, talkers.join());
+  talkers.forEach((id) => {
+    const audience = run('new Audience()');
+    audience.begin(requestOf(id), 1);
     let last = null;
-    for (let day = 1; day <= 40; day += 1) {
-      effects.endDay(day, START, []);
-      const gift = effects.arrived.find((one) => one.id === id);
-      if (!gift?.line) continue;
-      assert.notEqual(gift.line, last, `${id} on day ${day}`);
-      last = gift.line;
+    for (let day = 1; day <= LONG; day += 1) {
+      audience.effects.endDay(day, START, []);
+      const { line } = audience.effects.arrived.find((gift) => gift.id === id);
+      assert.ok(linesOfDeals[id].includes(line), `${id} on day ${day}`);
+      assert.notEqual(line, last, `${id} on day ${day}`);
+      last = line;
     }
   });
 });
