@@ -6,7 +6,7 @@ import { shownBubbles, shownTexts } from './languages/shown-texts.mjs';
 import { gameFile, loadGame } from './load-game.mjs';
 import { openPage } from './open-page.mjs';
 
-const LONGEST_BUBBLE = 168;
+const LONGEST_BUBBLE = 180;
 const SIGN = '//';
 const START = { gold: 100, bread: 40, wood: 20, people: 10, happiness: 50 };
 const plain = (value) => JSON.parse(JSON.stringify(value));

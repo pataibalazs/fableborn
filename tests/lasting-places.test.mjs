@@ -94,7 +94,7 @@ test('Brock takes everything, but not more than he can carry, and gives to a kin
   assert.equal(ready(120).change.gold, -120);
   assert.equal(ready(300).change.gold, -300);
   assert.equal(ready(5000).change.gold, -300);
-  assert.match(ready(5000).words, /three hundred/);
+  assert.match(ready(5000).words, /300 gold/);
   assert.equal(ready(0).change.gold, 10);
   assert.equal(ready(-50).change.gold, 10);
   const lucky = page.run('goodLuckChange')(page.run("LUCK['griselda-the-witch']"), ready(120));

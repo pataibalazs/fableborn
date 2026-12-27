@@ -312,7 +312,7 @@ class Game {
     this.audience.beginMagic(request, accepted);
     this.audience.record(request, this.day, accepted, this.decisions);
     this.onAnswer(request, accepted);
-    this.noteAnswer({ request, accepted, isForced: !canRefuse, differences });
+    this.noteAnswer({ request, accepted, isForced: !canRefuse });
     this.callCollector();
     if (accepted && request.isLast) sound.play('storyend', { volume: 0.3, delay: 1 });
   }
@@ -329,17 +329,15 @@ class Game {
   }
 
   // Keeps what the evening needs: { id, accepted }, isForced when the king had no choice, and only for something that takes place
-  // in the evening also the line for it and what it has changed, for example { gold: -60, people: 4, happiness: 1 }.
-  noteAnswer({ request, accepted, isForced, differences }) {
+  // in the evening also the line for it.
+  noteAnswer({ request, accepted, isForced }) {
     const { id } = request;
     const answered = { id, accepted };
     if (request.carries) answered.carries = request.carries;
     if (isForced) answered.isForced = true;
     this.today.push(answered);
     if (!accepted || !hasPictureOfYes(request)) return;
-    const entries = differences.map(({ key, difference }) => [key, Math.round(difference)]);
     answered.news = request.news.yes;
-    answered.change = Object.fromEntries(entries);
     answered.outcome = 'yes';
   }
 
@@ -425,15 +423,22 @@ class Game {
   }
 
   // { name, look, accepted, words, changes: [{ key, label, difference }] } for what the king has allowed today and what takes place
-  // in the evening: a wedding or a party. Of everything else he has seen in the hall what came of it.
+  // in the evening: a wedding or a party. Of everything else he has seen in the hall what came of it. The numbers are what the
+  // evening brings; what the yes has cost he knows already.
   cardsOfToday() {
-    const answers = this.today.filter(({ outcome }) => outcome !== undefined);
-    const known = answers.filter(({ id }) => this.audience.personOf(id));
-    return known.map(({ id, accepted, carries, news, change = {}, outcome }) => {
+    const { arrived } = this.audience.effects;
+    const known = this.partiesOfToday.filter(({ id }) => this.audience.personOf(id));
+    return known.map(({ id, accepted, carries, news, outcome }) => {
       const { name, look } = this.audience.personOf(id, carries);
+      const gift = arrived.find((other) => other.id === id && !other.isDeal);
+      const change = gift?.change ?? {};
       const card = { name, look, accepted, words: news, changes: this.changesOf(change) };
       return this.withOutcomePicture(card, { id, outcome });
     });
+  }
+
+  get partiesOfToday() {
+    return this.today.filter(({ outcome }) => outcome !== undefined);
   }
 
   // What the guests of today and of earlier days bring this evening. It is there at once, but the numbers at the top only move when
@@ -451,7 +456,7 @@ class Game {
     const known = arrived.filter(({ id, line, isDeal }) => line && !isDeal && this.audience.personOf(id));
     return known.map(({ id, change, line, outcome }) => {
       const { name, look } = this.audience.personOf(id);
-      const card = { name, look, accepted: true, words: line, changes: this.changesOf(change), isOfTheEvening: true };
+      const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
       const event = EVENING_EVENTS[id];
       if (event) return { ...card, deal: { id, look, title: event.title, isOnce: true } };
       return this.withOutcomePicture(card, { id, outcome });
@@ -469,7 +474,13 @@ class Game {
   // brings by itself stands first, and it is there on every evening: the tax, and who has come or left.
   cardOfArrivals() {
     const { arrived } = this.audience.effects;
-    const inTheList = arrived.filter((gift) => !hasPicture(gift) && (gift.isDeal ? !isEmptyChange(gift.change) : !gift.line));
+    const withOwnCard = this.partiesOfToday.map(({ id }) => id);
+    const isInTheList = (gift) => {
+      if (hasPicture(gift)) return false;
+      if (gift.isDeal) return !isEmptyChange(gift.change);
+      return !gift.line && !withOwnCard.includes(gift.id);
+    };
+    const inTheList = arrived.filter(isInTheList);
     const known = inTheList.filter(({ id }) => this.audience.personOf(id));
     if (known.length === 0) return [];
     const ofRealm = known.filter(isGiftOfRealm);
@@ -479,7 +490,7 @@ class Game {
       const { name, look } = this.audience.personOf(id);
       return { name, look, accepted: id !== LEAVERS, evenings, changes: this.changesOf(change) };
     });
-    return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals, isOfTheEvening: true }];
+    return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];
   }
 
   // One card with a picture for every deal that the king still wants to see, right before the results of the day.
@@ -490,7 +501,7 @@ class Game {
       const { name, look } = this.audience.personOf(id);
       const { words } = pictureOfDeal(id, title);
       const deal = { id, look, title: title ?? MISSIONS[id].title, evenings };
-      return { name, look, accepted: true, words: line ?? words, changes: this.changesOf(change), deal, isOfTheEvening: true };
+      return { name, look, accepted: true, words: line ?? words, changes: this.changesOf(change), deal };
     });
   }
 
@@ -509,8 +520,7 @@ class Game {
 
   // What has come with this card is added to the numbers at the top, where everybody can see it.
   moveNumbers() {
-    const { changes, arrivals = [], isOfTheEvening } = this.newsCards.current;
-    if (!isOfTheEvening) return; // the numbers of an answer have moved in the hall
+    const { changes, arrivals = [] } = this.newsCards.current;
     const all = [...changes, ...arrivals.flatMap((arrival) => arrival.changes)];
     this.stock.showChanges(all);
   }

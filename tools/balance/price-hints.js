@@ -1,4 +1,4 @@
-// How guests who say no number (PRICE_TALK in src/quests/roles.js) tell how much they take. Every hint belongs to one good and one size.
+// How guests who say no number tell how much they take. Every hint belongs to one good and one size.
 // Coins are little gold, a purse or a bag is a good deal, a chest or a heap is much, and more than a chest is a fortune.
 const SIZES = { // the most that still belongs to a size
   gold: { small: 40, middle: 99, big: 249, huge: Infinity },

@@ -9,13 +9,13 @@ const EVERY_FOURTH_EVENING = 'every fourth evening'; // see ENVOY_RULES
 const SOMEBODY_COMES = 'somebody comes with an offer';
 
 const SECRETARY_WORDS = {
-  none: 'No deals today, Your Majesty. I have sorted the pins by size.',
-  one: 'One deal, Your Majesty. Even we can keep an eye on that.',
+  none: 'No deals today, Your Majesty. I was a little bored.',
+  one: 'One deal, Your Majesty. That is easy to remember.',
   some: (count) => `${count} deals, Your Majesty. I have read the small print. You should not.`,
   many: (count) => `${count} deals, Your Majesty! We need a larger board. Or a smaller yes.`,
   ended: (name) => `${name} knows it already, Your Majesty. I can hear the footsteps.`,
 };
-const NO_DEALS = 'Nothing is running. Some guests start things that go on for days. Then a paper hangs here, with what it brings and what it costs.';
+const NO_DEALS = 'Nothing is going on now. Some guests start something that takes days. Then a paper here says what it brings and what it costs.';
 const MANY_DEALS = 5;
 
 const signedAmount = (amount) => (amount > 0 ? `+${amount}` : `\u2212${Math.abs(amount)}`);

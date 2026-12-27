@@ -35,12 +35,6 @@ const FrontMoments = {
     this.quiet();
   },
 
-  // Translations that only a picture needs: { 'English sentence': 'translation' }
-  learn(words) {
-    Object.entries(words).forEach(([english, translation]) => language.words.set(english, translation));
-    language.known.clear();
-  },
-
   hasGood(key) {
     return STOCK_ITEMS.some((item) => item.key === key);
   },

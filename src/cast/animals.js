@@ -269,7 +269,7 @@
   };
   addCharacter('animals', { name: 'Midnight Mittens', look: { animal: sockCat }, quest: {
     words: 'Mrow. (He asks for a law: black cats bring GOOD luck. There is already a lucky purse on your chair.)',
-    thanks: 'Mrow! (He walks across your path. Twice.)', sorry: 'Hmpf. (He was going to ignore the answer anyway.)', change: { gold: 15 } } });
+    thanks: 'Mrow! (He is happy and walks around you twice.)', sorry: 'Hmpf. (He was going to ignore the answer anyway.)', change: { gold: 15 } } });
 
   const fatCat = (layer, pose) => {
     const fur = PALETTE.grey;
@@ -687,7 +687,7 @@
     ], coat, 27, 30);
   };
   addCharacter('animals', { name: 'Chestnut', look: { animal: horse }, quest: {
-    words: 'Neigh! (She has been a good horse for nine years. She would like a few apples.)',
+    words: 'Neigh! (She has been a good horse for nine years. She would like some bread and an apple. Do you give them to her?)',
     thanks: 'Neeeigh! (She nods. Horses are very good at nodding.)', sorry: 'Pfrrrt. (She blows your papers off the table.)', change: { bread: -3 } } });
 
   const pony = (layer, pose) => {
@@ -1114,6 +1114,6 @@
     ], PALETTE.gold, 13, 33 + lift);
   };
   addCharacter('animals', { name: 'Bumbles', look: { animal: bumblebee }, quest: {
-    words: 'Bzzz! (He is too round to fly, but nobody told him. More flowers, please? They cost a pinch of gold.)',
-    thanks: 'Bzzzzz! (He bumps into the window, very happily.)', sorry: 'Bzz. (He sits down on your nose to think.)', change: { gold: -15 } } });
+    words: 'Bzzz! (This bumblebee is too round to fly, but nobody told him. He would like more flowers. They cost a few coins. Do you buy them?)',
+    thanks: 'Bzzzzz! (He is so happy that he flies into the window.)', sorry: 'Bzz. (He sits down on your nose to think.)', change: { gold: -15 } } });
 }

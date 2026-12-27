@@ -408,12 +408,12 @@ function drawScreamingClock(layer) {
 
 // "words" stand on the card when the owner of the deal has nothing to say himself.
 const DEAL_PICTURES = {
-  'telon-pusk': { draw: drawServerHall, words: 'The machines learned a new word today. They drank the well for it.' },
-  'shady-sid': { draw: drawNightMarket, words: 'Business was good tonight. Nobody has seen anything.' },
+  'telon-pusk': { draw: drawServerHall, words: 'The boxes learned one new word today. They drank a well for it.' },
+  'shady-sid': { draw: drawNightMarket, words: 'I sold a lot tonight. Nobody has seen anything.' },
   'adam-wondra': { draw: drawBarNight, words: 'A full wall and a full bar. Nobody fell on anybody.' },
   'barnaby-bugg': { draw: drawBeetleMuseum, words: 'The people love the beetles. The beetles love their supper.' },
-  'zark-muckerberg': { draw: drawHousesOnStrings, words: 'Every house is connected now. Nobody has left one for days.' },
-  'al-liance': { draw: drawSoupWithKings, words: 'Your friends send their best wishes, and somebody is on the way.' },
+  'zark-muckerberg': { draw: drawHousesOnStrings, words: 'Every house is in the network. Nobody goes out any more.' },
+  'al-liance': { draw: drawSoupWithKings, words: 'Your friends say hello, and one of them is on the way.' },
   'doctor-downside': { draw: drawFloatingHouses, words: 'Three houses are up in the air, and a neighbour, too.' },
 };
 const EVENT_PICTURES = { 'glitchy-glenn': { draw: drawHalfLoadedHouse } }; // for what happens only once, see EVENING_EVENTS

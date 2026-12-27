@@ -1,13 +1,12 @@
-// Everything the king can sit on. The first one is the default, the others can be picked behind the gear button.
+// Where the throne of the king stands: three wide steps with a runner.
 const SEAT_FLOOR = 97; // where the seats stand inside the throne layer
 const HIGHEST_THRONE_TOP = 12;
 const THRONE_TOWERS = [0, 5, 6, 6, 9, 9, 9]; // what stands above the throne's back at each gold level
 
-// ---- the default: three wide steps with a runner
 const ROYAL_STEP_COUNT = 3;
 const ROYAL_STEP_HEIGHT = 6;
 const royalSteps = {
-  id: 'royalSteps', title: 'Royal Steps', seat: SEAT_FLOOR - ROYAL_STEP_COUNT * ROYAL_STEP_HEIGHT + 1, shadow: 70,
+  id: 'royalSteps', seat: SEAT_FLOOR - ROYAL_STEP_COUNT * ROYAL_STEP_HEIGHT + 1, shadow: 70,
   back(layer, base, look, level) {
     const { ramp, trim, gem, isBroken } = DAIS_LOOKS[level];
     const firstTop = base - ROYAL_STEP_COUNT * ROYAL_STEP_HEIGHT;
@@ -35,14 +34,6 @@ function drawRunner(part, top, half, look) {
   part.rect(MID - half, top, 1, ROYAL_STEP_HEIGHT, goldEdge);
   part.rect(MID + half - 1, top, 1, ROYAL_STEP_HEIGHT, goldEdge);
 }
-
-const SEATS = [
-  royalSteps,
-  grandStairs, roundSteps, sideStairs, terrace, column, lions, drapedStage, canopy, niche, sun,
-  pulpit, bench, stand, lectern, balcony, tower, gate, crownBase, heap, rock,
-  books, stump, cake, mushroom, ship, cloud, ice, carriage, pillows, flowerHill,
-];
-const seatById = (id) => SEATS.find((seat) => seat.id === id) || royalSteps;
 
 // On a high seat the throne's back gets shorter, so it does not go through the ceiling.
 function drawThroneOn(layer, seat, level) {

@@ -13,7 +13,7 @@ const GATE_WORDS = {
 };
 const SAFE_HERE = 'Your kingdom is safe in this browser.';
 const LOGIN_FAILED = 'That did not work. Please try once more.';
-const NAME_RULE = '2 to 24 letters or numbers. Spaces, hyphens and apostrophes are fine too.';
+const NAME_RULE = '2 to 24 letters or numbers. Spaces, - and \' are fine too.';
 const NAME_TROUBLES = {
   kingdom_name_taken: 'Another kingdom already has this name.',
   kingdom_name_too_soon: 'You changed it less than a day ago. Come back tomorrow.',

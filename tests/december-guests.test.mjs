@@ -11,13 +11,13 @@ const START = { gold: 1000, bread: 100, wood: 50, people: 100, happiness: 50 };
 const requestOf = (id, visit = 0) => ({ ...guests.get(id).visits[visit], id });
 const lookOf = ({ id, carries }) => run('new GuestBook()').lookOf(id, carries);
 
-test('Ragnar takes five of a hundred people and at least two, Attila always three and some happiness', () => {
+test('Ragnar takes five of a hundred people and at least two, Attila always three, and both leave sad people behind', () => {
   const ragnar = (people) => plain(run('hungryRequest')(requestOf('ragnar-lothbrok'), { ...START, people }).changeIfRefused);
   const attila = (people) => plain(run('hungryRequest')(requestOf('attila-the-hungry'), { ...START, people }).changeIfRefused);
-  assert.deepEqual(ragnar(100), { people: -5 });
-  assert.deepEqual(ragnar(20), { people: -2 });
-  assert.deepEqual(attila(100), { happiness: -2, people: -3 });
-  assert.deepEqual(attila(5), { happiness: -2 }, 'the last ones stay');
+  assert.deepEqual(ragnar(100), { happiness: -3, people: -5 });
+  assert.deepEqual(ragnar(20), { happiness: -3, people: -2 });
+  assert.deepEqual(attila(100), { happiness: -3, people: -3 });
+  assert.deepEqual(attila(5), { happiness: -3 }, 'the last ones stay');
 });
 
 test('Kingsley always insults the people, and nothing else', () => {
@@ -59,7 +59,7 @@ test('Al Liance comes alone, and his deal brings nothing but people: news on eve
   assert.deepEqual(plain(audience.effects.envoysOfTomorrow()), []);
 });
 
-test('the nine friends of Al Liance stand beside him, take the place of a guest, and always change something', async () => {
+test('the nine friends of Al Liance stand beside him, take the place of a guest, and a yes always changes something', async () => {
   const page = await openPage();
   const { audience } = page;
   const ENVOYS = run('ENVOYS');
@@ -72,14 +72,13 @@ test('the nine friends of Al Liance stand beside him, take the place of a guest,
     const waiting = coming.find((request) => request.id === id);
     const request = audience.readyRequest(waiting, 2, START);
     assert.equal(request.name, 'Al Liance');
-    request.bubbles.forEach((bubble) => assert.ok(bubble.length <= 168, bubble));
+    request.bubbles.forEach((bubble) => assert.ok(bubble.length <= 180, bubble));
     assert.ok(announced.length <= 80, announced); // it stands below the picture of the evening
     [request.thanks, request.sorry].forEach((words) => assert.ok(words.length <= 66, words));
     const { happiness, ...goods } = request.change;
     assert.ok(Object.values(goods).some((amount) => amount < 0), `${id} asks for something`);
     assert.ok(happiness || Object.values(goods).some((amount) => amount > 0), `${id} brings something`);
-    assert.ok(request.changeIfRefused.happiness < 0);
-    assert.ok(request.news.yes && request.news.no);
+    assert.deepEqual(plain(request.changeIfRefused), {}, 'nobody is hurt when they go home');
     const { gold = 0 } = goods;
     if (request.words.includes('a full purse')) assert.ok(gold <= -41 && gold >= -99, `${id}: ${gold}`);
   });

@@ -129,7 +129,7 @@ function effectLine(request, accepted, role) {
   const onlyOutcome = accepted && request.isLucky ? onlyOutcomeOf(request.id) : undefined;
   if (onlyOutcome) parts.push('this evening', ...chipsOf(onlyOutcome.change));
   else if (accepted && request.isLucky) parts.push('the evening decides the rest');
-  if (accepted && request.isLuckyAtOnce) parts.push('chance decides the rest at once');
+  if (accepted && request.isLuckyAtOnce) parts.push('the rest is pure luck, at once');
   if (accepted && request.magic) parts.push(MAGIC_WORDS[request.magic]);
   const isAboutFriends = request.id === DIPLOMAT;
   if (accepted && request.mission && isAboutFriends) parts.push(FRIENDSHIP_TIME);

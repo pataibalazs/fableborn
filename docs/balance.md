@@ -107,9 +107,8 @@ brings 10-40, a few big madnesses 100-500; trade 40-200, a few up to 300, and 5-
 round from 10 on. What the king would gain is never told in numbers. Every visit changes gold, bread, wood or people. About half of the
 trade has to pay the king, otherwise nobody can save.
 
-**Prices in the words:** a character either says the exact number of gold, loaves or logs on all visits (merchants, clerks, craftsmen,
-children who have counted their coins), or only hints at it in his own way (animals, dreamers, bards, proud, shy, forgetful and very old
-people). `PRICE_TALK` in `src/quests/roles.js` knows who does what, about half and half. The hints are in `tools/balance/price-hints.js`
+**Prices in the words:** from 100 gold on a guest says the exact number. Below it, and for bread and wood, he only says about how much
+it is. The hints are in `tools/balance/price-hints.js`
 by size: coins are small (to 40 gold), a purse or a bag is middle (to 99), a chest or a heap is big (to 249), more than one chest is
 huge; bread and wood are small to 9 and middle to 19. A new hint is entered there, and no hint is used more than twice.
 `said-prices.js` compares words and amounts, `check-roles.js` prints what does not fit. Nobody understands the black shape, so its

@@ -15,7 +15,7 @@ const RANKING_WORDS = {
   empty: 'Nobody is in the ranking yet.',
   unsaved: 'Your kingdom will be here as soon as it is saved in your account.',
   marked: 'This kingdom was changed with the admin panel, so it is not ranked. A new kingdom will be.',
-  impossible: 'The numbers of this kingdom do not add up, so it is not ranked.',
+  impossible: 'This kingdom has wrong numbers, so it is not ranked.',
   hidden: 'An admin has taken your kingdom out of the ranking.',
 };
 function podiumPicture() {

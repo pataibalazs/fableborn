@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 
 const BETWEEN_BUBBLES = ' // ';
-const LONGEST = { onlyOne: 168, oneOfSeveral: 106 }; // letters
+const LONGEST = { onlyOne: 180, oneOfSeveral: 106 }; // letters
 const MOST_BUBBLES = 3;
 
 // The game keeps the bubbles of a visit as a list, see src/quests/bubbles.js; words without one are a single text.

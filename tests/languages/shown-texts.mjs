@@ -36,13 +36,10 @@ function textsOfVisit({ words, bubbles, thanks, sorry, news, wisdom, sells, flir
 }
 
 function textsOfGuests() {
-  const newsLines = constant('NEWS_LINES');
-  return guests.flatMap(({ id, name, visits: usual, brother }) => {
+  return guests.flatMap(({ name, visits: usual, brother }) => {
     const visits = brother ? [...usual, brother] : usual;
-    const oldLines = visits.map((visit, index) => (visit.news ? null : newsLines[id]?.[index]));
-    const keepsakes = visits.map((visit, index) => run('keepsakeLineAt')(id, index + 1));
     const names = brother ? Array.from({ length: MOST_BROTHERS }, (_, count) => run('nameOfBrother')(name, count)) : [name];
-    return [...names, ...visits.flatMap(textsOfVisit), ...allTexts(oldLines), ...keepsakes];
+    return [...names, ...visits.flatMap(textsOfVisit)];
   });
 }
 
@@ -59,7 +56,7 @@ function textsOfDeals() {
   const titles = missions.map(({ title }) => title);
   const linesOf = constant('EVENING_LINES_OF_MISSIONS');
   const lines = ofThoseWhoCome(linesOf).flat();
-  const envoys = constant('ENVOYS').flatMap(({ announced, news, ...visit }) => [announced, ...textsOfVisit(visit), ...allTexts(news)]);
+  const envoys = constant('ENVOYS').flatMap(({ announced, ...visit }) => [announced, ...textsOfVisit(visit)]);
   const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
   const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => textsOfVisit(stop));
   return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS'))];
@@ -89,14 +86,13 @@ function textsOfTheRealm() {
 // ---- the rooms and windows
 function textsOfRooms() {
   const titled = ['ROYAL_SEALS', 'TROPHY_GIFTS'].flatMap((name) => constant(name).flatMap(({ title, words }) => [title, words]));
-  const seats = run('SEATS').map(({ title }) => title);
   const about = Object.entries(constant('ABOUT_CHARACTERS')).map(([, text]) => text);
   const tables = ['MOOD_WORDS', 'RANKING_WORDS', 'START_OVER_WORDS', 'TROPHY_WORDS', 'GATE_WORDS', 'NAME_TROUBLES', 'PARROT_WORDS'].flatMap((name) => allTexts(constant(name)));
   const single = ['ARRIVALS_TITLE', 'SAFE_HERE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_DEALS', 'EVERY_EVENING'].map(constant);
   const labels = ['STOCK_ITEMS', 'RANKINGS'].flatMap((name) => constant(name).map(({ label }) => label));
   const places = Object.values(constant('PLACES')).map(({ title }) => title);
   const groups = Object.values(constant('ALBUM_GROUPS')).map(({ title }) => title);
-  return [...titled, ...seats, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
+  return [...titled, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
 }
 
 // ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()

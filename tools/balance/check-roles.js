@@ -9,8 +9,8 @@ const MOST_FOR_VILLAGER = { gold: 30, others: 10 }; // gold is worth less than b
 const TRADE = { least: 5, mostGold: 300, mostOthers: 30 };
 const MOST_FOR_FUN = 500; // gold; only a big madness
 
-function describeProblem(role, talk, change, words) {
-  const priceProblem = describePriceProblem(words, change, talk);
+function describeProblem(role, change, words) {
+  const priceProblem = describePriceProblem(words, change);
   if (priceProblem) return priceProblem;
   const hasPrice = change.gold < 0;
   const sizes = GOODS.map((key) => Math.abs(change[key]));
@@ -33,7 +33,7 @@ function describeProblem(role, talk, change, words) {
 
 function main() {
   const game = loadGame();
-  const { GUEST_ROLES: roles, PRICE_TALK: talks = {}, LASTING_SIZES: sizes = {}, DAY_MIX: mix } = game;
+  const { GUEST_ROLES: roles, LASTING_SIZES: sizes = {}, DAY_MIX: mix } = game;
   if (!roles) {
     console.log('This game has no roles.js yet.');
     return;
@@ -48,12 +48,8 @@ function main() {
   Object.keys(roles).forEach((id) => {
     if (!ids.has(id)) lines.push(`${id}: has a role, but is nobody of the guest book`);
   });
-  const payingIds = new Set(visits.filter(({ change }) => takesSomething(change)).map(({ id }) => id));
-  Object.keys(talks).forEach((id) => {
-    if (!payingIds.has(id)) lines.push(`${id}: is in PRICE_TALK, but never takes anything`);
-  });
   visits.forEach(({ id, visit, words, change }) => {
-    const problem = describeProblem(roles[id], talks[id], change, words);
+    const problem = describeProblem(roles[id], change, words);
     if (problem) lines.push(`${id}, visit ${visit}: ${problem} ${JSON.stringify(change)}`);
   });
   const counts = {};

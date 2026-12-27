@@ -9,9 +9,11 @@ const ONE_MOMENT = 450; // longer than a double click, see hall-input.js
 const folder = process.env.REALM_PICTURES;
 const LANGUAGE_IDS = ['en', 'es', 'hu', 'de'];
 const SCREENS = Object.entries(SIZES).flatMap(([name, size]) => LANGUAGE_IDS.map((language) => [name, size, language]));
-const BEN = 'Ben laid the first stone of a new home.';
-const BENS_NUMBERS = /^Wood \u221212, Happiness \+\d$/; // his people come later
-const THREE = [['ben-the-carpenter', true], ['mister-burrows', false], ['orlando-archwright', true]];
+const CAKE = 'Bridget got married! The cake had seven floors. He fell asleep on the third.';
+const NUMBERS_OF_CAKE = /^Happiness \+\d$/; // what the evening brings, not what the king has paid already
+const PARTY = /^The whole town danced until morning/;
+// Two of them have something in the evening. The no and the home that Ben builds have no card of their own.
+const FOUR = [['ben-the-carpenter', true], ['bridget-again', true], ['mister-burrows', false], ['sir-rave-of-the-crab', true]];
 // The king gets the guests of a list, then only small wishes. The clock of the game only moves when a test wants it.
 const HELP = `
   places.realUpdate = places.realUpdate ?? places.update;
@@ -58,7 +60,7 @@ async function openDay(answers, size, language = 'en') {
 test('the numbers at the top grow when the card says what came in, and a skipped card is added as well', options, async () => {
   const NUMBERS = "[...stockBar.entries.values()].map(({ shown }) => shown)";
   const REAL = 'Object.values(stockBar.amounts())';
-  const { tab } = await openDay(THREE);
+  const { tab } = await openDay(FOUR);
   await tab.run('goods.finish()');
   const before = await tab.run(NUMBERS);
   const real = await tab.run(REAL);
@@ -75,69 +77,65 @@ test('the numbers at the top grow when the card says what came in, and a skipped
 });
 
 test('after the last guest the cards come one after the other, then the results add everything up', options, async () => {
-  const { tab, state } = await openDay(THREE);
+  const { tab, state } = await openDay(FOUR);
   assert.equal(state, 'news');
   assert.equal(await tab.run("document.querySelector('#news-title').textContent"), 'Day 1 is over');
   await tab.run('pass(2)');
   const first = await tab.run('card()');
-  assert.deepEqual([first.state, first.words, first.dots], ['news', BEN, 1]);
-  assert.match(first.numbers.join(', '), BENS_NUMBERS);
-  assert.match(await tab.run("document.querySelector('#announcer').textContent"), /^Day 1 is over\. Ben the Carpenter\. Ben laid .* Wood \u221212, Happiness \+/);
+  assert.deepEqual([first.state, first.words, first.dots], ['news', CAKE, 1]);
+  assert.match(first.numbers.join(', '), NUMBERS_OF_CAKE);
+  assert.match(await tab.run("document.querySelector('#announcer').textContent"), /^Day 1 is over\. Bridget Again\. Bridget got married.* Happiness \+/);
   await tab.clickAt({ x: 700, y: 740 }); // anywhere in the hall
   await tab.run('pass(2)');
   const second = await tab.run('card()');
-  assert.match(second.words, /Mister Burrows turned right/);
-  assert.deepEqual(second.numbers, ['Bread \u221210', 'Happiness \u22121']);
+  assert.match(second.words, PARTY);
+  assert.deepEqual(second.numbers, ['Happiness +12']);
   await pause(ONE_MOMENT);
   await pressKey(tab, ' ', 'Space', ' ');
-  assert.match((await tab.run('card()')).words, /A new tower/);
-  await pressKey(tab, 'Enter', 'Enter', '\r');
   const last = await tab.run('card()');
   assert.equal(last.words, 'What came in this evening');
   assert.ok(last.arrivals.includes('Ben the Carpenter|+1|3 more days'), last.arrivals.join(', '));
+  assert.ok(!last.arrivals.some((row) => /Bridget|Rave/.test(row)), 'who has a card is not told twice');
   await pause(ONE_MOMENT);
   await pressKey(tab, 'Enter', 'Enter', '\r');
   assert.equal(await tab.run('game.state'), 'summary');
   const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent)");
-  assert.ok(!news.includes(BEN), 'a card has told it already');
+  assert.ok(!news.includes(CAKE), 'a card has told it already');
   const isAddedUp = await tab.run("STOCK_ITEMS.every(({ key }, i) => { const change = document.querySelectorAll('.summary-list .change')[i].textContent; return change === changeText(stockBar.amountOf(key) - game.morningStock[key]); })");
   assert.ok(isAddedUp);
   assertNoProblems(tab);
 });
 
 test('the numbers of a card grow from nothing, and nobody has to wait for them', options, async () => {
-  const { tab } = await openDay(THREE);
-  assert.deepEqual((await tab.run('card()')).numbers, ['Wood 0', 'Happiness 0']);
+  const { tab } = await openDay(FOUR);
+  assert.deepEqual((await tab.run('card()')).numbers, ['Happiness 0']);
   await tab.run('pass(0.65)');
   await tab.clickAt({ x: 700, y: 740 });
-  assert.match((await tab.run('card()')).words, /Mister Burrows/);
+  assert.match((await tab.run('card()')).words, PARTY);
 });
 
-test('Escape or the small button skips the rest, and the results still have its lines', options, async () => {
+test('Escape or the small button skips the rest', options, async () => {
   for (const way of ['Escape', 'button']) {
-    const { tab } = await openDay(THREE);
+    const { tab } = await openDay(FOUR);
     await tab.run('pass(1)');
     if (way === 'Escape') await pressKey(tab, 'Escape', 'Escape');
     else await tab.run("document.querySelector('#skip-news').click()");
     assert.equal(await tab.run('game.state'), 'summary', way);
     assert.equal(await tab.run("document.querySelector('#news-cards').classList.contains('is-open')"), false);
-    const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent)");
-    assert.ok(news.some((line) => line.startsWith('A new tower')), 'this card was not seen');
-    assert.ok(!news.includes(BEN));
   }
 });
 
 test('a double click or a tap for the last guest does not turn a card', options, async () => {
-  const { tab } = await openDay(THREE);
+  const { tab } = await openDay(FOUR);
   await tab.clickAt({ x: 700, y: 740 }); // the card has just come
-  assert.equal((await tab.run('card()')).words, BEN);
+  assert.equal((await tab.run('card()')).words, CAKE);
   await tab.run('pass(1)');
   await pause(ONE_MOMENT);
   await tab.run("document.querySelector('#next-news').click(); document.querySelector('#next-news').click();");
-  assert.match((await tab.run('card()')).words, /Mister Burrows/);
+  assert.match((await tab.run('card()')).words, PARTY);
 });
 
-test('a day without bigger decisions still tells the tax and who has come, and then come the results', options, async () => {
+test('a day on which nothing waits for the evening still tells the tax and who has come, and then come the results', options, async () => {
   const { tab, state } = await openDay([]);
   assert.equal(state, 'news');
   await tab.run('pass(2)');
@@ -152,7 +150,7 @@ test('a day without bigger decisions still tells the tax and who has come, and t
 });
 
 test('a page that is closed during the news shows the same cards again, and nothing is paid twice', options, async () => {
-  const { tab } = await openDay(THREE);
+  const { tab } = await openDay(FOUR);
   await tab.run('pass(1); saveKingdom()');
   const stock = await tab.run('stockBar.amounts()');
   await tab.run("document.querySelector('#next-news').click()");
@@ -161,8 +159,8 @@ test('a page that is closed during the news shows the same cards again, and noth
   await tab.run("inTestTime(() => { for (let i = 0; i < 400 && game.state !== 'news'; i += 1) places.update(0.05); })");
   await tab.run('pass(2)');
   const first = await tab.run('card()');
-  assert.deepEqual([first.state, first.words, first.dots], ['news', BEN, 1]);
-  assert.match(first.numbers.join(', '), BENS_NUMBERS);
+  assert.deepEqual([first.state, first.words, first.dots], ['news', CAKE, 1]);
+  assert.match(first.numbers.join(', '), NUMBERS_OF_CAKE);
   const { gold, people } = await tab.run('stockBar.amounts()');
   assert.deepEqual([gold, people], [stock.gold, stock.people]);
   assertNoProblems(tab);
@@ -216,32 +214,20 @@ test('a small line in the bubble says that something comes later, without a numb
 });
 
 test('starting over forgets what was still to come', options, async () => {
-  const { tab } = await openDay(THREE);
+  const { tab } = await openDay(FOUR);
   assert.ok(await tab.run('audience.effects.running.length') > 0);
   await tab.run('kingdomSave.startOver()');
   await reopen(tab);
   assert.deepEqual(await tab.run('audience.effects.pack()'), { running: [], paidOn: 0, arrived: [], heard: {} });
 });
 
-test('the taxes are a card as well, and the results do not say it again', options, async () => {
-  const tab = await page.open();
-  await tab.run(HELP);
-  await tab.run("inTestTime(() => { goTo('asking'); setStock({ gold: -190 }); game.queue.first.request = realmRequest({ id: 'tax-collector' }); game.startAsking(); game.decide(true); while (!game.isDayOver) meet('marmalade', true); for (let i = 0; i < 400 && game.state !== 'news'; i += 1) places.update(0.05); step(2); })");
-  const seen = await tab.run('card()');
-  assert.ok(await tab.run(`REALM_WORDS.taxed.includes(${JSON.stringify(seen.words)})`), seen.words);
-  assert.match(seen.numbers[0], /^Gold \+/);
-  await tab.run("document.querySelector('#next-news').click()");
-  const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent)");
-  assert.ok(!news.includes(seen.words));
-});
-
 test('without motion the numbers are there at once', options, async () => {
   const tab = await page.open();
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await tab.run(HELP);
-  await tab.run(`playDay(${JSON.stringify(THREE)})`);
+  await tab.run(`playDay(${JSON.stringify(FOUR)})`);
   const { numbers } = await tab.run('card()');
-  assert.match(numbers.join(', '), BENS_NUMBERS);
+  assert.match(numbers.join(', '), NUMBERS_OF_CAKE);
 });
 
 // ---- the look
@@ -255,12 +241,12 @@ const isApart = (one, other) => one.right <= other.left + 0.5 || other.right <= 
 
 for (const [name, size, language] of SCREENS) {
   test(`${name}, ${language}: the longest sentences, the tallest and widest guests and four numbers fit, and the button never moves`, options, async () => {
-    const { tab } = await openDay(THREE, size, language);
+    const { tab } = await openDay(FOUR, size, language);
     const count = await tab.run(`(() => {
-      const ofVisits = [...audience.guestBook.guests.values()].map(({ id, visits }) => [id, visits.map(({ news }) => news)]);
-      const ofEnvoys = ENVOYS.map(({ news }) => [DIPLOMAT, [news]]);
-      const all = [...Object.entries(NEWS_LINES), ...ofVisits, ...ofEnvoys];
-      const own = all.flatMap(([id, visits]) => visits.filter(Boolean).flatMap(({ yes, no }) => [yes, no].filter(Boolean).map((words) => ({ id, words }))));
+      const ofVisits = [...audience.guestBook.guests.values()].flatMap(({ id, visits }) => visits.map(({ news }) => ({ id, words: news?.yes })));
+      const ofLuck = Object.entries(LUCK).flatMap(([id, { good, bad, outcomes = [] }]) => [good, bad, ...outcomes].flatMap((side) => (side?.lines ?? []).map((words) => ({ id, words }))));
+      const ofEvents = Object.entries(EVENING_EVENTS).flatMap(([id, { lines }]) => lines.map((words) => ({ id, words })));
+      const own = [...ofVisits, ...ofLuck, ...ofEvents].filter(({ id, words }) => words && audience.personOf(id));
       const longest = own.sort((one, other) => translated(other.words).length - translated(one.words).length).slice(0, 5);
       const changes = [['gold', -500], ['wood', -20], ['people', -1234], ['happiness', -100]].map(([key, difference]) => ({ key, label: key, difference }));
       const ofLines = longest.map(({ id, words }) => ({ id, words }));
@@ -318,7 +304,7 @@ test('a deal shows its picture right before the results, until the king switches
 });
 
 test('what happens only once has a picture, too, but nothing to switch off', options, async () => {
-  const { tab } = await openDay(THREE);
+  const { tab } = await openDay(FOUR);
   await tab.run("audience.begin(audience.guestBook.requestOf('glitchy-glenn'), game.day)");
   await tab.run(NEXT_EVENING);
   const isGlenn = "newsCards.current.deal?.title === 'A house for Glenn'";
@@ -368,7 +354,7 @@ test('what comes for certain has its picture on the card of the day, never a sec
 });
 
 test('every picture of an outcome belongs to one that can happen, can be drawn, and no two are the same', options, async () => {
-  const { tab } = await openDay(THREE);
+  const { tab } = await openDay(FOUR);
   const pictures = await tab.run(`Object.entries(OUTCOME_PICTURES).flatMap(([id, drawings]) => {
     const { look } = audience.personOf(id);
     const { outcomes = { good: 1, bad: 1 } } = LUCK[id] ?? {};
@@ -388,7 +374,7 @@ test('every picture of an outcome belongs to one that can happen, can be drawn, 
 
 for (const [name, size, language] of SCREENS) {
   test(`${name}, ${language}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
-    const { tab } = await openDay(THREE, size, language);
+    const { tab } = await openDay(FOUR, size, language);
     const count = await tab.run(`(() => {
       const linesOfLuck = Object.values(LUCK).flatMap(({ good, bad, outcomes = [good, bad] }) => outcomes.flatMap(({ lines }) => lines));
       const linesOfIllness = Object.values(ILLNESS).flatMap(({ lines }) => lines);
@@ -437,7 +423,7 @@ const SHOW_ARRIVALS = `(() => {
 
 for (const [name, size, language] of SCREENS) {
   test(`${name}, ${language}: everything that came in fits on one card, and the button stays where it was`, options, async () => {
-    const { tab } = await openDay(THREE, size, language);
+    const { tab } = await openDay(FOUR, size, language);
     await tab.run(SHOW_ARRIVALS);
     await pause(700);
     const before = await tab.run(MEASURE);

@@ -1,5 +1,5 @@
-// Compares what guests say about their price with what they really take. PRICE_TALK in src/quests/roles.js knows who says the exact number
-// ("Forty-five gold" and "45 gold" are both 45, "twelve logs" is 12 wood and "ten loaves" is 10 bread) and who only hints, see price-hints.js.
+// Compares what guests say about their price with what they really take. From 100 gold on they say the exact number ("One hundred and
+// fifty gold" and "150 gold" are both 150), below it and for bread and wood they only hint at it, see price-hints.js.
 const { sizeOf, hintsIn } = require('./price-hints.js');
 
 const NUMBER_WORDS = {
@@ -13,6 +13,7 @@ const COUNTED_THINGS = 'gold|coins?|pennies|purses?|bags?|chests?|loaves|loaf|br
 const COUNTED_PRICE = new RegExp(`\\b(?:${Object.keys(NUMBER_WORDS).join('|')}|hundred|\\d+)(?: \\w+)? (?:${COUNTED_THINGS})\\b`, 'i'); // "ten gold", "two full purses"
 
 const MOST_TAKEN = 500;
+const EXACT_FROM = 100; // gold
 
 function numberFrom(text) {
   const parts = text.toLowerCase().split(/[ -]/);
@@ -63,28 +64,22 @@ function describeHintProblem(good, words, taken) {
   return isEveryHintTrue ? null : `hints at ${good} with ${names.join(' and ')}, but ${taken} is ${size}`;
 }
 
-function describeProblemOfHinter(words, change) {
+// What is wrong with the way in which a request talks about its price, or null.
+function describePriceProblem(words, change) {
   const isReadable = /[a-z]/i.test(words); // nobody understands the black shape, so nobody can be misled by it
   if (!isReadable) return null;
-  const [countedPrice] = words.match(COUNTED_PRICE) ?? [];
-  if (countedPrice) return `only hints at prices, but says "${countedPrice}"`;
-  const problems = GOODS.map((good) => describeHintProblem(good, words, takenOf(change, good)));
-  const found = problems.filter((problem) => problem !== null);
-  return found.length > 0 ? found.join(', ') : null;
-}
-
-function describeProblemOfSayer(words, change) {
-  const problems = GOODS.map((good) => describeNumberProblem(good, words, takenOf(change, good)));
-  const found = problems.filter((problem) => problem !== null);
-  return found.length > 0 ? found.join(', ') : null;
-}
-
-// What is wrong with the way in which a request talks about its price, or null. talk is the entry of the guest in PRICE_TALK.
-function describePriceProblem(words, change, talk) {
   const expensive = GOODS.find((good) => takenOf(change, good) > MOST_TAKEN);
   if (expensive) return `takes more than ${MOST_TAKEN} ${expensive}`;
-  if (!talk && takesSomething(change)) return 'takes something, but is not in PRICE_TALK';
-  return talk === 'hints' ? describeProblemOfHinter(words, change) : describeProblemOfSayer(words, change);
+  const isExact = takenOf(change, 'gold') >= EXACT_FROM;
+  const [countedPrice] = words.match(COUNTED_PRICE) ?? [];
+  if (countedPrice && !isExact) return `only hints at prices, but says "${countedPrice}"`;
+  const problems = GOODS.map((good) => {
+    const taken = takenOf(change, good);
+    const isNumberWanted = good === 'gold' && isExact;
+    return isNumberWanted ? describeNumberProblem(good, words, taken) : describeHintProblem(good, words, taken);
+  });
+  const found = problems.filter((problem) => problem !== null);
+  return found.length > 0 ? found.join(', ') : null;
 }
 
 module.exports = { saidAmounts, saidPrices, takesSomething, describePriceProblem };

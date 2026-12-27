@@ -8,67 +8,58 @@ const ENVOY_RULES = { everyEvenings: 4, takesPlaceOf: 'trade' };
 // "announced" is what he says on the evening before.
 const ENVOYS = [
   {
-    look: 'desert-queen', announced: 'Tomorrow I bring Queen Semira. She never smiles. Please do not try.',
-    words: 'This is Queen Semira of the desert. She brings her best spices for a full purse. She never smiles. Yes?',
-    thanks: 'She smiled! She has not done that since the last rain.', sorry: 'She leaves. Her camels will look at you for a long time.',
+    look: 'desert-queen', announced: 'Tomorrow I bring Queen Semira. She never smiles. Not even at jokes.',
+    words: 'This is Semira, queen of the desert. She sells you her best spices for a full purse of gold. She never smiles. Do we buy them?',
+    thanks: 'She smiled! She has not done that since the last rain.', sorry: 'She goes home. Her camels look at you angrily.',
     change: { gold: -60, happiness: 8 }, changeIfRefused: {},
-    news: { yes: 'The whole town smells of cinnamon. Somebody is still sneezing.', no: 'A caravan left the town. The last camel is still leaving.' },
   },
   {
-    look: 'tea-master', announced: 'Tomorrow I bring Master Kenji. He has walked for a year. The tea is still hot.',
-    words: 'This is Master Kenji. He walked for a year, and the tea is still hot. Forty gold, and the town may drink?',
-    thanks: 'He bowed. I bowed. We are still bowing.', sorry: 'He bows and walks home. That is another year.',
+    look: 'tea-master', announced: 'Tomorrow I bring Master Kenji. He walked for a year to bring us tea.',
+    words: 'This is Master Kenji. He walked for a year, and his tea is still hot! For some gold he makes tea for the whole town. Do you want that?',
+    thanks: 'He bowed. I bowed. We are still bowing.', sorry: 'He walks home now. That takes another year.',
     change: { gold: -40, happiness: 6 }, changeIfRefused: {},
-    news: { yes: 'A master poured tea for the whole street. You could hear it.', no: 'The tea went home again. It is still hot.' },
   },
   {
     look: 'highlander', announced: 'Tomorrow I bring Angus. You will hear him before you see him.',
-    words: 'This is Angus from the misty hills. He has many trees and one bagpipe. Both for a full purse?',
-    thanks: 'He is happy! That sound is him being happy.', sorry: 'He plays a sad song now. It is the same song.',
+    words: 'This is Angus from the misty hills. He brings you a lot of wood and plays the bagpipe. He wants a full purse of gold. Do we pay him?',
+    thanks: 'He is so happy! This noise is his happy song.', sorry: 'Now he plays a sad song. It sounds just like the happy one.',
     change: { gold: -50, wood: 40, happiness: -1 }, changeIfRefused: {},
-    news: { yes: 'Wood came down from the misty hills. So did the music.', no: 'Angus went home with his trees. One can still hear him.' },
   },
   {
-    look: 'llama-trader', announced: 'Tomorrow I bring Illari and Pablo. One of them spits. You will see which one.',
-    words: 'This is Illari, and this is Pablo. He spits. They bring potatoes from above the clouds. A full purse?',
-    thanks: 'Pablo likes you! He only spat next to you.', sorry: 'Pablo has an opinion about that. Please step back.',
+    look: 'llama-trader', announced: 'Tomorrow I bring Illari and Pablo. Be careful: Pablo spits.',
+    words: 'This is Illari. Pablo carries her bags, and he spits. She sells you potatoes from the high mountains for a full purse of gold. Do we buy them?',
+    thanks: 'Pablo likes you! He only spat next to you.', sorry: 'Pablo is angry now. He wants to spit. Please step back.',
     change: { gold: -45, bread: 45, happiness: 1 }, changeIfRefused: {},
-    news: { yes: 'Potatoes came down from the clouds. Pablo carried them all.', no: 'Pablo carried the potatoes home again. He was not amused.' },
   },
   {
     look: 'hussar', announced: 'Tomorrow I bring Captain Bence. His horses are hungry. So is he.',
-    words: 'This is Captain Bence. He pays well for twenty-five loaves. They are for his horses, one is for him. Yes?',
-    thanks: 'He kissed your hand, my hand, and the horse.', sorry: 'He gallops home. He has to come back for his hat.',
+    words: 'This is Captain Bence. His horses are hungry, and he is, too. He wants to buy a cartload of bread from you. He pays well. Do we sell it?',
+    thanks: 'He kissed your hand, my hand, and the horse.', sorry: 'He rides home fast. He forgot his hat here.',
     change: { gold: 75, bread: -25, happiness: 1 }, changeIfRefused: {},
-    news: { yes: 'Forty horses had supper in the town. They were very polite.', no: 'Forty hungry horses left. They looked into every window.' },
   },
   {
-    look: 'mask-maker', announced: 'Tomorrow I bring Signor Bellini. His town stands in water. On purpose.',
-    words: 'This is Signor Bellini. His town stands in the water. He has a mask for everybody, for eighty gold. Yes?',
-    thanks: 'Wonderful! Who said that? Nobody knows.', sorry: 'He is crying. No, he is laughing. It is the mask.',
+    look: 'mask-maker', announced: 'Tomorrow I bring Signor Bellini. In his town the streets are water.',
+    words: 'This is Signor Bellini. In his town the streets are water. He brings a mask for everybody and wants a full purse of gold. Do we buy the masks?',
+    thanks: 'Wonderful! Now nobody knows who is who.', sorry: 'He is crying. No, he is laughing. It is the mask.',
     change: { gold: -80, happiness: 11 }, changeIfRefused: {},
-    news: { yes: 'Everybody wore a mask. The baker danced all night with his own wife.', no: 'A boat left the town. Nobody knows how it came here.' },
   },
   {
     look: 'singer', announced: 'Tomorrow I bring Rosa. She sings. She has cousins. They sing, too.',
-    words: 'This is Rosa. She sings to flowers, and they listen. For thirty gold her cousins move into your town. Yes?',
+    words: 'This is Rosa. She sings so well that even flowers listen. Her cousins want to live in your town. They need a little gold for that. May they come?',
     thanks: 'She is calling them now. Cover your ears.', sorry: 'Then she sings to them at home. It is a long song.',
     change: { gold: -30, people: 6, happiness: 1 }, changeIfRefused: {},
-    news: { yes: 'The cousins of Rosa have moved in. All six of them sing.', no: 'Rosa took her guitar and left. The flowers turned around.' },
   },
   {
     look: 'drummer', announced: 'Tomorrow I bring Prince Kofi. His small drums are as big as you.',
-    words: 'This is Prince Kofi. He builds drums as big as houses. He pays well for twenty-five of your logs. Yes?',
-    thanks: 'He will drum for you. You will hear it from his home.', sorry: 'He said it with the drum. It was not a nice word.',
+    words: 'This is Prince Kofi. He builds drums as big as houses. He wants to buy a cart of wood from you. He pays well. Do we sell it?',
+    thanks: 'He will drum for you at home. You will hear it even here.', sorry: 'He is angry. He tells you with his drum.',
     change: { gold: 85, wood: -25, happiness: 1 }, changeIfRefused: {},
-    news: { yes: 'A prince bought wood for a drum. It will be taller than the mill.', no: 'A prince drummed all the way home. On his old drum.' },
   },
   {
-    look: 'northerner', announced: 'Tomorrow I bring Aino. She has said two words since June.',
-    words: 'This is Aino from the north. She builds a hut that is much too hot, and people like it. For fifteen logs?',
-    thanks: 'You go in, you run out, you lie in the snow. Lovely.', sorry: 'She says nothing. In the north that is a long speech.',
+    look: 'northerner', announced: 'Tomorrow I bring Aino. She talks very, very little.',
+    words: 'This is Aino from the north. She builds a very hot hut. People sit in it and sweat, and they love it! She needs a pile of wood. May she build it?',
+    thanks: 'First you get very hot, then you jump into the snow. What fun!', sorry: 'She says nothing. But she looks a little sad.',
     change: { wood: -15, happiness: 7 }, changeIfRefused: {},
-    news: { yes: 'The whole town sits in a hot hut. Nobody talks. They love it.', no: 'Aino took her hut home. The reindeer carried the door.' },
   },
 ].map((envoy) => ({ id: `${ENVOY_VISIT}${envoy.look}`, ...envoy, ...spokenWords(envoy.words) }));
 
@@ -91,6 +82,6 @@ ENVOYS.forEach(({ id, look, words, bubbles, thanks, sorry }) => {
 });
 
 function envoyRequest(request) {
-  const { change, changeIfRefused, news } = ENVOYS.find(({ id }) => id === request.id);
-  return { ...request, change: { ...change }, changeIfRefused: { ...changeIfRefused }, news };
+  const { change, changeIfRefused } = ENVOYS.find(({ id }) => id === request.id);
+  return { ...request, change: { ...change }, changeIfRefused: { ...changeIfRefused } };
 }

@@ -9,7 +9,7 @@ import { linesOfTheDiplomat, shownBubbles, shownTexts, withoutValues } from './s
 const IDS = ['es', 'hu', 'de'];
 const MOST_MISSING = 0.03; // a new sentence is shown in English until somebody translates it
 const LONGEST_WORDS = 126; // letters in the speech bubble; the longest English ones have 125
-const LONGEST_BUBBLE = 210; // before the answer; the longest English ones may have 168
+const LONGEST_BUBBLE = 210; // before the answer; the longest English ones may have 180
 const LONGEST_NEWS = 104;
 const LONGEST_BELOW_A_PICTURE = 80;
 const LONGEST_BUTTON = 26;

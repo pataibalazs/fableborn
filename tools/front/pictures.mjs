@@ -21,23 +21,16 @@ const GROWN = {
   day: 23, stock: { gold: 340, bread: 74, wood: 118, people: 130, happiness: 55 },
   yeses: { button: 2, 'granny-purl': 2, 'orlando-archwright': 2, 'azura-of-the-woods': 2, 'linus-hum': 2, 'odo-bigpumpkin': 1, 'greta-goldenrind': 1, 'paloma-daub': 1, 'hopkin-barleybrew': 1, 'corin-woolley': 2, 'poppy-the-baker': 2, 'little-moo': 1, glint: 1 },
 };
-const ABOUT_THE_THIEF = 'Sir Honk caught a thief, Your Majesty! It was the postman. A medal is forty gold. Shall we?';
-const WITH_GWEN = [{ id: 'gwen-goosegirl', visit: 1 }, { id: 'toby-tadpole' }, { id: 'professor-inky' }];
+const WITH_DON_BANANA = [{ id: 'don-banana' }, { id: 'chestnut' }, { id: 'sir-rave-of-the-crab' }];
 // The whole day is fixed, so every language shows the same evening, and it fits the words for readers in front.html.
 const WHOLE_DAY = [
   { id: 'linus-hum', visit: 1 }, { id: 'chestnut', visit: 3 }, { id: 'the-dark-one' }, { id: 'chancellor-quillby', visit: 2 },
   { id: 'old-nemo' }, { id: 'queen-mimi-the-small' }, { id: 'dozy-dave' },
 ];
-// Gwen does not come to the king any more, so the game has no translation of what she says.
-const WORDS_OF_GWEN = {
-  es: { 'Gwen Goosegirl': 'Gwen de los Gansos', [ABOUT_THE_THIEF]: '¡Sir Honk ha atrapado a un ladrón, Majestad! Era el cartero. Una medalla son cuarenta de oro. ¿Se la damos?' },
-  hu: { 'Gwen Goosegirl': 'Libás Gwen', [ABOUT_THE_THIEF]: 'Sir Honk elkapott egy tolvajt, felség! A postás volt. Egy érem negyven arany. Adjunk?' },
-  de: { 'Gwen Goosegirl': 'Gänse-Gwen', [ABOUT_THE_THIEF]: 'Sir Honk hat einen Dieb gefangen, Majestät! Es war der Postbote. Eine Medaille kostet vierzig Gold. Machen wir das?' },
-};
 
 // setup: calls of FrontMoments; cut: only this part of the screen, an element or [left, top, width, height]
 const PICTURES = {
-  hall: { setup: [['begin', GROWN], ['hall', WITH_GWEN]] },
+  hall: { setup: [['begin', GROWN], ['hall', WITH_DON_BANANA]] },
   evening: { setup: [['begin', GROWN], ['hall', WHOLE_DAY], ['evening', [true, true, false]]] },
 };
 
@@ -91,7 +84,6 @@ async function take(browser, address, name, languageId) {
   await tab.goTo(`${address}/index.html`);
   await tab.until('typeof game !== "undefined" && game.state');
   await addHelpers(tab);
-  await tab.run(`FrontMoments.learn(${JSON.stringify(WORDS_OF_GWEN[languageId] ?? {})}); 0;`);
   for (const [method, value] of setup) {
     await tab.run(`FrontMoments.${method}(${JSON.stringify(value) ?? ''}); 0;`);
   }

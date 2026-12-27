@@ -7,35 +7,35 @@ const MISSION_MOODS = { stopped: { happiness: 2 }, goesOn: { happiness: -1 } };
 const MISSION_WORDS = {
   'telon-pusk': {
     voice: { voice: 'basil', tone: -1 },
-    stop: { words: 'You switched OFF my humming barn?! Nobody switches me off, Your Majesty! Sign again. Here. And here!', thanks: 'I knew it! It hums louder already. From joy.', sorry: 'Fine. FINE. Then I hum alone. Hmmmmm.', news: { yes: 'The data center hums on. A little prouder than before.', no: 'The data center is dark. You can hear the crickets again.' } },
+    stop: { words: 'You turned off my data center, my barn full of thinking boxes! Nobody does that to me! Sign here, and it hums again. Then I pay you every evening. Will you sign?', thanks: 'I knew it! It hums again. It is so happy!', sorry: 'Fine. FINE. Then I hum alone. Hmmmmm.' },
   },
   'shady-sid': {
     voice: { voice: 'shape', tone: 4 },
-    stop: { words: 'Psst! Somebody closed my market. That somebody made a mistake. Right? Sign here again, and I forget it.', thanks: 'Good king. I put the goose back into the bag.', sorry: 'Hm. Sleep well. I know where your window is.', news: { yes: 'The night market stays open. Nobody has seen it.', no: 'The night market is closed. It was never there, people say.' } },
+    stop: { words: 'Psst! Somebody closed my secret market. That was a mistake, right? Sign here, and I open it again. Then you get gold every evening. Deal?', thanks: 'Good king. My market opens again tonight.', sorry: 'Hm. Sleep well. I know where your window is.' },
   },
   'professor-oops': {
     voice: { voice: 'ambrose', tone: -1 },
-    stop: { words: 'You switched it off? It was smarter than everybody in this hall. Sign it again. I left my coffee for this.', thanks: 'Of course it stays on. Why did you wake me up?', sorry: 'There. It is off. My coffee is cold now, too.', news: { yes: 'The invention stays on. Nobody is sure what it does.', no: 'The invention is switched off. One wheel still turns, out of protest.' } },
+    stop: { words: 'You switched it off? It was smarter than everybody in this hall. Sign it again. I left my coffee for this.', thanks: 'Of course it stays on. Why did you wake me up?', sorry: 'There. It is off. My coffee is cold now, too.' },
   },
   'adam-wondra': {
     voice: { voice: 'woody', tone: 2 },
-    stop: { words: 'You closed my bar?! There are still people on the wall! Sign again, Your Majesty, or they stay up there!', thanks: 'Good! The next one is on the house. Really ON it.', sorry: 'Fine. I tell them. They will come down one by one.', news: { yes: 'The boulder bar stays open. Mind your head in front of it.', no: 'The boulder bar is closed. One guest still hangs on the wall.' } },
+    stop: { words: 'You closed my bar?! There are still people on the climbing wall, Your Majesty! Will you sign again?', thanks: 'Good! Come and climb with us, Your Majesty!', sorry: 'Fine. I tell them. They will come down one by one.' },
   },
   'barnaby-bugg': {
     voice: { voice: 'ambrose', tone: 4 },
-    stop: { words: 'You closed the museum?! Four thousand beetles are crying, Your Majesty! Sign again! Horst wants it, too!', thanks: 'They are clapping! It sounds like rain, but it is love.', sorry: 'I open the glass now. I would lift my feet.', news: { yes: 'The beetle museum stays. A beetle called Horst waved at the king.', no: 'The beetle museum is closed. The beetles are open.' } },
+    stop: { words: 'You closed the museum?! Four thousand beetles are crying, Your Majesty! Horst, too! Will you sign again?', thanks: 'The beetles are clapping! It sounds like rain.', sorry: 'Then I let the beetles out. Please lift your feet!' },
   },
   'zark-muckerberg': {
     voice: { voice: 'ben', tone: 1 },
-    stop: { words: 'You left my network?! Nobody leaves! Agree again, Your Majesty. It is only page one of nine hundred.', thanks: 'I knew that you would stay. I always know.', sorry: 'We are sad to see you go. Here are nine more questions.', news: { yes: 'The networks stay on. The town square is very quiet.', no: 'The networks are off. A man looked up and saw his wife.' } },
+    stop: { words: 'You left my network?! Nobody leaves, Your Majesty! You only have to read nine hundred pages. Do you come back?', thanks: 'I knew that you would stay. I always know.', sorry: 'What a pity that you go. Here are nine more questions.' },
   },
   'al-liance': {
     voice: { voice: 'robin', tone: -2 },
-    stop: { words: 'You sent my friend HOME?! After such a long way! Sign again, Your Majesty, before the soup gets cold!', thanks: 'Wonderful! Nobody had really left. We stood outside.', sorry: 'Then I say goodbye for you. With both hands.', news: { yes: 'Al Liance brought his friend back in through the gate.', no: 'The king has one friend less. Al Liance waved for an hour.' } },
+    stop: { words: 'You sent my friends home, Your Majesty! They came from so far away! Shall they come again with their offers?', thanks: 'Wonderful! They were all still waiting at the door.', sorry: 'Then I say goodbye to them for you.' },
   },
   'doctor-downside': {
     voice: { voice: 'ambrose', tone: 5 },
-    stop: { words: 'You switched it off?! Everything came down! Also my mother! Sign again, Your Majesty, quickly!', thanks: 'Very good. I would jump for joy, but where to?', sorry: 'Mind your head. That was the soup.', news: { yes: 'The device stays on. The hats stay up.', no: 'The device is off. It rained hats for a while.' } },
+    stop: { words: 'You switched my machine off, Your Majesty! Everything fell down, even my mother! Shall I switch it on again, and you pay every evening?', thanks: 'Very good! My mother is floating again, too.', sorry: 'Watch your head! Here comes the soup.' },
   },
 };
 
@@ -59,7 +59,6 @@ Object.entries(MISSION_WORDS).forEach(([guestId, { voice, stop }]) => {
 
 // What somebody says who comes about a mission.
 function missionRequest(request) {
-  const { news } = MISSION_WORDS[missionGuestOf(request)].stop;
   const { stopped, goesOn } = MISSION_MOODS;
-  return { ...request, change: { ...goesOn }, changeIfRefused: { ...stopped }, news };
+  return { ...request, change: { ...goesOn }, changeIfRefused: { ...stopped } };
 }

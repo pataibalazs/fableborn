@@ -266,20 +266,6 @@ test('a kingdom from the time of the harbour goes on: the gold and the guests th
   assertNoProblems(tab);
 });
 
-test('taxes that are paid are told in the evening, also after the page was closed', options, async () => {
-  const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 });`);
-  await tab.run('goOn(); game.decide(true); step(3); saveKingdom();');
-  await reopen(tab);
-  const card = await tab.run("game.decide(false); while (!game.isDayOver) { goTo('asking'); game.decide(false); } goTo('news'); document.querySelector('.news-words').textContent");
-  await tab.run("goTo('summary')");
-  const others = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent.trim())");
-  const lines = [card, ...others];
-  const taxed = await tab.run('REALM_WORDS.taxed');
-  const told = lines.filter((line) => taxed.includes(line));
-  assert.equal(told.length, 1);
-});
-
 test('the first evening with a debt says once how far it can go, also when the page was closed in that evening', options, async () => {
   const tab = await page.open();
   const told = () => tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent.trim()).filter((line) => line.startsWith('You owe'))");

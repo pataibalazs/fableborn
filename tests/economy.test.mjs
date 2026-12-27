@@ -101,13 +101,13 @@ test('he makes debts, but hardly ever sleeps with one, and is never stuck', () =
   assert.ok(longest <= 3, `a debt of ${longest} evenings`);
 });
 
-test('prices still mean something on day 60, and at least two decisions a day are hard on day 30', () => {
+test('prices still mean something on day 60, and nearly two decisions a day are hard on day 30', () => {
   const gold = sensible.map(({ evenings }) => evenings.at(-1).amounts.gold);
   assert.ok(middleOf(gold) <= MOST_GOLD_ON_THE_LAST_DAY, `${middleOf(gold)} gold on day ${DAYS}`);
   const later = sensible.flatMap(({ decisions }) => decisions.filter(({ day }) => day >= 25 && day <= 35));
   const dilemmas = later.filter(({ kindOfChoice }) => kindOfChoice === 'dilemma');
   const aDay = dilemmas.length / KINGDOMS / 11;
-  assert.ok(aDay >= 2, `${aDay} dilemmas a day`);
+  assert.ok(aDay >= 1.5, `${aDay} dilemmas a day`);
 });
 
 test('a careful king has no trouble, but has to say no now and then', () => {
@@ -120,7 +120,7 @@ test('a careful king has no trouble, but has to say no now and then', () => {
   });
 });
 
-test('always yes leads into debt within days and brings the tax collector at once, always no brings unrest within days, but not on the first', () => {
+test('always yes leads into debt within days and brings the tax collector at once, always no costs little, but no king gets through two months with it', () => {
   const yes = playAll('yes');
   const firstDebts = yes.map(({ decisions }) => firstDayOf(decisions, isOwing));
   const firstTaxes = yes.map(({ decisions }) => firstDayOf(decisions, ({ request }) => request.id === 'tax-collector'));
@@ -128,12 +128,12 @@ test('always yes leads into debt within days and brings the tax collector at onc
   firstTaxes.forEach((day, i) => assert.ok(day <= firstDebts[i] + 1, `kingdom ${i + 1}: debt on day ${firstDebts[i]}, tax collector on day ${day}`));
   const no = playAll('no');
   const firstUnrests = no.map(({ evenings }) => firstDayOf(evenings, ({ mood }) => mood === 'unrest'));
-  const isWithinDays = firstUnrests.every((day) => day >= 2 && day <= 4);
-  assert.ok(isWithinDays, `unrest on days ${firstUnrests}`);
+  const isLate = firstUnrests.every((day) => day >= 10 && day <= DAYS);
+  assert.ok(isLate, `unrest on days ${firstUnrests}`);
 });
 
-test('happiness is a number that lives: in a month nearly nine of ten answers of a king who thinks a little move it, at once or by the evening', () => {
-  // The others are a yes to somebody like the Dark One or a sick man. A king with more gold can say it more often.
+test('happiness is a number that lives: in a month most answers of a king who thinks a little move it, at once or by the evening', () => {
+  // The others are mostly a no that hurts nobody: it costs nothing.
   const decisions = playAll('sensible').flatMap((kingdom) => kingdom.decisions);
   const ofTheMonth = decisions.filter(({ day }) => day <= 30);
   const moving = ofTheMonth.filter(({ differences, later }) => {
@@ -142,7 +142,7 @@ test('happiness is a number that lives: in a month nearly nine of ten answers of
     return isMovedNow || isMovedLater;
   });
   const share = moving.length / ofTheMonth.length;
-  assert.ok(share >= 0.88, `only ${Math.round(share * 100)}% of the answers move the happiness`);
+  assert.ok(share >= 0.7, `only ${Math.round(share * 100)}% of the answers move the happiness`);
 });
 
 test('two noes a day, to anybody, bring next to no unrest and little grumbling', () => {

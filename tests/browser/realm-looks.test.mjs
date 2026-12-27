@@ -67,17 +67,17 @@ for (const [name, size] of Object.entries(SIZES)) {
     assertNoProblems(tab);
   });
 
-  test(`${name}: the sentence about the first debt fits beside three other lines`, options, async () => {
+  test(`${name}: the sentence about the first debt fits beside the one about the mood`, options, async () => {
     const tab = await page.open(size);
-    await tab.run("goTo('asking'); finishDay(true); game.toldLines = [];"); // as if no card had told anything
+    await tab.run("goTo('asking'); finishDay(true);");
     await tab.run(`{
       setStock({ gold: -200, bread: -20, wood: -20, people: 40, happiness: 30 }); game.morningStock = { gold: 120, bread: 4, wood: 20, people: 40, happiness: 40 };
-      game.storybook.news = ['A bakery opened by the gate. It smells wonderful.', 'Something took a bite out of the moon.']; game.openSummary(); step(5);
+      game.openSummary(); step(5);
     }`);
     await pause(3600);
     const [frame] = await tab.run(`(${BOXES})('#summary')`);
     const news = await tab.run(`(${BOXES})('.news li')`);
-    assert.equal(news.length, 4);
+    assert.equal(news.length, 2);
     assert.match(news[0].name, /You owe 200 gold/);
     const parts = await tab.run(`(${BOXES})('.summary-list li > *, .summary-mood, #summary .moon, #next-day, .summary-guests canvas')`);
     const everything = [...news, ...parts];
@@ -87,21 +87,21 @@ for (const [name, size] of Object.entries(SIZES)) {
     assertNoProblems(tab);
   });
 
-  test(`${name}: five rows, four lines of news, the button and seven guests with the two wide groups fit into the evening`, options, async () => {
+  test(`${name}: five rows, the lines about debt and mood, the button and seven guests with the two wide groups fit into the evening`, options, async () => {
     const tab = await page.open(size);
-    await tab.run("goTo('asking'); finishDay(true); game.toldLines = [];"); // as if no card had told anything
+    await tab.run("goTo('asking'); finishDay(true);");
     await tab.run(`{
       const others = game.today.slice(0, 5);
       game.today = [{ id: 'tax-collector', accepted: true }, ...others, { id: 'angry-villagers', accepted: false }];
       setStock(${JSON.stringify(GRUMBLING)}); game.morningStock = { gold: 120, bread: 4, wood: 11111, people: 87654, happiness: 55 };
-      game.storybook.news = ['The whole town danced until midnight.', 'A bakery opened by the gate. It smells wonderful.', 'Something took a bite out of the moon.']; game.openSummary(); step(5);
+      game.openSummary(); step(5);
     }`);
     await pause(3600);
     const [frame] = await tab.run(`(${BOXES})('#summary')`);
     const rows = await tab.run(`(${BOXES})('.summary-list li > *')`);
     assert.equal(rows.length, 5 * 4);
     const news = await tab.run(`(${BOXES})('.news li')`);
-    assert.equal(news.length, 4); // the mood is new, so it is told as well
+    assert.equal(news.length, 2);
     const [button] = await tab.run(`(${BOXES})('#next-day')`);
     const guests = await tab.run(`(${BOXES})('.summary-guests canvas')`);
     assert.equal(guests.length, 7);

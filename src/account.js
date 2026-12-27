@@ -503,7 +503,7 @@ class Account {
   }
 
   async askAboutDeleting() {
-    const words = 'The name of your kingdom, its place in the ranking, your nickname, your votes and everything you wrote to the king will be gone, with all answers to it. So will the kingdom in your account. The one in this browser stays. Nobody can bring the account back.';
+    const words = 'This will be gone: the name of your kingdom, its place in the ranking, your nickname, your votes, and all you wrote to the king, with all answers to it. The kingdom in your account too. The one in this browser stays. Nobody can bring the account back.';
     const deleteButton = makeAnswer('Delete it', 'refuse');
     deleteButton.disabled = true;
     setTimeout(() => { deleteButton.disabled = false; }, READING_TIME);

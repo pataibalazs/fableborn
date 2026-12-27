@@ -115,7 +115,7 @@
     quest: {
       words: 'My bees made you honey! Now they want the meadow by the moat. The farmer asks fifty gold for it.',
       thanks: 'Hooray! Take this hive, so they can visit you.',
-      sorry: 'I shall tell them gently. They take things personally.',
+      sorry: 'I will tell the bees. They will be a little sad.',
       change: { gold: -50, bread: 6 },
     },
   });

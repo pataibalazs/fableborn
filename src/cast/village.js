@@ -450,7 +450,7 @@
   addCharacter(GROUP, { name: 'Sir Pip of the Pot',
     look: { special: true, build: 'child', hair: 'brown', top: 'orange', legs: 'blue', hat: 'villagePot' },
     quest: { words: 'I am a very brave knight! Mother needs the pot back at noon. May I guard you, for three loaves?',
-      thanks: 'Nobody shall pass! Except for lunch.', sorry: 'I will be bigger on Thursday. Ask me then.', change: { bread: -3 } } });
+      thanks: 'Nobody shall pass! Except for lunch.', sorry: 'Then I come back on Thursday. I will be bigger!', change: { bread: -3 } } });
   addCharacter(GROUP, { name: 'Toby Tadpole',
     look: { build: 'child', skin: 'tan', hair: 'brown', top: 'blue', legs: 'dirt', item: 'villageFrog' },
     quest: { words: 'This is Morton. He says "ribbit", which means he would like a pond. Digging one is fifteen gold.',
@@ -466,7 +466,7 @@
   addCharacter(GROUP, { name: 'Queen Mimi the Small',
     look: { build: 'child', skin: 'tan', hair: 'black', style: 'long', top: 'red', skirt: true, hat: 'villagePaperCrown' },
     quest: { words: 'I am queen of our back garden. May I try your throne? I need three loaves, to put under my feet.',
-      thanks: 'Bring me a pancake! Oh, this is good.', sorry: 'My kingdom will hear about this. Both hens.', change: { bread: -3 } } });
+      thanks: 'Oh, this is nice! Now bring me a pancake.', sorry: 'I will tell my hens about this. Both of them!', change: { bread: -3 } } });
 
   // ---- 4. families and neighbours
   addCharacter(GROUP, { name: 'Sefa Lullaby',

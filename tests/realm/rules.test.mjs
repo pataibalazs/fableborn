@@ -9,7 +9,7 @@ import { alwaysNo, alwaysYes, loadRules, seededRandom, sensibleKing, TestKingdom
 const run = loadRules();
 const rules = run(`({
   STOCK_LIMITS, HAPPINESS_RULES, EVENING_TAX, GROWTH, DEBT_RULES, UNREST_RULES, REALM_VISITORS, REALM_WORDS, amountsAfter, amountsOfMorning, arrivalsFor, calmingFor, changeOfAnswer, countOfLeaving,
-  eveningLineAbout, eveningNews, isKingdom, leavingLine, levelOf, missingGoodFor, moodOf, whyNotPayable, readyRequest, realmRequest, realmVisitorsAfter, giftsOfRealm, withHappiness, morningLine, offerOfCollector,
+  eveningLineAbout, isKingdom, leavingLine, levelOf, missingGoodFor, moodOf, whyNotPayable, readyRequest, realmRequest, realmVisitorsAfter, giftsOfRealm, withHappiness, morningLine, offerOfCollector,
 })`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const RICH = { gold: 500, bread: 300, wood: 300, people: 100, happiness: 50 };
@@ -42,10 +42,10 @@ test('at the limit everything that costs is blocked, and everything free or good
 test('the reason beside a grey button is true: what people lend, what is needed and what is owed', () => {
   const reason = (change, amounts) => rules.whyNotPayable(change, { ...RICH, ...amounts });
   assert.equal(reason({ gold: -500 }, { gold: 300 }), '');
-  assert.equal(reason({ gold: -500 }, { gold: 299 }), 'People lend at most 200 gold. For this you need 300 in your purse.');
-  assert.equal(reason({ gold: -500 }, { gold: 150 }), 'People lend at most 200 gold. For this you need 300 in your purse.');
-  assert.equal(reason({ gold: -201 }, { gold: 0 }), 'People lend at most 200 gold. For this you need 1 in your purse.');
-  assert.equal(reason({ gold: -200 }, { gold: -20 }), 'People lend at most 200 gold, and you owe 20 already.');
+  assert.equal(reason({ gold: -500 }, { gold: 299 }), 'You can only borrow 200 gold. This needs 300 in your purse.');
+  assert.equal(reason({ gold: -500 }, { gold: 150 }), 'You can only borrow 200 gold. This needs 300 in your purse.');
+  assert.equal(reason({ gold: -201 }, { gold: 0 }), 'You can only borrow 200 gold. This needs 1 in your purse.');
+  assert.equal(reason({ gold: -200 }, { gold: -20 }), 'You can only borrow 200 gold, and you already owe 20.');
   assert.equal(reason({ gold: -100 }, { gold: -120 }), 'People lend at most 200 gold, and you owe 120 already.');
   assert.equal(reason({ gold: -12 }, { gold: -189 }), 'People lend at most 200 gold, and you owe 189 already.');
   [-190, -200].forEach((gold) => assert.equal(reason({ gold: -20 }, { gold }), rules.REALM_WORDS.blocked.gold));
@@ -74,36 +74,33 @@ test('happiness is a scale from 0 to 100, and people who come or go do not move 
   assert.equal(rules.amountsAfter(amounts, { happiness: -999 }).happiness, 0);
 });
 
-test('every answer moves the happiness, a joke and a villager most, and equally in a small and in a big kingdom', () => {
+test('every yes moves the happiness, a joke and a villager most, equally in a small and in a big kingdom, and a no costs nothing by itself', () => {
   const stepOf = (role, accepted, people, happiness = 45) => rules.changeOfAnswer({ id: 'x', change: { gold: -3 }, changeIfRefused: {} }, accepted, role, { people, happiness }).happiness;
   const others = ['trade', 'lasting'];
   others.forEach((role) => {
     assert.ok(stepOf('villager', true, 10) > stepOf(role, true, 10), role);
     assert.ok(stepOf(role, true, 10) > 0);
-    assert.ok(stepOf(role, false, 10) < 0);
   });
-  assert.ok(stepOf('villager', false, 10) <= -2);
   assert.ok(stepOf('funny', true, 10) >= stepOf('villager', true, 10));
-  assert.ok(stepOf('funny', false, 10) < 0);
   assert.ok(stepOf(undefined, true, 10) > 0, 'somebody without a role');
   ['villager', 'funny', 'trade', 'lasting'].forEach((role) => {
-    [true, false].forEach((accepted) => assert.equal(stepOf(role, accepted, 5000), stepOf(role, accepted, 5), role));
+    assert.equal(stepOf(role, true, 5000), stepOf(role, true, 5), role);
+    assert.equal(stepOf(role, false, 10), undefined, role);
   });
+  const hurts = rules.changeOfAnswer({ id: 'x', changeIfRefused: { happiness: -3 } }, false, 'villager', { people: 10, happiness: 50 });
+  assert.equal(hurts.happiness, -3, 'only when somebody is hurt by the no');
   assert.ok(stepOf('villager', true, 10, 60) < stepOf('villager', true, 10, 40), 'a yes is worth less to happy people');
   const change = rules.changeOfAnswer({ id: 'x', change: { gold: -3 } }, true, 'funny', { people: 10, happiness: 50 });
   assert.equal(change.gold, -3);
 });
 
-test('between the ends of the scale every answer to everybody can be seen', () => {
+test('between the ends of the scale every yes to everybody can be seen', () => {
   [1, 25, 39, 49, 50, 51, 99].forEach((happiness) => {
     ['villager', 'funny', 'trade', 'lasting', undefined].forEach((role) => {
-      [true, false].forEach((accepted) => {
-        const before = { ...RICH, happiness };
-        const change = rules.changeOfAnswer({ id: 'x', change: {}, changeIfRefused: {} }, accepted, role, before);
-        const { happiness: later } = rules.amountsAfter(before, change);
-        const isRight = accepted ? later > happiness : later < happiness;
-        assert.ok(isRight, `${role}, ${accepted}: from ${happiness} to ${later}`);
-      });
+      const before = { ...RICH, happiness };
+      const change = rules.changeOfAnswer({ id: 'x', change: {}, changeIfRefused: {} }, true, role, before);
+      const { happiness: later } = rules.amountsAfter(before, change);
+      assert.ok(later > happiness, `${role}: from ${happiness} to ${later}`);
     });
   });
 });
@@ -176,9 +173,9 @@ test('the morning says why the people are less happy, with the number that is re
     else assert.equal(line, '');
     return line;
   });
-  assert.match(lines[0], /^Yesterday's joy has faded/);
+  assert.match(lines[0], /^Yesterday's joy is gone/);
   assert.match(lines[1], /no bread/);
-  assert.match(lines[2], /joy has faded, and there was no bread/);
+  assert.match(lines[2], /joy is gone, and there was no bread/);
 });
 
 test('whoever takes at least 80 gold for joy gives all of it, also to happy people', () => {
@@ -190,7 +187,7 @@ test('a no to an unfair law or to a theft makes the people a little happier', ()
   const { guests } = run('new GuestBook()');
   const refusalOf = (id, words) => guests.get(id).visits.find((visit) => visit.words.includes(words)).changeIfRefused;
   assert.deepEqual(plain(refusalOf('chancellor-quillby', 'loud goose')), { happiness: 1 });
-  assert.deepEqual(plain(refusalOf('midnight-mittens', 'nobody locks the cupboard')), { happiness: 1 });
+  assert.deepEqual(plain(refusalOf('midnight-mittens', 'open cupboard')), { happiness: 1 });
 });
 
 test('nothing grows without an end, so a kingdom can always be saved', () => {
@@ -226,8 +223,10 @@ test('the tax collector comes to everybody who owes gold, and leaves no choice w
   assert.deepEqual([-1, -189, -190, -200].map(isForcedAt), [false, false, true, true]);
 });
 
-test('he always collects 200 gold, takes nobody away and hurts more than a no', () => {
-  const dearestNo = Math.max(...['villager', 'funny', 'trade', 'lasting'].map((role) => -rules.changeOfAnswer({ id: 'x' }, false, role, { people: 9, happiness: 50 }).happiness));
+test('he always collects 200 gold, takes nobody away and hurts more than any no to a guest', () => {
+  const { guests } = run('new GuestBook()');
+  const losses = [...guests.values()].flatMap(({ visits }) => visits.map(({ changeIfRefused }) => -(changeIfRefused?.happiness ?? 0)));
+  const dearestNo = Math.max(...losses);
   const request = rules.realmRequest({ id: 'tax-collector' });
   [[-1, 5], [-60, 100], [-200, 60000]].forEach(([gold, people]) => {
     const { change, changeIfRefused } = rules.readyRequest(request, 3, { ...RICH, gold, people });
@@ -309,52 +308,21 @@ test('the words name exactly the numbers that are taken, on every day', () => {
 });
 
 test('there are words for every reason, every mood and every number of people who leave', () => {
-  const { blocked, forced, hungry, taxed, calm, grumbling, unrest } = rules.REALM_WORDS;
+  const { blocked, forced, hungry, calm, grumbling, unrest } = rules.REALM_WORDS;
   ['gold', 'bread', 'wood', 'people'].forEach((key) => assert.ok(blocked[key].length > 5));
   assert.ok(forced.length > 5);
   for (let day = 1; day < 9; day += 1) {
-    const lineAfter = (morning, evening, news) => rules.eveningLineAbout(morning, { ...RICH, ...evening }, day, news);
-    const taxNews = ['A bakery opened.', taxed[0]];
+    const lineAfter = (morning, evening) => rules.eveningLineAbout(morning, { ...RICH, ...evening }, day);
     assert.equal(lineAfter(RICH, {}), null);
     assert.ok(hungry.includes(lineAfter(RICH, { bread: -1 })));
     assert.ok(grumbling.includes(lineAfter(RICH, { happiness: 35 })));
     assert.ok(unrest.includes(lineAfter(RICH, { happiness: 15 })));
     assert.ok(calm.includes(lineAfter({ ...RICH, happiness: 35 }, {})), 'all is well again');
-    assert.equal(lineAfter(RICH, { happiness: 35 }, taxNews), null, 'the line about the taxes says enough');
-    assert.ok(unrest.includes(lineAfter(RICH, { happiness: 15 }, taxNews)), 'an unrest is always told');
-    const goesOn = rules.eveningLineAbout({ ...RICH, happiness: 15 }, { ...RICH, happiness: 15 }, day, [], 12);
+    const goesOn = rules.eveningLineAbout({ ...RICH, happiness: 15 }, { ...RICH, happiness: 15 }, day, 12);
     assert.equal(goesOn, rules.leavingLine(12, day), 'an unrest that goes on is told by those who leave');
     assert.doesNotMatch(rules.leavingLine(1, day), /[{}]|\d/);
     assert.match(rules.leavingLine(12, day), /12/);
   }
-});
-
-test('what a guest has started is always told, and the mood makes room for it', () => {
-  const day = 3;
-  const GRUMBLING = { ...RICH, happiness: 35 };
-  const UNREST = { ...RICH, happiness: 15 };
-  const HUNGRY = { ...RICH, bread: -1 };
-  const results = ['A bakery opened.', 'The guard has new socks.', 'The bird moved in.', 'A new tower stands by the castle.', 'The door grew again.'];
-  const [tax] = rules.REALM_WORDS.taxed;
-  const told = (morning, evening, news) => plain(rules.eveningNews(morning, evening, day, news));
-  const lineOf = (morning, evening) => rules.eveningLineAbout(morning, evening, day);
-  const first = (count) => results.slice(0, count);
-  [[GRUMBLING, GRUMBLING], [UNREST, UNREST], [HUNGRY, HUNGRY], [RICH, HUNGRY]].forEach(([morning, evening]) => {
-    const line = lineOf(morning, evening);
-    assert.deepEqual(told(morning, evening, first(0)), [line]);
-    assert.deepEqual(told(morning, evening, first(2)), [...first(2), line]);
-    assert.deepEqual(told(morning, evening, first(3)), first(3), 'an old mood is left out');
-  });
-  [[RICH, GRUMBLING], [RICH, UNREST], [GRUMBLING, UNREST], [UNREST, GRUMBLING], [GRUMBLING, RICH]].forEach(([morning, evening]) => {
-    const line = lineOf(morning, evening);
-    assert.deepEqual(told(morning, evening, first(3)), [...first(3), line], 'a new mood is the fourth line');
-    assert.deepEqual(told(morning, evening, first(4)), first(4), 'four results leave no room');
-  });
-  const unrest = lineOf(RICH, UNREST);
-  assert.deepEqual(told(RICH, UNREST, [tax, ...first(2)]), [tax, ...first(2), unrest]);
-  assert.deepEqual(told(RICH, UNREST, [tax, ...first(3)]), [...first(3), unrest], 'the taxes make room for the unrest');
-  assert.deepEqual(told(UNREST, UNREST, [tax, ...first(2)]), [tax, ...first(2)]);
-  assert.deepEqual(told(RICH, RICH, results), results, 'no result is ever lost');
 });
 
 test('debts look like the poorest hall and village', () => {
