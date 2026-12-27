@@ -304,11 +304,58 @@ test('what happens only once has a picture, too, but nothing to switch off', opt
   assertNoProblems(tab);
 });
 
+// What was left to luck. The table of the pictures is filled here, because the king has not chosen any yet.
+const FIND_CARD_OF = (name) => `inTestTime(() => { while (newsCards.current.name !== '${name}' && !newsCards.isLast) game.nextNews(); step(2); })`;
+const CARD_OF_LUCK = "({ name: newsCards.current.name, words: newsCards.current.words, hasPicture: Boolean(document.querySelector('.news-guest .deal-picture')), title: document.querySelector('.deal-title')?.textContent, canHide: !document.querySelector('#hide-deal').hidden })";
+const ONLY_LUCK_TELLS = "game.cardsOfToday = () => []"; // nobody of today has a card
+
+test('an outcome with a picture has a card like a one-time event, and without a picture the guest comes himself', options, async () => {
+  const { tab } = await openDay([]);
+  await tab.run(ONLY_LUCK_TELLS);
+  const evening = async () => {
+    await tab.run("audience.begin(audience.guestBook.requestOf('coughing-carl'), game.day)");
+    await tab.run(NEXT_EVENING);
+    await tab.run(FIND_CARD_OF('Coughing Carl'));
+    return tab.run(CARD_OF_LUCK);
+  };
+  const without = await evening();
+  assert.deepEqual([without.name, without.hasPicture, without.canHide], ['Coughing Carl', false, false]);
+  await tab.run("window.drawnLooks = []; OUTCOME_PICTURES['coughing-carl'] = { ill: (layer, { look }) => { drawnLooks.push(look.id); layer.rect(0, 0, 96, 52, '#123456'); } }");
+  const withPicture = await evening();
+  assert.match(withPicture.words, /died|dead/);
+  assert.deepEqual([withPicture.name, withPicture.hasPicture, withPicture.title, withPicture.canHide], ['Coughing Carl', true, 'Coughing Carl', false]);
+  assert.ok((await tab.run('drawnLooks')).length > 0);
+  assertNoProblems(tab);
+});
+
+test('every picture of luck can be drawn, and no two are the same', options, async () => {
+  const { tab } = await openDay(THREE);
+  const pictures = await tab.run(`(() => {
+    const drawings = {
+      'granny-purl': [drawLuckRecordStep, drawLuckRecordRace, drawLuckSlowRace, drawLuckSleepingJudge],
+      'scarlet-the-pirate': [drawLuckUnderHat, drawLuckHatFullOfGold, drawLuckOldBoot, drawLuckWrongIsland],
+      'griselda-the-witch': [drawLuckGoldMountain, drawLuckRisingChart, drawLuckEmptyChest, drawLuckFallingChart],
+      'midnight-mittens': [drawLuckWetPurse, drawLuckPurseForKing, drawLuckMouseGift, drawLuckMouseForKing],
+      'coughing-carl': [drawLuckIllTown, drawLuckGraves],
+    };
+    return Object.entries(drawings).flatMap(([id, draws]) => draws.map((draw) => {
+      OUTCOME_PICTURES[id] = { good: draw };
+      const { look } = audience.personOf(id);
+      return dealPicture({ id, look, title: id, outcome: 'good' }).toDataURL();
+    }));
+  })()`);
+  assert.equal(new Set(pictures).size, 18);
+  assertNoProblems(tab);
+});
+
 for (const [name, size, language] of SCREENS) {
   test(`${name}, ${language}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
     const { tab } = await openDay(THREE, size, language);
     const count = await tab.run(`(() => {
-      const lines = [...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words), ...ENVOYS.map(({ announced }) => announced)];
+      const linesOfLuck = Object.values(LUCK).flatMap(({ good, bad, outcomes = [good, bad] }) => outcomes.flatMap(({ lines }) => lines));
+      const linesOfIllness = Object.values(ILLNESS).flatMap(({ lines }) => lines);
+      const linesOfEvents = Object.values(EVENING_EVENTS).flatMap(({ lines }) => lines);
+      const lines = [...linesOfLuck, ...linesOfIllness, ...linesOfEvents, ...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words), ...ENVOYS.map(({ announced }) => announced)];
       const longest = lines.sort((one, other) => translated(other).length - translated(one).length);
       const changes = [['gold', -500], ['happiness', -100]].map(([key, difference]) => ({ key, label: key, difference }));
       const deals = ['al-liance', 'zark-muckerberg', 'adam-wondra'].map((id) => ({ id, title: MISSIONS[id].title, evenings: 14 }));
