@@ -26,13 +26,13 @@ const isDifference = (change) => isObject(change) && Object.entries(change).ever
 const isGain = (change) => isDifference(change) && Object.values(change).every((amount) => amount > 0);
 const isOutcome = (outcome) => typeof outcome === 'string' || Number.isInteger(outcome); // see drawLuck()
 const EFFECTS_EXAMPLE = {
-  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isOpen: maybe(false), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isQuiet: maybe(false), outcome: maybe(isOutcome) }],
+  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isQuiet: maybe(false), outcome: maybe(isOutcome) }],
   heard: maybe(listed(wholeFrom(0))),
 };
 const countOfGuests = wholeFrom(0, 999);
 const isMix = (mix) => fits(mix, { villager: countOfGuests, funny: countOfGuests, trade: countOfGuests, lasting: countOfGuests }) || fits(mix, { plain: countOfGuests, odd: countOfGuests }); // the second one is older
 const SAVE_EXAMPLE = {
-  savedAt: 0, day: wholeFrom(1), decisions: 0, today: maybe([{ id: '', accepted: false, isForced: maybe(false), carries: maybe(''), news: maybe(''), change: maybe(isDifference) }]), stock: AMOUNTS_EXAMPLE, morning: AMOUNTS_EXAMPLE, queue: [isWaiting], known: [''], shown: [''],
+  savedAt: 0, day: wholeFrom(1), decisions: 0, today: maybe([{ id: '', accepted: false, isForced: maybe(false), carries: maybe(''), news: maybe(''), change: maybe(isDifference), outcome: maybe(isOutcome) }]), stock: AMOUNTS_EXAMPLE, morning: AMOUNTS_EXAMPLE, queue: [isWaiting], known: [''], shown: [''],
   stories: {
     nextIndex: 0, sinceVillager: 0, wasChapter: false, answers: 0, regulars: [''], waiting: [''], later: [{ id: '', at: 0 }], jobs: [''], facts: [''], news: [''],
     toldAt: listed(0), refusals: listed(wholeFrom(1)),
@@ -40,7 +40,7 @@ const SAVE_EXAMPLE = {
   guests: {
     day: wholeFrom(1), place: wholeFrom(0), plannedDay: wholeFrom(1), mix: isMix, bigDays: maybe([wholeFrom(1)]), coming: [''], planDate: maybe(''),
     history: listed({ visitsDone: wholeFrom(0), nextDay: wholeFrom(0), lastPlanned: wholeFrom(-9), lastBefore: maybe(wholeFrom(-9)), isFinished: false, ending: wholeFrom(1, 2) }),
-    counts: listed(wholeFrom(0, 999)), morningGifts: isGift,
+    counts: listed(wholeFrom(0, 999)), morningGifts: isGift, brothers: maybe(listed({ count: wholeFrom(1), isNew: false })),
   },
   fleet: {
     ships: [0], isNew: maybe([false]), levels: { sails: wholeFrom(0), hold: wholeFrom(0), chest: wholeFrom(0) }, hasMaster: false, gold: 0, worked: maybe(0), workedAway: maybe(0), worms: 0, wormDay: 0, festivals: maybe(wholeFrom(0)), guests: maybe(wholeFrom(0)),
@@ -168,7 +168,7 @@ function packAudience({ guestBook, storybook, effects, magic, day, place }, queu
     effects: effects.pack(),
     ...(magic && { magic }),
     guests: {
-      day, place, plannedDay, morningGifts, mix: planner.mix, bigDays: planner.bigDays, coming: requests.map(nameOf), planDate: guestBook.planDate,
+      day, place, plannedDay, morningGifts, mix: planner.mix, bigDays: planner.bigDays, coming: requests.map(nameOf), planDate: guestBook.planDate, brothers: guestBook.brothers,
       history: Object.fromEntries(planner.history), counts: Object.fromEntries([...guestCounts].slice(-3)),
     },
   };
@@ -211,10 +211,11 @@ function unpackAudience(audience, { queue, stories, guests, effects, magic = nul
   audience.beginDate(day, decisions);
 }
 
-function unpackGuests(audience, { day, place, plannedDay, morningGifts, bigDays, coming, history, counts, planDate = '' }) {
+function unpackGuests(audience, { day, place, plannedDay, morningGifts, bigDays, coming, history, counts, planDate = '', brothers = {} }) {
   const { guestBook } = audience;
   const { planner } = guestBook;
   Object.assign(audience, { day, place });
+  guestBook.brothers = { ...brothers }; // before the first request is made
   planner.history.forEach((past, id) => {
     Object.assign(past, history[id]);
     past.isFinished = planner.isStoryTold(id, past.visitsDone); // he may have got new words since then

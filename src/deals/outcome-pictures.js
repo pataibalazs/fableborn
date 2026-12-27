@@ -1,9 +1,26 @@
-// The pictures of what turns out only in the evening: how the race of Granny Turbo went, or what the cat has brought. The card of
-// such an evening then looks like that of a one-time event, see cardsOfLuck() in game.js. Whoever is not in this table comes
-// back himself and tells it, without a picture.
+// The pictures of what came of a yes: how the race of Granny Turbo went, or the wedding of Bridget. The card of the evening then
+// looks like that of a one-time event, see withOutcomePicture() in game.js. Whoever is not in this table is on his card himself.
 // OUTCOME_PICTURES[guest id][outcome] = draw(layer, { look }). The outcome is 'good' or 'bad', the place in the list of
-// "outcomes" from 0 for Kingsley Knockoff, and 'ill' for Coughing Carl, see drawLuck() and illnessOf() in quests/todays-cast.js.
-const OUTCOME_PICTURES = {};
+// "outcomes" from 0 for Kingsley Knockoff, 'ill' for Coughing Carl, and 'yes' when there is only one way it can go. The drawings are
+// in luck-pictures.js and quest-pictures.js.
+const OUTCOME_PICTURES = {
+  'granny-purl': { good: drawLuckRecordStep, bad: drawLuckFourthPlace },
+  'scarlet-the-pirate': { good: drawLuckTreasure, bad: drawLuckOldBoot },
+  'griselda-the-witch': { good: drawLuckRisingChart, bad: drawLuckFallingChart },
+  'coughing-carl': { ill: drawLuckGraves },
+  'sir-evenfall': { good: drawEvenfallVictory, bad: drawEvenfallGrave },
+  'sir-oddbright': { good: drawOddbrightVictory, bad: drawOddbrightLunch },
+  'kingsley-knockoff': { 0: drawKingsleyHats },
+  'bridget-again': { yes: drawBridgetCake },
+  'sir-rave-of-the-crab': { yes: drawRaveNight },
+  'florian-holdstill': { yes: drawIsabellaWedding },
+};
 
 // The drawing for it, or undefined. Evenings that an older version has saved do not know their outcome.
 const outcomePicture = (id, outcome) => OUTCOME_PICTURES[id]?.[outcome];
+
+// Whether the yes to this request comes with the picture 'yes'. That of Isabella Rose is only for her wedding.
+function hasPictureOfYes({ id, isWedding }) {
+  const isOtherVisit = id === WEDDING.guest && !isWedding;
+  return !isOtherVisit && outcomePicture(id, 'yes') !== undefined;
+}

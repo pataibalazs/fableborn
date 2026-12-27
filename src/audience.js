@@ -33,7 +33,7 @@ class Audience {
     const isPeacemaker = (id) => id === PEACEMAKER.guest;
     planner.isUrgent = (id) => isPeacemaker(id) && this.isRestless;
     planner.extraRestOf = (id) => (isPeacemaker(id) && !this.isRestless ? PEACEMAKER.restInGoodTimes : 0);
-    planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.missionOf(id) !== undefined; // nobody sells a second one while the first one runs
+    planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.missionOf(id) !== undefined || this.effects.isMourning(id); // nobody sells a second one while the first one runs
   }
 
   // The day is over: what earlier answers and those of today bring now. Returns the new amounts; the second time they stay as they are.
@@ -66,13 +66,21 @@ class Audience {
     if (request.isIll) this.effects.begin(request.id, illnessOf(request.id));
     const luck = drawLuck(request, day);
     if (luck) this.effects.begin(request.id, effectOfLuck(luck));
+    if (request.id in BROTHERS) this.settleKnight(request.id, luck?.isDead);
     if (request.keepsCalm) this.effects.begin(request.id, calmOf());
     const leavesForEver = luck?.isLast || request.isWedding;
     if (leavesForEver) this.storybook.facts.add(goneFact(request.id));
   }
 
-  // What somebody says who stands before the king now.
+  // A yes to a knight: either he comes again, or he is dead and his brother comes when the family has mourned.
+  settleKnight(id, isDead) {
+    this.guestBook.settleKnight(id, isDead);
+    if (isDead) this.effects.begin(id, mourningOf());
+  }
+
+  // What somebody says who stands before the king now. A plan for a date can bring a brother sooner.
   readyRequest(request, day, amounts) {
+    this.effects.endMourning(request.id);
     this.noteMood(amounts);
     return readyRequest(request, day, amounts);
   }
@@ -88,7 +96,9 @@ class Audience {
     const visitor = realmVisitorsById.get(id);
     if (visitor) return { ...visitor, look: REALM_LOOKS[id] };
     const guest = this.guestBook.guests.get(id);
-    return guest && { ...guest, look: this.guestBook.lookOf(id, carries) };
+    if (!guest) return undefined;
+    const isDeadOneMeant = this.effects.isMourning(id); // his brother has not been here yet
+    return { ...guest, name: this.guestBook.nameOf(id, isDeadOneMeant), look: this.guestBook.lookOf(id, carries) };
   }
 
   roleOf(id) {

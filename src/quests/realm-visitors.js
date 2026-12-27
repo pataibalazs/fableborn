@@ -45,6 +45,7 @@ function readyRequest(request, day, amounts) {
   if (isEnvoy(request)) return envoyRequest(request);
   if (request.takesAll) return requestForAll(request, amounts);
   if (request.eats) return hungryRequest(request, amounts);
+  if (request.isLuckyAtOnce) return withLuckAtOnce(request, day);
   return request;
 }
 

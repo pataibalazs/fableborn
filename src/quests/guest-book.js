@@ -12,12 +12,12 @@ const FORMER_GIVERS = { bread: 'linus-hum' };
 // The guests of today have their own words, roles and days, and some of them a new look.
 function guestOfToday(character) {
   const { id, rank, look } = character;
-  const { name, group, rank: newRank = rank, role, days, visits } = TODAYS_CAST.get(id);
+  const { name, group, rank: newRank = rank, role, days, visits, brother } = TODAYS_CAST.get(id);
   const isStory = id === WEDDING.guest;
   const isRare = id in QUESTIONS || GUESTS_WITH_PATIENCE.includes(id); // or somebody who knows the answers would be rich too soon
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
-  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, comesToCourt: COMES_TO_COURT.has(id), visits };
+  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, comesToCourt: COMES_TO_COURT.has(id), visits, brother };
 }
 
 function guestOf(character) {
@@ -46,6 +46,7 @@ class GuestBook {
     this.guestCounts = new Map(); // day -> how many guests come
     this.plannedDay = 0;
     this.morningGifts = {}; // how much of a good comes every evening for ever; the name is that of the older saves
+    this.brothers = {}; // of the knights, id -> { count, isNew }: how many have died, and whether the next one still has to say who he is
     this.planDate = ''; // the last date whose own guests have been given to a day
     this.planNextDay();
   }
@@ -119,7 +120,7 @@ class GuestBook {
 
   // Somebody else for a guest who cannot come, because he stands in the hall already.
   replacementFor(guest, away) {
-    const awayIds = [...this.guests.values()].filter(({ name }) => away.includes(name)).map(({ id }) => id);
+    const awayIds = [...this.guests.keys()].filter((id) => away.includes(this.nameOf(id)));
     const expected = this.requests.map(({ id }) => id);
     const id = this.planner.standIn(this.plannedDay, [...awayIds, ...expected]);
     this.requests = this.requests.filter((request) => request !== guest);
@@ -127,11 +128,26 @@ class GuestBook {
   }
 
   requestOf(id) {
-    const { name, rank, givesItem, visits } = this.guests.get(id);
+    const { rank, givesItem, visits, brother } = this.guests.get(id);
     const visitIndex = this.planner.visitIndexOf(id);
-    const visit = visits[visitIndex];
+    const isNewBrother = this.brothers[id]?.isNew === true;
+    const visit = isNewBrother ? brother : visits[visitIndex];
+    const name = this.nameOf(id);
     const handsOver = givesItem && visitIndex === 0; // only the first request is about the thing in the hand
     return { ...visit, id, name, rank, look: this.lookOf(id, visit.carries), givesItem: handsOver };
+  }
+
+  // Everybody has one name, only the brothers of a dead knight are counted. In the book of faces they are one person.
+  nameOf(id, isDeadOneMeant = false) {
+    const { name } = this.guests.get(id);
+    const { count = 0 } = this.brothers[id] ?? {};
+    return nameOfBrother(name, isDeadOneMeant ? count - 1 : count);
+  }
+
+  settleKnight(id, isDead) {
+    const { count = 0 } = this.brothers[id] ?? {};
+    if (isDead) this.brothers[id] = { count: count + 1, isNew: true };
+    else if (count > 0) this.brothers[id] = { count, isNew: false };
   }
 
   // Some guests do not always carry the same, see CARRIES.

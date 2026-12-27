@@ -156,7 +156,8 @@ test('two noes a day, to anybody, bring next to no unrest and little grumbling',
       return !isNo;
     },
   };
-  const seeds = Array.from({ length: KINGDOMS }, (_, i) => i + 1);
+  const manyKingdoms = KINGDOMS * 4; // unrest is so rare here that a few kingdoms would only show chance
+  const seeds = Array.from({ length: manyKingdoms }, (_, i) => i + 1);
   const evenings = seeds.flatMap((seed) => {
     guestsLeft = 0;
     return playKingdomOf(player, seed).evenings;

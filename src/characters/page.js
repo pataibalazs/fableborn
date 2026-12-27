@@ -23,9 +23,14 @@ const FRIENDSHIP_TIME = 'every fourth day, until the king ends it, he brings som
 const isSameAsBefore = (request, before) => before.some(({ words }) => words === request.words);
 
 // ---- who comes, and all their requests
-function requestsOfGuest({ id, name, visits }) {
-  const asGuest = (visit, amounts) => readyRequest({ ...visit, id, name }, ANY_DAY, amounts);
-  const usual = visits.map((visit) => asGuest(visit, EXAMPLE_KINGDOM));
+// The list below the requests has all the answers of those whose luck is seen at once, so none is chosen here.
+function requestsOfGuest({ id, name, visits, brother }) {
+  const asGuest = (visit, amounts) => {
+    const request = { ...visit, id, name };
+    return visit.isLuckyAtOnce ? request : readyRequest(request, ANY_DAY, amounts);
+  };
+  const allVisits = brother ? [...visits, brother] : visits;
+  const usual = allVisits.map((visit) => asGuest(visit, EXAMPLE_KINGDOM));
   if (id === DIPLOMAT) return [...usual, ...requestsOfEnvoys()];
   if (id !== TAKES_ALL.guest) return usual;
   const toTheRich = asGuest(visits[0], RICH_KINGDOM);
@@ -121,7 +126,10 @@ function effectLine(request, accepted, role) {
   const parts = chipsOf(now);
   if (later) parts.push(whenText(later), ...chipsOf(later.left));
   if (accepted && request.event) parts.push('this evening', ...chipsOf(request.event.change));
-  if (accepted && request.isLucky) parts.push('the evening decides the rest');
+  const onlyOutcome = accepted && request.isLucky ? onlyOutcomeOf(request.id) : undefined;
+  if (onlyOutcome) parts.push('this evening', ...chipsOf(onlyOutcome.change));
+  else if (accepted && request.isLucky) parts.push('the evening decides the rest');
+  if (accepted && request.isLuckyAtOnce) parts.push('chance decides the rest at once');
   if (accepted && request.magic) parts.push(MAGIC_WORDS[request.magic]);
   const isAboutFriends = request.id === DIPLOMAT;
   if (accepted && request.mission && isAboutFriends) parts.push(FRIENDSHIP_TIME);
@@ -136,6 +144,12 @@ function effectLine(request, accepted, role) {
   line.className = 'effect';
   line.append(...translatedParts(parts));
   return line;
+}
+
+// Somebody whose yes always ends in the same way.
+function onlyOutcomeOf(id) {
+  const outcomes = LUCK[id]?.outcomes ?? [];
+  return outcomes.length === 1 ? outcomes[0] : undefined;
 }
 
 function luckyChips({ change, most }, { times, pays } = {}) {
@@ -170,7 +184,7 @@ function requestItem(request, role) {
   item.append(asked);
   if (questions) item.append(...questionLines(questions));
   if (sells) item.append(sayingLine('After the yes:', sells.ask));
-  item.append(sayingLine(questions ? 'All right:' : 'Yes:', thanks));
+  if (thanks) item.append(sayingLine(questions ? 'All right:' : 'Yes:', thanks));
   if (wisdom) item.append(sayingLine('And then:', wisdom));
   item.append(effectLine(request, true, role));
   if (sorry) item.append(sayingLine(questions ? 'One wrong:' : 'No:', sorry), effectLine(request, false, role));
@@ -209,11 +223,15 @@ function luckItems(id) {
   if (MISSIONS[id]?.isInvention) return inventionItems();
   const luck = LUCK[id];
   if (!luck) return [];
+  const onlyOutcome = onlyOutcomeOf(id);
+  if (onlyOutcome) return [luckItem('In the evening, every time', onlyOutcome)];
   if (luck.outcomes) return luck.outcomes.map((outcome, index) => luckItem(`In the evening, one of ${luck.outcomes.length} by chance: number ${index + 1}`, outcome));
   const percent = Math.round(luck.share * 100);
   const otherDays = luck.onDays === 'even' ? 'odd' : 'even';
-  const goodTitle = luck.onDays ? `In the evening of ${luck.onDays} days` : `In the evening, with luck (${percent}%)`;
-  const badTitle = luck.onDays ? `In the evening of ${otherDays} days` : `In the evening, without luck (${100 - percent}%)`;
+  const luckyTitle = luck.isAtOnce ? `At once, with luck (${percent}%)` : `In the evening, with luck (${percent}%)`;
+  const unluckyTitle = luck.isAtOnce ? `At once, without luck (${100 - percent}%)` : `In the evening, without luck (${100 - percent}%)`;
+  const goodTitle = luck.onDays ? `In the evening of ${luck.onDays} days` : luckyTitle;
+  const badTitle = luck.onDays ? `In the evening of ${otherDays} days` : unluckyTitle;
   const good = luckItem(goodTitle, luck.good, luck);
   const bad = luckItem(badTitle, luck.bad);
   return [good, bad];
@@ -239,7 +257,7 @@ function kindsOf({ id }) {
 // Whether chance decides what a yes brings. A rule that somebody could know is no chance: the date, or the right answers.
 function outcomeOf({ id }) {
   const luck = LUCK[id];
-  const isLuckyGuest = Boolean(luck) && !luck.onDays;
+  const isLuckyGuest = Boolean(luck) && !luck.onDays && !onlyOutcomeOf(id);
   const deal = MISSIONS[id];
   const isLuckyDeal = Boolean(deal?.mostGold || deal?.isInvention);
   return isLuckyGuest || isLuckyDeal ? 'random' : 'sure';

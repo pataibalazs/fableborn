@@ -36,10 +36,10 @@ You could give me anything, king? Then take one step to the left. You stand in m
 A man is an animal with two legs and no feathers, they say. I brought a plucked hen. May I show it? | Behold, a man! They will talk about it for days. | Then we eat the philosopher. | h4
 I beg from statues, so that I get used to a no. May I sit with yours? | It said no. We understand each other. | You are good at this. The statue is better. | h4
 They ask where I come from. From the whole world, I say. May I say it at your market? | A child asked if the world has a door. Good child. | Then I come from the barrel. That is shorter. | h4
-# midnight-mittens | Midnight Mittens | animals |  | funny | 4 | none | evening
+# midnight-mittens | Midnight Mittens | animals |  | funny | 4 | none | now
 Mrow. (He asks for a law: black cats bring GOOD luck. He has already put his paw on the paper.) | Mrow! (He walks across your path. Twice.) | (He walks under a ladder and looks at you.) | h2
-Mrow? (He wants to go out tonight. He will bring you something. He does not say what.) | (He is gone. One candle, too.) | (He sits down in front of the door. For hours.) | -
-Mrrr. (He knows a house where nobody locks the cupboard. Shall he have a look?) | (He comes back through the wall. How?) | (He washes one paw. Slowly. At you.) | -
+Mrow? (The black cat wants to go hunting for you. He takes no money. He brings back a purse of gold, or only a mouse. May he go?) |  | (He sits down in front of the door. For hours.) | -
+Mrrr. (The black cat knows a house where nobody locks the cupboard. He could bring you gold from there, or only a mouse. Shall he have a look?) |  | (He washes one paw. Slowly. At you.) | -
 # chancellor-quillby | Lord Redtape | court | court | villager | 4 | says | now
 This is the form for asking for a form. A shelf for the others is four logs and twenty gold. May we? | Sign here. And here. And here, that you signed here. | A no needs form nine. I have it with me. | g-20 w-4 h2
 A new law, Your Majesty: puddles must keep to the left. The signs are forty gold. Will you sign it? | I shall read it aloud to the puddles. | Then the puddles have won. | g-40 h3
@@ -61,7 +61,7 @@ Riots at the bridge, Your Majesty. Eighty gold, and I ride at once. My cape is a
 They are throwing chairs at the inn. Good chairs! One hundred gold, and there will be sitting. Yes? | Tonight, everybody sits. | Then duck when you pass the inn. | g-100 h8 / h-5 | Everybody at the inn is sitting down. Nobody dares to stand up. | Chairs fly out of the inn. Some of them were good chairs.
 I caught three robbers, Your Majesty. They were robbing each other. Will you keep their chest? | It is heavy. They carried it here themselves. | Then I give it back. They will start again. | g85 | Three robbers lost a chest that was not theirs.
 A dragon was seen, Your Majesty! Or a big goose. Seventy gold, and I find out. May I ride? | It was a goose. It nearly won. | Then we lock the pond and hope. | g-70 h8 / h-5 | The dragon was a goose. It nearly won. | Nobody goes to the pond any more. Something there says honk.
-# count-valentin-plumeworth | Giga Chadwick | special |  | funny | 4 | hints | evening
+# count-valentin-plumeworth | Giga Chadwick | special |  | funny | 4 | hints | now
 I sold my shirt, Your Majesty. It was holding me back. For a purse of gold I train your people. Yes? | Day one: lift the horse. Day two: thank the horse. | I respect that. (He flexes, but sadly.) | g-40 p3
 Your jaw is a four. I can make it a six. My advice costs less than a good horse. Shall we begin? | Chin up. More. Now you look at the ceiling. Perfect. | Spoken like a four. | g-40 p3
 They ask me how I sleep. Standing up, Your Majesty. The next secret costs the same. Are you ready? | Eat eleven eggs. Then ask the hen for forgiveness. | Then sit. Kings are good at sitting. | g-40 p3
@@ -97,15 +97,15 @@ The baker is gone. He loved the dough more. Tonight it is the fisherman! Fifty g
 The fisherman went out for milk. By boat. Tonight I marry his brother! Seventy gold for the music? | They know our song by now. They have played it a lot. | Then somebody has to hum. | g-70 h5 | Bridget married the brother of the fisherman! The band played her usual song.
 We divorced at breakfast. It was a good breakfast. Tonight is the big one! Eighty gold for a carriage? | The horses know the way to the church. They go alone. | Then I walk. In these shoes. For love. | g-80 h6 | Bridget got married again! The priest only said: as always.
 # sir-evenfall | Sir Evenfall | court | noble | trade | 3 | says | evening
-A dragon sleeps on two sacks of gold, Your Majesty. Forty gold, and I am back by tonight. Shall I ride? | I ride. Two swords, two shadows, two sandwiches. | Then the dragon sleeps on. So do I. | g-40 | Sir Evenfall rode out to a dragon. He took two sandwiches.
-The moon owes me a favour, and a giant owes me a purse. Sixty gold for the road? I am home by tonight. | If I am late, eat both halves of my soup. | The giant says thank you. Loudly. | g-60 | Sir Evenfall went to see a giant about a purse.
-Two ghosts, one treasure. They argue, I carry. Eighty gold for the rope, and it is over by tonight. Yes? | They will not see me. I wear the night. | Then they keep arguing. You can hear it from here. | g-80 | Sir Evenfall crept into a house with two ghosts and a rope.
-A troll takes a toll in both directions. Fifty gold, Your Majesty, and tonight the toll is ours. May I? | Both directions. That is twice the toll. | Then use the other bridge. There is no other bridge. | g-50 | Sir Evenfall and a troll talked about the toll. It was not a long talk.
+I am a knight, Your Majesty. A dragon sleeps on two sacks of gold. For forty gold I ride out, and tonight the sacks are yours. If the dragon does not win. Shall I ride? | I ride. Two swords, two shadows, two sandwiches. | Then the dragon sleeps on. So do I. | g-40 | A dark knight rode out to a dragon. He took two sandwiches.
+Another dragon sleeps on gold, Your Majesty. Sixty gold for a new horse, and I fight it tonight. If I win, the treasure is yours. If not, it stays there. Shall I ride? | If I am late, eat both halves of my soup. | Then both of us sleep tonight. The dragon and I. | g-60 | A dark knight rode out to a dragon. His soup is getting cold.
+This dragon has eaten a knight already, Your Majesty, and it sits on his gold. Eighty gold for better armour, and I fight it tonight. If I win, the gold is yours. Yes? | One knight is not even a pair. | Then it waits for somebody else. It has time. | g-80 | A dark knight in new armour went to a dragon. Nobody had told the dragon.
+A dragon snores so loudly that two villages cannot sleep. Fifty gold, Your Majesty, and I fight it tonight. If I win, its gold is yours. If not, it snores on. May I? | I will be very quiet. And then it will be, too. | Then buy two pillows for everybody. | g-50 | A dark knight went to a dragon that snores. He walked on his toes.
 # sir-oddbright | Sir Oddbright | court | noble | trade | 3 | says | evening
-One dragon, one knight, one lunch, Your Majesty! Forty gold, and I am back by tonight. May I? | Three cheers for me! I will start. Hurrah! | Then I polish my helmet. For the fifth time. | g-40 | Sir Oddbright rode out to a dragon. The whole valley heard him sing.
-Three robbers hide a chest in the hills! Sixty gold, Your Majesty, and I bring it home by tonight. Yes? | I shall surprise them. I sing when I ride. | They will be so sad. They made tea. | g-60 | Sir Oddbright visited three robbers. They had made tea.
-A tower with seven locks and a treasure on top! Eighty gold for a ladder, and I am down by tonight. Yes? | Seven locks! One of them must be open. | Then I climb your tower. The view is free. | g-80 | Sir Oddbright carried a very long ladder through a very small gate.
-A giant has a purse under one of his five toes! Fifty gold, and I tickle him until tonight. May I? | If you hear a sneeze, run. | Then he keeps standing on it. He has big feet. | g-50 | Sir Oddbright tickled a giant. The ground shook a little.
+I am a knight, and I found a dragon on a heap of gold! Forty gold for the road, Your Majesty, and tonight the heap is yours. If it does not eat me. May I? | Three cheers for me! I will start. Hurrah! | Then I polish my helmet. For the fifth time. | g-40 | A bright knight rode out to a dragon. The whole valley heard him sing.
+One more dragon, Your Majesty, and one more chest of gold! Sixty gold for the road, and I fight it tonight. If I win, the chest is yours. If not, it eats me. Yes? | I shall surprise it. I sing when I ride. | It will be so sad. It made tea. | g-60 | A bright knight wanted to surprise a dragon. He sang all the way.
+A dragon sleeps behind seven locks, on a chest of gold! Eighty gold for the tools, Your Majesty, and I fight it tonight. If I win, the chest is yours. Yes? | Seven locks! One of them must be open. | Then it stays in there. Alone, with all that gold. | g-80 | A bright knight opened seven locks. There was a dragon behind the last one.
+This dragon has only five teeth left, and a chest of gold! Fifty gold, Your Majesty, and I fight it tonight. If I win, the chest is yours. What can go wrong? | Five teeth! I counted them from very far away. | Then it keeps its teeth. And the gold. | g-50 | A bright knight rode to a dragon with five teeth. They are large ones.
 # telon-pusk | Telon Pusk | special |  | trade | 5 | says | now
 I build a data center, Your Majesty. A barn full of thinking boxes! Three hundred gold. Shall we? | It hums. It will always hum. You get used to it. Or not. | Then I build it on the moon. Next year. Surely. | g-300 | The data center hums. Nobody knows the tune.
 The boxes think faster now, but they are thirsty. Four hundred gold for a bigger barn. Do I build it? | It drinks the small lake. We still have the big one. | You will be sorry in the future. I was there. | g-400 | The new data center drank the small lake. The ducks have moved.
@@ -184,14 +184,14 @@ I am queen of our back garden. May I try your throne? I need three loaves, to pu
 My teddy is now my ambassador. He needs a chair at your table. A high one, for twenty-five gold. | He says thank you. He is shy. | He heard that, you know. | g-25
 My army needs hats, Your Majesty. It is six snails. The hats are small. Ten gold, from queen to king? | They will march at once. You will see it by Friday. | Then they go to war without hats. | g-10
 I want to build a wall around my garden. The hens agree. Six logs, please. We can still wave. Yes? | You may visit. Knock, and bring cake. | Then I draw the wall. With a stick. | w-6
-# sir-osbert-rustwick | Sir Osbert Rustwick | court | noble | funny | 6 | hints | evening
-I hear shouting in the village, Your Majesty. I could squeak at them. A little gold for oil, and I go? | I am on my way! You will hear me for an hour. | Then I sit. That squeaks, too. | g-15
-I am dressed for a parade, so they may listen to me. A few coins for the oil, and I calm the people? | Chest out. Knees... knees later. | What a waste of a good cloak. | g-15
-I ended the Soup Riot, Your Majesty. I fell on the soup. Shall I try it again, for a small purse? | Clear the stairs! This takes a while. | As you wish. My knees say thank you. | g-15
-# sir-pip-of-the-pot | Sir Pip of the Pot | village |  | villager | 5 | says | evening
-I am a very brave knight! I go on a quest until supper. May I have three loaves, for the long road? | To the end of the street! And back! | I will be bigger on Thursday. Ask me then. | b-3
-There is a dragon behind our shed, Your Majesty. It says meow. Ten gold for a sword? A wooden one? | Hold my pot! No, wait. I need the pot. | Then I will talk to it. Bravely. | g-10
-A knight needs a castle, Your Majesty. Mine is a table with a blanket. May I have five logs? | You may visit. The password is soup. | Then the dragon will simply walk in! | w-5
+# sir-osbert-rustwick | Sir Osbert Rustwick | court | noble | funny | 6 | hints | now
+I am an old knight in a good cloak, and my knees squeak. A little gold for oil, and I squeak at the shouting people from your window. It may calm them. Shall I? |  | Then I sit. That squeaks, too. | g-15
+They shout down there again, Your Majesty. A few coins for an old knight, and I squeak at them from your window until they stop. Sometimes they do. Shall I? |  | What a waste of a good cloak. | g-15
+I am the old knight who ended the Soup Riot, Your Majesty. For a small purse I squeak at the angry people from your window. Maybe they go home. Shall I? |  | As you wish. My knees say thank you. | g-15
+# sir-pip-of-the-pot | Sir Pip of the Pot | village |  | villager | 5 | says | now
+I am a very brave knight, and I am nearly seven! May I have three loaves for a quest? I run out now, and if I find a treasure, I share it with you. |  | I will be bigger on Thursday. Ask me then. | b-3
+There is a dragon behind our shed, Your Majesty! It says meow. Ten gold for a wooden sword, and I run there now. If it has gold, I share it with you. May I? |  | Then I will talk to it. Bravely. | g-10
+A brave knight needs a shield, Your Majesty! Five logs for a big one, and I run out on a quest now. If I find a treasure, I share it with you. May I? |  | Then the dragon will simply walk in! | w-5
 # linus-hum | Linus Hum | special |  | villager | 5 | says | now
 My bees made far too much honey, Your Majesty. Twenty gold for a whole pot? It goes on everything. | Sticky fingers are a royal right! | Then I will eat it myself. With a big spoon. | g-20 b14 h2
 The bees were in your roses, Your Majesty. The honey is the best yet. Thirty gold for the big pot? | They say thank you for the roses. | I shall tell them gently. They take things personally. | g-30 b20 h3
@@ -234,9 +234,9 @@ Clack! (Sir Rave wants to give a party for the whole town. It costs two hundred 
 Clack clack! (The last party is still going on in one cellar. Two hundred gold for a new one?) | Clack! (Everybody is invited. The hens, too.) | Clack... (He takes his shells and leaves along the wall.) | g-200 h20 / h-2 | Even the hens danced. One of them was really good. | The people had already put on their good shoes.
 Clack! (He has a plan: louder. It costs two hundred gold, and the windows may break. Yes?) | CLACK CLACK! (The first window is gone. It is going well.) | Clack. (He dances alone in the yard. It is a sad dance.) | g-200 h20 / h-2 | The party was heard on the other side of the hills. They asked for more. | A crab danced alone in the yard. Three children cried.
 # kingsley-knockoff | Kingsley Knockoff | special |  | trade | 7 | says | evening
-I look exactly like you, Your Majesty. For eighty gold I go down and speak in your name. You can rest? | Very good. I mean: very good, says the king. | Then I am only a man with a crown. Again. | g-80 h0 / h1 | The king was seen in the town. He was also seen on his throne. | A man with a crown went home on foot. People waved at him, just in case.
-It went so well last time! They still talk about it. Eighty gold, and I say a few more things for you? | I will be very generous. In your name. | As I wish. I mean, as you wish. | g-80 h0 / h1 | The king gave a long speech at the well. The king knows nothing about it. | A man with a crown asked for a discount at the bakery. He got none.
-The people love us, Your Majesty. Me a little more. Eighty gold for one more speech. What can go wrong? | I have not written anything down. It comes from the heart. | The other king is sad now. | g-80 h0 / h1 | There were two kings today. Only one of them had a plan. | The other king spoke to the pigeons. They left early.
+I look exactly like you, Your Majesty. For eighty gold I speak to the town in your name, and you can rest. I always say what I think of people. Shall I? | Very good. I mean: very good, says the king. | Then I am only a man with a crown. Again. | g-80 h0 / h1 | The king was seen in the town. He was also seen on his throne. | A man with a crown went home on foot. People waved at him, just in case.
+I look exactly like you, Your Majesty, and people believe every word. Eighty gold, and I tell them in your name what is wrong with their hats. You can rest. Yes? | I will be very honest. In your name. | As I wish. I mean, as you wish. | g-80 h0 / h1 | The king gave a long speech at the well. The king knows nothing about it. | A man with a crown asked for a discount at the bakery. He got none.
+I look like you, Your Majesty, so I can talk to the people for you. Eighty gold for one more honest speech in your name. It is about their faces. May I? | I have not written anything down. It comes from the heart. | The other king is sad now. | g-80 h0 / h1 | There were two kings today. Only one of them had a plan. | The other king spoke to the pigeons. They left early.
 # doctor-downside | Doctor Downside | special |  | trade | 10 | says | now
 You are all upside down, Your Majesty. I can help. My device costs only one hundred and fifty gold. Yes? | Hold on to something. Not to me. | Then stay down there. Up there. Whatever. | g-150 h0 / h-1 | The new device works. Nobody knows what it is good for. | The children would have loved to float. Now they have to jump.
 Your chair could float, Your Majesty! Nobody could sit on it. One hundred and fifty gold for the device? | It works! What is it good for? Good question. | You will regret it when everything falls. | g-150 h0 / h-1 | A chair hangs under the ceiling. Everybody agrees that it is up there. | The chair stays on the floor. Doctor Downside calls that old fashioned.
@@ -249,19 +249,21 @@ const UNCHANGED_GUESTS = ['goldie-the-wish-fish'];
 // Who is not ready yet. They do not come to the king, and the page of the characters says that they will.
 const COMING_SOON = new Set(['professor-oops']);
 
-// Whoever leaves something to luck. It is decided with the yes and seen in the evening. "share" is how often it goes well.
+// Whoever leaves something to luck. It is seen in the evening, or isAtOnce: then the guest says it instead of his thanks.
+// "share" is how often it goes well.
 // onDays: no luck at all, but a quest that only goes well on 'even' or on 'odd' days of the kingdom; pays: so many times the price
 // from: the first visit with luck, isLast: nobody comes again after he was lucky, times: so many times the gold that he took
+// isDeadly: when it goes badly, he is dead, and later his brother comes, see BROTHERS; outcomes: what can happen when it never goes well
 const LUCK = {
   'granny-purl': {
     share: 0.1, isLast: true,
     good: { change: { gold: 400 }, lines: ['WORLD RECORD! The prize is yours, dear. I am retiring!'] },
-    bad: { change: { happiness: 1 }, lines: ['So close! The judge fell asleep first.', 'One second too slow. I waved at somebody.'] },
+    bad: { change: { happiness: 1 }, lines: ['So close, dear! I am fourth. There are only three steps.', 'One second too slow. I waved at somebody.'] },
   },
   'scarlet-the-pirate': {
     share: 0.1, isLast: true,
-    good: { change: { gold: 500 }, lines: ['THE TREASURE! It was under my hat! Half of it is yours!'] },
-    bad: { change: { happiness: 1 }, lines: ['I found a boot! It is mine. I was looking for that, too.', 'I dug all day. Then I remembered. It was another island.'] },
+    good: { change: { gold: 500 }, lines: ['THE TREASURE! It was in the hole! I dug it myself! Half of it is yours!'] },
+    bad: { change: { happiness: 1 }, lines: ['I found a boot! It is mine. I was looking for that, too.', 'I dug all day, and here is the treasure! No, wait. It is a boot.'] },
   },
   'griselda-the-witch': {
     share: 0.1, times: 10,
@@ -269,39 +271,36 @@ const LUCK = {
     bad: { change: {}, lines: ['So, bro. Funny story. It is gone. But we made friends!', 'Bro, it is not gone. It is just not here. Or anywhere.'] },
   },
   'sir-evenfall': {
-    onDays: 'even', pays: 2.5,
-    good: { change: {}, lines: ['The quest is done. I counted the gold in pairs.', 'I won. Two of them ran away. I had not even started.'] },
-    bad: { change: {}, lines: ['The gold is gone, and so is one glove. It was an odd day.', 'The road was odd today. I come home with nothing.'] },
+    onDays: 'even', pays: 2.5, isDeadly: true,
+    good: { change: {}, lines: ['The dragon is dead, Your Majesty. I counted the gold in pairs.', 'I won. Two sacks of gold, and one dragon less. It was a good, even day.'] },
+    bad: { change: {}, lines: ['The dragon won. It was an odd day. The knight has a quiet gravestone now.', 'Only his helmet came back. The gold is gone, and the dragon did not even wake up.'] },
   },
   'sir-oddbright': {
-    onDays: 'odd', pays: 2.5,
-    good: { change: {}, lines: ['VICTORY! Three times around the castle with the gold!', 'I won! The odds were with me!'] },
-    bad: { change: {}, lines: ['We were even. Then I fell off the horse. The gold is gone.', 'I came second. There were two of us. The gold is gone.'] },
+    onDays: 'odd', pays: 2.5, isDeadly: true,
+    good: { change: {}, lines: ['VICTORY! The dragon is dead, and the chest is full! Three times hurrah!', 'I won! The dragon fell over! The odds were with me!'] },
+    bad: { change: {}, lines: ['It was an even day, and the dragon won. The knight was its lunch. He was crunchy.', 'Only the helmet and the boots are left. The dragon cleans its teeth with his sword.'] },
   },
   // The old knight is not worth much, but now and then he really ends the unrest.
   'sir-osbert-rustwick': {
-    share: 0.35,
-    good: { change: { happiness: 9 }, lines: ['They heard my knees and thought it was an army. Everybody went home!', 'They stopped shouting to help me up the hill. Now we are friends.'] },
-    bad: { change: { happiness: 1 }, lines: ['I arrived, Your Majesty. It was already over. It was over yesterday.', 'I fell asleep on the way. The people put a blanket on me.'] },
+    share: 0.35, isAtOnce: true,
+    good: { change: { happiness: 9 }, lines: ['(He squeaks out of the window.) They think that an army is coming! Look, they all go home!', '(He squeaks out of the window.) They laugh so much that they forgot why they shouted!'] },
+    bad: { change: { happiness: 1 }, lines: ['(He squeaks out of the window.) They did not hear me, Your Majesty. They shout too loudly.', '(He squeaks out of the window.) Now they shout at me. One of them says: oil.'] },
   },
   'sir-pip-of-the-pot': {
-    share: 0.4,
-    good: { change: { gold: 20, happiness: 1 }, lines: ['I found a treasure! It was under our stove! Mother does not know yet.', 'The dragon gave up! It gave me its gold. And a mouse.'] },
-    bad: { change: { happiness: 1 }, lines: ['The quest is over. I had to be home for supper. We had soup.', 'I won against a bush. It started it.'] },
+    share: 0.4, isAtOnce: true,
+    good: { change: { gold: 20, happiness: 1 }, lines: ['(He runs out and is back at once.) I found a treasure! It was under our stove! Here is your half!', '(He runs out and is back at once.) The dragon gave up! It gave me its gold. And a mouse.'] },
+    bad: { change: { happiness: 1 }, lines: ['(He runs out and is back at once.) I won against a bush! It started it. It had no gold.', '(He runs out and is back at once.) No treasure today. Mother says that I must eat my soup.'] },
   },
-  // Whatever he says in the name of the king, it ends badly: one of these, and nobody knows which.
+  // Whatever he says in the name of the king, it ends badly.
   'kingsley-knockoff': {
     outcomes: [
-      { change: { happiness: -8 }, lines: ['I told them what you really think of their hats. In your name. They did not clap.', 'I called the baker a potato, says the king. It was meant kindly. By me.'] },
-      { change: { gold: -60 }, lines: ['I promised a coin to everybody who waved. In your name. Everybody waved.', 'The king pays for all the drinks, I said. They were very thirsty, says the king.'] },
-      { change: { bread: -20 }, lines: ['I invited the whole town to supper. In your name. They have already eaten it.', 'Free bread for everybody, I said! They cheered. The cellar is a bit empty now.'] },
-      { change: { people: -3 }, lines: ['I sent three people on a holiday. For ever. In your name. They have packed.', 'I made three people kings of other countries. In your name. They have left.'] },
+      { change: { happiness: -8 }, lines: ['I told them what you really think of their hats. In your name. They threw tomatoes.', 'I called the baker a potato, says the king. It was meant kindly. He threw an egg.'] },
     ],
   },
   'midnight-mittens': {
-    share: 0.5, from: 1,
-    good: { change: { gold: 25 }, most: 60, lines: ['(A purse lies on your pillow. It is a little wet.)'] },
-    bad: { change: { happiness: 1 }, lines: ['(A mouse lies on your pillow. He is very proud.)'] },
+    share: 0.5, from: 1, isAtOnce: true,
+    good: { change: { gold: 25 }, most: 60, lines: ['(He is back already. He puts a purse of gold on your knee. It is a little wet.)'] },
+    bad: { change: { happiness: 1 }, lines: ['(He is back already. He puts a mouse on your knee. He is very proud.)'] },
   },
 };
 
@@ -445,6 +444,32 @@ const WISDOM_OF_GUESTS = {
 // The queen: with the yes to this visit she stays, and this comes at the end of every day.
 const WEDDING = { guest: 'florian-holdstill', visit: 4, everyEvening: { happiness: 1 }, line: 'The king is married! Everybody threw rice. The hens stayed until late.' };
 
+// Dead is dead. The brother of a knight comes when the family has mourned, with the same look and the same name. This is what he
+// says until the first yes, then he has the visits of the dead one.
+const MOURNING_EVENINGS = 14; // so he comes about 15 days later
+const BROTHERS = {
+  'sir-evenfall': {
+    words: 'A dragon ate my brother, Your Majesty, so now I am Sir Evenfall. Forty gold, and I ride to the same dragon tonight. If I win, its gold is yours. Shall I ride?',
+    thanks: 'We look the same. The dragon will think that it dreams.', sorry: 'Then I go home and tell the other brothers.',
+    change: { gold: -40 }, changeIfRefused: {}, gift: '', effect: '',
+    news: { yes: 'The brother of the dark knight rode out. The helmet was still warm.' },
+  },
+  'sir-oddbright': {
+    words: 'A dragon ate my brother, so now I am Sir Oddbright! Forty gold, Your Majesty, and I fight the same dragon tonight. If I win, its gold is yours. May I?',
+    thanks: 'Same song, same horse, other brother! Hurrah!', sorry: 'Then I go home. We are seven brothers. It is loud there.',
+    change: { gold: -40 }, changeIfRefused: {}, gift: '', effect: '',
+    news: { yes: 'The brother of the bright knight rode out. He sings the same song, only higher.' },
+  },
+};
+const BROTHER_NUMBERS = ['Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
+
+// "count" is how many brothers have died before him.
+function nameOfBrother(name, count) {
+  if (count === 0) return name;
+  const number = BROTHER_NUMBERS[count - 1] ?? 'Last';
+  return `${name} the ${number}`;
+}
+
 const CHANGE_LETTERS = { g: 'gold', b: 'bread', w: 'wood', p: 'people', h: 'happiness' };
 
 function readCastChange(text) {
@@ -510,6 +535,9 @@ function mostPriceOf(id, visit) {
   return atOnce + mostPerEvening * evenings;
 }
 
+// isLucky: the evening shows it. isLuckyAtOnce: the guest says it at once.
+const luckNameOf = (id) => (LUCK[id].isAtOnce ? 'isLuckyAtOnce' : 'isLucky');
+
 function addTodaysExtras(id, visit, index) {
   if (id in SELLERS) {
     const { asks, ...seller } = SELLERS[id];
@@ -531,14 +559,21 @@ function addTodaysExtras(id, visit, index) {
     Object.assign(visit, { event: { change, line: lines[index] }, mostLuck: { gold: change.gold } });
   }
   if (id in ILLNESS) visit.isIll = true;
-  const isLucky = id in LUCK && index >= (LUCK[id].from ?? 0);
-  if (isLucky) Object.assign(visit, { isLucky, mostLuck: mostLuckOf(id, visit) });
+  const isLuckyVisit = id in LUCK && index >= (LUCK[id].from ?? 0);
+  if (isLuckyVisit) Object.assign(visit, { [luckNameOf(id)]: true, mostLuck: mostLuckOf(id, visit) });
   if (id in WISDOM_OF_GUESTS) visit.wisdom = WISDOM_OF_GUESTS[id][index];
   if (id === TAKES_ALL.guest) visit.takesAll = true;
   if (id in MAGIC_OF_GUESTS) visit.magic = MAGIC_OF_GUESTS[id];
   if (id === WEDDING.guest && index === WEDDING.visit) Object.assign(visit, { isWedding: true, news: { yes: WEDDING.line } });
   visit.mostPrice = mostPriceOf(id, visit);
   return visit;
+}
+
+function addBrothers(cast) {
+  Object.entries(BROTHERS).forEach(([id, visit]) => {
+    addTodaysExtras(id, visit, 0);
+    cast.get(id).brother = visit;
+  });
 }
 
 function readTodaysCast() {
@@ -556,6 +591,7 @@ function readTodaysCast() {
     const visitWithExtras = addTodaysExtras(guest.id, visit, guest.visits.length);
     guest.visits.push(visitWithExtras);
   });
+  addBrothers(cast);
   return cast;
 }
 
@@ -594,11 +630,12 @@ function goesWell({ share, onDays }, day) {
   return isEvenDay === (onDays === 'even');
 }
 
-// What the evening of this day brings after a yes, or null: { change, line, isGood, isLast, outcome }. "outcome" is 'good', 'bad'
+// What luck brings after a yes on this day, or null: { change, line, isGood, isLast, isDead, outcome }. "outcome" is 'good', 'bad'
 // or the place in the list of "outcomes", from 0. The card of the evening finds its picture with it, see deals/outcome-pictures.js.
 function drawLuck(request, day) {
   const luck = LUCK[request.id];
-  if (!luck || !request.isLucky) return null;
+  const isLuckyRequest = Boolean(request.isLucky || request.isLuckyAtOnce);
+  if (!luck || !isLuckyRequest) return null;
   if (luck.outcomes) {
     const chosen = pickLine(luck.outcomes);
     const { change, lines } = chosen;
@@ -609,7 +646,16 @@ function drawLuck(request, day) {
   const outcome = isGood ? 'good' : 'bad';
   const side = luck[outcome];
   const change = isGood ? goodLuckChange(luck, request) : side.change;
-  return { change, line: pickLine(side.lines), isGood, isLast: isGood && Boolean(luck.isLast), outcome };
+  const isLast = isGood && Boolean(luck.isLast);
+  const isDead = !isGood && Boolean(luck.isDeadly);
+  return { change, line: pickLine(side.lines), isGood, isLast, isDead, outcome };
+}
+
+// Somebody whose luck is seen at once: his thanks tell it, and "luckChange" comes with the yes.
+function withLuckAtOnce(request, day) {
+  const { isLuckyAtOnce, ...known } = request;
+  const { change, line } = drawLuck(request, day);
+  return { ...known, thanks: line, luckChange: change };
 }
 
 // The share of the people who will die this evening is decided with the yes.
@@ -630,6 +676,9 @@ function inventionOf(id) {
 
 // The angry villagers stay at home while this runs.
 const calmOf = () => ({ left: {}, evenings: PEACEMAKER.calmEvenings, cost: {}, keepsCalm: true });
+
+// Nobody comes from this family while it mourns.
+const mourningOf = () => ({ left: {}, evenings: MOURNING_EVENINGS, cost: {}, isMourning: true });
 
 // ---- as many as the king wants
 function mostPiecesOf({ sells: { price, most } }, { gold }) {

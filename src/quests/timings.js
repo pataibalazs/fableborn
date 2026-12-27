@@ -87,11 +87,11 @@ const GUEST_TIMINGS = {
   'slow-solomon': { timing: 'evening' },
   'fern-lightfoot': { timing: 'evening' },
   'mister-burrows': { timing: 'evening' },
-  'goldie-the-wish-fish': { timing: 'evening' },
   'bomli-beardfoot': { timing: 'evening' },
   'black-shape': { timing: 'evening' },
 
   // ---- at once
+  'goldie-the-wish-fish': { timing: 'now' },
   'farmer-gus': { timing: 'now' },
   'greta-goldenrind': { timing: 'now' },
   'paloma-daub': { timing: 'now' },

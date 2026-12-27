@@ -19,7 +19,16 @@ function eveningsOf({ timing, lasts }) {
 
 // Splits what an answer changes into { now, later }. The king pays at once and gets the goods later. The people are glad at
 // once, but when there are no goods to wait for, their happiness is what comes later. "later" is null or { left, evenings }.
+// What luck brings at once comes with it, see withLuckAtOnce().
 function partsOfAnswer(request, accepted, change) {
+  const { luckChange } = request;
+  const parts = partsByTiming(request, accepted, change);
+  if (!accepted || !luckChange) return parts;
+  const now = sumOfChanges(parts.now, luckChange);
+  return { ...parts, now };
+}
+
+function partsByTiming(request, accepted, change) {
   const timing = timingOf(request.id);
   const comesAtOnce = !accepted || timing.timing === 'now';
   if (comesAtOnce) return { now: change, later: null };
@@ -203,7 +212,7 @@ function withoutOldFriendship(effect) {
 // nothing comes twice when the page is opened again in the evening.
 class RunningEffects {
   constructor() {
-    this.running = []; // { id, left, evenings }, "line" and "outcome" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" when the evenings are not all the same, "keepsCalm" while the angry villagers stay at home, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
+    this.running = []; // { id, left, evenings }, "line" and "outcome" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" when the evenings are not all the same, "keepsCalm" while the angry villagers stay at home, "isMourning" while nobody comes from the family of a dead knight, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
     this.paidOn = NO_EVENING;
     this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; { isDeal, title, isQuiet } of a mission, and "outcome" of what could end in several ways
     this.heard = {}; // how often each envoy has been here, see envoys.js; the ranking counts what they brought
@@ -252,6 +261,15 @@ class RunningEffects {
     const mission = this.missionOf(id); // none after its last evening
     const tonight = this.arrived.find((gift) => gift.isDeal && gift.id === id);
     [mission, tonight].filter(Boolean).forEach((deal) => { deal.isQuiet = true; });
+  }
+
+  // The family of a dead knight, see BROTHERS.
+  isMourning(id) {
+    return this.running.some((effect) => effect.isMourning && effect.id === id);
+  }
+
+  endMourning(id) {
+    this.running = this.running.filter((effect) => !(effect.isMourning && effect.id === id));
   }
 
   stop(id) {

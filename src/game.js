@@ -340,6 +340,7 @@ class Game {
     const entries = differences.map(({ key, difference }) => [key, Math.round(difference)]);
     answered.news = newsLineFor(request, accepted, guest, startedNews);
     answered.change = Object.fromEntries(entries);
+    if (accepted && hasPictureOfYes(request)) answered.outcome = 'yes';
   }
 
   noteTax(request, accepted) {
@@ -435,9 +436,10 @@ class Game {
   cardsOfToday() {
     const answers = newsOfDay(this.today);
     const known = answers.filter(({ id }) => this.audience.personOf(id));
-    return known.map(({ id, accepted, carries, news, change = {} }) => {
+    return known.map(({ id, accepted, carries, news, change = {}, outcome }) => {
       const { name, look } = this.audience.personOf(id, carries);
-      return { name, look, accepted, words: news, changes: this.changesOf(change) };
+      const card = { name, look, accepted, words: news, changes: this.changesOf(change) };
+      return this.withOutcomePicture(card, { id, outcome });
     });
   }
 
@@ -459,9 +461,15 @@ class Game {
       const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
       const event = EVENING_EVENTS[id];
       if (event) return { ...card, deal: { id, look, title: event.title, isOnce: true } };
-      const hasOwnPicture = outcomePicture(id, outcome) !== undefined;
-      return hasOwnPicture ? { ...card, deal: { id, look, title: name, outcome, isOnce: true } } : card;
+      return this.withOutcomePicture(card, { id, outcome });
     });
+  }
+
+  // The same card with the picture of what came of the yes instead of the guest, when there is one.
+  withOutcomePicture(card, { id, outcome }) {
+    if (outcomePicture(id, outcome) === undefined) return card;
+    const { name, look } = card;
+    return { ...card, deal: { id, look, title: name, outcome, isOnce: true } };
   }
 
   // One card for all the others, or none: { name, words, changes, arrivals: [{ name, look, accepted, evenings, changes }] }.

@@ -304,10 +304,10 @@ test('what happens only once has a picture, too, but nothing to switch off', opt
   assertNoProblems(tab);
 });
 
-// What was left to luck. The table of the pictures is filled here, because the king has not chosen any yet.
+// What came of a yes, with a picture of its own.
 const FIND_CARD_OF = (name) => `inTestTime(() => { while (newsCards.current.name !== '${name}' && !newsCards.isLast) game.nextNews(); step(2); })`;
-const CARD_OF_LUCK = "({ name: newsCards.current.name, words: newsCards.current.words, hasPicture: Boolean(document.querySelector('.news-guest .deal-picture')), title: document.querySelector('.deal-title')?.textContent, canHide: !document.querySelector('#hide-deal').hidden })";
-const ONLY_LUCK_TELLS = "game.cardsOfToday = () => []"; // nobody of today has a card
+const CARD_OF_OUTCOME = "({ name: newsCards.current.name, words: newsCards.current.words, hasPicture: Boolean(document.querySelector('.news-guest .deal-picture')), title: document.querySelector('.deal-title')?.textContent, canHide: !document.querySelector('#hide-deal').hidden })";
+const ONLY_LUCK_TELLS = "var usualCards = game.cardsOfToday; game.cardsOfToday = () => []"; // nobody of today has a card
 
 test('an outcome with a picture has a card like a one-time event, and without a picture the guest comes himself', options, async () => {
   const { tab } = await openDay([]);
@@ -316,35 +316,41 @@ test('an outcome with a picture has a card like a one-time event, and without a 
     await tab.run("audience.begin(audience.guestBook.requestOf('coughing-carl'), game.day)");
     await tab.run(NEXT_EVENING);
     await tab.run(FIND_CARD_OF('Coughing Carl'));
-    return tab.run(CARD_OF_LUCK);
+    return tab.run(CARD_OF_OUTCOME);
   };
-  const without = await evening();
-  assert.deepEqual([without.name, without.hasPicture, without.canHide], ['Coughing Carl', false, false]);
-  await tab.run("window.drawnLooks = []; OUTCOME_PICTURES['coughing-carl'] = { ill: (layer, { look }) => { drawnLooks.push(look.id); layer.rect(0, 0, 96, 52, '#123456'); } }");
   const withPicture = await evening();
   assert.match(withPicture.words, /died|dead/);
   assert.deepEqual([withPicture.name, withPicture.hasPicture, withPicture.title, withPicture.canHide], ['Coughing Carl', true, 'Coughing Carl', false]);
-  assert.ok((await tab.run('drawnLooks')).length > 0);
+  await tab.run("delete OUTCOME_PICTURES['coughing-carl']");
+  const without = await evening();
+  assert.deepEqual([without.name, without.hasPicture, without.canHide], ['Coughing Carl', false, false]);
   assertNoProblems(tab);
 });
 
-test('every picture of luck can be drawn, and no two are the same', options, async () => {
+test('what comes for certain has its picture on the card of the day, never a second card', options, async () => {
+  const { tab } = await openDay([['bridget-again', true], ['sir-rave-of-the-crab', true], ['florian-holdstill', true]]);
+  const cardsOf = (name) => tab.run(`newsCards.cards.filter((card) => card.name === '${name}').map(({ deal, words }) => [deal?.outcome ?? '', words])`);
+  assert.deepEqual(await cardsOf('Bridget Again'), [['yes', 'Bridget got married! The cake had seven floors. He fell asleep on the third.']]);
+  assert.equal((await cardsOf('Sir Rave of the Crab')).length, 1);
+  assert.deepEqual((await cardsOf('Isabella Rose')).filter(([outcome]) => outcome), [], 'her hair is no wedding');
+  const wedding = await tab.run("(() => { const { visits } = audience.guestBook.guests.get('florian-holdstill'); return [hasPictureOfYes({ id: 'florian-holdstill', ...visits[4] }), hasPictureOfYes({ id: 'florian-holdstill', ...visits[3] })]; })()");
+  assert.deepEqual(wedding, [true, false]);
+  await tab.run('pass(1); saveKingdom()');
+  await reopen(tab);
+  await tab.run(HELP);
+  await tab.run("inTestTime(() => { for (let i = 0; i < 400 && game.state !== 'news'; i += 1) places.update(0.05); })");
+  assert.equal(await tab.run("newsCards.cards.filter(({ deal }) => deal?.outcome === 'yes').length"), 2);
+  assertNoProblems(tab);
+});
+
+test('every picture of an outcome can be drawn, and no two are the same', options, async () => {
   const { tab } = await openDay(THREE);
-  const pictures = await tab.run(`(() => {
-    const drawings = {
-      'granny-purl': [drawLuckRecordStep, drawLuckRecordRace, drawLuckSlowRace, drawLuckSleepingJudge],
-      'scarlet-the-pirate': [drawLuckUnderHat, drawLuckHatFullOfGold, drawLuckOldBoot, drawLuckWrongIsland],
-      'griselda-the-witch': [drawLuckGoldMountain, drawLuckRisingChart, drawLuckEmptyChest, drawLuckFallingChart],
-      'midnight-mittens': [drawLuckWetPurse, drawLuckPurseForKing, drawLuckMouseGift, drawLuckMouseForKing],
-      'coughing-carl': [drawLuckIllTown, drawLuckGraves],
-    };
-    return Object.entries(drawings).flatMap(([id, draws]) => draws.map((draw) => {
-      OUTCOME_PICTURES[id] = { good: draw };
-      const { look } = audience.personOf(id);
-      return dealPicture({ id, look, title: id, outcome: 'good' }).toDataURL();
-    }));
-  })()`);
-  assert.equal(new Set(pictures).size, 18);
+  const pictures = await tab.run(`Object.entries(OUTCOME_PICTURES).flatMap(([id, outcomes]) => Object.keys(outcomes).map((outcome) => {
+    const { look, name } = audience.personOf(id);
+    return dealPicture({ id, look, title: name, outcome }).toDataURL();
+  }))`);
+  assert.equal(new Set(pictures).size, pictures.length);
+  assert.ok(pictures.length >= 15);
   assertNoProblems(tab);
 });
 

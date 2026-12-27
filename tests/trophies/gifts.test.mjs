@@ -13,7 +13,7 @@ const newBook = () => run('new GuestBook()');
 const WORDS_OF = {
   honey: /brought honey/, pumpkin: /follows me everywhere/, mug: /threw the cup away/, egg: /eleven eggs/, painting: /the wall won/, chest: /keep their chest/,
   map: /map of this room/, mushrooms: /sang all night/, pot: /bottle|sip/, daisy: /apples/, flower: /The roses asked for me by name/,
-  blanket: /longest scarf/, key: /ALL your gold/, spoon: /bring you something/, star: /./,
+  blanket: /longest scarf/, key: /ALL your gold/, spoon: /brings back a purse/, star: /./,
 };
 
 test('every thing belongs to one guest, and nothing is there twice', () => {

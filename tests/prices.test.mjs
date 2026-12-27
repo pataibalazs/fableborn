@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import { assertFits } from './bubbles.mjs';
 import { gameFile, loadGame } from './load-game.mjs';
 
 const require = createRequire(import.meta.url);
@@ -98,7 +99,7 @@ test('every amount is a whole number of something that the king has', () => {
 });
 
 test('a yes always changes something, at once or in the evening', () => {
-  const pointless = allVisits.filter(({ change = {}, isLucky, takesAll, mission, event }) => !isLucky && !takesAll && !mission && !event && Object.values(change).every((amount) => amount === 0));
+  const pointless = allVisits.filter(({ change = {}, isLucky, isLuckyAtOnce, takesAll, mission, event }) => !isLucky && !isLuckyAtOnce && !takesAll && !mission && !event && Object.values(change).every((amount) => amount === 0));
   const names = pointless.map(({ name }) => name);
   assert.deepEqual(names, []);
 });
@@ -110,7 +111,7 @@ test('many of the trophies cost gold', () => {
 });
 
 test('requests fit into the speech bubble', () => {
-  paying.forEach(({ name, words }) => assert.ok(words.length <= 106, `${name}: ${words.length}`));
+  allVisits.forEach(({ name, words }) => assertFits(words, name));
 });
 
 // ---- the tax collector and the angry villagers

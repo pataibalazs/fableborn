@@ -33,7 +33,8 @@ function textsOfVisit({ words, thanks, sorry, news, wisdom, sells, flirt, questi
 
 function textsOfGuests() {
   const newsLines = constant('NEWS_LINES');
-  return guests.flatMap(({ id, name, visits }) => {
+  return guests.flatMap(({ id, name, visits: usual, brother }) => {
+    const visits = brother ? [...usual, brother] : usual;
     const oldLines = visits.map((visit, index) => (visit.news ? null : newsLines[id]?.[index]));
     const keepsakes = visits.map((visit, index) => run('keepsakeLineAt')(id, index + 1));
     return [name, ...visits.flatMap(textsOfVisit), ...allTexts(oldLines), ...keepsakes];
