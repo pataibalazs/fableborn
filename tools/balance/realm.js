@@ -27,9 +27,9 @@ function judgeInRealm({ change, before, canAccept, canRefuse, request }) {
 
 // How many pieces a king who thinks would ask for: he keeps so many of them and so much gold. validate.js also uses it in the page.
 function countOfUsefulPieces(request, amounts, mostPiecesOf) {
-  const kept = { pieces: 30, gold: 20 };
+  const kept = { bread: 30, wood: 60, gold: 20 }; // the wood is enough for something big
   const { good, price } = request.sells;
-  const missing = kept.pieces - amounts[good];
+  const missing = kept[good] - amounts[good];
   const payable = Math.floor((amounts.gold - kept.gold) / price);
   const most = mostPiecesOf(request, amounts);
   const wanted = Math.min(missing, payable, most);

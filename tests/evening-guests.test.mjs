@@ -24,9 +24,11 @@ test('all eight come to the court, and what they say fits into the bubble', () =
   });
 });
 
-test('pieces cost two gold each, thirty at most, and no more than the king can pay', () => {
+test('pieces cost two gold each and no more than the king can pay: thirty loaves at most, and as many logs as the field has room for', () => {
   const mostWith = (id, gold) => run('mostPiecesOf')(requestOf(id), { ...START, gold });
-  assert.deepEqual([500, 0, -150, -199, -200].map((gold) => mostWith('timber-tom', gold)), [30, 30, 25, 0, 0]);
+  assert.deepEqual([500, 0, -150, -199, -200].map((gold) => mostWith('timber-tom', gold)), [350, 100, 25, 0, 0]);
+  assert.deepEqual([500, 0, -150].map((gold) => mostWith('crumbs', gold)), [30, 30, 25]);
+  assert.equal(mostWith('timber-tom', 100_000), 999);
   const logs = run('withPieces')(requestOf('timber-tom'), 12);
   const loaves = run('withPieces')(requestOf('crumbs'), 30);
   assert.deepEqual(plain([logs.change, loaves.change]), [{ gold: -24, wood: 12, happiness: 1 }, { gold: -60, bread: 30, happiness: 1 }]);

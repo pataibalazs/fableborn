@@ -102,7 +102,7 @@ test('the second page has every deal, with its evening picture and its numbers',
     assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });
   const data = texts.find((text) => text.includes('Data center'));
-  assert.match(data, /At once[^]*\+100 to \+200[^]*Every evening[^]*\+10 to \+15[^]*−3/);
+  assert.match(data, /At once[^]*\+100 to \+200[^]*−40 to −60[^]*Every evening[^]*\+10 to \+15[^]*−3/);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });

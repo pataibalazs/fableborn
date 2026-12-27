@@ -1,5 +1,6 @@
-// Compares what guests say about their price with what they really take. From 100 gold on they say the exact number ("One hundred and
-// fifty gold" and "150 gold" are both 150), below it and for bread and wood they only hint at it, see price-hints.js.
+// Compares what guests say about their price with what they really take. From 50 gold on they say the exact number ("One hundred and
+// fifty gold" and "150 gold" are both 150), and below it they only hint at it, see price-hints.js. Whoever builds needs wood, and he says
+// the number of the wood and of the gold, however little it is. For bread there is never a number.
 const { sizeOf, hintsIn } = require('./price-hints.js');
 
 const NUMBER_WORDS = {
@@ -7,13 +8,13 @@ const NUMBER_WORDS = {
   fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
 };
 const PART = `(?:${Object.keys(NUMBER_WORDS).join('|')}|hundred|and|\\d+)`;
-const UNITS = { gold: 'gold', bread: 'loaves', wood: 'logs' }; // what stands behind the number
+const UNITS = { gold: 'gold', bread: 'loaves', wood: 'wood' }; // what stands behind the number
 const GOODS = Object.keys(UNITS);
 const COUNTED_THINGS = 'gold|coins?|pennies|purses?|bags?|chests?|loaves|loaf|bread|baskets?|logs?|wood|planks?|boards?|sticks?|carts?|cartloads?';
 const COUNTED_PRICE = new RegExp(`\\b(?:${Object.keys(NUMBER_WORDS).join('|')}|hundred|\\d+)(?: \\w+)? (?:${COUNTED_THINGS})\\b`, 'i'); // "ten gold", "two full purses"
 
 const MOST_TAKEN = 500;
-const EXACT_FROM = 100; // gold
+const EXACT_FROM = 50; // gold
 
 function numberFrom(text) {
   const parts = text.toLowerCase().split(/[ -]/);
@@ -70,12 +71,13 @@ function describePriceProblem(words, change) {
   if (!isReadable) return null;
   const expensive = GOODS.find((good) => takenOf(change, good) > MOST_TAKEN);
   if (expensive) return `takes more than ${MOST_TAKEN} ${expensive}`;
-  const isExact = takenOf(change, 'gold') >= EXACT_FROM;
+  const isBuilding = takenOf(change, 'wood') > 0;
+  const isExact = isBuilding || takenOf(change, 'gold') >= EXACT_FROM;
   const [countedPrice] = words.match(COUNTED_PRICE) ?? [];
   if (countedPrice && !isExact) return `only hints at prices, but says "${countedPrice}"`;
   const problems = GOODS.map((good) => {
     const taken = takenOf(change, good);
-    const isNumberWanted = good === 'gold' && isExact;
+    const isNumberWanted = good === 'wood' || (good === 'gold' && isExact);
     return isNumberWanted ? describeNumberProblem(good, words, taken) : describeHintProblem(good, words, taken);
   });
   const found = problems.filter((problem) => problem !== null);

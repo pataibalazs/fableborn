@@ -79,24 +79,29 @@ function readyRequest(request, day, amounts, taxDays) {
 }
 
 // ---- why the king cannot say yes
-function whyTooMuchGold(price, { gold }) {
-  const { tooMuch, blocked } = REALM_WORDS;
-  if (!canStillBorrow({ gold })) return blocked.gold;
-  const most = -STOCK_LIMITS.gold;
+// Gold and wood are named with their numbers, because the guests say them, too.
+const REASONS_WITH_NUMBERS = { gold: ['gold', 'goldInDebt'], wood: ['wood', 'woodInDebt'] };
+
+function whyTooMuch(good, price, amounts) {
+  const { tooMuch } = REALM_WORDS;
+  const [usual, inDebt] = REASONS_WITH_NUMBERS[good];
+  const most = -STOCK_LIMITS[good];
   const needed = price - most;
-  if (needed > 0) return filled(tooMuch.gold, { most, needed });
-  return filled(tooMuch.goldInDebt, { most, debt: -gold }); // such a price can only be too much for somebody with debts
+  if (needed > 0) return filled(tooMuch[usual], { most, needed });
+  return filled(tooMuch[inDebt], { most, debt: -amounts[good] }); // such a price can only be too much for somebody with debts
 }
 
-// The sentence beside the grey button, or '' when he can pay. Only gold is named with its number.
+// The sentence beside the grey button, or '' when he can pay.
 function whyNotPayable(change, amounts) {
   const missingGood = missingGoodFor(change, amounts);
   if (!missingGood) return '';
-  if (missingGood === 'gold') return whyTooMuchGold(-change.gold, amounts);
   const { tooMuch, blocked } = REALM_WORDS;
-  const canBorrow = amounts[missingGood] > leastOf(missingGood, amounts);
+  const canBorrow = missingGood === 'gold' ? canStillBorrow(amounts) : amounts[missingGood] > leastOf(missingGood, amounts);
   const isTooMuch = canBorrow && missingGood in tooMuch; // nobody lends people
-  return isTooMuch ? tooMuch[missingGood] : blocked[missingGood];
+  if (!isTooMuch) return blocked[missingGood];
+  const price = -change[missingGood];
+  const hasNumbers = missingGood in REASONS_WITH_NUMBERS;
+  return hasNumbers ? whyTooMuch(missingGood, price, amounts) : tooMuch[missingGood];
 }
 
 // ---- the places of a day
@@ -114,12 +119,13 @@ function roleToReplace(visitor) {
   if (visitor.id === TAX_COLLECTOR) return DEBT_RULES.takesPlaceOf;
   if (visitor.id in EATERS) return ATTACK_RULES.takesPlaceOf;
   if (isEnvoy(visitor) || isAboutMission(visitor)) return ENVOY_RULES.takesPlaceOf;
+  if (visitor.isHelp) return HELP_RULES.takesPlaceOf;
   return UNREST_RULES.takesPlaceOf;
 }
 
 // Puts the visitors into the guests who are still to come on a day. The tax collector is always the next one, before a trade can
-// fill the purse that he calls empty. The others stand where the guest stood. A visitor who is a guest himself, see attackersFor() in
-// audience.js, has his request with him. Returns { requests, leaving }.
+// fill the purse that he calls empty. The others stand where the guest stood. A visitor who is a guest himself, see attackersFor() and
+// helpersFor() in audience.js, has his request with him. Returns { requests, leaving }.
 function withRealmVisitors(requests, visitors, roleOf) {
   let coming = [...requests];
   const leaving = [];

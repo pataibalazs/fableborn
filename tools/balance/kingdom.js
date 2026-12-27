@@ -167,7 +167,7 @@ class Kingdom {
     const guestCount = audience.countOf(tomorrow);
     const ofTomorrow = this.queue.slice(0, guestCount);
     const later = this.queue.slice(guestCount);
-    const coming = audience.makeRoomFor(visitors, ofTomorrow, tomorrow);
+    const coming = audience.prepareDay(visitors, ofTomorrow, tomorrow);
     this.queue = [...coming, ...later];
   }
 

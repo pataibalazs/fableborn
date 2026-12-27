@@ -19,6 +19,7 @@ class Audience {
     this.taxDays = []; // the last days on which he has collected something
     this.angryDay = NO_EVENING; // the last day on which the angry villagers stood there
     this.people = undefined; // how many there are, as the last guest or the evening has seen it
+    this.amounts = {}; // everything that the king had at that moment
     this.isRestless = false; // whether the people are unhappy, as the last guest or the evening has seen it
     const { planner } = this.guestBook;
     const isPeacemaker = (id) => id === PEACEMAKER.guest;
@@ -59,6 +60,7 @@ class Audience {
   noteMood(amounts) {
     this.isRestless = moodOf(amounts) !== 'calm';
     this.people = amounts.people;
+    this.amounts = amounts;
   }
 
   get isMarried() {
@@ -127,15 +129,26 @@ class Audience {
     return this.withPlacesFor(attackers, withVisitors, day);
   }
 
+  // The same for a whole new day: whoever has less than no bread or wood in the morning finds somebody who brings it.
+  prepareDay(visitors, requests, day) {
+    const withVisitors = this.makeRoomFor(visitors, requests, day);
+    const helpers = this.helpersFor(withVisitors, day);
+    return this.withPlacesFor(helpers, withVisitors, day);
+  }
+
   withPlacesFor(visitors, requests, day) {
     const { planner, guests } = this.guestBook;
+    const isHelping = (request) => goodsInNeed(this.amounts).some((good) => bringsHelp(request, good));
+    const newHelpers = visitors.filter(({ isHelp }) => isHelp);
+    const helpingIds = [...requests.filter(isHelping), ...newHelpers].map(({ id }) => id);
+    const roleOf = (id) => (helpingIds.includes(id) ? 'lasting' : this.roleOf(id)); // whoever helps is the last one to go
     const isExpected = ({ id }) => requests.some((request) => request.id === id); // the admin panel can move somebody to the next day
     const isKeptCalm = this.effects.running.some(({ keepsCalm }) => keepsCalm);
     const daysSinceAnger = day - this.angryDay;
     const wereHereLately = this.angryDay !== NO_EVENING && daysSinceAnger < UNREST_RULES.restDays;
     const staysAtHome = ({ id }) => id === ANGRY_VILLAGERS && (isKeptCalm || wereHereLately);
     const newVisitors = visitors.filter((visitor) => !isExpected(visitor) && !staysAtHome(visitor));
-    const { requests: coming, leaving } = withRealmVisitors(requests, newVisitors, (id) => this.roleOf(id));
+    const { requests: coming, leaving } = withRealmVisitors(requests, newVisitors, roleOf);
     const guestsWhoLeave = leaving.filter(({ id }) => guests.has(id));
     guestsWhoLeave.forEach(({ id }) => planner.forget(id, day));
     const guestsWhoCome = newVisitors.filter(({ request }) => coming.includes(request)); // the attackers
@@ -160,6 +173,42 @@ class Audience {
     if (!id) return [];
     const request = this.introduce(this.guestBook.requestOf(id));
     return [{ id, request }];
+  }
+
+  // One guest for every good of which the king has less than nothing, when nobody brings it on this day anyway. A list of visitors
+  // for withPlacesFor().
+  helpersFor(requests, day) {
+    const helpers = [];
+    goodsInNeed(this.amounts).forEach((good) => {
+      const coming = [...requests, ...helpers.map(({ request }) => request)];
+      const isHelpComing = coming.some((request) => bringsHelp(request, good));
+      if (isHelpComing) return;
+      const comingIds = coming.map(({ id }) => id);
+      const helper = this.helperWith(good, day, comingIds);
+      if (helper) helpers.push(helper);
+    });
+    return helpers;
+  }
+
+  // Of those who bring it whoever was here longest ago, but first those whom the king can pay, and nobody two days in a row when
+  // there is somebody else.
+  helperWith(good, day, comingIds) {
+    const { guestBook } = this;
+    const { planner } = guestBook;
+    const free = planner.members.filter((id) => planner.mayCome(id) && !comingIds.includes(id));
+    const inOrder = planner.longestAgoFirst(free);
+    const requests = inOrder.map((id) => guestBook.requestOf(id));
+    const helping = requests.filter((request) => bringsHelp(request, good));
+    const isPayable = (request) => {
+      const { change } = withTownPrices(request, this.amounts, day);
+      return missingGoodFor(change, this.amounts) === undefined;
+    };
+    const isRested = ({ id }) => planner.history.get(id).lastPlanned < day - 1;
+    const payable = helping.filter(isPayable);
+    const chosen = payable.find(isRested) ?? payable[0] ?? helping[0];
+    if (!chosen) return null;
+    const request = this.introduce(chosen);
+    return { id: request.id, request, isHelp: true };
   }
 
   // As soon as the king owes gold, the tax collector is the very next one, but only once a day. "requests" are those who wait,
@@ -285,7 +334,7 @@ class Audience {
     const { guestBook } = this;
     const first = guestBook.requests.slice(0, QUEUE_LENGTH);
     const others = guestBook.requests.slice(QUEUE_LENGTH);
-    const coming = this.makeRoomFor(realmVisitors, first, day);
+    const coming = this.prepareDay(realmVisitors, first, day);
     guestBook.requests = [...coming, ...others];
   }
 

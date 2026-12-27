@@ -201,7 +201,7 @@ function unpackAudience(audience, { queue, stories, guests, effects, magic = nul
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
-  Object.assign(audience, { magic, taxDays, angryDay, people: stock?.people });
+  Object.assign(audience, { magic, taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);
   if (wasCollectorHere) audience.collectorDay = day;
   const requestOf = (request) => {

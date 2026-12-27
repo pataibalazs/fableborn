@@ -123,6 +123,12 @@ function whenText({ evenings }) {
   return evenings === 1 ? 'this evening' : `over ${evenings} evenings`;
 }
 
+// How many pieces somebody sells. For wood there is no limit but the gold of the king.
+function howManyOf({ most }) {
+  const hasLimit = most < MOST_LOGS;
+  return hasLimit ? `for one piece, and the king says how many: ${most} at most` : 'for one piece, and the king says how many';
+}
+
 // "mostGold" when the gold is not the same every evening.
 function eveningChips({ everyEvening, mostGold }) {
   if (!mostGold) return chipsOf(everyEvening);
@@ -148,7 +154,7 @@ function effectLine(request, accepted, role) {
   if (accepted && request.mission && !isAboutFriends) parts.push(DEAL_TIME, ...eveningChips(request.mission));
   if (accepted && request.isInvention) parts.push('the evening shows what it is');
   if (accepted && request.keepsCalm) parts.push(`no angry villagers for ${PEACEMAKER.calmEvenings} days`);
-  if (accepted && request.sells) parts.push(`for one piece, and the king says how many: ${request.sells.most} at most`);
+  if (accepted && request.sells) parts.push(howManyOf(request.sells));
   if (!accepted && request.eats?.share > 0) parts.push(`${Math.round(request.eats.share * 100)}% of the people, but at least ${request.eats.least}`);
   if (accepted && request.isIll) parts.push('in the evening 20 to 25% of the people die');
   if (accepted && request.isWedding) parts.push('every evening', ...chipsOf(WEDDING.everyEvening));

@@ -72,6 +72,13 @@ const ATTACK_RULES = {
   takesPlaceOf: 'trade',
 };
 
+// Whoever wakes up with less than no bread or wood finds somebody in the queue on that day who brings or sells it.
+const HELP_RULES = {
+  goods: ['bread', 'wood'],
+  least: 10, // pieces; fewer are no help
+  takesPlaceOf: 'trade',
+};
+
 const HUNGRY_SHARE = 0.5; // so many of the new people still come on an evening without enough bread
 const SUPPERS_TO_WARN = 2;
 
@@ -124,6 +131,9 @@ function missingGoodFor(change = {}, amounts) {
     return isPrice && amounts[key] + difference < least;
   });
 }
+
+// The goods of which there is less than nothing, and which somebody has to bring.
+const goodsInNeed = (amounts) => HELP_RULES.goods.filter((good) => amounts[good] < 0);
 
 // ---- happiness
 function happinessOfYes(role, { happiness }, ownStep) {

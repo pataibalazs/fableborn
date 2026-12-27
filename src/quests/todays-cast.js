@@ -4,8 +4,9 @@
 // The ids are older than some of the names. They stay, because kingdoms and rankings are saved with them.
 // Whoever sees a guest for the first time has to understand from the words alone who that is, what he wants, what the king gives, and
 // roughly what for, and a ten-year-old has to understand it. One bubble is enough: 180 letters at most, that is four lines.
-// A price of 100 gold or more is said exactly. Below it, and for bread and wood, nobody says a number, only about how much it is,
-// see tools/balance/price-hints.js.
+// A price of 50 gold or more is said exactly, and below it nobody says a number, only about how much it is. Whoever builds something
+// needs wood, and he always says both numbers, "40 gold and 8 wood", also below 50. For bread there is never a number. See
+// tools/balance/said-prices.js.
 // Every other line is one visit: "words | thanks | sorry | what a yes changes / what a no changes | evening line". That last
 // one is only there when a yes has a picture in the evening, see deals/outcome-pictures.js.
 // The words can be several speech bubbles, one after the other, with " // " between them, see bubbles.js.
@@ -21,17 +22,17 @@ I want to break a world record, dear: twelve cats on one granny! I need a few co
 I am a painter, Your Majesty. I threw paint at a wall, and now it is a picture! It costs 100 gold, with the wall. People will like it. Will you buy it? | You understand me! Nobody else does. Not even me. | Then I sell it to somebody else. With the wall. | g-100 h4
 I am a painter, Your Majesty. My new picture is very big. I do not know which side is up! It costs 250 gold. The whole town will enjoy it. Do you want it? | Turn it around every Monday. It gets bored. | The picture is crying. No, wait. It is still wet. | g-250 h8
 I am a painter, Your Majesty. People want to come in and laugh at your pictures. They will even pay you for it! May they come in? | They laughed for an hour. I am so proud! | Then nobody laughs today. That is sad. | g60
-I am a painter, Your Majesty. I want to paint you from behind. That is your best side! It costs a full purse. May I paint you? | Now do not turn around. For three days! | Then I paint the chair. It never moves. | g-80
+I am a painter, Your Majesty. I want to paint you from behind. That is your best side! It costs 80 gold. May I paint you? | Now do not turn around. For three days! | Then I paint the chair. It never moves. | g-80
 I am a painter, Your Majesty. A rich lady wants to buy my old apron. She thinks it is a picture! You get half of the money. May I sell it? | She hung it on the wall. Upside down! | Then I clean my brushes with it again. | g90
 # odo-bigpumpkin | Big Gourdon | village |  | trade | 4 | now
 I grow giant vegetables, Your Majesty. This pumpkin feeds a whole street! But it follows me everywhere. Do you want it for a few coins? | Thank you! Now it will follow you. | Then we go home. The pumpkin is very slow. | g-30 b25 h3
-I grow giant vegetables, Your Majesty. This carrot goes through a whole hill! It feeds many people and costs a full purse. Shall I pull it out for you? | Here it is! Half of the hill came with it. | Then it stays in the hill. | g-60 b50 h3
+I grow giant vegetables, Your Majesty. This carrot goes through a whole hill! It feeds many people and costs 60 gold. Shall I pull it out for you? | Here it is! Half of the hill came with it. | Then it stays in the hill. | g-60 b50 h3
 I grow giant vegetables, Your Majesty. A cabbage rolled over my barn! I want to sell its leaves at your gate. You get half of the money. May I? | One leaf is enough for a family. Or for a tent. | Then I will live in it. It is big enough. | g75 b4
 I grow giant vegetables, Your Majesty. But this carrot stayed small. Please do not laugh! It is good food for a few coins. Do you want it? | Thank you! Please tell nobody how small it is. | Then I plant it again. Maybe it will grow. | g-10 b7 h1
-I grow giant vegetables, Your Majesty. This pumpkin has a door, and people live in it! For a full purse they move to your town. Do you want them? | Please knock first. They are eating. | Then I move in. It is warm inside. | g-60 p2 h3
+I grow giant vegetables, Your Majesty. This pumpkin has a door, and people live in it! For 60 gold they move to your town. Do you want them? | Please knock first. They are eating. | Then I move in. It is warm inside. | g-60 p2 h3
 I grow giant vegetables, Your Majesty. My carrot won first prize at the fair! It is taller than the judge. Do you want half of the money? | The carrot and I are very proud! | Then the carrot gets your half. | g90
 I grow giant vegetables, Your Majesty. But it did not rain, and this cabbage stayed small. It is still good food. Do you want it for a few coins? | It even fits into a pot. That is new for me! | Then I wait. Maybe it will still grow. | g-15 b10 h1
-I grow giant vegetables, Your Majesty. My melon pushes the church, a little more every day! A strong fence costs a small purse. Will you pay for it? | Thank you! The priest says thank you, too. | Oh no! Now the melon will break the church wall. | g-40 / h-2
+I grow giant vegetables, Your Majesty. My melon pushes the church, a little more every day! A strong fence costs 40 gold and 8 wood. Shall I build it? | Thank you! The priest says thank you, too. | Oh no! Now the melon will break the church wall. | g-40 w-8 / h-2
 I grow giant vegetables, Your Majesty. My pot of pumpkin soup is as big as a pond! I want to sell it at your gate. We share the money. May I? | People are swimming in the soup! Is that allowed? | Then I eat it all myself. That will take weeks! | g75 b4
 I grow giant vegetables, Your Majesty. But this pumpkin is my smallest. My wife thought it was a button! Do you want to eat it for a few coins? | Put it in your pocket. It likes that. | Then it stays at home. Next to the cups. | g-20 b14 h1
 # a-quiet-stranger | Diogenes | village |  | villager | 3 | now
@@ -50,8 +51,8 @@ Mrow! (The black cat sits on a chimney. He smells something in there. It is gold
 Mrrr. (The black cat wants to guard the castle. Maybe he finds lost gold in the dark, maybe only a mouse. May he?) |  | (He guards your pillow instead. Now you cannot use it.) | -
 Mrow? (The black cat hears a noise under the floor. It can be a treasure, or a mouse. May he go down and look?) |  | (He lies on the floor and listens very hard.) | -
 # chancellor-quillby | Lord Redtape | court | court | villager | 4 | now
-I look after your papers, Your Majesty. I even have a paper about papers! I need a little wood and a few coins for a shelf. Then we find everything. May I? | Sign here. And here. And here, too. | Then I write down your no. On three papers. | g-20 w-4 h2
-I write your laws, Your Majesty. Here is a new one: puddles must stay on the left! The signs cost a small purse. People will like them. Do you want this law? | Good! I will read it to the puddles. | Then the puddles stay where they want. | g-40 h3
+I look after your papers, Your Majesty. I even have a paper about papers! I need 20 gold and 4 wood for a shelf. Then we find everything. May I? | Sign here. And here. And here, too. | Then I write down your no. On three papers. | g-20 w-4 h2
+I write your laws, Your Majesty. Here is a new one: puddles must stay on the left! The signs cost 40 gold and 5 wood. People will like them. Do you want this law? | Good! I will read it to the puddles. | Then the puddles stay where they want. | g-40 w-5 h3
 I look after your laws, Your Majesty. I found an old one: people with a loud goose must pay the king! Shall I collect the money for you? | Everybody paid. Now the geese are angry! | Then the geese stay loud. And people are glad. | g70 / h1
 I keep order here, Your Majesty. But nobody waits in line nicely! I need a few coins for a rope and a bell. Then all will stand in line. May I buy them? | Look, what a nice straight line! I am so happy. | Then they stand as they like. I cannot look! | g-30
 I look after your stamps, Your Majesty. We have far too many! A man collects them and pays well. May I sell him a few? | He licked one. He is very happy. | Then I count them again. I like that! | g55
@@ -65,11 +66,12 @@ I am a pirate, and I forget everything. The knot in my beard says: find the trea
 I am a pirate, and I found the map to my treasure! It shows your garden. Give me a little gold, and I dig there. If I find it, half is yours. Yes? | There is a red X on the map! Oh. That is jam. | Who are you? Have we met? | g-40
 I am a pirate. My parrot knows where my treasure is, but I lost the parrot! Give me some gold to look for both. Half of the treasure is yours. Yes? | Polly! Treasure! Where are you? | Then I wait until my parrot comes home. | g-40
 # sir-cedric-clatterby | Sir Bastian Steele | court | noble | villager | 4 | now
-I am a knight, Your Majesty! Two men are fighting over a cabbage at the market. Give me a full purse, and I stop them. Shall I go? | The fight is over. The cabbage is safe. | Then they go on fighting. Poor cabbage. | g-60 h8
-I am a knight, Your Majesty. Angry people are fighting at the bridge! Give me a heavy purse, and I stop it. I already have my cape on. Shall I go? | Ha! Hold my other sword. | Then the fight goes on. People are getting hurt. | g-80 h8 / h-3
+I am a knight, Your Majesty! Two men are fighting over a cabbage at the market. Give me 60 gold, and I stop them. Shall I go? | The fight is over. The cabbage is safe. | Then they go on fighting. Poor cabbage. | g-60 h8
+I am a knight, Your Majesty. Angry people are fighting at the bridge! Give me 80 gold, and I stop it. I already have my cape on. Shall I go? | Ha! Hold my other sword. | Then the fight goes on. People are getting hurt. | g-80 h8 / h-3
 I am a knight, Your Majesty. In the inn, people are throwing chairs. Good chairs! For 100 gold I make them all sit down. Shall I go? | Tonight, everybody sits. | Then the chairs keep flying. Somebody gets hurt. | g-100 h8 / h-2
 I am a knight, Your Majesty. I caught three robbers. They were robbing each other! I have their chest of gold. Do you want to keep it? | It is heavy. The robbers had to carry it. | Then I give it back. They will rob each other again. | g85
-I am a knight, Your Majesty! There is a dragon at the pond. Or a big goose. Give me a bag of gold, and I go and look. Shall I? | It was only a goose. It nearly beat me! | Then nobody should go to the pond. | g-70 h8
+I am a knight, Your Majesty! There is a dragon at the pond. Or a big goose. Give me 70 gold, and I go and look. Shall I? | It was only a goose. It nearly beat me! | Then nobody should go to the pond. | g-70 h8
+I am a knight, Your Majesty. I caught two men who stole trees from your forest! I have all the wood here. Do you want it back? | They carry it to your yard now. I watch them. | Then I give it to the poor. | w18
 # count-valentin-plumeworth | Giga Chadwick | special |  | funny | 4 | now
 I make people strong and beautiful, Your Majesty. I do not even need a shirt! For a small purse I train your town. New people will come and stay. Shall I start? | Day one: lift the horse. Day two: thank the horse. | All right. (He shows his muscles, but sadly.) | g-40 p3
 I make people strong and beautiful, Your Majesty. Your chin is a four out of ten. For a small purse I make it a six! New people will come to see it. Shall I? | Chin up. Higher! Now you see the ceiling. Perfect. | Then your chin stays a four. | g-40 p3
@@ -78,8 +80,8 @@ I am strong and beautiful, Your Majesty. Ladies pay to see me chop wood! I want 
 I am very strong, Your Majesty. I carried your bridge over the river! For a small purse I bring it back. Then new people can come. Do you want it back? | I carry it with one hand. I wave with the other. | Then it stays there. Now nobody can cross the river! | g-40 p3 / h-3
 # florian-holdstill | Isabella Rose | court | noble | villager | 4 | now
 I am the most beautiful woman in town, Your Majesty. I need honey for my hair. It costs a small purse. People love to look at me! Will you pay for it? | Do you feel the wind? That is my hair! | Then I wash my hair with water. How boring! | g-40 h2
-I am the most beautiful woman in town, Your Majesty. Even the roses say so! I need rose water for my face. It costs a full purse. People love to look at me. Will you pay for it? | Somebody saw me and fell over. Again! | I will tell the roses about this! | g-60 h2
-I am the most beautiful woman in town, Your Majesty. My mirror broke when I looked into it! A new one costs a full purse. Will you buy it for me? | It says that I am the most beautiful. Good mirror! | Then I look into the pond. The fish look back. | g-80 h2
+I am the most beautiful woman in town, Your Majesty. Even the roses say so! I need rose water for my face. It costs 60 gold. People love to look at me. Will you pay for it? | Somebody saw me and fell over. Again! | I will tell the roses about this! | g-60 h2
+I am the most beautiful woman in town, Your Majesty. My mirror broke when I looked into it! A new one costs 80 gold. Will you buy it for me? | It says that I am the most beautiful. Good mirror! | Then I look into the pond. The fish look back. | g-80 h2
 I am the most beautiful woman in town, Your Majesty. I want a bath in milk. It costs 120 gold, more than the cow! Then I will ask you something big. Will you pay for it? | Thank you! Tomorrow I will ask you something. | Then I bathe in water. Like a duck! | g-120 h2 | The king paid for a whole bath of milk. The cow was not asked.
 I am the most beautiful woman in town, Your Majesty. You were so kind to me and my hair. Now I love you! The people would like a queen. Will you marry me? | Yes? YES! Careful with my hair, darling! | (She cries one tear. She looks at it in the mirror.) | h10
 # fungilina | Fungilina | special |  | funny | 5 | now
@@ -110,24 +112,24 @@ Bzzz? (The bumblebee wants to learn how to land. He needs a soft pillow for that
 Bzzz! (Today is the bumblebee's birthday. He is one week old! He has honey cake for everybody. May he share it?) | Bzzzz! (Everybody sings for him. He sings the lowest.) | (He blows out the candle alone. He needs ten tries.) | b5
 # bridget-again | Bridget Again | village |  | villager | 3 | evening
 I am a bride, Your Majesty! I am getting married tonight, and the whole town may come. I need a little gold for the cake. Will you help me? | You must come! Sit on the left. The right is full of aunts. | Then there is no cake. My new husband will cry. | g-40 h4 | Bridget got married! The cake had seven floors. He fell asleep on the third.
-My first husband ate too loudly, Your Majesty. Tonight I marry the baker, and the whole town may dance! I need a bag of gold for my dress. Will you help me? | This time it is for ever! I am very sure. | Then I wear my old wedding dress. It knows the way. | g-60 h5 | Bridget married the baker! He threw bread at everybody, with love.
-The baker loved his bread more than me, Your Majesty. Tonight I marry the fisherman, and the whole town may dance! I need a full purse for flowers. Will you help me? | He smells of fish, and I smell of roses. It will be fine. | Then he brings me seaweed. That is nearly a flower. | g-50 h4 | Bridget married the fisherman! It rained. He was the only one who liked it.
-My husband, the fisherman, went to buy milk and never came back. Tonight I marry his brother, and the whole town may dance! I need a full purse for the music. Yes? | The band knows my song already. It plays it at all my weddings. | Then there is no music. We will sing ourselves. | g-70 h5 | Bridget married the brother of the fisherman! The band played her usual song.
-I got divorced at breakfast, Your Majesty. It was a good breakfast. Tonight I marry again, and the whole town may dance! I need a heavy purse for a carriage. Yes? | The horses know the way to the church. They go alone. | Then I walk to the church. My poor feet! | g-80 h6 | Bridget got married again! The priest only said: as always.
+My first husband ate too loudly, Your Majesty. Tonight I marry the baker, and the whole town may dance! I need 60 gold for my dress. Will you help me? | This time it is for ever! I am very sure. | Then I wear my old wedding dress. It knows the way. | g-60 h5 | Bridget married the baker! He threw bread at everybody, with love.
+The baker loved his bread more than me, Your Majesty. Tonight I marry the fisherman, and the whole town may dance! I need 50 gold for flowers. Will you help me? | He smells of fish, and I smell of roses. It will be fine. | Then he brings me seaweed. That is nearly a flower. | g-50 h4 | Bridget married the fisherman! It rained. He was the only one who liked it.
+My husband, the fisherman, went to buy milk and never came back. Tonight I marry his brother, and the whole town may dance! I need 70 gold for the music. Yes? | The band knows my song already. It plays it at all my weddings. | Then there is no music. We will sing ourselves. | g-70 h5 | Bridget married the brother of the fisherman! The band played her usual song.
+I got divorced at breakfast, Your Majesty. It was a good breakfast. Tonight I marry again, and the whole town may dance! I need 80 gold for a carriage. Yes? | The horses know the way to the church. They go alone. | Then I walk to the church. My poor feet! | g-80 h6 | Bridget got married again! The priest only said: as always.
 # sir-evenfall | Sir Evenfall | court | noble | trade | 3 | evening
 I am a knight, Your Majesty. A dragon sleeps on two sacks of gold. Give me a few coins, and I fight it tonight. If I win, the gold is yours. If not, it eats me. Shall I go? | I am off! I take two swords and two sandwiches. | Then the dragon sleeps on. I go to bed, too. | g-40
-I am a knight, Your Majesty, and I found a dragon with gold. I need a full purse for a new horse. I fight it tonight. If I win, its gold is yours. Shall I go? | If I am late, eat my soup. Both bowls. | Then both of us sleep tonight. The dragon and I. | g-60
-I am a knight, Your Majesty. A dragon ate another knight and sits on his gold. I need a heavy purse for armour. I fight it tonight. If I win, the gold is yours. Shall I go? | The dragon ate one knight. It will not get a second one! | Then the dragon waits for another knight. It has time. | g-80
-I am a knight. A dragon snores so loudly that two villages cannot sleep. Give me a bag of gold, and I fight it tonight. If I win, its gold is yours. Shall I go? | I will be very quiet. Soon the dragon will be quiet, too. | Then they need pillows for their ears. Two each. | g-50
+I am a knight, Your Majesty, and I found a dragon with gold. I need 60 gold for a new horse. I fight it tonight. If I win, its gold is yours. Shall I go? | If I am late, eat my soup. Both bowls. | Then both of us sleep tonight. The dragon and I. | g-60
+I am a knight, Your Majesty. A dragon ate another knight and sits on his gold. I need 80 gold for armour. I fight it tonight. If I win, the gold is yours. Shall I go? | The dragon ate one knight. It will not get a second one! | Then the dragon waits for another knight. It has time. | g-80
+I am a knight. A dragon snores so loudly that two villages cannot sleep. Give me 50 gold, and I fight it tonight. If I win, its gold is yours. Shall I go? | I will be very quiet. Soon the dragon will be quiet, too. | Then they need pillows for their ears. Two each. | g-50
 # sir-oddbright | Sir Oddbright | court | noble | trade | 3 | evening
 Hurrah, I am a knight! I found a dragon on a big pile of gold. Give me a few coins, and I fight it tonight. If I win, the gold is yours. If not, it eats me. May I go? | Hurrah! Hurrah! Hurrah! That was for me. | Then I clean my helmet again. For the fifth time. | g-40
-I am a knight, and I found a dragon with a chest full of gold! I need a full purse for the trip. I fight it tonight. If I win, the chest is yours. If not, it eats me. May I go? | I will surprise the dragon! I sing all the way there. | The dragon will be sad. It made tea for me. | g-60
-I am a knight! A dragon sleeps on a chest full of gold, behind seven locks. I need a heavy purse for tools. I fight it tonight. If I win, the chest is yours. May I go? | Seven locks! Maybe one of them is open. | Then the dragon stays in there. Alone with its gold. | g-80
-I am a knight! I know a dragon with a chest full of gold and only five teeth. Give me a bag of gold, and I fight it tonight. If I win, the chest is yours. May I go? | Five teeth! I counted them from very far away. | Then it keeps its teeth. And the gold. | g-50
+I am a knight, and I found a dragon with a chest full of gold! I need 60 gold for the trip. I fight it tonight. If I win, the chest is yours. If not, it eats me. May I go? | I will surprise the dragon! I sing all the way there. | The dragon will be sad. It made tea for me. | g-60
+I am a knight! A dragon sleeps on a chest full of gold, behind seven locks. I need 80 gold for tools. I fight it tonight. If I win, the chest is yours. May I go? | Seven locks! Maybe one of them is open. | Then the dragon stays in there. Alone with its gold. | g-80
+I am a knight! I know a dragon with a chest full of gold and only five teeth. Give me 50 gold, and I fight it tonight. If I win, the chest is yours. May I go? | Five teeth! I counted them from very far away. | Then it keeps its teeth. And the gold. | g-50
 # telon-pusk | Telon Pusk | special |  | trade | 5 | now
-I build data centers, Your Majesty: barns full of thinking boxes. They hum day and night, and people do not like that. But I pay you now and every evening. May I? | It hums. It will always hum. You get used to it. Or not. | Then I build it on the moon. Next year! | g100
-I build data centers, Your Majesty: barns full of thinking boxes. This one drinks a whole lake, and people will be angry. But I pay you now and every evening. May I? | The small lake is empty now. We still have the big one. | One day you will be sorry. I have seen the future! | g150
-I want to build a data center: a barn full of thinking boxes, as big as your town. It is so loud that nobody can sleep. But I pay very well, now and every evening. May I? | Do you know what the boxes think about? Cats! | Then I sell hats again. | g200
+I build data centers, Your Majesty: barns full of thinking boxes. They hum all night, and people hate that. I need 40 wood for it, but I pay you now and every evening. May I? | It hums. It will always hum. You get used to it. Or not. | Then I build it on the moon. Next year! | g100 w-40
+I build data centers, Your Majesty: barns full of thinking boxes. This one drinks a whole lake, and that makes people angry. I need 50 wood, but I pay now and every evening. May I? | The small lake is empty now. We still have the big one. | One day you will be sorry. I have seen the future! | g150 w-50
+I want to build a data center: a loud barn full of thinking boxes, as big as your town. Nobody can sleep then. I need 60 wood, but I pay very well, now and every evening. May I? | Do you know what the boxes think about? Cats! | Then I sell hats again. | g200 w-60
 # dozy-dave | Dozy Dave | village |  | funny | 4 | now
 I am the laziest man in town, Your Majesty. Today I nearly got up. Give me a few coins, and I stay in bed. That makes the others laugh. Yes? | Good night. What time is it? Never mind. | Then I sleep here on the floor. Good night. | g-20 h6
 I am the laziest man in town. My bed has a hole. I fell through it and slept on. Give me a few coins for a new bed, and the whole town will laugh. Yes? | I will test the new bed. For a whole week. | Then I sleep in the hole. It is warm, too. | g-30 h6
@@ -166,6 +168,8 @@ ROAR! I am the FATHER of all monsters! Give me 250 gold, or I eat the WHOLE vill
 # timber-tom | Timber Tom | village |  | villager | 4 | now
 I cut trees, Your Majesty. Each log costs a little gold. You say how many you want. Shall we start? | The tree is falling! Sorry. I always say that. | Then the trees are happy. I am not. | g-2 w1 h1
 I sell wood, Your Majesty, and my axe is sharp today. Each log costs a little gold. You say how many. Do you want some? | Done. The forest asked who sent me. I said you. | Then I cut my toenails. It is louder. | g-2 w1 h1
+There is a big old tree in the market square, Your Majesty. I can cut it down, and you get all its wood. But people like to sit under it. Shall I? | Careful, it falls! Good. Nobody was under it. | Good. Then I sit down under it, too. | w25 h-4
+The storm broke many trees, Your Majesty. They lie on the road, and nobody can pass. Give me some bread for my helpers, and I bring you the wood. Yes? | The road is free again, and your wood is at the gate. | Then everybody has to climb over the trees. | b-6 w22 h2
 # crumbs | Crumbs | village |  | villager | 4 | now
 I am the baker, Your Majesty, and my oven is hot! Each loaf costs a little gold. You say how many. Shall I bake? | Careful, hot! I say that to the bread, too. | Then I eat the dough. Again. | g-2 b1 h1
 I am the baker, Your Majesty. I got up at three in the night! Each loaf costs a little gold. Do you want some? | Fresh! If it squeaks, that is the crust. I hope. | Then I go back to bed. It smells of bread there. | g-2 b1 h1
@@ -173,8 +177,8 @@ I am the baker, Your Majesty. I got up at three in the night! Each loaf costs a 
 I am a doctor, Your Majesty. I can make everybody in town healthy today. It costs 100 gold. Shall I start? | Say aah! Very good. Who is next? | Then stay healthy. All of you. Good luck. | g-100 h10
 I am a doctor, Your Majesty. Your people are ill. I can hear them sneeze! For 120 gold I make them all healthy today. Shall I? | The next one, please! And the next bill! | Then your people stay ill. I can only leave you an apple. | g-120 h12 / h-2
 # professor-oops | Rick | special |  | trade | 6 | now
-I built something, Your Majesty. You would not understand it. Sixty gold. Can we get this over with? | Do not touch it. Do not thank me, either. | Fine. I had already forgotten you. | g-60
-The last one was perfect, Your Majesty. You held it wrong. Sixty gold for a better one. Yes? | It works. Of course it works. Probably. | Then stay in the dark ages. It suits you. | g-60
+I built something, Your Majesty. You would not understand it. 60 gold. Can we get this over with? | Do not touch it. Do not thank me, either. | Fine. I had already forgotten you. | g-60
+The last one was perfect, Your Majesty. You held it wrong. 60 gold for a better one. Yes? | It works. Of course it works. Probably. | Then stay in the dark ages. It suits you. | g-60
 # glitchy-glenn | Glitchy Glenn | village |  | trade | 6 | evening
 G-good day, Your Majesty. Sometimes my head is over there, and people scream. But I pay well tonight. May I l-live here? | Thank y-y-you! I will be very n-normal. Mostly. | I under-under-understand. I walk out through the wall. | h0 / h2
 I live in half a house, Your Majesty. The other half wants to m-move in, too. The neighbours may scream, but I pay well tonight. May it come? | I love my new half. I am in the k-kitchen. And in the roof. | Then I f-fall through the floor. It is quicker. | h0 / h2
@@ -189,34 +193,36 @@ I counted the squares on my nose, Your Majesty. It is only one! Somebody has dra
 国王，你怕黑吗？ | 给你。 | …… | g100 h0
 # don-banana | Don Banana | special |  | trade | 6 | now
 I am Don Banana, the boss of all bananas. A big box of bananas costs a few coins. Do not ask if I know them! Do you buy it? | A pleasure. Eat them before they get brown. | My lawyers will write to you. They are bananas, too. | g-40 b20 h2
-I am Don Banana, Your Majesty. Two big boxes of bananas cost a full purse. Everybody can eat, and nobody will talk about pears. Do you buy them? | Breakfast: banana. Dinner: banana. You get used to it. | Watch out when you stand up. There is a peel on the floor. | g-60 b30 h2
-I am Don Banana, Your Majesty. Three big boxes of bananas cost a full purse. Never ask what is in the third box! Do you buy them? | It was bananas. It is always bananas. | Then we go home. All of us bananas. | g-80 b45 h3
+I am Don Banana, Your Majesty. Two big boxes of bananas cost 60 gold. Everybody can eat, and nobody will talk about pears. Do you buy them? | Breakfast: banana. Dinner: banana. You get used to it. | Watch out when you stand up. There is a peel on the floor. | g-60 b30 h2
+I am Don Banana, Your Majesty. Three big boxes of bananas cost 80 gold. Never ask what is in the third box! Do you buy them? | It was bananas. It is always bananas. | Then we go home. All of us bananas. | g-80 b45 h3
 # adam-wondra | Adam Wondra | special |  | trade | 9 | now
-I love climbing, Your Majesty. I want to open a bar with a climbing wall. It costs 150 gold, and then I pay you every evening. Yes? | We open tonight. Please climb first, and drink later. | Then I climb up your castle. That is free. | g-150 h0
-I want to open my bar with the climbing wall again, Your Majesty. The new wall is even higher! It costs 150 gold, and then I pay you every evening. Yes? | The new wall is not quite straight. That is more fun! | Fine. Then people must climb trees. | g-150 h0
+I love climbing, Your Majesty. I want to build a bar with a climbing wall. It costs 150 gold and 50 wood, and then I pay you every evening. Yes? | We open tonight. Please climb first, and drink later. | Then I climb up your castle. That is free. | g-150 w-50 h0
+I want to build my bar with the climbing wall again, Your Majesty. The new wall is even higher! It costs 150 gold and 50 wood, and then I pay you every evening. Yes? | The new wall is not quite straight. That is more fun! | Fine. Then people must climb trees. | g-150 w-50 h0
 # barnaby-bugg | Gubert | special |  | trade | 9 | now
-I have four thousand beetles, Your Majesty. I need a full purse for a museum. People will love it! But you pay for the beetles' food every evening. Yes? | We open at nine. Watch the floor. It moves. | Then they all come home with me again. All of them. | g-80 h0
-Horst is my best beetle, Your Majesty, and he misses the museum. For a full purse I open it again. You pay for the beetles' food every evening, and people will love it. Yes? | Horst says thank you. Did you hear the click? | I will tell him. Please do not look him in the eyes. | g-80 h0
+I have four thousand beetles, Your Majesty. A museum for them costs 80 gold and 30 wood. People will love it! But you pay for the beetles' food every evening. Yes? | We open at nine. Watch the floor. It moves. | Then they all come home with me again. All of them. | g-80 w-30 h0
+Horst, my best beetle, misses the museum, Your Majesty. For 80 gold and 30 wood I build it again. You pay for the beetles' food every evening, and people will love it. Yes? | Horst says thank you. Did you hear the click? | I will tell him. Please do not look him in the eyes. | g-80 w-30 h0
 # zark-muckerberg | Zark Muckerberg | special |  | trade | 9 | now
 I build a network, Your Majesty. Everybody can see what the others eat. Some will be jealous and sad, but I pay you every evening. May I? | Great. Now nobody talks to anybody any more. | I knew that you would say no. I read your diary. | h0 / h1
 In my network people see big castles, Your Majesty. Then they look at their small huts and cry. But I pay you every evening. Shall I start it? | Perfect. Now they only look at my network. | No problem. I will ask again tomorrow. And tonight. | h0 / h1
 # sven-sweatson | Sven Sweatson | special |  | trade | 9 | now
-I am Sven, Your Majesty. I build saunas: hot rooms where people sit and sweat. It needs a lot of power and costs 100 gold. But then I pay you every evening. Yes? | Come in, but leave the crown outside. It gets hot. | Then I go home and sweat there. Alone. | g-100 h0
-Your people are so stiff, Your Majesty! They go into my sauna and come out soft like butter. It needs a lot of power and costs 100 gold. Then I pay you every evening. Yes? | Good! Two hours in the heat, then a jump into the snow. | What a cold answer. I know a hot room against that. | g-100 h0
+I am Sven, Your Majesty. I build saunas: hot rooms where people sit and sweat. It needs a lot of power, 100 gold and 40 wood. But then I pay you every evening. Yes? | Come in, but leave the crown outside. It gets hot. | Then I go home and sweat there. Alone. | g-100 w-40 h0
+Your people are so stiff, Your Majesty! They come out of my sauna soft like butter. It needs a lot of power, 100 gold and 40 wood. Then I pay you every evening. Yes? | Good! Two hours in the heat, then a jump into the snow. | What a cold answer. I know a hot room against that. | g-100 w-40 h0
 # baron-bubbles | Baron Bubbles | special |  | trade | 9 | now
-I am Baron Bubbles. I want to open a big warm bath for the town. It needs a lot of power and costs 150 gold. Then it brings a few coins every evening, and people will love it! Yes? | Everybody into the water! The duck goes first. | Then I stay dirty. That is your fault, Your Majesty. | g-150 h0
-I smell of roses, Your Majesty. Your people do not. My warm bath for everybody needs a lot of power and costs 150 gold. Then it brings a few coins every evening. Shall I open it? | Tomorrow you will smell it. Or rather, you will not! | Then please open a window, Your Majesty. | g-150 h0
+I am Baron Bubbles. I want to build a big warm bath for the town. It needs a lot of power, 150 gold and 60 wood. Then it brings a few coins every evening. People will love it! Yes? | Everybody into the water! The duck goes first. | Then I stay dirty. That is your fault, Your Majesty. | g-150 w-60 h0
+I smell of roses, Your Majesty. Your people do not. My warm bath for all needs a lot of power, 150 gold and 60 wood. Then it brings a few coins every evening. Shall I build it? | Tomorrow you will smell it. Or rather, you will not! | Then please open a window, Your Majesty. | g-150 w-60 h0
 # lumber-jill | Lumber Jill | village |  | villager | 6 | now
 I cut all this wood before breakfast, Your Majesty. The whole cart costs a few coins. Do you buy it? | Good. Watch your toes! | What a pity. It was very straight wood. | g-20 w15 h0
 I gave this tree your name, Your Majesty. Then I cut it down. All its wood costs a few coins. Do you buy it? | He was a good tree. A bit loud. | Then the tree with your name stays in my garden. | g-20 w15 h0
 I cut down a very old oak, Your Majesty. It was tired of everybody. All its wood costs a few coins. Do you buy it? | Do not put it near other oaks. They talk. | Then I make a chair of it. For me. | g-20 w15 h0
+There is an old barn in my forest, Your Majesty. Nobody needs it any more. Give me a few coins, and I take it apart and bring you all the wood. Yes? | The barn is gone. Your wood is outside. | Then the barn stays, and the mice are happy. | g-25 w24 h0
+My forest is too thick, Your Majesty. The small trees get no sun. I must cut some big ones, and then I have too much wood. Do you want it for a little gold? | Thank you! Now the small trees can grow. | Then I sell the wood to somebody else. | g-15 w14 h0
 # queen-mimi-the-small | Queen Mimi the Small | village |  | funny | 5 | now
 I am Queen Mimi. I rule our garden and two hens. I want to sit on your throne and wave! I need some bread to put under my feet. May I? | Oh, this is nice! Now bring me a pancake. | I will tell my hens about this. Both of them! | b-3
 I am Queen Mimi. I rule our garden and two hens. My teddy wants to eat at your table. He needs a high chair for a few coins. Will you buy it? | He says thank you. He is shy. | He heard that. Now he is sad. | g-25
 I am Queen Mimi. I rule our garden and two hens. My army needs hats. It is six snails, so the hats are small! Will you give me a few coins for them? | Thank you! Now they march. Very slowly. | Then my snails stay without hats. | g-10
-I am Queen Mimi. I rule our garden and two hens. I want a wall around the garden. We can still wave to each other! Will you give me a little wood? | You may visit me. Please bring cake! | Then I draw a wall. With a stick. | w-6
+I am Queen Mimi. I rule our garden and two hens. I want a wall around the garden. We can still wave to each other! Will you give me 6 wood? | You may visit me. Please bring cake! | Then I draw a wall. With a stick. | w-6
 I am Queen Mimi. I rule our garden and two hens. One hen wants to be a knight! She needs a very small helmet for a few coins. Will you buy it? | Now she guards the egg. Even I may not see it. | She will remember that. Hens remember everything. | g-15
-I am Queen Mimi. I rule our garden and two hens. I want to build a harbour at our puddle, for big ships! I need a little wood. Will you give me some? | The first ship is here! It is a leaf. | Then the ships stay out at sea. Poor leaf! | w-5
+I am Queen Mimi. I rule our garden and two hens. I want to build a harbour at our puddle, for big ships! I need 5 wood. Will you give it to me? | The first ship is here! It is a leaf. | Then the ships stay out at sea. Poor leaf! | w-5
 I am Queen Mimi. I rule our garden and two hens. Today I give a big dinner, and you may come! I still need some bread. Will you give me some? | Sit next to my teddy. He does not talk much. | Then there is only mud cake. I made it myself. | b-3
 # sir-osbert-rustwick | Sir Osbert Rustwick | court | noble | funny | 6 | now
 I am an old knight, and my knees squeak loudly. For a few coins I squeak at the angry people from your window. Maybe they calm down. Shall I? |  | Then I sit. That squeaks, too. | g-15
@@ -228,24 +234,26 @@ I am an old knight. The smith wanted to oil my knees, but I ran away. Slowly! Fo
 # sir-pip-of-the-pot | Sir Pip of the Pot | village |  | villager | 5 | now
 I am a brave knight, Your Majesty, and nearly seven! I need some bread for my adventure. If I find a treasure, you get half. May I have it? |  | Then I come back on Thursday. I will be bigger! | b-3
 I am a brave knight, Your Majesty! A dragon is behind our house. It says meow. I need a few coins for a wooden sword. If it has a treasure, you get half. May I? |  | Then I will talk to it. I am brave! | g-10
-I am a brave knight, Your Majesty! I need a few planks for a big shield. Then I look for a treasure. If I find one, you get half. May I have them? |  | Then I only have my pot. It is a good pot! | w-5
+I am a brave knight, Your Majesty! I need 5 wood for a big shield. Then I look for a treasure. If I find one, you get half. May I have it? |  | Then I only have my pot. It is a good pot! | w-5
 # linus-hum | Linus Hum | special |  | villager | 5 | now
 I keep bees, Your Majesty. They made too much honey! A big pot costs a few coins. It feeds your people. Do you want it? | Thank you! Careful, it is very sticky. | Then I will eat it myself. With a big spoon. | g-20 b14 h2
 I keep bees, Your Majesty. They visited your roses and made their best honey! A big pot costs a small purse. It feeds your people. Do you want it? | The bees say thank you for the roses. | I will tell the bees. They will be a little sad. | g-30 b20 h3
 I keep bees, Your Majesty. This honey is so thick that it stands without a pot! It costs a few coins and feeds your people. Do you want it? | Do not touch it. I got stuck to it! | Then I take it home again. It is heavy. | g-20 b14 h2
 # nanette-slick | Nanette Slick | special |  | trade | 5 | now
 I sell racing snails, Your Majesty! This is Thunder, the fastest of all. He costs a few coins. Do you buy him? | He likes you! He has just moved! Did you see it? | Tomorrow you will be sorry that you have no snail! | g-40
-I sell racing snails, Your Majesty. This is Lightning. He costs a full purse. Today he races against Thunder. If he wins, you win gold! Do you buy him? | The race has started! Tonight we know who is faster. | Then Thunder races alone. So he always wins. | g-50
-I sell racing snails, Your Majesty. This is the Emperor, the best of all! He costs a heavy purse, and he wins every race. Do you buy him? | Sold! I must go! Do not ask me where! | Nobody wants him. Look at his little face. | g-60
+I sell racing snails, Your Majesty. This is Lightning. He costs 50 gold. Today he races against Thunder. If he wins, you win gold! Do you buy him? | The race has started! Tonight we know who is faster. | Then Thunder races alone. So he always wins. | g-50
+I sell racing snails, Your Majesty. This is the Emperor, the best of all! He costs 60 gold, and he wins every race. Do you buy him? | Sold! I must go! Do not ask me where! | Nobody wants him. Look at his little face. | g-60
 # osmund-threeroof | Osmund Threeroof | village |  | funny | 5 | now
 I am the mayor of Nook, Your Majesty. We have only three houses. Let us be one country! We need a few coins for a flag. Everybody will cheer. Yes? | Now we are one country! I must tell the hen. | The hen said you would say no. She is never wrong. | g-20 h4
 I am the mayor of Nook, Your Majesty. We have three houses and a hen. Let us be one country! May we have a few coins for a big feast for everybody? | All of Nook will come. We need four chairs. | What a pity. The hen has already signed with her foot. | g-25 h5
-I am the mayor of Nook, Your Majesty. We have three houses, but we want to be the capital! The sign costs a few coins. People will laugh. Yes? | The sign is bigger than the village. We are so proud! | The hen is very sad. Today she lays no egg. | g-20 h4
+I am the mayor of Nook, Your Majesty. We have three houses, but we want to be the capital! The sign costs 20 gold and 3 wood. People will laugh. Yes? | The sign is bigger than the village. We are so proud! | The hen is very sad. Today she lays no egg. | g-20 w-3 h4
 I am the mayor of Nook, the three houses next to you. Our border is a stick. For a few coins we take it away and have a party. Yes, Your Majesty? | The stick is gone! I can see your castle from here! | Then the stick stays. Please step over it. | g-15 h4
+I am the mayor of Nook, Your Majesty. We have three houses and a big forest, but no bread. Give us some bread, and you get wood for it. Yes? | We eat, and you build. That is what friends do! | Then we ask somebody else. We still like you. | b-8 w16 h2
 # old-nemo | Old Nemo | village |  | villager | 5 | now
 I am a fisherman, Your Majesty. The fish jump into my boat by themselves! Will you buy a barrel of fish for a few coins? | Still fresh! That one winked at you. | Back into the sea, my friends! | g-10 b14
 I am a fisherman, Your Majesty. Today a fish brought its whole family, even the uncle! Will you buy them all for a few coins? | The uncle talks a lot. Eat him first. | I will tell them that the king is shy. | g-15 b20
-I am a fisherman. My boat is so full of fish that I have to swim! Give me a little wood for a bigger boat, and you get the first fish. Yes? | The first fish are already on your table! | Then I keep swimming. The water is nice. | w-8 b14
+I am a fisherman. My boat is so full of fish that I have to swim! Give me 8 wood for a bigger boat, and you get the first fish. Yes? | The first fish are already on your table! | Then I keep swimming. The water is nice. | w-8 b14
+I am a fisherman, Your Majesty. The sea brought a lot of wood to the beach! For a few coins I bring it to you in my boat. Do you want it? | It is still wet. Put it in the sun first. | Then I make a fire with it and fry my fish. | g-10 w12
 # mawrice | Mawrice | special |  | trade | 8 | now
 Hello, Your Majesty! I am a mountain. I want to take three of your people home. Why? Just because. If you say no, I howl all night and nobody can sleep. May I? | Thank you! I will be nice to them. Most of the time. | Then I howl all night. Nobody will sleep! | p-3 h0 / h-2
 I am a mountain, Your Majesty, and I collect people. Please give me three more. If you say no, I howl all night and nobody can sleep. Do I get them? | You are very kind. I mean it. | Not even a small one? Then nobody sleeps tonight! | p-3 h0 / h-2
@@ -256,14 +264,14 @@ I am a viking, king, and I was bored at sea. Give me 120 gold, or I attack your 
 I am a viking, king. My ship needs a new dragon's head, and it is expensive! Give me 130 gold, or I attack your village with my axe. Do you pay? | You are a good man. The dragon will look like you. | Then I come with the old head and my axe. People will die. | g-130 h0 / p-2 h-3
 I am a viking, king. My mother says I must rob more. Give me 140 gold, and she is proud of me. If not, I attack your village. Do you pay? | Thank you! I will tell her that you cried a lot. | Then my mother is sad. So I attack, and people will die. | g-140 h0 / p-2 h-3
 # attila-the-hungry | Attila the Hungry | special |  | trade | 7 | now
-I am Attila, king. My arrows are sharp, and my horse is hungry. Give me a full purse, and we leave your village alone. If not, we attack it. Do you pay? | Good! We go home. Sorry, my horse left something on the floor. | Then I ride into your village and shoot. People will die. | g-80 h0 / p-3 h-3
-I am Attila with the bow, king. My horse has eaten all the grass, and I am angry. Give me a full purse, or I shoot at your village. Do you pay? | My horse says thank you. He does not do that often. | Then I shoot my arrows. Some of your people will die. | g-80 h0 / p-3 h-3
-I am Attila, king. My grandfather took half of the world. I only want a full purse. Then I go, and nobody gets hurt. Do I get it? | You are a clever king. Nobody gets hurt today. | Then I attack, like my grandfather. People will die. | g-80 h0 / p-3 h-3
-I am Attila, king. I wanted to rest, but my horse wants to go on. Give me a full purse, and we ride around your village. If not, we ride through it. Do you pay? | Good. The horse finds your hills pretty. | Then we ride through it with our arrows. People will die. | g-80 h0 / p-3 h-3
+I am Attila, king. My arrows are sharp, and my horse is hungry. Give me 80 gold, and we leave your village alone. If not, we attack it. Do you pay? | Good! We go home. Sorry, my horse left something on the floor. | Then I ride into your village and shoot. People will die. | g-80 h0 / p-3 h-3
+I am Attila with the bow, king. My horse has eaten all the grass, and I am angry. Give me 80 gold, or I shoot at your village. Do you pay? | My horse says thank you. He does not do that often. | Then I shoot my arrows. Some of your people will die. | g-80 h0 / p-3 h-3
+I am Attila, king. My grandfather took half of the world. I only want 80 gold. Then I go, and nobody gets hurt. Do I get it? | You are a clever king. Nobody gets hurt today. | Then I attack, like my grandfather. People will die. | g-80 h0 / p-3 h-3
+I am Attila, king. I wanted to rest, but my horse wants to go on. Give me 80 gold, and we ride around your village. If not, we ride through it. Do you pay? | Good. The horse finds your hills pretty. | Then we ride through it with our arrows. People will die. | g-80 h0 / p-3 h-3
 # monky | Monky | village |  | villager | 5 | now
-I calm angry people, Your Majesty. There is a big fight behind the bakery! For a full purse I stop it with my stick. Then it is quiet for days. Shall I? | It is over. They are all sitting down now. | Then they keep fighting. People will get hurt. | g-60 h8 / h-2
-I calm angry people, Your Majesty. Twelve men are fighting over one bucket! For a full purse I stop them with my stick. Then it is quiet for days. Shall I? | Done. The bucket has said sorry. | All right. They will stop when they are tired. | g-60 h8
-I calm angry people, Your Majesty. I hear shouting in the east! For a full purse my stick and I make it quiet for days. Shall we go? | It is quiet again! And nobody was hurt. | My stick is sad now. It wanted to help. | g-60 h8
+I calm angry people, Your Majesty. There is a big fight behind the bakery! For 60 gold I stop it with my stick. Then it is quiet for days. Shall I? | It is over. They are all sitting down now. | Then they keep fighting. People will get hurt. | g-60 h8 / h-2
+I calm angry people, Your Majesty. Twelve men are fighting over one bucket! For 60 gold I stop them with my stick. Then it is quiet for days. Shall I? | Done. The bucket has said sorry. | All right. They will stop when they are tired. | g-60 h8
+I calm angry people, Your Majesty. I hear shouting in the east! For 60 gold my stick and I make it quiet for days. Shall we go? | It is quiet again! And nobody was hurt. | My stick is sad now. It wanted to help. | g-60 h8
 # al-liance | Al Liance | court | court | trade | 12 | now
 I am Al Liance, Your Majesty. I have a friend in every country. Nobody knows why! Pay me 120 gold, and every few days I bring you one with an offer. Yes? | Great! My bag is already packed. It always is. | Then I will be friends with your neighbours. | g-120 h0
 I have friends in many countries, Your Majesty, even in the snow. For 120 gold I send you one every few days. They want to buy or sell things. Shall I start? | Thank you! I shake both hands at once. That is faster. | My friends will be sad. I will tell them slowly. | g-120 h0
@@ -273,9 +281,9 @@ Clack! (This is Sir Rave, a crab who loves parties. He wants to give one for the
 Clack clack! (Sir Rave the crab gives the best parties. The last one is still going on! For 200 gold the whole town can dance. Shall he start?) | Clack! (Everybody is invited. The hens, too.) | Clack... (He takes his shells and goes home.) | g-200 h12 | Even the hens danced. One of them was really good.
 Clack! (Sir Rave the crab wants to give a very loud party for the whole town. It costs 200 gold. A few windows may break! Shall he start?) | CLACK CLACK! (The first window is broken. What a party!) | Clack. (He dances alone in the yard. It is a sad dance.) | g-200 h12 | The party was heard on the other side of the hills. They asked for more.
 # kingsley-knockoff | Kingsley Knockoff | special |  | trade | 7 | evening
-I look just like you, Your Majesty! For a full purse I talk to the town for you, and you can rest. But I always say what I think of people! Shall I? | Very good! Now I am the king. Only for today. | Then I am only a man with a crown. Again. | g-80 h0 / h1
-I look just like you, Your Majesty. For a full purse I talk to the town, and all think it is you. I will tell them that their hats are ugly! Shall I? | I will be very honest. They will think it was you! | Then I take my crown and go home. | g-80 h0 / h1
-I look just like you, Your Majesty. For a full purse I give a speech, and everybody thinks it is you. I will talk about their funny faces! May I? | I did not write it down. I just say what I think! | The other king is sad now. | g-80 h0 / h1
+I look just like you, Your Majesty! For 80 gold I talk to the town for you, and you can rest. But I always say what I think of people! Shall I? | Very good! Now I am the king. Only for today. | Then I am only a man with a crown. Again. | g-80 h0 / h1
+I look just like you, Your Majesty. For 80 gold I talk to the town, and all think it is you. I will tell them that their hats are ugly! Shall I? | I will be very honest. They will think it was you! | Then I take my crown and go home. | g-80 h0 / h1
+I look just like you, Your Majesty. For 80 gold I give a speech, and everybody thinks it is you. I will talk about their funny faces! May I? | I did not write it down. I just say what I think! | The other king is sad now. | g-80 h0 / h1
 # doctor-downside | Doctor Downside | special |  | trade | 10 | now
 I am an inventor, and I float upside down. With my machine even hats and chairs float! It costs 150 gold, and a few coins every evening. Shall I switch it on? | Now hold on tight! But not to me. | Then stay down there. Or up there. I never know! | g-150 h0
 I am an inventor, Your Majesty. My machine makes your chair float! Maybe people pay to see it. It costs 150 gold, and a few coins every evening. Do you want it? | It works! But I do not know what it is good for. | What a pity! Your chair wanted to fly. | g-150 h0
@@ -471,9 +479,11 @@ const INVENTIONS = {
   ],
 };
 
-// They sell as many pieces as the king wants: after a yes they ask for the number. The change of a visit is that of one piece.
+// They sell as many pieces as the king wants: after a yes they ask for the number. The change of a visit is that of one piece. On the
+// visits without a question they come with something else.
+const MOST_LOGS = 999; // as many as the king can pay; the field has room for three digits
 const SELLERS = {
-  'timber-tom': { good: 'wood', price: 2, most: 30, asks: ['How many logs? I can carry thirty.', 'How many? The forest is listening.'] },
+  'timber-tom': { good: 'wood', price: 2, most: MOST_LOGS, asks: ['How many logs? The forest is big.', 'How many? The forest is listening.'] },
   // his new oven is for a town that would eat more than he can usually bake
   crumbs: { good: 'bread', price: 2, most: 30, inLargeTown: { above: 300, most: 100, ask: 'How many loaves? A hundred fit into my new oven.' }, asks: ['How many loaves? Thirty is all the oven can take.', 'How many? Say a number. I love numbers. They are round.'] },
 };
@@ -486,6 +496,8 @@ const FLIRTS = {
       'That is sweet, Your Majesty. But I only work with wood.',
       'I still only love wood, Your Majesty. You have no leaves.',
       'You are nice, Your Majesty. But you are not a tree. Sorry.',
+      'That was nice, Your Majesty. My axe heard it, too.',
+      'You make me smile, Your Majesty. But I must go back to my trees.',
     ],
   },
 };
@@ -640,7 +652,7 @@ function mostPriceOf(id, visit) {
   const { gold = 0 } = visit.change;
   const atOnce = Math.max(0, -gold);
   if (id === TAKES_ALL.guest) return TAKES_ALL.most;
-  if (id in SELLERS) return atOnce * mostPiecesInAnyTown(SELLERS[id]);
+  if (visit.sells) return atOnce * mostPiecesInAnyTown(visit.sells);
   const outcomes = LUCK[id]?.outcomes ?? [];
   const worstOutcome = Math.max(0, ...outcomes.map(({ change }) => -(change.gold ?? 0)));
   if (!(id in MISSIONS)) return atOnce * MOST_TOWN_FACTOR + worstOutcome;
@@ -658,7 +670,8 @@ const luckNameOf = (id) => (LUCK[id].isAtOnce ? 'isLuckyAtOnce' : 'isLucky');
 const hasLuckOnVisit = ({ from = 0, only }, index) => (only === undefined ? index >= from : index === only);
 
 function addTodaysExtras(id, visit, index) {
-  if (id in SELLERS) {
+  const isSelling = SELLERS[id]?.asks[index] !== undefined;
+  if (isSelling) {
     const { asks, ...seller } = SELLERS[id];
     visit.sells = { ...seller, ask: asks[index] };
   }
@@ -814,6 +827,13 @@ function withPieces(request, count) {
 function withFlirt(request) {
   const { reply, change } = request.flirt;
   return { ...request, sorry: reply, changeIfRefused: change, isFlirt: true };
+}
+
+// Whether a yes to this request brings a good load of bread or of wood, for a king who has less than nothing.
+function bringsHelp({ change = {}, sells }, good) {
+  if (sells) return sells.good === good;
+  const amount = change[good] ?? 0;
+  return amount >= HELP_RULES.least;
 }
 
 // How sad the others are when somebody has been killed or eaten: more in a larger town.

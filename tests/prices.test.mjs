@@ -1,4 +1,4 @@
-// From 100 gold on a guest says the exact price, below it he only hints at it, and nobody misleads the king.
+// From 50 gold on a guest says the exact price, below it he only hints at it, and whoever builds says how much gold and how much wood.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -35,36 +35,73 @@ test('prices are read from words and from digits', () => {
 });
 
 test('bread and wood are read from the words, too', () => {
-  assert.deepEqual(saidAmounts('May I have twelve logs, and twenty-five loaves?', 'wood'), [12]);
-  assert.deepEqual(saidAmounts('May I have twelve logs, and twenty-five loaves?', 'bread'), [25]);
+  assert.deepEqual(saidAmounts('May I have 12 wood, and twenty-five loaves?', 'wood'), [12]);
+  assert.deepEqual(saidAmounts('May I have 12 wood, and twenty-five loaves?', 'bread'), [25]);
 });
 
-test('from 100 gold on the right number has to be said', () => {
+test('from 50 gold on the right number has to be said', () => {
+  assert.equal(describePriceProblem('50 gold, please!', { gold: -50 }), null);
+  assert.equal(describePriceProblem('A few coins, please!', { gold: -50 }), 'takes 50 gold and does not say it');
   assert.equal(describePriceProblem('150 gold, please!', { gold: -150 }), null);
   assert.equal(describePriceProblem('A chest of gold, please!', { gold: -150 }), 'takes 150 gold and does not say it');
   assert.equal(describePriceProblem('120 gold, please!', { gold: -150 }), 'says 120 gold, but takes 150');
 });
 
-test('below 100 gold nobody says a number, and the hint fits the size', () => {
-  assert.equal(describePriceProblem('A few coins, please!', { gold: -20 }), null);
-  assert.equal(describePriceProblem('A heavy purse, please!', { gold: -99 }), null);
-  assert.equal(describePriceProblem('May I have it?', { gold: -20 }), 'takes 20 gold without a hint');
-  assert.equal(describePriceProblem('A few coins, please!', { gold: -90 }), 'hints at gold with "a few coins" (small), but 90 is middle');
-  assert.equal(describePriceProblem('Only a few coins, ten gold!', { gold: -10 }), 'only hints at prices, but says "ten gold"');
-  assert.equal(describePriceProblem('Two full purses, please!', { gold: -75 }), 'only hints at prices, but says "Two full purses"');
-  assert.equal(describePriceProblem('A few coins for you!', { gold: 20 }), 'hints at gold with "a few coins" (small), but takes none');
-  assert.equal(describePriceProblem('May I have some wood?', { wood: -15 }), 'takes 15 wood without a hint');
+test('whoever builds says how much gold and how much wood, however little it is', () => {
+  assert.equal(describePriceProblem('It costs 40 gold and 8 wood.', { gold: -40, wood: -8 }), null);
+  assert.equal(describePriceProblem('I need 8 wood.', { wood: -8, bread: 14 }), null);
+  assert.equal(describePriceProblem('It costs a few coins and 8 wood.', { gold: -40, wood: -8 }), 'takes 40 gold and does not say it');
+  assert.equal(describePriceProblem('It costs 150 gold.', { gold: -150, wood: -50 }), 'takes 50 wood and does not say it');
+  assert.equal(describePriceProblem('It costs 40 gold and 9 wood.', { gold: -40, wood: -8 }), 'says 9 wood, but takes 8');
 });
 
-test('small, middle, big and huge prices are different', () => {
-  const sizesOfGold = [10, 40, 50, 75, 100, 200, 250, 500].map((amount) => sizeOf('gold', amount));
-  assert.deepEqual(sizesOfGold, ['small', 'small', 'middle', 'middle', 'big', 'big', 'huge', 'huge']);
+test('below 50 gold nobody says a number, and the hint fits the size', () => {
+  assert.equal(describePriceProblem('A few coins, please!', { gold: -20 }), null);
+  assert.equal(describePriceProblem('Some gold, please!', { gold: -49 }), null);
+  assert.equal(describePriceProblem('May I have it?', { gold: -20 }), 'takes 20 gold without a hint');
+  assert.equal(describePriceProblem('Some bread, please!', { bread: -15 }), 'hints at bread with "some bread" (small), but 15 is middle');
+  assert.equal(describePriceProblem('Only a few coins, ten gold!', { gold: -10 }), 'only hints at prices, but says "ten gold"');
+  assert.equal(describePriceProblem('Two full purses, please!', { gold: -45 }), 'only hints at prices, but says "Two full purses"');
+  assert.equal(describePriceProblem('A few coins for you!', { gold: 20 }), 'hints at gold with "a few coins" (small), but takes none');
+  assert.equal(describePriceProblem('May I have some wood?', { wood: -15 }), 'takes 15 wood and does not say it');
+});
+
+test('small, middle and big prices in bread are different', () => {
   assert.deepEqual([9, 10, 20].map((amount) => sizeOf('bread', amount)), ['small', 'middle', 'big']);
 });
 
 test('every guest says the price as he should, and what he says is true', () => {
   const known = allVisits.filter(({ takesAll }) => !takesAll); // "all your gold" is no number and no hint
   known.forEach(({ name, words, change }) => assert.equal(describePriceProblem(words, change ?? {}), null, name));
+});
+
+// Whoever builds something needs wood. The big things need more than a new kingdom has, and more than it can borrow for a second one.
+const START_WOOD = 20; // see STOCK_ITEMS in src/stock.js
+const BUILDINGS = {
+  'sven-sweatson': { gold: 100, wood: 40 }, 'baron-bubbles': { gold: 150, wood: 60 }, 'adam-wondra': { gold: 150, wood: 50 },
+  'barnaby-bugg': { gold: 80, wood: 30 }, 'telon-pusk': { wood: 40 },
+};
+
+test('every deal for which something is built costs wood, and both numbers are said', () => {
+  Object.entries(BUILDINGS).forEach(([id, { gold, wood }]) => {
+    visitsOf(id).forEach(({ words, change }, index) => {
+      const place = `${id}, visit ${index}`;
+      if (gold) assert.equal(change.gold, -gold, place);
+      assert.ok(-change.wood >= wood && -change.wood > START_WOOD, place);
+      assert.match(words, new RegExp(`${-change.wood} wood`), place);
+      if (gold) assert.match(words, new RegExp(`${gold} gold and ${wood} wood`), place);
+    });
+  });
+});
+
+test('several guests bring wood, and there is wood for bread, for gold and for nothing', () => {
+  const isLoad = ({ change = {}, sells }) => sells?.good === 'wood' || change.wood >= 10;
+  const withWood = allVisits.filter(isLoad);
+  const givers = new Set(withWood.map(({ id }) => id));
+  assert.ok(givers.size >= 5, [...givers].join(', '));
+  assert.ok(withWood.some(({ change }) => change.bread < 0));
+  assert.ok(withWood.some(({ change }) => change.gold < 0));
+  assert.ok(withWood.some(({ change }) => !change.gold && !change.bread));
 });
 
 test('there are small prices and big ones', () => {
@@ -162,5 +199,6 @@ test('evening lines and reasons are short', () => {
   assert.ok(firstDebt.length <= 95, firstDebt); // two lines
   Object.values(morning).forEach((line) => assert.ok(line.length <= 64, line));
   Object.values(tooMuch).forEach((line) => assert.ok(line.length <= 80, line));
-  [tooMuch.bread, tooMuch.wood].forEach((line) => assert.doesNotMatch(line, /[\d{]/, 'only gold is named with its number'));
+  assert.doesNotMatch(tooMuch.bread, /[\d{]/, 'nobody says a number for bread');
+  [tooMuch.gold, tooMuch.goldInDebt, tooMuch.wood, tooMuch.woodInDebt].forEach((line) => assert.match(line, /\{most\} (gold|wood)/));
 });

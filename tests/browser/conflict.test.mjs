@@ -9,7 +9,7 @@ const folder = process.env.PICTURES;
 const CALM = 700; // milliseconds
 const bringing = (id, running) => `
   goTo('asking');
-  setStock({ gold: 600 });
+  setStock({ gold: 600, wood: 100 });
   ${JSON.stringify(running)}.forEach((other) => audience.begin(audience.guestBook.requestOf(other), game.day));
   game.queue.first.look = audience.personOf('${id}').look;
   game.queue.first.request = audience.introduce(audience.guestBook.requestOf('${id}'));

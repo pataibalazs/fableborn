@@ -8,7 +8,7 @@ import { alwaysNo, alwaysYes, loadRules, seededRandom, sensibleKing, TestKingdom
 
 const run = loadRules();
 const rules = run(`({
-  STOCK_LIMITS, HAPPINESS_RULES, EVENING_TAX, GROWTH, DEBT_RULES, UNREST_RULES, REALM_VISITORS, REALM_WORDS, amountsAfter, amountsOfMorning, arrivalsFor, calmingFor, changeOfAnswer, countOfLeaving,
+  STOCK_LIMITS, HAPPINESS_RULES, EVENING_TAX, GROWTH, DEBT_RULES, UNREST_RULES, REALM_VISITORS, REALM_WORDS, amountsAfter, amountsOfMorning, arrivalsFor, calmingFor, bringsHelp, goodsInNeed, changeOfAnswer, countOfLeaving,
   eveningLineAbout, isKingdom, leavingLine, levelOf, missingGoodFor, moodOf, whyNotPayable, readyRequest, realmRequest, realmVisitorsAfter, giftsOfRealm, withHappiness, morningLine, offerOfCollector,
 })`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -49,9 +49,11 @@ test('the reason beside a grey button is true: what people lend, what is needed 
   assert.equal(reason({ gold: -100 }, { gold: -120 }), 'You can borrow 200 gold. You already owe 120.');
   assert.equal(reason({ gold: -12 }, { gold: -189 }), 'You can borrow 200 gold. You already owe 189.');
   [-190, -200].forEach((gold) => assert.equal(reason({ gold: -20 }, { gold }), rules.REALM_WORDS.blocked.gold));
+  assert.equal(reason({ bread: -25 }, { bread: 4 }), rules.REALM_WORDS.tooMuch.bread);
+  assert.equal(reason({ gold: -150, wood: -60 }, { wood: 39 }), 'You can only borrow 20 wood. For this you need 40 of your own.');
+  assert.equal(reason({ wood: -15 }, { wood: -6 }), 'You can borrow 20 wood. You already owe 6.');
   ['bread', 'wood'].forEach((key) => {
     assert.equal(reason({ [key]: -25 }, { [key]: 5 }), '');
-    assert.equal(reason({ [key]: -25 }, { [key]: 4 }), rules.REALM_WORDS.tooMuch[key]);
     assert.equal(reason({ [key]: -1 }, { [key]: -20 }), rules.REALM_WORDS.blocked[key]);
   });
   assert.equal(reason({ people: -5 }, { people: 3 }), rules.REALM_WORDS.blocked.people);
@@ -355,7 +357,7 @@ test('every day has seven decisions, in whole numbers and inside the limits, who
   });
 });
 
-test('unrest brings angry villagers on every third day, empty pockets bring the tax collector first, and nobody else moves', () => {
+test('unrest brings angry villagers on every third day, empty pockets bring the tax collector first, and besides whoever helps nobody else moves', () => {
   for (let seed = 1; seed <= 6; seed += 1) {
     const kingdom = new TestKingdom({ seed, amounts: { ...WORST, people: 80 } });
     let lastAnger = -Infinity;
@@ -373,7 +375,11 @@ test('unrest brings angry villagers on every third day, empty pockets bring the 
       if (areComing) lastAnger = day + 1;
       assert.equal(coming[0] === 'tax-collector', isOwing);
       assert.equal(coming.length, planned.length);
-      const staying = coming.filter((id) => !id.startsWith('tax-') && !id.startsWith('angry-'));
+      const guests = kingdom.queue.filter(({ id }) => !id.startsWith('tax-') && !id.startsWith('angry-'));
+      const staying = guests.map(({ id }) => id).filter((id) => planned.includes(id));
+      const newOnes = guests.filter(({ id }) => !planned.includes(id));
+      const areAllHelping = newOnes.every((request) => rules.goodsInNeed(evening).some((good) => rules.bringsHelp(request, good)));
+      assert.ok(areAllHelping, newOnes.map(({ id }) => id).join(', '));
       const plannedOnes = planned.filter((id) => staying.includes(id));
       assert.deepEqual(plain(staying), plain(plannedOnes), 'the others keep their order');
     }

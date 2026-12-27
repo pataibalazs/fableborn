@@ -58,6 +58,7 @@ async function openGame(size = SIZES.wide) {
 
 // Answers the next guest with a real click.
 async function answerNext(tab, accepted) {
+  await tab.run('stockBar.set({ ...stockBar.amounts(), wood: 100 })'); // whoever comes, a yes can be paid, also when he builds
   assert.equal(await tab.run('waitForGuest()'), 'asking');
   const name = await tab.run('game.queue.first.request.name');
   await tab.run('step(0.5)');

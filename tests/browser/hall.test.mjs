@@ -26,6 +26,7 @@ const HELP = `
     return waitFor('summary');
   };
 `;
+const CAN_PAY_WOOD = 'stockBar.set({ ...stockBar.amounts(), wood: 100 })'; // the first guest is a surprise, and he may want to build
 const HALL = { x: 700, y: 740 }; // the floor, where nothing can be pressed
 const ONE_MOMENT = 450; // longer than a double click, see hall-input.js
 let browser;
@@ -63,6 +64,7 @@ async function openGame(size = WIDE) {
 }
 async function openAtGuest(size) {
   const tab = await openGame(size);
+  await tab.run(CAN_PAY_WOOD);
   assert.equal(await tab.run('waitForGuest()'), 'asking');
   await pause(ONE_MOMENT); // the buttons have sprung out
   return tab;

@@ -84,7 +84,8 @@ const REALM_WORDS = {
     gold: 'You can only borrow {most} gold. This needs {needed} in your purse.',
     goldInDebt: 'You can borrow {most} gold. You already owe {debt}.',
     bread: 'Nobody lends that much bread. First you need more of your own.',
-    wood: 'Nobody lends that much wood. First you need more of your own.',
+    wood: 'You can only borrow {most} wood. For this you need {needed} of your own.',
+    woodInDebt: 'You can borrow {most} wood. You already owe {debt}.',
   },
   // ... or nobody lends anything any more
   blocked: {

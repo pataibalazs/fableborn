@@ -16,12 +16,32 @@ function asOneRange(changes) {
   return { everyEvening: { ...first, gold: least }, mostGold: most };
 }
 
+// Several changes of the same goods in the same direction are one, too: more gold for more wood. Every good from the least to the most.
+function asRanges(changes) {
+  const directions = changes.map((change) => Object.entries(change).map(([key, amount]) => [key, Math.sign(amount)]));
+  const isSameDirection = directions.every((direction) => isSameChange(direction, directions[0]));
+  if (changes.length < 2 || !isSameDirection) return undefined;
+  const goods = Object.keys(changes[0]);
+  return goods.map((key) => {
+    const amounts = changes.map((change) => change[key]);
+    const bySize = [...amounts].sort((one, other) => Math.abs(one) - Math.abs(other));
+    return { key, least: bySize[0], most: bySize.at(-1) };
+  });
+}
+
+function rangeChip({ key, least, most }) {
+  const text = least === most ? signed(least) : `${signed(least)} to ${signed(most)}`;
+  return goodChip(key, text);
+}
+
 // A deal can be another one on every visit. Each different change once, with "or" between them.
 function changesWithOr(changes, mostGold) {
   const different = changes.filter((change, index) => changes.findIndex((other) => isSameChange(change, other)) === index);
   const filled = different.filter((change) => chipsOf(change).length > 0);
   const range = asOneRange(filled);
   if (range) return eveningChips(range);
+  const ranges = asRanges(filled);
+  if (ranges) return ranges.filter(({ most }) => most !== 0).map(rangeChip);
   return filled.flatMap((change, index) => {
     const choice = document.createElement('span');
     choice.className = 'choice';

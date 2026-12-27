@@ -49,11 +49,18 @@ test('bread and wood grow, too, and the knights bring more home for a higher pri
 });
 
 test('the sizes of the prices are the same as in the check of the hints', () => {
-  const sizes = plain(run('PRICE_SIZES'));
-  ['gold', 'bread', 'wood'].forEach((good) => assert.deepEqual(sizes[good], [SIZES[good].small, SIZES[good].middle]));
+  const { bread } = plain(run('PRICE_SIZES'));
+  assert.deepEqual(bread, [SIZES.bread.small, SIZES.bread.middle]);
 });
 
 // ---- what they say
+test('whoever builds says both new numbers, and none of them is taken for the other', () => {
+  const shelf = { ...visitOf('chancellor-quillby'), change: { gold: -20, wood: -8 }, bubbles: ['It costs 20 gold and 8 wood.'] };
+  const saidIn = (people) => readyRequest(shelf, LATE, townOf(people)).bubbles[0];
+  assert.equal(saidIn(50), 'It costs 20 gold and 8 wood.');
+  assert.equal(saidIn(901), 'It costs 50 gold and 20 wood.');
+});
+
 const LANGUAGES = { en: null, es: 'es', hu: 'hu', de: 'de' };
 
 function gameIn(id) {
@@ -65,7 +72,7 @@ function gameIn(id) {
 }
 
 for (const [name, id] of Object.entries(LANGUAGES)) {
-  test(`${name}: from 100 gold on everybody says the new price, below it nobody does`, () => {
+  test(`${name}: from 50 gold on everybody says the new price, below it only who builds, and wood is always a number`, () => {
     const game = gameIn(id);
     const translated = game('translated');
     const ready = game('readyRequest');
@@ -78,8 +85,10 @@ for (const [name, id] of Object.entries(LANGUAGES)) {
       const price = -(request.change.gold ?? 0);
       const said = request.bubbles.map((bubble) => translated(bubble)).join(' ');
       const place = `${visit.id} in a town of ${people}: ${said}`;
+      const wood = -(request.change.wood ?? 0);
       const isNumberSaid = new RegExp(`\\b${price}\\b`).test(said);
-      if (price >= 100) assert.ok(isNumberSaid, place);
+      if (wood > 0) assert.match(said, new RegExp(`\\b${wood}\\b`), place);
+      if (price >= 50 || (price > 0 && wood > 0)) assert.ok(isNumberSaid, place);
       else if (price > 0) assert.ok(!isNumberSaid, place);
       assert.ok(!said.includes('{'), place);
       if (id) assert.ok(!said.includes('Bigger town'), place);

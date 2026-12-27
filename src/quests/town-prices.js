@@ -7,9 +7,10 @@ const TOWN_PRICES = {
 };
 const MOST_TOWN_FACTOR = TOWN_PRICES.steps[0].factor;
 const PRICED_GOODS = ['gold', 'bread', 'wood'];
-// The most that still sounds like "a few coins" or "a full purse". From "exactFrom" on a guest says the number.
-const PRICE_SIZES = { gold: [40, 99], bread: [9, 19], wood: [9, 19] };
-const EXACT_PRICE_FROM = 100; // gold
+// The most that still sounds like "some bread" or "a sack of bread". Gold is always "a few coins" until a guest says the number, and
+// wood always has one.
+const PRICE_SIZES = { gold: [], bread: [9, 19], wood: [] };
+const EXACT_PRICE_FROM = 50; // gold
 const PRICE_NOTES = { exact: '(Bigger town, bigger prices: {count} gold.)', higher: '(Bigger town, bigger prices!)' };
 
 function townFactor({ people }, day) {
@@ -43,6 +44,14 @@ function changeInTown(change, factor) {
   return { ...change, ...Object.fromEntries(prices) };
 }
 
+// Whoever needs wood builds something, and he says how much of both, also when it is little gold.
+function goodsWithNumber(change) {
+  const { gold = 0, wood = 0 } = change;
+  const isBuilding = wood < 0;
+  if (isBuilding) return takenGoods(change).filter((good) => good !== 'bread');
+  return -gold >= EXACT_PRICE_FROM ? ['gold'] : [];
+}
+
 // ---- what he says about it. A number that he has said is another one now, and a hint that is too small gets a note behind it.
 function noteAboutPrice(before, after) {
   const gold = -(after.gold ?? 0);
@@ -52,10 +61,12 @@ function noteAboutPrice(before, after) {
   return isHintTooSmall ? PRICE_NOTES.higher : '';
 }
 
-function withOtherNumber(bubble, said, now) {
-  const number = new RegExp(`\\b${said}\\b`);
-  if (!number.test(bubble)) return bubble;
-  const change = (text) => text.replace(number, String(now));
+// "numbers" says for every price of a small town what it is now. All of them are changed at once, so no new number is taken for an old one.
+function withOtherNumbers(bubble, numbers) {
+  const saidOnes = [...numbers.keys()].join('|');
+  const anyNumber = new RegExp(`\\b(?:${saidOnes})\\b`, 'g');
+  if (bubble.search(anyNumber) < 0) return bubble;
+  const change = (text) => text.replace(anyNumber, (said) => numbers.get(said));
   return sayDifferently(bubble, change);
 }
 
@@ -65,10 +76,11 @@ function withNote(bubble, note) {
 }
 
 function bubblesInTown(bubbles, before, after) {
-  const said = -(before.gold ?? 0);
-  if (said >= EXACT_PRICE_FROM) {
-    const now = -after.gold;
-    return bubbles.map((bubble) => withOtherNumber(bubble, said, now));
+  const saidGoods = goodsWithNumber(before);
+  if (saidGoods.length > 0) {
+    const pairs = saidGoods.map((good) => [String(-before[good]), String(-after[good])]);
+    const numbers = new Map(pairs);
+    return bubbles.map((bubble) => withOtherNumbers(bubble, numbers));
   }
   const note = noteAboutPrice(before, after);
   if (note === '') return bubbles;

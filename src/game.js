@@ -630,7 +630,7 @@ class Game {
     const guestCount = audience.countOf(tomorrow);
     const ofTomorrow = requests.slice(0, guestCount);
     const later = requests.slice(guestCount);
-    const coming = audience.makeRoomFor(visitors, ofTomorrow, tomorrow);
+    const coming = audience.prepareDay(visitors, ofTomorrow, tomorrow);
     queue.replaceRequests([...coming, ...later]);
   }
 

@@ -102,6 +102,12 @@ on 10% of days 31-60, on 9% of days 61-100 and on 7% of days 101-150, when he ha
   lose 3 happiness, 5 above 50 people, 7 above 120 and 10 above 330. Above 300 people one of them comes at least every four days. An
   evening without enough bread brings only half of the new people, and above 300 people the baker sells up to 100 loaves. With the player
   of `tests/economy.test.mjs` who thinks a little ("sensible", 120 kingdoms) the town of day 60 has 1200 people in the middle, before it had 3400.
+- **Wood is for building** (December 28, 2026). The sauna costs 40 wood, the climbing bar 50, the bath 60, the beetle museum 30 and the
+  three data centers 40, 50 and 60, besides their gold; fences, shelves, signs and boats cost 3 to 8. A kingdom begins with 20 and can owe 20,
+  so whoever wants two big things has to gather. In exchange Timber Tom sells as many logs as the king can pay, and seven more visits
+  bring wood. A sensible king gets and spends about 200 wood a month, before it was 90, and 1.6 times a month he has too little for something.
+- **Help in need.** When bread or wood is below 0 in the morning, somebody who brings at least 10 of it or sells it comes on that day, instead
+  of a trade guest (`helpersFor()` in `src/audience.js`). Only the tax collector can still send him away, when nobody else is left.
 - The Dark One gives a fifth of the king's gold for four right answers, but at least 100. The ranking counts this in `giftOfPurse()`.
 - Kingdoms of the older scale are converted once when they are opened: happiness / people * 50. The mark in the save is `happinessScale`.
 - The king begins with 150 gold: one big thing on the first days, but not a huge one. A 500 thing needs 300 gold in hand, but the dearest
@@ -112,10 +118,9 @@ brings 10-40, a few big madnesses 100-500; trade 40-200, a few up to 300, and 5-
 round from 10 on. What the king would gain is never told in numbers. Every visit changes gold, bread, wood or people. About half of the
 trade has to pay the king, otherwise nobody can save.
 
-**Prices in the words:** from 100 gold on a guest says the exact number. Below it, and for bread and wood, he only says about how much
-it is. The hints are in `tools/balance/price-hints.js`
-by size: coins are small (to 40 gold), a purse or a bag is middle (to 99), a chest or a heap is big (to 249), more than one chest is
-huge; bread and wood are small to 9 and middle to 19. A new hint is entered there, and no hint is used more than twice.
+**Prices in the words:** from 50 gold on a guest says the exact number. Below it, and for bread, he only says about how much it is. Whoever
+takes wood builds something, and he always says how much wood and how much gold ("40 gold and 8 wood"), also below 50 gold. The hints are in
+`tools/balance/price-hints.js`: below 50 gold everything is small; bread is small to 9 and middle to 19. A new hint is entered there.
 `said-prices.js` compares words and amounts, `check-roles.js` prints what does not fit. Nobody understands the black shape, so its
 5 loaves are the only price without a word.
 
