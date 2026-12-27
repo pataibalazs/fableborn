@@ -181,7 +181,7 @@ class PanelKingdom {
     guestBook.guestCounts = new Map(counts.filter(([plannedDay]) => plannedDay > 0));
     guestBook.plannedDay += difference;
     audience.day += difference;
-    audience.effects.moveDay(difference);
+    audience.moveDay(difference);
     game.day = day;
     game.showDay();
   }

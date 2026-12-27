@@ -128,6 +128,15 @@ class GuestBook {
     return this.requestOf(id);
   }
 
+  // The same for somebody who is planned, and the new guest stands where the other one would have stood.
+  replaceInPlace(guest, away) {
+    const place = this.requests.indexOf(guest);
+    const day = this.planner.history.get(guest.id).lastPlanned;
+    const standIn = this.replacementFor(guest, away);
+    if (day > 0) this.planner.forget(guest.id, day);
+    this.requests.splice(place, 0, standIn);
+  }
+
   requestOf(id) {
     const { rank, givesItem, visits, brother } = this.guests.get(id);
     const visitIndex = this.planner.visitIndexOf(id);

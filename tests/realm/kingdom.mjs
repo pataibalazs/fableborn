@@ -109,10 +109,17 @@ export class TestKingdom {
 const SMALL_DEBT = 40; // gold
 const DEEP_DEBT = -100;
 
+// A deal that never ends and brings nothing.
+function onlyCosts(mission) {
+  if (!mission?.isOpen) return false;
+  const amounts = Object.values(mission.everyEvening);
+  return amounts.length > 0 && amounts.every((amount) => amount < 0);
+}
+
 // Borrows only small sums, never bread or wood, gives the angry villagers what they want, and lets taxes be collected
 // only when his debt is deep.
 export function sensibleKing(request, { amounts, canAccept }) {
-  const costsForEver = request.mission?.isOpen && Object.keys(request.mission.everyEvening).length > 0;
+  const costsForEver = onlyCosts(request.mission);
   if (request.isIll || costsForEver) return false; // a fifth of the people would die, or the king would pay for ever
   if (request.id === 'angry-villagers') return true;
   if (request.id === 'tax-collector') return amounts.gold <= DEEP_DEBT;

@@ -27,7 +27,7 @@ function secretaryWords(count) {
   return SECRETARY_WORDS.many(count);
 }
 
-// How many evenings of it are over.
+// How many evenings of it are over. Only an invention ends by itself.
 function eveningsBehind({ id, evenings, isOpen, lived = 0 }) {
   return isOpen ? lived : MISSIONS[id].evenings - evenings;
 }

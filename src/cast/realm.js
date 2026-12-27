@@ -27,10 +27,10 @@ const REALM_VISITORS = [
     id: 'angry-villagers', name: 'The Angry Villagers', rank: 'common', voice: { voice: 'gus', tone: -2 },
     // They want gold, and the bigger the kingdom, the more. A king who has nothing left only has to listen to them.
     visits: [
-      { pays: 'gold', words: 'WE WANT MONEY! {price} gold! We had more reasons, but the drum was too loud!', thanks: 'Hm. Good. We are still angry, but richer.', sorry: 'BOO! Drummer! Louder!' },
-      { pays: 'gold', words: 'WE ARE BACK! {price} gold! Being angry every day is work, and work must be paid!', thanks: 'We go home now. Slowly. Frowning.', sorry: 'Then we shout for free! It is terrible for business!' },
-      { pays: 'gold', words: 'OUR PITCHFORKS ARE SHARP! {price} gold, or we point them at things! Expensive things!', thanks: 'Fine! We point them at the hay. For now.', sorry: 'Too late! We have already pointed at your curtains!' },
-      { pays: 'gold', words: 'WE HAD A MEETING! Everybody shouted! {price} gold, and we have the next one far away!', thanks: 'Good! Far away means behind the wall.', sorry: 'Then the meeting is here! Every day! At six!' },
+      { pays: 'gold', words: 'WE WANT MONEY! {price} gold! We had more reasons, but the drum was too loud!', thanks: 'Hm. Good. We are still angry, but richer.', sorry: 'BOO! Drummer! Louder! And we take some of those coins!' },
+      { pays: 'gold', words: 'WE ARE BACK! {price} gold! Being angry every day is work, and work must be paid!', thanks: 'We go home now. Slowly. Frowning.', sorry: 'Then we shout for free, and we take the coins on the table!' },
+      { pays: 'gold', words: 'OUR PITCHFORKS ARE SHARP! {price} gold, or we point them at things! Expensive things!', thanks: 'Fine! We point them at the hay. For now.', sorry: 'Too late! We pointed at your purse, and it fell over!' },
+      { pays: 'gold', words: 'WE HAD A MEETING! Everybody shouted! {price} gold, and we have the next one far away!', thanks: 'Good! Far away means behind the wall.', sorry: 'Then we meet here! Your purse pays for the soup!' },
       { pays: 'nothing', words: 'WE WANTED MONEY! But you are poorer than we are! Will you at least look sorry?', thanks: 'He looks terrible. Good. We feel a little better!', sorry: 'Not even that! What is a king for?' },
     ],
   },
@@ -61,6 +61,12 @@ const REALM_WORDS = {
     people: 'There are not enough people left for this.',
   },
   forced: 'The king has no choice today.', // why Refuse cannot be pressed
+  // the first line of the morning, why the people are less happy
+  morning: {
+    faded: "Yesterday's joy has faded: {less} happiness",
+    noBread: 'There was no bread for supper: {less} happiness',
+    both: 'The joy has faded, and there was no bread: {less} happiness',
+  },
   firstDebt: 'You owe {debt} gold. People lend a king up to {most}. Bill Overdue is on his way.', // told once
   // the evening lines
   grumbling: [

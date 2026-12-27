@@ -35,6 +35,7 @@ class DayPlanner {
     this.mix = mix;
     this.bigDays = []; // the days with a guest who adds something big
     this.isGone = () => false; // the kingdom knows who has left for ever, see audience.js
+    this.isBusy = () => false; // and who cannot come now, also when somebody has planned it
     this.isUrgent = () => false; // and who is needed right now ...
     this.extraRestOf = () => 0; // ... or can take some more days
     this.history = new Map(members.map((id) => [id, DayPlanner.newHistory()]));
@@ -48,7 +49,7 @@ class DayPlanner {
   // Whether somebody belongs to the guests of today and has not left for ever.
   mayCome(id) {
     const { comesToCourt = true } = this.settingsOf(id);
-    return comesToCourt && !this.isGone(id);
+    return comesToCourt && !this.isGone(id) && !this.isBusy(id);
   }
 
   visitIndexOf(id) {
@@ -365,9 +366,10 @@ class DayPlanner {
     past.lastPlanned = day;
   }
 
-  // A day that is too short is filled.
+  // A day that is too short is filled, also when somebody cannot come.
   useDay(day, ids) {
-    const planned = ids.slice(0, this.dayLength);
+    const coming = ids.filter((id) => !this.isBusy(id));
+    const planned = coming.slice(0, this.dayLength);
     planned.forEach((id) => this.markPlanned(id, day));
     return this.fillDay(day, planned, planned);
   }

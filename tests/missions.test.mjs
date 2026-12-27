@@ -11,11 +11,12 @@ const MISSIONS = plain(run('MISSIONS'));
 const START = { gold: 1000, bread: 50, wood: 50, people: 100, happiness: 50 };
 const requestOf = (id, visit = 0) => ({ ...guests.get(id).visits[visit], id });
 
-// Every evening until nothing comes any more.
-function playEvenings(audience) {
+// So many evenings, or until nothing comes any more.
+const LONG = 40;
+function playEvenings(audience, most = LONG) {
   const evenings = [];
   let amounts = START;
-  for (let day = 1; audience.effects.running.length > 0; day += 1) {
+  for (let day = 1; day <= most && audience.effects.running.length > 0; day += 1) {
     const after = plain(audience.effects.endDay(day, amounts, []));
     evenings.push({ gold: after.gold - amounts.gold, happiness: after.happiness - amounts.happiness, people: after.people - amounts.people });
     amounts = { ...after, happiness: START.happiness }; // far from both ends
@@ -23,45 +24,78 @@ function playEvenings(audience) {
   return evenings;
 }
 
-test('every visit of a mission brings and costs the same on each of its evenings', () => {
-  const withEnd = Object.entries(MISSIONS).filter(([, { isOpen, isInvention, mostGold }]) => !isOpen && !isInvention && !mostGold);
-  assert.ok(withEnd.length >= 3);
-  withEnd.forEach(([id, { evenings, everyEvening }]) => {
+test('every deal goes on until the king ends it, and brings and costs the same on each evening', () => {
+  const open = Object.entries(MISSIONS).filter(([, { isInvention }]) => !isInvention);
+  assert.ok(open.every(([, { isOpen }]) => isOpen));
+  const alwaysTheSame = open.filter(([, { mostGold }]) => !mostGold);
+  assert.ok(alwaysTheSame.length >= 6);
+  alwaysTheSame.forEach(([id, { everyEvening }]) => {
     assert.equal(guests.get(id).visits.length, everyEvening.length);
     everyEvening.forEach(({ gold = 0, happiness = 0 }, visit) => {
       const audience = run('new Audience()');
       audience.begin(requestOf(id, visit), 1);
       const played = playEvenings(audience);
-      assert.deepEqual(played, Array.from({ length: evenings }, () => ({ gold, happiness, people: 0 })));
+      assert.deepEqual(played, Array.from({ length: LONG }, () => ({ gold, happiness, people: 0 })), id);
+      audience.effects.stop(id);
+      assert.deepEqual(playEvenings(audience), []);
     });
   });
 });
 
-test('the boulder bar brings 20 to 30 gold and a little happiness every evening, and the save knows how the next ones will go', async () => {
+test('the boulder bar brings 20 to 30 gold and a little happiness every evening, and the save knows how the next one will go', async () => {
   const page = await openPage();
   const { effects } = page.audience;
-  const { evenings } = MISSIONS['adam-wondra'];
   page.audience.begin(requestOf('adam-wondra'), 1);
-  const { ahead, left } = plain(effects.running[0]);
-  const golds = ahead.map(({ gold }) => gold);
-  assert.equal(ahead.length, evenings);
-  assert.ok(golds.every((gold) => gold >= 20 && gold <= 30), golds.join());
-  assert.ok(new Set(golds).size > 1, 'not every evening is the same');
-  assert.deepEqual(left, { gold: golds.reduce((sum, gold) => sum + gold, 0), happiness: evenings });
+  const [{ ahead, left }] = plain(effects.running);
+  assert.deepEqual([ahead.length, left], [1, {}]);
   const { audience } = await openPage({ saved: page.save() });
   assert.deepEqual(plain(audience.effects.running), plain(effects.running));
   const played = playEvenings(audience);
-  assert.deepEqual(played, golds.map((gold) => ({ gold, happiness: 1, people: 0 })));
+  assert.equal(played.length, LONG);
+  assert.equal(played[0].gold, ahead[0].gold);
+  assert.ok(played.every(({ gold, happiness }) => gold >= 20 && gold <= 30 && happiness === 1));
+  assert.ok(new Set(played.map(({ gold }) => gold)).size > 1, 'not every evening is the same');
 });
 
-test('a boulder bar of an older kingdom, with good and bad evenings, goes on like a new one', async () => {
+test('a deal of an older kingdom that would have ended goes on, with the same numbers and the days that it has had', async () => {
   const page = await openPage();
   const saved = page.save();
-  saved.effects.running.push({ id: 'adam-wondra', left: { gold: 70 }, evenings: 3, isMission: true, nights: 'gbg', goodNight: { gold: 35 }, badNight: { gold: -15, happiness: -1 }, soFar: { gold: 20 } });
+  const old = { isMission: true, atOnce: { happiness: -8 }, soFar: { gold: 60 } };
+  const running = [
+    { ...old, id: 'shady-sid', left: { gold: 60 }, evenings: 2 },
+    { ...old, id: 'telon-pusk', left: { gold: 125 }, evenings: 5, cost: { happiness: -3 }, isQuiet: true },
+    { ...old, id: 'barnaby-bugg', left: { happiness: 6 }, evenings: 3, cost: { gold: -10 }, isStopping: true },
+    { ...old, id: 'adam-wondra', left: { gold: 70 }, evenings: 3, nights: 'gbg', goodNight: { gold: 35 }, badNight: { gold: -15, happiness: -1 } },
+  ];
+  saved.effects.running.push(...running);
+  saved.effects.arrived.push({ id: 'shady-sid', isDeal: true, change: { gold: 30 }, evenings: 2 });
   const { audience } = await openPage({ saved });
-  const [{ nights, goodNight, badNight, evenings, ahead, soFar }] = plain(audience.effects.running);
-  assert.deepEqual([nights, goodNight, badNight, evenings, ahead.length, soFar], [undefined, undefined, undefined, 3, 3, { gold: 20 }]);
-  playEvenings(audience).forEach(({ gold, happiness }) => assert.ok(gold >= 20 && gold <= 30 && happiness === 1));
+  const deals = plain(audience.effects.running);
+  assert.ok(deals.every(({ isOpen, left }) => isOpen && Object.keys(left).length === 0));
+  assert.deepEqual(deals.map(({ lived }) => lived), [2, 9, 9, 9]);
+  assert.deepEqual(deals.map(({ cost }) => cost), [{ gold: 30 }, { gold: 25, happiness: -3 }, { gold: -10, happiness: 2 }, undefined]);
+  assert.deepEqual([deals[1].isQuiet, deals[2].isStopping, deals[3].nights, deals[3].ahead.length], [true, true, undefined, 1]);
+  assert.ok(deals.every(({ soFar, atOnce }) => soFar.gold === 60 && atOnce.happiness === -8));
+  assert.equal('evenings' in plain(audience.effects.arrived).at(-1), false);
+});
+
+test('while a deal runs, its owner does not come with a second one, also not when somebody has planned it', () => {
+  const audience = run('new Audience()');
+  const { planner } = audience.guestBook;
+  assert.equal(planner.mayCome('shady-sid'), true);
+  audience.begin(requestOf('shady-sid'), 1);
+  assert.equal(planner.mayCome('shady-sid'), false);
+  assert.ok(!planner.useDay(2, ['shady-sid']).includes('shady-sid'));
+  audience.effects.stop('shady-sid');
+  assert.equal(planner.mayCome('shady-sid'), true);
+});
+
+test('before the yes the bubble says that such a deal brings its goods every day', () => {
+  const promiseOf = (id) => plain(run('promiseOf')(requestOf(id), null));
+  assert.deepEqual(promiseOf('shady-sid'), { keys: ['gold'], evenings: null });
+  assert.deepEqual(promiseOf('adam-wondra'), { keys: ['gold', 'happiness'], evenings: null });
+  assert.deepEqual(promiseOf('barnaby-bugg'), { keys: ['happiness'], evenings: null });
+  assert.equal(promiseOf('doctor-downside'), null);
 });
 
 test('the king can switch off the picture of a deal: it stays off, also in a save, until the deal is signed again', () => {

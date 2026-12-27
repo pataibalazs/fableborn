@@ -67,6 +67,7 @@ const REALM_LOOKS = {};
   };
 
   // Those who come and those who leave by themselves. They only stand in the list of the evening.
+  REALM_LOOKS.supper = { hair: 'grey', top: 'red', legs: 'brown', hat: 'cap', capColor: 'white', item: 'bread' };
   REALM_LOOKS.newcomers = { skin: 'tan', hair: 'brown', top: 'green', legs: 'brown', hat: 'straw', item: 'sack' };
   REALM_LOOKS.leavers = { hair: 'orange', top: 'blue', legs: 'stone', hat: 'cap', capColor: 'red', item: 'stick' };
 }

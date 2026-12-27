@@ -44,6 +44,8 @@ class Game {
     this.audience = audience;
     this.storybook = audience.storybook;
     this.onAnswer = () => {}; // (request, accepted), after everything about an answer is known
+    this.onMorningNews = () => {}; // (line), when the doors open and the people are less happy than in the evening
+    this.newsOfMorning = '';
     this.shownChoice = null; // what the bubble says about the two answers now
     this.morningGoods = [];
     this.debtLine = null; // what this evening says about the first debt
@@ -464,12 +466,12 @@ class Game {
     });
   }
 
-  // What the guests of today and of earlier days bring this evening. When the page is opened again in the evening, it is there already.
+  // What the guests of today and of earlier days bring this evening. It is there at once, but the numbers at the top only move when
+  // the card tells it. When the page is opened again in the evening, everything is there already.
   receiveLateGifts() {
     const amounts = this.stock.amounts();
     const afterGifts = this.audience.endDay(this.day, amounts);
-    const differences = this.stock.changeTo(afterGifts);
-    differences.forEach(({ key, difference }) => this.stock.move(key, difference));
+    this.stock.changeTo(afterGifts);
   }
 
   // Whoever left something to luck comes back and tells how it went. What happens only once has a picture instead of the guest,
@@ -479,7 +481,7 @@ class Game {
     const known = arrived.filter(({ id, line, isDeal }) => line && !isDeal && this.audience.personOf(id));
     return known.map(({ id, change, line, outcome }) => {
       const { name, look } = this.audience.personOf(id);
-      const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
+      const card = { name, look, accepted: true, words: line, changes: this.changesOf(change), isOfTheEvening: true };
       const event = EVENING_EVENTS[id];
       if (event) return { ...card, deal: { id, look, title: event.title, isOnce: true } };
       return this.withOutcomePicture(card, { id, outcome });
@@ -507,7 +509,7 @@ class Game {
       const { name, look } = this.audience.personOf(id);
       return { name, look, accepted: id !== LEAVERS, evenings, changes: this.changesOf(change) };
     });
-    return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];
+    return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals, isOfTheEvening: true }];
   }
 
   // One card with a picture for every deal that the king still wants to see, right before the results of the day.
@@ -518,7 +520,7 @@ class Game {
       const { name, look } = this.audience.personOf(id);
       const { words } = pictureOfDeal(id, title);
       const deal = { id, look, title: title ?? MISSIONS[id].title, evenings };
-      return { name, look, accepted: true, words: line ?? words, changes: this.changesOf(change), deal };
+      return { name, look, accepted: true, words: line ?? words, changes: this.changesOf(change), deal, isOfTheEvening: true };
     });
   }
 
@@ -536,8 +538,16 @@ class Game {
   }
 
   noteToldLine() {
-    const { words } = this.newsCards.current;
-    this.toldLines.push(words);
+    const { current } = this.newsCards;
+    this.toldLines.push(current.words);
+    this.moveNumbers(current);
+  }
+
+  // What has come with this card is added to the numbers at the top, where everybody can see it.
+  moveNumbers({ changes, arrivals = [], isOfTheEvening }) {
+    if (!isOfTheEvening) return; // the numbers of an answer have moved in the hall
+    const all = [...changes, ...arrivals.flatMap((arrival) => arrival.changes)];
+    this.stock.showChanges(all);
   }
 
   nextNews() {
@@ -558,6 +568,7 @@ class Game {
 
   openSummary() {
     this.state = 'summary';
+    this.stock.showEverything(); // also what a skipped card would have told
     this.goods.finish();
     this.lasting.showNightSky();
     const results = STOCK_ITEMS.map(({ key, label }) => {
@@ -671,6 +682,7 @@ class Game {
   wakeUp() {
     const evening = this.stock.amounts();
     const nextMorning = amountsOfMorning(evening);
+    this.newsOfMorning = morningLine(evening);
     this.state = 'morning';
     this.startDay();
     this.morningGoods = this.stock.changeTo(nextMorning); // the joy of yesterday is smaller
@@ -696,8 +708,15 @@ class Game {
       return;
     }
     this.inviteLate();
+    this.tellMorning();
     this.state = 'arriving';
     this.queue.beginDay(this.decisionsWanted);
+  }
+
+  // Why the people are less happy than in the evening.
+  tellMorning() {
+    if (this.newsOfMorning) this.onMorningNews(this.newsOfMorning);
+    this.newsOfMorning = '';
   }
 
   updateWaiting(delta) {

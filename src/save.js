@@ -48,6 +48,8 @@ const SAVE_EXAMPLE = {
   paid: { kitchen: 0, forest: 0, inn: 0 },
   effects: maybe(EFFECTS_EXAMPLE), // older kingdoms have none
   magic: maybe({ effect: '' }), // only while the picture is strange
+  taxDays: maybe([wholeFrom(1)]), // older kingdoms do not have these two
+  angryDay: maybe(wholeFrom(0)),
   happinessScale: maybe(wholeFrom(1)), // where the scale of the happiness ends; older kingdoms have none, see withHappiness()
   leastTown: maybe(wholeFrom(0)), // older kingdoms have none, see withTown()
   panelChanges: maybe(wholeFrom(1)), // only in a kingdom that the admin panel has changed, see src/panel; a ranking leaves it out
@@ -160,13 +162,14 @@ function packWaiting(request) {
   return { id };
 }
 
-function packAudience({ guestBook, storybook, effects, magic, day, place }, queue) {
+function packAudience({ guestBook, storybook, effects, magic, day, place, taxDays, angryDay }, queue) {
   const { planner, requests, guestCounts, plannedDay, morningGifts } = guestBook;
   return {
     queue: queue.map(packWaiting),
     stories: packStories(storybook),
     effects: effects.pack(),
     ...(magic && { magic }),
+    taxDays, angryDay,
     guests: {
       day, place, plannedDay, morningGifts, mix: planner.mix, bigDays: planner.bigDays, coming: requests.map(nameOf), planDate: guestBook.planDate, brothers: guestBook.brothers,
       history: Object.fromEntries(planner.history), counts: Object.fromEntries([...guestCounts].slice(-3)),
@@ -193,12 +196,12 @@ const VISITS_ABOUT_DEALS = /^(stop|revenge|plea)-/;
 const guestOfOldVisit = ({ id = '' }) => id.replace(VISITS_ABOUT_DEALS, '');
 const isAboutOldDeal = ({ id = '' }) => VISITS_ABOUT_DEALS.test(id) && !isKnownDeal({ id: guestOfOldVisit({ id }) });
 
-function unpackAudience(audience, { queue, stories, guests, effects, magic = null, day, decisions, today = [] }) {
+function unpackAudience(audience, { queue, stories, guests, effects, magic = null, taxDays = [], angryDay = NO_EVENING, day, decisions, today = [] }) {
   const { guestBook, storybook } = audience;
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
-  audience.magic = magic;
+  Object.assign(audience, { magic, taxDays, angryDay });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);
   if (wasCollectorHere) audience.collectorDay = day;
   const requestOf = (request) => {

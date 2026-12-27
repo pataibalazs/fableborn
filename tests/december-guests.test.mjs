@@ -134,6 +134,5 @@ test('Monky comes first when the people are angry, and after his work nobody rio
 
 test('the party of the crab makes happy people happier, too', () => {
   const change = (happiness) => plain(run('changeOfAnswer')(requestOf('sir-rave-of-the-crab'), true, 'funny', { ...START, happiness }));
-  assert.equal(change(20).happiness, 20);
-  assert.equal(change(70).happiness, 20);
+  assert.deepEqual([change(20), change(70)], [{ gold: -200, happiness: 12 }, { gold: -200, happiness: 12 }]);
 });

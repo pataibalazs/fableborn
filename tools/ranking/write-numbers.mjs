@@ -107,6 +107,12 @@ function readLeastGold(game) {
 // ---- what the end of every day brings by itself (src/realm-rules.js)
 const readEveningTax = (game) => readOrNull(game, 'EVENING_TAX') ?? 0;
 
+// The deals that go on until the king ends them, and the most gold that each of them brings in one evening.
+function readDeals(game) {
+  const isKnown = vm.runInContext(`typeof goldOfDeals !== 'undefined'`, game.sandbox);
+  return isKnown ? vm.runInContext('goldOfDeals()', game.sandbox) : {};
+}
+
 // lib/ranking-rules.mjs calculates the growth of the happiest town itself. The game's own arrivalsFor() has to agree, otherwise
 // its rule has changed and that file has to change as well.
 function readGrowth(game) {
@@ -136,6 +142,7 @@ export function readNumbers() {
     fishPerDay,
     innPerDay,
     eveningTax: readEveningTax(game),
+    deals: readDeals(game),
     growth: readGrowth(game),
     facts,
     leastGold: readLeastGold(game),

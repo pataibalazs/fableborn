@@ -1,4 +1,4 @@
-# King game
+# FableBorn
 
 A small pixel art game about a king and his people. Open `index.html` in a browser to play.
 

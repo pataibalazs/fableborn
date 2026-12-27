@@ -43,11 +43,11 @@ I live in a barrel, king, but I say that I come from the whole world. Then nobod
 # midnight-mittens | Midnight Mittens | animals |  | funny | 4 | none | now
 Mrow. (He asks for a law: black cats bring GOOD luck. He has already put his paw on the paper.) | Mrow! (He walks across your path. Twice.) | (He walks under a ladder and looks at you.) | h2
 Mrow? (The black cat wants to go hunting for you. He takes no money. He brings back a purse of gold, or only a mouse. May he go?) |  | (He sits down in front of the door. For hours.) | -
-Mrrr. (The black cat knows a house where nobody locks the cupboard. He could bring you gold from there, or only a mouse. Shall he have a look?) |  | (He washes one paw. Slowly. At you.) | -
+Mrrr. (The black cat knows a house where nobody locks the cupboard. He could bring you gold from there, or only a mouse. Shall he have a look?) |  | (He washes one paw. Slowly. At you.) | - / h1
 # chancellor-quillby | Lord Redtape | court | court | villager | 4 | says | now
 I write all your forms, Your Majesty, even the form for asking for a form. They need a shelf: four logs and twenty gold. Everybody will find things. May we? | Sign here. And here. And here, that you signed here. | A no needs form nine. I have it with me. | g-20 w-4 h2
 A new law, Your Majesty: puddles must keep to the left. The signs are forty gold. Will you sign it? | I shall read it aloud to the puddles. | Then the puddles have won. | g-40 h3
-I found an old law from your grandfather, Your Majesty. Everybody with a loud goose must pay the king. Shall I collect the money? | The geese are furious. I have it in writing. | Then the geese are free. And loud. | g70 | All the loud geese have paid. They are not quieter.
+I found an old law from your grandfather, Your Majesty. Everybody with a loud goose must pay the king. Shall I collect the money? | The geese are furious. I have it in writing. | Then the geese are free. And loud. | g70 / h1 | All the loud geese have paid. They are not quieter.
 Nobody stands in line properly. I need a rope, a bell and thirty gold. Shall there be order? | Now they queue for the queue. Beautiful. | Then they stand as they like. I cannot look. | g-30 | There is a queue for the queue now. Everybody is very proud.
 I counted the stamps, Your Majesty. We have too many! A collector pays well. May I sell some? | He licked one. He is very happy. | Then I count them again. With joy. | g55 | Somebody bought a bag of old stamps. He has not been seen since.
 # griselda-the-witch | Brock Chain | special |  | trade | 4 | says | evening
@@ -234,9 +234,9 @@ I am Al Liance, Your Majesty, a diplomat. I have a friend in every country. Nobo
 I am a diplomat, Your Majesty. I speak for my friends in the desert, in the mountains and in the snow. // They bring spices, tea and songs. Some even want to buy. You see each offer, and you may always say no. // A chest of gold for my work, and every few days a friend of mine comes to you with an offer. Shall I go? | I shake hands with both hands. It saves time. | They will be so sad. I will tell them slowly. | g-120 h0 / h-1 | Al Liance travels again. Four countries have put the kettle on. | Four countries took the kettle off again.
 I am a diplomat, Your Majesty. I speak for nine countries, and all of them ask me what you are like. // If I say something nice, they come here, with goods to sell and purses to empty. You choose what you take. // A chest of gold, and I praise you everywhere. Then every few days a guest comes with an offer. Yes? | I will say that you are tall. | Then I will only say that you exist. | g-120 h0 / h-1 | Now the whole world believes that the king is tall. | The world knows now that there is a king. That is all it knows.
 # sir-rave-of-the-crab | Sir Rave of the Crab | animals |  | funny | 8 | says | evening
-Clack! (Sir Rave wants to give a party for the whole town. It costs two hundred gold. Do we dance?) | CLACK! (He is already dancing. Sideways.) | Clack. (He turns the music off. It was very quiet music.) | g-200 h20 / h-2 | The whole town danced until morning. Everybody walks sideways now. | There was no party. A crab swept the empty square alone.
-Clack clack! (Sir Rave gives the best parties. His last one is still going on in a cellar. Two hundred gold, and the whole town may dance. Yes?) | Clack! (Everybody is invited. The hens, too.) | Clack... (He takes his shells and leaves along the wall.) | g-200 h20 / h-2 | Even the hens danced. One of them was really good. | The people had already put on their good shoes.
-Clack! (Sir Rave has a plan: a party for the whole town, but louder. It costs two hundred gold, and the windows may break. Yes?) | CLACK CLACK! (The first window is gone. It is going well.) | Clack. (He dances alone in the yard. It is a sad dance.) | g-200 h20 / h-2 | The party was heard on the other side of the hills. They asked for more. | A crab danced alone in the yard. Three children cried.
+Clack! (Sir Rave wants to give a party for the whole town. It costs two hundred gold. Do we dance?) | CLACK! (He is already dancing. Sideways.) | Clack. (He turns the music off. It was very quiet music.) | g-200 h12 / h-2 | The whole town danced until morning. Everybody walks sideways now. | There was no party. A crab swept the empty square alone.
+Clack clack! (Sir Rave gives the best parties. His last one is still going on in a cellar. Two hundred gold, and the whole town may dance. Yes?) | Clack! (Everybody is invited. The hens, too.) | Clack... (He takes his shells and leaves along the wall.) | g-200 h12 / h-2 | Even the hens danced. One of them was really good. | The people had already put on their good shoes.
+Clack! (Sir Rave has a plan: a party for the whole town, but louder. It costs two hundred gold, and the windows may break. Yes?) | CLACK CLACK! (The first window is gone. It is going well.) | Clack. (He dances alone in the yard. It is a sad dance.) | g-200 h12 / h-2 | The party was heard on the other side of the hills. They asked for more. | A crab danced alone in the yard. Three children cried.
 # kingsley-knockoff | Kingsley Knockoff | special |  | trade | 7 | says | evening
 I look exactly like you, Your Majesty. For eighty gold I speak to the town in your name, and you can rest. I always say what I think of people. Shall I? | Very good. I mean: very good, says the king. | Then I am only a man with a crown. Again. | g-80 h0 / h1 | The king was seen in the town. He was also seen on his throne. | A man with a crown went home on foot. People waved at him, just in case.
 I look exactly like you, Your Majesty, and people believe every word. Eighty gold, and I tell them in your name what is wrong with their hats. You can rest. Yes? | I will be very honest. In your name. | As I wish. I mean, as you wish. | g-80 h0 / h1 | The king gave a long speech at the well. The king knows nothing about it. | A man with a crown asked for a discount at the bakery. He got none.
@@ -322,17 +322,17 @@ const TAKES_ALL = {
   poor: { words: 'Bro. You have no gold? Respect. That is very early. Take ten of mine. For the look. Okay?', thanks: 'Now we are both investors.', sorry: 'Proud and poor. That is a whole brand, bro.', change: { gold: 10 } },
 };
 
-// Long missions: with a yes they run for many evenings, and the king can stop them early, see missions.js. "everyEvening" has
-// one entry for each visit. mostGold: the gold is another
-// amount on every evening, from the one in "everyEvening" up to this one. isOpen: it never ends by itself.
+// Long missions: with a yes they run until the king ends them, see missions.js. "everyEvening" has one entry for each visit.
+// mostGold: the gold is another amount on every evening, from the one in "everyEvening" up to this one. isOpen: it never ends by
+// itself; only an invention does.
 const OPEN_END = 999; // evenings
 const MISSIONS = {
-  'telon-pusk': { title: 'Data center', evenings: 14, everyEvening: [{ gold: 20, happiness: -3 }, { gold: 25, happiness: -3 }, { gold: 30, happiness: -3 }] },
-  'shady-sid': { title: 'Night market', evenings: 4, everyEvening: [{ gold: 25 }, { gold: 30 }, { gold: 35 }] },
+  'telon-pusk': { title: 'Data center', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20, happiness: -3 }, { gold: 25, happiness: -3 }, { gold: 30, happiness: -3 }] },
+  'shady-sid': { title: 'Night market', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 25 }, { gold: 30 }, { gold: 35 }] },
   'professor-oops': { title: 'An invention', evenings: 10, isInvention: true },
-  'adam-wondra': { title: 'Boulder bar', evenings: 12, everyEvening: [{ gold: 20, happiness: 1 }, { gold: 20, happiness: 1 }], mostGold: 30 },
-  'barnaby-bugg': { title: 'Beetle museum', evenings: 12, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
-  'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: 14, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
+  'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20, happiness: 1 }, { gold: 20, happiness: 1 }], mostGold: 30 },
+  'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
+  'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
   'al-liance': { title: 'Friends everywhere', evenings: OPEN_END, isOpen: true, everyEvening: [{}, {}, {}] }, // he only brings people, see envoys.js
   'doctor-downside': { title: 'Antigravity device', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -15 }, { gold: -15 }, { gold: -15 }] },
 };
@@ -418,9 +418,6 @@ const QUESTIONS = {
 
 // Whoever gets nothing eats a part of the people, but never the last ones.
 const EATERS = { grumbold: { share: 0.1, least: 2 }, 'ragnar-lothbrok': { share: 0.05, least: 2 }, 'attila-the-hungry': { share: 0, least: 3 } };
-
-// Whose party makes everybody happy, also those who are happy already.
-const PARTY_GUESTS = ['sir-rave-of-the-crab'];
 
 // Nobody wants to see them too often: they never come before their time.
 const GUESTS_WITH_PATIENCE = [...Object.keys(EATERS), 'mawrice', 'monky', 'kingsley-knockoff', 'madame-dusa'].filter((id) => id !== 'grumbold');
@@ -539,7 +536,18 @@ const mostGoldOfInventions = () => {
   return Math.max(...missions);
 };
 
-const goldOfMission = ({ evenings, everyEvening, mostGold }) => evenings * Math.max(0, mostGold ?? everyEvening.gold ?? 0);
+const goldOfMission = ({ evenings, everyEvening }) => evenings * Math.max(0, everyEvening.gold ?? 0);
+
+// The most gold that each deal without an end can bring in one evening, for the ranking: { 'shady-sid': 35 }
+function goldOfDeals() {
+  const open = Object.entries(MISSIONS).filter(([, { isOpen }]) => isOpen);
+  const amounts = open.map(([id, { everyEvening, mostGold = 0 }]) => {
+    const golds = everyEvening.map(({ gold = 0 }) => gold);
+    return [id, Math.max(mostGold, ...golds)];
+  });
+  const paying = amounts.filter(([, gold]) => gold > 0);
+  return Object.fromEntries(paying);
+}
 
 // The most gold that a yes can cost all in all: the price and every evening of a mission. The ranking has to know it, because whoever has paid so much can be in debt, and then the tax collector pays the debt.
 function mostPriceOf(id, visit) {
@@ -570,14 +578,11 @@ function addTodaysExtras(id, visit, index) {
   if (id in CARRIES) visit.carries = CARRIES[id][index];
   if (id in QUESTIONS) visit.questions = QUESTIONS[id];
   if (id in EATERS) visit.eats = EATERS[id];
-  if (PARTY_GUESTS.includes(id)) visit.isParty = true;
   if (id === PEACEMAKER.guest) visit.keepsCalm = true;
   if (MISSIONS[id]?.isInvention) Object.assign(visit, { isInvention: true, mostLuck: { gold: mostGoldOfInventions() } });
   else if (id in MISSIONS) {
     const mission = missionOf(id, index);
-    const goldAtOnce = Math.max(0, visit.change.gold ?? 0); // Telon Pusk pays with the yes, too
-    const mostGoldOfAll = goldAtOnce + goldOfMission(mission);
-    Object.assign(visit, { mission, mostLuck: { gold: mostGoldOfAll } }); // the ranking has to know it
+    visit.mission = mission; // what it brings in the evenings is no gain of the visit, see goldOfDeals()
   }
   if (id in EVENING_EVENTS) {
     const { changes, lines } = EVENING_EVENTS[id];

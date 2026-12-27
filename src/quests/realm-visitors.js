@@ -26,12 +26,12 @@ function realmRequest({ id }) {
 }
 
 // The king has no choice when nobody lends him anything any more.
-function taxRequest(request, day, amounts) {
+function taxRequest(request, day, amounts, taxDays) {
   const { visits, forcedVisits } = realmVisitorsById.get(TAX_COLLECTOR);
   const isForced = !canStillBorrow(amounts);
   const list = isForced ? forcedVisits : visits;
   const visit = inTurn(list, day);
-  const { change, changeIfRefused } = offerOfCollector();
+  const { change, changeIfRefused } = offerOfCollector(taxDays, day);
   const said = saidWithNumbers(visit, { gold: change.gold });
   return { ...request, ...said, change, changeIfRefused, isForced };
 }
@@ -48,8 +48,8 @@ function angryRequest(request, day, amounts) {
 }
 
 // The request as it is asked now. All the others are ready already.
-function readyRequest(request, day, amounts) {
-  if (request.id === TAX_COLLECTOR) return taxRequest(request, day, amounts);
+function readyRequest(request, day, amounts, taxDays) {
+  if (request.id === TAX_COLLECTOR) return taxRequest(request, day, amounts, taxDays);
   if (request.id === ANGRY_VILLAGERS) return angryRequest(request, day, amounts);
   if (isAboutMission(request)) return missionRequest(request, amounts);
   if (isEnvoy(request)) return envoyRequest(request);
@@ -75,7 +75,7 @@ function whyNotPayable(change, amounts) {
   if (!missingGood) return '';
   if (missingGood === 'gold') return whyTooMuchGold(-change.gold, amounts);
   const { tooMuch, blocked } = REALM_WORDS;
-  const canBorrow = amounts[missingGood] > STOCK_LIMITS[missingGood];
+  const canBorrow = amounts[missingGood] > leastOf(missingGood, amounts);
   const isTooMuch = canBorrow && missingGood in tooMuch; // nobody lends people
   return isTooMuch ? tooMuch[missingGood] : blocked[missingGood];
 }
@@ -129,10 +129,22 @@ function withVisitorNext(requests, id, from) {
 // ---- the rows of the evening for what comes by itself, see giftsOfRealm() in realm-rules.js
 const ROWS_OF_REALM = new Map([
   [TAXES, { name: 'Taxes', look: REALM_LOOKS[TAX_COLLECTOR] }],
+  [SUPPER, { name: 'Supper', look: REALM_LOOKS[SUPPER] }],
   [NEWCOMERS, { name: 'New people', look: REALM_LOOKS[NEWCOMERS] }],
   [LEAVERS, { name: 'People who left', look: REALM_LOOKS[LEAVERS] }],
 ]);
 const isGiftOfRealm = ({ id }) => ROWS_OF_REALM.has(id);
+
+// ---- the morning: why the people are less happy than in the evening
+// One line, or '' when nothing has changed.
+function morningLine(evening) {
+  const { melted, hungry } = sadnessOfNight(evening);
+  const { faded, noBread, both } = REALM_WORDS.morning;
+  const less = `\u2212${melted + hungry}`;
+  if (melted > 0 && hungry > 0) return filled(both, { less });
+  if (melted > 0) return filled(faded, { less });
+  return hungry > 0 ? filled(noBread, { less }) : '';
+}
 
 // ---- lines about the mood
 // One line in the evening is enough. The line about the extra tax is in the news already when it was paid today. An unrest that

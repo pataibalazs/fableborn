@@ -87,7 +87,6 @@ class DaySummary {
     this.guestRow.setAttribute('aria-label', eveningGuestsText(guests));
     this.announcer.textContent = `${title}. ${mood} ${spokenResults.join(', ')}. ${news.join(' ')}`;
     sound.summary(results.length);
-    if (news.length > 0) sound.play('news', { volume: 0.4, delay: newsStart });
     this.root.classList.add('is-open');
     this.takeFocus();
   }

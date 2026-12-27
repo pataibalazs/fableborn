@@ -10,7 +10,7 @@ const CODE_WITH_TEXTS = [
 ].map((name) => `src/${name}.js`);
 const MORE_FILES = ['src/characters/about.js'];
 // Always the same in every language: the name of the game, signs, and the guest who speaks Chinese.
-const NEEDS_NO_WORDS = /^[^a-z]*$|^.$|^King Game$|^King$|^Game$/i;
+const NEEDS_NO_WORDS = /^[^a-z]*$|^.$|^FableBorn$|^Fable$|^Born$/i;
 const MOST_BROTHERS = 11; // of a knight, with himself; the last name is for all later ones
 const SAMPLE = '7'; // in the place of a value
 

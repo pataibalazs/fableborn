@@ -9,7 +9,7 @@ import { alwaysNo, alwaysYes, loadRules, seededRandom, sensibleKing, TestKingdom
 const run = loadRules();
 const rules = run(`({
   STOCK_LIMITS, HAPPINESS_RULES, EVENING_TAX, GROWTH, DEBT_RULES, UNREST_RULES, REALM_VISITORS, REALM_WORDS, amountsAfter, amountsOfMorning, arrivalsFor, calmingFor, changeOfAnswer, countOfLeaving,
-  eveningLineAbout, eveningNews, isKingdom, leavingLine, levelOf, missingGoodFor, moodOf, whyNotPayable, readyRequest, realmRequest, realmVisitorsAfter, giftsOfRealm, withHappiness,
+  eveningLineAbout, eveningNews, isKingdom, leavingLine, levelOf, missingGoodFor, moodOf, whyNotPayable, readyRequest, realmRequest, realmVisitorsAfter, giftsOfRealm, withHappiness, morningLine, offerOfCollector,
 })`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const RICH = { gold: 500, bread: 300, wood: 300, people: 100, happiness: 50 };
@@ -17,7 +17,7 @@ const WORST = { gold: -200, bread: -20, wood: -20, happiness: 0 };
 const isWhole = (amounts) => Object.values(amounts).every(Number.isInteger);
 
 test('a price may lead exactly to the limit and not one further', () => {
-  const debts = { gold: 200, bread: 20, wood: 20, people: 0 };
+  const debts = { gold: 200, bread: 20, wood: 20, people: -5 }; // the last five always stay
   Object.entries(debts).forEach(([key, debt]) => {
     const amounts = { ...RICH, [key]: 7 };
     const toTheLimit = { [key]: -(7 + debt) };
@@ -62,7 +62,8 @@ test('the reason beside a grey button is true: what people lend, what is needed 
 test('no amount falls below its limit, whatever happens', () => {
   const amounts = { gold: -199, bread: -19, wood: 0, people: 3, happiness: 1 };
   const after = rules.amountsAfter(amounts, { gold: -50, bread: -50, wood: -50, people: -50, happiness: -50 });
-  assert.deepEqual(plain(after), { gold: -200, bread: -20, wood: -20, people: 0, happiness: 0 });
+  assert.deepEqual(plain(after), { gold: -200, bread: -20, wood: -20, people: 3, happiness: 0 });
+  assert.equal(rules.amountsAfter({ ...RICH, people: 8 }, { people: -50 }).people, 5, 'the last five stay');
 });
 
 test('happiness is a scale from 0 to 100, and people who come or go do not move it', () => {
@@ -145,14 +146,51 @@ test('happiness multiplies the growth: twice at 100, once at 50, and nobody come
   }
 });
 
-test('every evening brings the same tax, and either new people or people who leave', () => {
+test('every evening brings the tax, takes the supper, and brings either new people or people who leave', () => {
   const giftsAt = (people, happiness) => plain(rules.giftsOfRealm({ ...RICH, people, happiness })).map(({ id, change }) => [id, change]);
-  assert.deepEqual(giftsAt(100, 100), [['taxes', { gold: 50 }], ['newcomers', { people: 20 }]]);
-  assert.deepEqual(giftsAt(100, 20), [['taxes', { gold: 50 }]]);
-  assert.deepEqual(giftsAt(100, 0), [['taxes', { gold: 50 }], ['leavers', { people: -30 }]]);
-  assert.deepEqual(giftsAt(0, 0), [['taxes', { gold: 50 }]]);
+  const usual = [['taxes', { gold: 50 }], ['supper', { bread: -5 }]];
+  assert.deepEqual(giftsAt(100, 100), [...usual, ['newcomers', { people: 20 }]]);
+  assert.deepEqual(giftsAt(100, 20), usual);
+  assert.deepEqual(giftsAt(100, 0), [...usual, ['leavers', { people: -30 }]]);
   const morning = rules.amountsOfMorning(RICH);
   assert.deepEqual([morning.gold, morning.people], [RICH.gold, RICH.people], 'nothing more comes in the night');
+});
+
+test('a small town pays only 2 gold a head, and from 25 people on it is always 50', () => {
+  const taxAt = (people) => rules.giftsOfRealm({ ...RICH, people }).find(({ id }) => id === 'taxes').change.gold;
+  assert.deepEqual([0, 5, 15, 24, 25, 26, 5000].map(taxAt), [0, 10, 30, 48, 50, 50, 50]);
+});
+
+test('every evening one loaf is eaten for 20 people, and never more than 15', () => {
+  const eatenBy = (people) => Math.abs(rules.giftsOfRealm({ ...RICH, people }).find(({ id }) => id === 'supper')?.change.bread ?? 0);
+  assert.deepEqual([5, 19, 20, 39, 40, 299, 300, 9000].map(eatenBy), [0, 0, 1, 1, 2, 14, 15, 15]);
+});
+
+test('the morning says why the people are less happy, with the number that is really missing', () => {
+  const evenings = [{ happiness: 76 }, { happiness: 50, bread: -1 }, { happiness: 80, bread: -4 }, { happiness: 1, bread: -4 }, { happiness: 50 }, { happiness: 0, bread: -4 }];
+  const lines = evenings.map((evening) => {
+    const before = { ...RICH, ...evening };
+    const line = rules.morningLine(before);
+    const lost = before.happiness - rules.amountsOfMorning(before).happiness;
+    if (lost > 0) assert.ok(line.includes(`\u2212${lost} happiness`), line);
+    else assert.equal(line, '');
+    return line;
+  });
+  assert.match(lines[0], /^Yesterday's joy has faded/);
+  assert.match(lines[1], /no bread/);
+  assert.match(lines[2], /joy has faded, and there was no bread/);
+});
+
+test('whoever takes at least 80 gold for joy gives all of it, also to happy people', () => {
+  const joyOf = (gold, happiness) => rules.changeOfAnswer({ id: 'x', change: { gold: -gold, happiness: 10 } }, true, 'trade', { ...RICH, happiness }).happiness;
+  assert.deepEqual([joyOf(80, 40), joyOf(80, 90), joyOf(79, 40), joyOf(79, 90)], [10, 10, 10, 2]);
+});
+
+test('a no to an unfair law or to a theft makes the people a little happier', () => {
+  const { guests } = run('new GuestBook()');
+  const refusalOf = (id, words) => guests.get(id).visits.find((visit) => visit.words.includes(words)).changeIfRefused;
+  assert.deepEqual(plain(refusalOf('chancellor-quillby', 'loud goose')), { happiness: 1 });
+  assert.deepEqual(plain(refusalOf('midnight-mittens', 'nobody locks the cupboard')), { happiness: 1 });
 });
 
 test('nothing grows without an end, so a kingdom can always be saved', () => {
@@ -197,6 +235,33 @@ test('he always collects 200 gold, takes nobody away and hurts more than a no', 
     assert.ok(-change.happiness > 2 * dearestNo);
     assert.deepEqual(plain(changeIfRefused), { happiness: 1 });
   });
+});
+
+test('each time within a week he hurts more, and after a quiet week it begins again', () => {
+  const costOn = (taxDays, day) => -rules.offerOfCollector(taxDays, day).change.happiness;
+  assert.deepEqual([costOn([], 5), costOn([5], 6), costOn([5, 6], 7), costOn([5, 6, 7], 8)], [12, 18, 25, 25]);
+  assert.deepEqual([costOn([5], 12), costOn([5], 13)], [18, 12]);
+  const audience = run('new Audience()');
+  const request = rules.realmRequest({ id: 'tax-collector' });
+  const amounts = { ...RICH, gold: -50 };
+  const costNow = (day) => -audience.readyRequest(request, day, amounts).change.happiness;
+  audience.record(request, 3, false, 1);
+  assert.equal(costNow(4), 12, 'he has collected nothing');
+  audience.record(request, 4, true, 1);
+  assert.equal(costNow(5), 18);
+  const reopened = run('new Audience()');
+  const packed = plain(run('packAudience')(audience, []));
+  run('unpackAudience')(reopened, { ...packed, day: 5, decisions: 0 });
+  assert.deepEqual([plain(reopened.taxDays), reopened.angryDay], [[4], 0]);
+});
+
+test('after a no the angry villagers take 50 gold, but never more than there is', () => {
+  const takenFrom = (gold) => {
+    const request = rules.readyRequest(rules.realmRequest({ id: 'angry-villagers' }), 3, { ...RICH, gold, happiness: 10 });
+    return plain(request.changeIfRefused);
+  };
+  assert.deepEqual([400, 50, 30].map(takenFrom), [{ gold: -50, happiness: -4 }, { gold: -50, happiness: -4 }, { gold: -30, happiness: -4 }]);
+  assert.deepEqual([19, 0, -80].map(takenFrom), [{ happiness: -4 }, { happiness: -4 }, { happiness: -4 }]);
 });
 
 test('the prices of the angry villagers grow slowly', () => {
@@ -322,9 +387,10 @@ test('every day has seven decisions, in whole numbers and inside the limits, who
   });
 });
 
-test('unrest brings angry villagers on every day, empty pockets bring the tax collector first, and nobody else moves', () => {
+test('unrest brings angry villagers on every third day, empty pockets bring the tax collector first, and nobody else moves', () => {
   for (let seed = 1; seed <= 6; seed += 1) {
     const kingdom = new TestKingdom({ seed, amounts: { ...WORST, people: 80 } });
+    let lastAnger = -Infinity;
     for (let day = 1; day <= 12; day += 1) {
       kingdom.playDay(alwaysNo);
       const evening = kingdom.amounts;
@@ -333,7 +399,10 @@ test('unrest brings angry villagers on every day, empty pockets bring the tax co
       const coming = kingdom.queue.map(({ id }) => id);
       const isUnrest = rules.moodOf(evening) === 'unrest';
       const isOwing = evening.gold < 0;
-      assert.equal(coming.includes('angry-villagers'), isUnrest);
+      const areRested = day + 1 - lastAnger >= rules.UNREST_RULES.restDays;
+      const areComing = coming.includes('angry-villagers');
+      assert.equal(areComing, isUnrest && areRested, `seed ${seed}, day ${day + 1}`);
+      if (areComing) lastAnger = day + 1;
       assert.equal(coming[0] === 'tax-collector', isOwing);
       assert.equal(coming.length, planned.length);
       const staying = coming.filter((id) => !id.startsWith('tax-') && !id.startsWith('angry-'));

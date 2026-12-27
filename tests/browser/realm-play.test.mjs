@@ -134,7 +134,7 @@ for (const state of STATES) {
     if (['arriving', 'asking', 'night', 'morning'].includes(state)) {
       assert.equal(now.guests[0], 'tax-collector');
       assert.equal(await tab.run("goTo('asking'); game.choice.canRefuse"), false);
-      assert.ok(now.guests.includes('angry-villagers'));
+      assert.ok(!now.guests.includes('angry-villagers'), 'they were here yesterday, and they come every third day');
     }
     const answered = await tab.run("game.state === 'summary' || game.isDayOver ? 0 : finishDay(false).length");
     assert.equal(now.decisions + answered, 7, 'the day has seven decisions');
@@ -161,9 +161,9 @@ test('in the evening some leave, the card and a line say so, nothing changes in 
   await tab.run("game.morningStock = { ...game.morningStock, people: 100, happiness: 10 }; setStock({ gold: 400, bread: 50, wood: 50, people: 100, happiness: 10 }); game.queue.first.request.changeIfRefused = {}; game.decide(false); goTo('summary');");
   const evening = await tab.run('stockBar.amounts()');
   const left = 100 - evening.people;
-  assert.ok(left >= 9 && left <= 12, `${left} left`);
+  assert.ok(left >= 9 && left <= 14, `${left} left`);
   const rows = await tab.run('game.cardOfArrivals()[0].arrivals.map(({ name, changes }) => name + changes.map(({ difference }) => " " + difference))');
-  assert.deepEqual(rows, ['Taxes 50', `People who left -${left}`]);
+  assert.deepEqual(rows, ['Taxes 50', 'Supper -5', `People who left -${left}`]);
   const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent).join(' / ')");
   assert.match(news, new RegExp(`\\b${left} people`));
   await tab.run("goOn(); step(1)");

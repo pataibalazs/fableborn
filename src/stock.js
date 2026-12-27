@@ -141,6 +141,24 @@ class StockBar {
     entry.number.animate([{ color: isGain ? '#a3f08c' : '#ffa394' }, { color: restColor }], { duration: 420, easing: 'ease-out' });
   }
 
+  // Several changes of the evening at once: each number moves once and says by how much.
+  showChanges(changes) {
+    const sums = new Map();
+    changes.forEach(({ key, difference }) => sums.set(key, (sums.get(key) ?? 0) + difference));
+    sums.forEach((difference, key) => this.showChange(key, difference));
+  }
+
+  // Whatever has not been shown yet. After this the numbers at the top are the real ones.
+  showEverything() {
+    this.entries.forEach(({ amount, shown }, key) => this.showChange(key, amount - shown));
+  }
+
+  showChange(key, difference) {
+    if (difference === 0) return;
+    this.move(key, difference);
+    this.showBadge(key, difference);
+  }
+
   showBadge(key, difference) {
     const { label } = this.entries.get(key);
     const isGain = difference > 0;

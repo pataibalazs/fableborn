@@ -29,12 +29,32 @@ class Audience {
     this.returning = []; // those who stood in the queue when the game was closed
     this.magic = null; // { effect }: the picture is strange until the last decision of the day
     this.collectorDay = 0; // the last day on which the tax collector stood before the king
+    this.taxDays = []; // the last days on which he has collected something
+    this.angryDay = NO_EVENING; // the last day on which the angry villagers stood there
+    this.people = undefined; // how many there are, as the last guest or the evening has seen it
     this.isRestless = false; // whether the people are unhappy, as the last guest or the evening has seen it
     const { planner } = this.guestBook;
     const isPeacemaker = (id) => id === PEACEMAKER.guest;
     planner.isUrgent = (id) => isPeacemaker(id) && this.isRestless;
     planner.extraRestOf = (id) => (isPeacemaker(id) && !this.isRestless ? PEACEMAKER.restInGoodTimes : 0);
-    planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.missionOf(id) !== undefined || this.effects.isMourning(id); // nobody sells a second one while the first one runs
+    planner.isBusy = (id) => this.isBusy(id);
+    planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.isMourning(id);
+  }
+
+  // Who does not come now, also not when somebody has planned it for this date: nobody sells a second deal while the first one
+  // runs, and nobody asks for more people than there are.
+  isBusy(id) {
+    const hasDeal = this.effects.missionOf(id) !== undefined;
+    return hasDeal || this.asksForTooMany(id);
+  }
+
+  asksForTooMany(id) {
+    const { guests, planner } = this.guestBook;
+    const { visits } = guests.get(id);
+    const { change = {} } = visits[planner.visitIndexOf(id)];
+    const { people = 0 } = change;
+    const isKnown = this.people !== undefined;
+    return isKnown && people < 0 && this.people + people < UNREST_RULES.peopleWhoStay;
   }
 
   // The day is over: what it brings by itself, and what earlier answers and those of today bring now. Returns the new amounts; the second time they stay as they are.
@@ -48,6 +68,7 @@ class Audience {
 
   noteMood(amounts) {
     this.isRestless = moodOf(amounts) !== 'calm';
+    this.people = amounts.people;
   }
 
   get isMarried() {
@@ -83,7 +104,7 @@ class Audience {
   readyRequest(request, day, amounts) {
     this.effects.endMourning(request.id);
     this.noteMood(amounts);
-    return readyRequest(request, day, amounts);
+    return readyRequest(request, day, amounts, this.taxDays);
   }
 
   // Magic stays for the rest of the day. A new one takes the place of the old one.
@@ -113,7 +134,9 @@ class Audience {
     const { planner, guests } = this.guestBook;
     const isExpected = ({ id }) => requests.some((request) => request.id === id); // the admin panel can move somebody to the next day
     const isKeptCalm = this.effects.running.some(({ keepsCalm }) => keepsCalm);
-    const staysAtHome = ({ id }) => id === ANGRY_VILLAGERS && isKeptCalm;
+    const daysSinceAnger = day - this.angryDay;
+    const wereHereLately = this.angryDay !== NO_EVENING && daysSinceAnger < UNREST_RULES.restDays;
+    const staysAtHome = ({ id }) => id === ANGRY_VILLAGERS && (isKeptCalm || wereHereLately);
     const newVisitors = visitors.filter((visitor) => !isExpected(visitor) && !staysAtHome(visitor));
     const { requests: coming, leaving } = withRealmVisitors(requests, newVisitors, (id) => this.roleOf(id));
     const guestsWhoLeave = leaving.filter(({ id }) => guests.has(id));
@@ -146,6 +169,7 @@ class Audience {
       if (this.guestBook.plannedDay < this.day) this.guestBook.planNextDay();
     }
     const away = present;
+    this.sendBusyOnesHome(away);
     const { requests } = this.guestBook;
     const free = requests.find(({ name }) => !away.includes(name));
     const guest = free || HAS_STORY_PEOPLE ? free : this.guestBook.replacementFor(requests[0], away);
@@ -160,6 +184,14 @@ class Audience {
     if (isOfTheRealm(guest)) return guest;
     const latestRequest = this.guestBook.requestOf(guest.id); // he may have been here since he was planned
     return this.introduce(latestRequest);
+  }
+
+  // Who was planned some days ago and cannot come any more. Somebody else takes the same place.
+  sendBusyOnesHome(away) {
+    const { guestBook } = this;
+    const { guests, requests } = guestBook;
+    const busyOnes = requests.filter(({ id }) => guests.has(id) && this.isBusy(id));
+    busyOnes.forEach((request) => guestBook.replaceInPlace(request, away));
   }
 
   // A saved kingdom is opened again. When today's date has guests of its own, they come on the first day that has not
@@ -254,8 +286,23 @@ class Audience {
     if (this.guestBook.guests.has(request.id)) this.recordGuest(request, day, accepted, decisionsToday);
     if (isAboutMission(request)) this.settleMission(request, accepted);
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
-    if (request.id === TAX_COLLECTOR) this.collectorDay = day;
+    if (request.id === TAX_COLLECTOR) this.noteCollector(day, accepted);
+    if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
     this.storybook.record(request, accepted);
+  }
+
+  noteCollector(day, accepted) {
+    this.collectorDay = day;
+    if (!accepted) return;
+    const stillCounted = this.taxDays.filter((taxDay) => day - taxDay < DEBT_RULES.lately);
+    this.taxDays = [...stillCounted, day];
+  }
+
+  // The admin panel can move the day.
+  moveDay(difference) {
+    this.effects.moveDay(difference);
+    this.taxDays = this.taxDays.map((day) => day + difference).filter((day) => day > 0);
+    if (this.angryDay !== NO_EVENING) this.angryDay = Math.max(NO_EVENING, this.angryDay + difference);
   }
 
   // The answer to somebody whose deal the king has ended. He asks for the opposite, so with a no it stays ended.

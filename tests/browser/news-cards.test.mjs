@@ -55,6 +55,25 @@ async function openDay(answers, size, language = 'en') {
   return { tab, state };
 }
 
+test('the numbers at the top grow when the card says what came in, and a skipped card is added as well', options, async () => {
+  const NUMBERS = "[...stockBar.entries.values()].map(({ shown }) => shown)";
+  const REAL = 'Object.values(stockBar.amounts())';
+  const { tab } = await openDay(THREE);
+  await tab.run('goods.finish()');
+  const before = await tab.run(NUMBERS);
+  const real = await tab.run(REAL);
+  assert.ok(real[0] - before[0] >= 20, 'the tax is there, but nobody has seen it');
+  await tab.run('while (!newsCards.current.arrivals) game.nextNews();');
+  assert.deepEqual(await tab.run(NUMBERS), real);
+  const badges = await tab.run("[...document.querySelectorAll('.stock-change')].map(({ textContent }) => textContent)");
+  assert.ok(badges.includes(`+${real[0] - before[0]}`), badges.join());
+  await tab.run('game.skipNews(); game.goToSleep()');
+  assert.equal(await tab.run('playDay([])'), 'news');
+  await tab.run('game.skipNews()');
+  assert.deepEqual(await tab.run(NUMBERS), await tab.run(REAL));
+  assertNoProblems(tab);
+});
+
 test('after the last guest the cards come one after the other, then the results add everything up', options, async () => {
   const { tab, state } = await openDay(THREE);
   assert.equal(state, 'news');

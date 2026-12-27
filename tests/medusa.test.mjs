@@ -64,9 +64,35 @@ test('she pays more every time, but less for each, and always less than a new on
   assert.ok(Math.max(...forEach) < priceOfNewOne);
 });
 
-test('nobody can give people whom he does not have', () => {
+test('she never takes the last five', () => {
   const missing = (people) => run('missingGoodFor')(visits[1].change, { ...START, people });
-  assert.deepEqual([missing(9), missing(10)], ['people', undefined]);
+  assert.deepEqual([missing(9), missing(14), missing(15)], ['people', 'people', undefined]);
+});
+
+test('when there are not enough people she does not come, also not when somebody has planned it', () => {
+  const audience = run('new Audience()');
+  const { planner } = audience.guestBook;
+  const first = -visits[0].change.people;
+  audience.noteMood({ ...START, people: first + 4 });
+  assert.equal(planner.mayCome(ID), false);
+  assert.ok(!planner.useDay(2, [ID]).includes(ID));
+  audience.noteMood({ ...START, people: first + 5 });
+  assert.equal(planner.mayCome(ID), true);
+  assert.ok(planner.useDay(3, [ID]).includes(ID));
+});
+
+test('whoever was planned while there were enough people makes room for somebody else', () => {
+  const audience = run('new Audience()');
+  const { guestBook } = audience;
+  const count = guestBook.requests.length;
+  guestBook.requests[2] = requestOf(0);
+  guestBook.planner.markPlanned(ID, 1);
+  audience.noteMood({ ...START, people: 6 });
+  const names = [];
+  for (let i = 0; i < count; i += 1) names.push(audience.next(names).name);
+  assert.equal(new Set(names).size, count);
+  assert.ok(!names.includes('Madame Dusa'));
+  assert.ok(guestBook.planner.history.get(ID).lastPlanned < 1);
 });
 
 test('the ranking knows what she brings', () => {

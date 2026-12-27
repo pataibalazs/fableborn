@@ -128,7 +128,6 @@ class NewsCards {
     const spokenName = speaker ? `${speaker}. ` : '';
     const spokenArrivals = arrivals ? this.arrivals.innerText : '';
     this.announcer.textContent = `${spokenTitle}${spokenName}${translated(words)} ${spokenChanges.join(', ')}${spokenArrivals}`;
-    sound.play('news', { volume: 0.4 });
   }
 
   // How large one square may be is decided in news-cards.css.

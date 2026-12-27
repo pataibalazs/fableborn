@@ -12,7 +12,7 @@ const BACKGROUND = {
 };
 const EFFECTS = [
   'button', 'button-in', 'stamp', 'accept', 'refuse', 'panel', 'log1', 'log2', 'coin1', 'coin2',
-  'coinfinal', 'pouch', 'heart', 'cheer', 'row', 'scroll', 'news', 'step1', 'hop', 'whoosh', 'night', 'iris', 'rooster',
+  'coinfinal', 'pouch', 'heart', 'cheer', 'row', 'step1', 'hop', 'whoosh', 'night', 'iris', 'rooster',
   'hammer', 'housepop', 'shimmer', 'chest', 'armour', 'sit', 'cluck', 'egg', 'lute', 'fanfare', 'bell', 'mill', 'sneeze',
   'squirrel', 'sheep', 'hush', 'storyend', 'build', 'shipbell',
 ];
@@ -252,7 +252,6 @@ class GameSound {
   }
 
   summary(rowCount) {
-    this.play('scroll', { volume: 0.5 });
     for (let i = 0; i < rowCount; i += 1) {
       this.play('row', { volume: 0.4, tone: i, delay: SUMMARY_TIMES.firstRow + i * SUMMARY_TIMES.rowGap });
     }

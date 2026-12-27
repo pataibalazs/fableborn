@@ -1,4 +1,4 @@
-// The rules of debt, taxes, growth, happiness and unrest: tables, and functions that only calculate. Nothing here needs the page,
+// The rules of debt, taxes, food, growth, happiness and unrest: tables, and functions that only calculate. Nothing here needs the page,
 // so the simulator in tools/balance and the server can use this file as well. "amounts" is always { gold, bread, wood, people, happiness }.
 
 // No amount ever falls below its limit. A yes may lead into debt, but not further than this.
@@ -21,8 +21,18 @@ const HAPPINESS_RULES = {
 };
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
 
-// At the end of every day the people pay their tax: always the same, however many they are and however happy.
+// A guest who takes so much gold for joy always gives all of it, also to people who are happy already.
+const GOLD_FOR_FULL_JOY = 80;
+
+// At the end of every day the people pay their tax: always the same, however happy they are. Only a very small town cannot pay
+// all of it.
 const EVENING_TAX = 50; // gold
+const TAX_PER_PERSON = 2; // and never more than this
+
+// Every evening the people eat: one loaf for so many of them. A large town bakes the rest itself, or the bread would never be
+// enough again.
+const PEOPLE_PER_LOAF = 20;
+const MOST_LOAVES = 15;
 
 // Every evening the town grows by a share of its people, times a factor of the happiness, and always rounded up. Between two
 // points there is a straight line, and outside of them it stays the same.
@@ -34,7 +44,8 @@ const GROWTH = {
 // The tax collector comes to everybody who owes gold, once a day.
 const DEBT_RULES = {
   gold: 200, // what he collects, however large the debt is
-  unhappiness: 12, // what that costs: more than any no, and the people grumble unless they were very happy
+  unhappiness: [12, 18, 25], // what that costs: more than any no, and more again when he has collected something lately
+  lately: 7, // days
   relief: 1, // what the people feel when the king sends him away
   nearLimit: 10, // so near to the limit nothing can be bought any more, and the king has no choice
   takesPlaceOf: 'trade',
@@ -42,12 +53,14 @@ const DEBT_RULES = {
 
 const UNREST_RULES = {
   calming: 6, // the happiness after a yes to the angry villagers
-  anger: 4, // what a no costs
+  anger: 4, // what a no costs ...
+  plunder: 50, // ... and the gold that they take then, but never more than there is
+  restDays: 3, // they come at most every third day
   // What they ask for in gold: more, the more people there are, but never more than he has in his purse.
   prices: [{ below: 30, gold: 150 }, { below: 60, gold: 200 }, { below: Infinity, gold: 250 }],
   leastPrice: 20, // for less they do not even take off their boots
   leaving: { atLeast: 0.01, atMost: 0.3 }, // the share of those who leave every evening: just below the unrest, and at happiness 0
-  peopleWhoStay: 5, // the last ones never leave
+  peopleWhoStay: 5, // the last ones never leave, and nobody can take them
   takesPlaceOf: 'villager',
 };
 
@@ -55,6 +68,7 @@ const TAX_COLLECTOR = 'tax-collector';
 const ANGRY_VILLAGERS = 'angry-villagers';
 // What every evening brings by itself. These names are saved, and the ranking knows the first one.
 const TAXES = 'taxes';
+const SUPPER = 'supper';
 const NEWCOMERS = 'newcomers';
 const LEAVERS = 'leavers';
 
@@ -69,13 +83,20 @@ function happinessOnScale(happiness) {
   return Math.max(STOCK_LIMITS.happiness, atMost);
 }
 
+// Below this an amount cannot fall. The last people always stay, and where there are fewer of them already, nobody goes.
+function leastOf(key, amounts) {
+  if (key !== 'people') return STOCK_LIMITS[key];
+  return Math.min(amounts.people, UNREST_RULES.peopleWhoStay);
+}
+
 // What a kingdom has after a change like { gold: -120, people: 3 }. Nothing goes below its limit, and happiness not above its own.
 function amountsAfter(amounts, change = {}) {
   const after = { ...amounts };
   PRICE_GOODS.forEach((key) => {
     const wanted = amounts[key] + (change[key] ?? 0);
     const possible = Math.min(STOCK_MOST, wanted);
-    after[key] = Math.max(STOCK_LIMITS[key], possible);
+    const least = leastOf(key, amounts);
+    after[key] = Math.max(least, possible);
   });
   const wantedHappiness = amounts.happiness + (change.happiness ?? 0);
   after.happiness = happinessOnScale(wantedHappiness);
@@ -88,7 +109,8 @@ function missingGoodFor(change = {}, amounts) {
   return PRICE_GOODS.find((key) => {
     const difference = change[key] ?? 0;
     const isPrice = difference < 0;
-    return isPrice && amounts[key] + difference < STOCK_LIMITS[key];
+    const least = leastOf(key, amounts);
+    return isPrice && amounts[key] + difference < least;
   });
 }
 
@@ -102,6 +124,11 @@ function happinessOfAnswer(role, accepted, { happiness }, ownStep) {
   return isLess ? stepFor(change, HAPPINESS_RULES.yesToHappy) : change;
 }
 
+// Whether this guest takes a lot of gold for joy: then it is a fair trade, however happy the people are.
+function sellsJoy({ gold = 0, happiness = 0 } = {}) {
+  return happiness > 0 && -gold >= GOLD_FOR_FULL_JOY;
+}
+
 const IDS_OF_THE_REALM = new Set([TAX_COLLECTOR, ANGRY_VILLAGERS]); // and those who come about a mission, see quests/missions.js
 const isOfTheRealm = ({ id }) => IDS_OF_THE_REALM.has(id);
 
@@ -110,7 +137,7 @@ const isOfTheRealm = ({ id }) => IDS_OF_THE_REALM.has(id);
 function changeOfAnswer(request, accepted, role, amounts) {
   const change = accepted ? request.change : request.changeIfRefused;
   if (isOfTheRealm(request)) return { ...change };
-  if (accepted && request.isParty) return { ...change }; // everybody dances, also those who were happy before
+  if (accepted && sellsJoy(change)) return { ...change };
   const happiness = happinessOfAnswer(role, accepted, amounts, change?.happiness);
   return { ...change, happiness };
 }
@@ -170,11 +197,25 @@ function countOfLeaving(amounts) {
   return Math.min(wantToGo, mayGo);
 }
 
-// What the end of the day brings by itself: [{ id, change }]. "amounts" are those after the last answer.
+// The tax of this evening. An empty town pays nothing.
+function taxOf({ people }) {
+  const mostPossible = people * TAX_PER_PERSON;
+  return Math.min(EVENING_TAX, mostPossible);
+}
+
+// How much bread the people eat this evening. A handful of them hardly eats anything.
+function loavesFor({ people }) {
+  const wanted = Math.floor(people / PEOPLE_PER_LOAF);
+  return Math.min(MOST_LOAVES, wanted);
+}
+
+// What the end of the day brings by itself, and what it takes: [{ id, change }]. "amounts" are those after the last answer.
 function giftsOfRealm(amounts) {
   const arriving = arrivalsFor(amounts);
   const leaving = countOfLeaving(amounts);
-  const gifts = [{ id: TAXES, change: { gold: EVENING_TAX } }];
+  const loaves = loavesFor(amounts);
+  const gifts = [{ id: TAXES, change: { gold: taxOf(amounts) } }];
+  if (loaves > 0) gifts.push({ id: SUPPER, change: { bread: -loaves }, evenings: 0 }); // as many as there are people today
   if (arriving > 0) gifts.push({ id: NEWCOMERS, change: { people: arriving }, evenings: 0 }); // tomorrow it is another number
   if (leaving > 0) gifts.push({ id: LEAVERS, change: { people: -leaving }, evenings: 0 });
   return gifts;
@@ -188,13 +229,21 @@ function happinessThatMelts({ happiness }) {
   return stepFor(above, HAPPINESS_RULES.gettingUsed);
 }
 
+// Why the people are less happy in the morning: { melted, hungry }
+function sadnessOfNight(evening) {
+  const melted = happinessThatMelts(evening);
+  const left = evening.happiness - melted;
+  const isHungry = evening.bread < 0;
+  const hungry = isHungry ? Math.min(left, HAPPINESS_RULES.hunger) : 0;
+  return { melted, hungry };
+}
+
 // What the kingdom has in the morning: the joy of yesterday is smaller, and the hungry have slept badly. Everything else was
 // there in the evening already, see quests/effects.js.
 function amountsOfMorning(evening) {
-  const melting = happinessThatMelts(evening);
-  const afterMelting = amountsAfter(evening, { happiness: -melting });
-  if (afterMelting.bread >= 0) return afterMelting;
-  return amountsAfter(afterMelting, { happiness: -HAPPINESS_RULES.hunger });
+  const { melted, hungry } = sadnessOfNight(evening);
+  const sadness = melted + hungry;
+  return amountsAfter(evening, { happiness: -sadness });
 }
 
 function canStillBorrow({ gold }) {
@@ -212,9 +261,12 @@ function realmVisitorsAfter(evening) {
 }
 
 // ---- what the two visitors ask
-function offerOfCollector() {
-  const { gold, unhappiness, relief } = DEBT_RULES;
-  return { change: { gold, happiness: -unhappiness }, changeIfRefused: { happiness: relief } };
+// "taxDays" are the days on which he has collected something: the more of them lately, the angrier the people are.
+function offerOfCollector(taxDays = [], day = 1) {
+  const { gold, unhappiness, relief, lately } = DEBT_RULES;
+  const times = taxDays.filter((taxDay) => day - taxDay <= lately).length;
+  const step = Math.min(times, unhappiness.length - 1);
+  return { change: { gold, happiness: -unhappiness[step] }, changeIfRefused: { happiness: relief } };
 }
 
 // The gold that the angry villagers want, or 0 when there is not enough in the purse. They never lead a king into debt.
@@ -227,8 +279,11 @@ function priceOfCalm({ gold, people }) {
 
 // pays: 'gold' | 'nothing'
 function calmingFor(pays, amounts) {
-  const price = pays === 'gold' ? { gold: -priceOfCalm(amounts) } : {};
-  return { change: { ...price, happiness: UNREST_RULES.calming }, changeIfRefused: { happiness: -UNREST_RULES.anger } };
+  const { calming, anger, plunder } = UNREST_RULES;
+  const isAboutGold = pays === 'gold';
+  const price = isAboutGold ? { gold: -priceOfCalm(amounts) } : {};
+  const taken = isAboutGold ? { gold: -Math.min(plunder, amounts.gold) } : {};
+  return { change: { ...price, happiness: calming }, changeIfRefused: { ...taken, happiness: -anger } };
 }
 
 // Whoever can pay hears those who want gold, everybody else those who want nothing.

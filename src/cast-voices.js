@@ -57,7 +57,7 @@ const CAST_VOICES = {
   // ---- court
   'jingle-the-jester': { voice: 'robin', tone: 4 }, // the same as in people-more.js
   'gaston-bigladle': { voice: 'basil', tone: -1.5 },
-  'chancellor-quillby': { voice: 'quill', tone: -1, mark: 'news' },
+  'chancellor-quillby': { voice: 'quill', tone: -1 },
   'dame-tally-coffers': { voice: 'hazel', tone: -1, mark: 'pouch' },
   'celeste-farsight': { voice: 'mira', tone: -3, mark: 'shimmer' },
   'orlando-archwright': { voice: 'robin', tone: -2 },

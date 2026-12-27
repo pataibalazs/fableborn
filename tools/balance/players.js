@@ -43,10 +43,17 @@ const isHelpInTrouble = (change, stock, role, mood) => {
   return isBearable && (bringsMissing || calmsPeople);
 };
 
+// A deal that never ends and brings nothing.
+function onlyCosts(mission) {
+  if (!mission?.isOpen) return false;
+  const amounts = Object.values(mission.everyEvening);
+  return amounts.length > 0 && amounts.every((amount) => amount < 0);
+}
+
 // Somebody who thinks a little: he pays what he has, makes debts only for something big that he can pay back, and looks
 // after the people as soon as they grumble.
 function sensibleAnswer(change, refusal, stock, random, { request, role, mood }) {
-  const costsForEver = request.mission?.isOpen && Object.keys(request.mission.everyEvening).length > 0;
+  const costsForEver = onlyCosts(request.mission);
   if (request.isIll || costsForEver) return false; // a fifth of the people would die, or the king would pay for ever
   if (request.id === 'angry-villagers') return true;
   if (request.id === 'tax-collector') return isDeepInDebt(stock) || (mood === 'calm' && stock.gold <= SENSIBLE.taxesFrom);
@@ -79,7 +86,7 @@ function saverAnswer(change, refusal, stock, random, context) {
 
 // Never a debt, and always something kept back. Only when the people grumble he gives villagers what is there.
 function carefulAnswer(change, refusal, stock, random, { request, role, mood } = {}) {
-  const costsForEver = request?.mission?.isOpen && Object.keys(request.mission.everyEvening).length > 0;
+  const costsForEver = onlyCosts(request?.mission);
   if (request?.isIll || costsForEver) return false;
   if (request?.id === 'angry-villagers') return true;
   if (request?.id === 'tax-collector') return isDeepInDebt(stock);

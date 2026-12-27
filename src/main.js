@@ -48,6 +48,8 @@ game.onAnswer = (request, accepted) => {
   if (gift) places.announce(`On the shelf: ${gift.title}`);
 };
 
+game.onMorningNews = (line) => places.announce(line);
+
 // ---- Everything is saved now and then, and when the page is hidden or closed.
 let untilSave = 0;
 let lastMoment = Date.now();
