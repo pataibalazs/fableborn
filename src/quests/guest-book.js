@@ -23,7 +23,8 @@ function guestOfToday(character) {
 function guestOf(character) {
   if (TODAYS_CAST.has(character.id)) return guestOfToday(character);
   const { kind, days, type, chance, gift, effect, later } = STORIES[character.id];
-  const firstVisit = { ...character.quest, gift, effect };
+  const said = spokenWords(character.quest.words);
+  const firstVisit = { ...character.quest, ...said, gift, effect };
   const isAnimal = character.group === 'animals';
   const role = GUEST_ROLES[character.id] ?? ROLE_WITHOUT_ENTRY;
   const size = LASTING_SIZES[character.id] ?? '';

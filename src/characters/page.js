@@ -75,7 +75,7 @@ function requestsOfTheRealm(id) {
   const forcedDays = [...forcedVisits.keys()];
   const usual = days.map((day) => readyRequest(realmRequest({ id }), day, EXAMPLE_KINGDOM));
   const toThePoor = days.map((day) => readyRequest(realmRequest({ id }), day, POOR_KINGDOM));
-  const forced = forcedDays.map((day) => readyRequest(realmRequest({ id, isForced: true }), day, KINGDOM_IN_DEBT));
+  const forced = forcedDays.map((day) => readyRequest(realmRequest({ id }), day, KINGDOM_IN_DEBT));
   const ofAngryOnes = id === ANGRY_VILLAGERS ? toThePoor : [];
   const everything = [...usual, ...ofAngryOnes, ...forced];
   return everything.filter((request, index) => !isSameAsBefore(request, everything.slice(0, index)));
@@ -160,6 +160,12 @@ function luckyChips({ change, most }, { times, pays } = {}) {
 }
 
 // ---- the page
+// Several speech bubbles stand after each other, and each has its own translation.
+function everyBubble(request) {
+  const bubbles = bubblesOf(request);
+  return bubbles.map(translated).join(' ');
+}
+
 function sayingLine(label, text) {
   const line = document.createElement('p');
   const name = document.createElement('b');
@@ -176,11 +182,11 @@ function questionLines({ asks, rightAnswers }) {
 }
 
 function requestItem(request, role) {
-  const { words, thanks, sorry, wisdom, sells, questions, flirt } = request;
+  const { thanks, sorry, wisdom, sells, questions, flirt } = request;
   const item = document.createElement('li');
   const asked = document.createElement('p');
   asked.className = 'asked';
-  asked.textContent = translated(words);
+  asked.textContent = everyBubble(request);
   item.append(asked);
   if (questions) item.append(...questionLines(questions));
   if (sells) item.append(sayingLine('After the yes:', sells.ask));
@@ -211,9 +217,10 @@ function inventionItems() {
   const { share, good, bad } = INVENTIONS;
   const percent = Math.round(share * 100);
   const { evenings } = MISSIONS['professor-oops'];
+  const when = translated(`on each of ${evenings} evenings`);
   const itemFor = (kind, part) => ({ title, everyEvening, line }) => {
     const item = luckItem(`${title}, a ${kind} one (${part}% of them are)`, { change: everyEvening, lines: [line] });
-    item.lastChild.prepend(`${translated(`on each of ${evenings} evenings`)} `);
+    item.lastChild.prepend(`${when} `);
     return item;
   };
   return [...good.map(itemFor('good', percent)), ...bad.map(itemFor('bad', 100 - percent))];

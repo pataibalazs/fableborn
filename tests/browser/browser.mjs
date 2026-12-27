@@ -28,12 +28,13 @@ const KEYS = {
   Enter: { code: 'Enter', number: 13, text: '\r' },
   Escape: { code: 'Escape', number: 27, text: '' },
 };
-// For tests that press the buttons of whoever comes: then one press is always one decision.
+// For tests that press the buttons of whoever comes: then one press is always one decision, and everybody says only his last bubble.
 // Sellers and the Dark One, who need more than one, have their own tests in missions.test.mjs.
 export const ONE_PRESS_DECIDES = `{
   const waiting = game.queue.visitors.map(({ request }) => request);
   const known = [...audience.guestBook.guests.values()].flatMap(({ visits }) => visits);
-  [...waiting, ...known].forEach((request) => { delete request.sells; delete request.questions; });
+  [...waiting, ...known].forEach((request) => { delete request.sells; delete request.questions; request.bubbles = request.bubbles?.slice(-1); });
+  while (game.state === 'asking' && game.bubble.hasMore) game.goOn(); // whoever speaks already
 }`;
 
 export const pause = (milliseconds) => new Promise((resolve) => { setTimeout(resolve, milliseconds); });

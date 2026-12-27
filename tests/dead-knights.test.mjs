@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openPage } from './open-page.mjs';
+import { withoutRealm } from './realm/kingdom.mjs';
 
 const START = { gold: 500, bread: 50, wood: 50, people: 100, happiness: 50 };
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -12,7 +13,8 @@ function rideOut(page, id, day) {
   const request = requestOf(page, id);
   page.audience.begin(request, day);
   page.audience.guestBook.planner.record(id, day, true);
-  const evening = plain(page.audience.endDay(day, START));
+  const after = plain(page.audience.endDay(day, START));
+  const evening = withoutRealm(page.run, START, after);
   return { gold: evening.gold - START.gold, price: -request.change.gold };
 }
 

@@ -156,8 +156,8 @@ const nameOf = ({ id }) => id;
 
 function packWaiting(request) {
   if (isVillager(request)) return request;
-  const { id, isForced } = request;
-  return isOfTheRealm(request) ? { id, isForced } : { id };
+  const { id } = request;
+  return { id };
 }
 
 function packAudience({ guestBook, storybook, effects, magic, day, place }, queue) {
@@ -193,12 +193,14 @@ const VISITS_ABOUT_DEALS = /^(stop|revenge|plea)-/;
 const guestOfOldVisit = ({ id = '' }) => id.replace(VISITS_ABOUT_DEALS, '');
 const isAboutOldDeal = ({ id = '' }) => VISITS_ABOUT_DEALS.test(id) && !isKnownDeal({ id: guestOfOldVisit({ id }) });
 
-function unpackAudience(audience, { queue, stories, guests, effects, magic = null, day, decisions }) {
+function unpackAudience(audience, { queue, stories, guests, effects, magic = null, day, decisions, today = [] }) {
   const { guestBook, storybook } = audience;
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
   audience.magic = magic;
+  const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);
+  if (wasCollectorHere) audience.collectorDay = day;
   const requestOf = (request) => {
     if (isVillager(request)) return request;
     if (isOfTheRealm(request) && !isAboutOldDeal(request)) return realmRequest(request);

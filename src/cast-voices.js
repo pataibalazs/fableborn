@@ -163,6 +163,7 @@ const CAST_VOICES = {
   'sir-rave-of-the-crab': { voice: 'octopus', tone: 3 },
   'kingsley-knockoff': { voice: 'basil', tone: -3 },
   'doctor-downside': { voice: 'ambrose', tone: 5 },
+  'madame-dusa': { voice: 'lilac', tone: -3 },
   'just-norman': { voice: 'ben', tone: 2 },
   'the-dark-one': { voice: 'shape', tone: -2 },
 };

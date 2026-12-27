@@ -243,9 +243,10 @@ test('lasting things, gifts, faces and seals: all on, after a reload too, and al
     towers: game.lasting.things.towers, hen: Boolean(game.hen), parrot: Boolean(game.lasting.parrot), hat: Boolean(game.king.hat), gifts: audience.guestBook.morningGifts,
     trophies: TROPHY_GIFTS.filter((gift) => isTrophyFound(gift, audience.guestBook.planner.history)).length, faces: album.metCount(), seals: album.sealCount(),
   })`;
+  const guestCount = await tab.run('album.members.length');
   const all = {
     towers: 2, hen: true, parrot: true, hat: true, gifts: { gold: 1, wood: 1, people: 1 },
-    trophies: 15, faces: 52, seals: 12,
+    trophies: 15, faces: guestCount, seals: 12,
   };
   assert.deepEqual(await tab.run(look), all);
   await tab.run('saveKingdom()');
@@ -309,7 +310,7 @@ test('the next guest: found by name, any visit, while somebody speaks and in the
   await turnTo(tab, 'guests');
   await tab.run("AdminPanel.only.guests.openId = 'celeste-farsight'; AdminPanel.only.showPage()");
   assert.match(await tab.run("document.querySelector('.panel-next').textContent"), /^First tomorrow/);
-  assert.match(await tab.run("document.querySelector('.panel-warning').textContent"), /tax collector or the angry villagers may go first/);
+  assert.match(await tab.run("document.querySelector('.panel-warning').textContent"), /In debt the tax collector goes first/);
   await tab.click(key('visit-celeste-farsight-0'));
   await closePanel(tab);
   assert.equal(await tab.run("document.querySelector('.summary').classList.contains('is-open')"), true);
@@ -331,10 +332,10 @@ test('whoever speaks cannot be called, and says the right thing when his things 
   assert.equal(all, resting);
   await tab.run(`AdminPanel.only.change(() => AdminPanel.only.kingdom.setYesCount('${speaker}', 1))`);
   await closePanel(tab);
-  const spoken = await tab.run("({ state: game.state, words: game.queue.first.request.words, wanted: audience.guestBook.requestOf(game.queue.first.request.id).words, bubble: document.querySelector('#bubble .words').textContent })");
+  const spoken = await tab.run("({ state: game.state, words: game.queue.first.request.words, wanted: audience.guestBook.requestOf(game.queue.first.request.id).words, first: game.queue.first.request.bubbles[0], bubble: document.querySelector('#bubble .words').textContent })");
   assert.equal(spoken.state, 'asking');
   assert.equal(spoken.words, spoken.wanted);
-  assert.equal(spoken.bubble.replaceAll(/\s/g, ''), spoken.words.replaceAll(/\s/g, ''));
+  assert.equal(spoken.bubble.replaceAll(/\s/g, ''), spoken.first.replaceAll(/\s/g, ''));
   assert.equal(await tab.run('game.decisions'), 0);
 });
 

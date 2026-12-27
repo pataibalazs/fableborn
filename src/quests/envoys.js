@@ -70,7 +70,7 @@ const ENVOYS = [
     change: { wood: -15, happiness: 7 }, changeIfRefused: { happiness: -1 },
     news: { yes: 'The whole town sits in a hot hut. Nobody talks. They love it.', no: 'Aino took her hut home. The reindeer carried the door.' },
   },
-].map((envoy) => ({ id: `${ENVOY_VISIT}${envoy.look}`, ...envoy }));
+].map((envoy) => ({ id: `${ENVOY_VISIT}${envoy.look}`, ...envoy, ...spokenWords(envoy.words) }));
 
 const isEnvoy = ({ id }) => id.startsWith(ENVOY_VISIT);
 
@@ -84,10 +84,10 @@ function nextEnvoy(heard) {
 // Whether the evening with this number since the yes is one on which Al Liance has news.
 const isNewsEvening = (evening) => evening > 0 && evening % ENVOY_RULES.everyEvenings === 0;
 
-ENVOYS.forEach(({ id, look, words, thanks, sorry }) => {
+ENVOYS.forEach(({ id, look, words, bubbles, thanks, sorry }) => {
   const { name, rank } = TODAYS_CAST.get(DIPLOMAT);
   const { voice } = MISSION_WORDS[DIPLOMAT];
-  addMissionVisitor(id, { name, rank, voice, look: TODAYS_LOOKS[`${DIPLOMAT} ${look}`], visit: { words, thanks, sorry } });
+  addMissionVisitor(id, { name, rank, voice, look: TODAYS_LOOKS[`${DIPLOMAT} ${look}`], visit: { words, bubbles, thanks, sorry } });
 });
 
 function envoyRequest(request) {

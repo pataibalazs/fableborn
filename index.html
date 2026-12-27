@@ -49,6 +49,7 @@
       <span class="ribbon-end is-right" data-pixels="ribbonEnd"></span>
     </p>
     <p class="words" aria-hidden="true"></p>
+    <div class="words-room" aria-hidden="true"></div>
     <p id="why-not" class="why-not" hidden></p>
     <p class="comes-later" aria-hidden="true" hidden></p>
     <div class="pieces" hidden>
@@ -59,6 +60,9 @@
       <span class="pieces-limit"></span>
     </div>
     <div class="answers">
+      <button id="continue" class="answer continue" type="button" aria-keyshortcuts="Space Enter" hidden>
+        <span class="face"><span>Continue<i class="more-comes" data-pixels="arrowRight"></i></span></span><kbd class="answer-key" aria-hidden="true">Space</kbd>
+      </button>
       <button id="accept" class="answer accept" type="button" aria-keyshortcuts="A" aria-describedby="why-not">
         <span class="face">Accept</span><kbd class="answer-key" aria-hidden="true">A</kbd>
       </button>
@@ -135,9 +139,9 @@
       <p class="mood-now"><span class="mood-heart"></span><strong class="mood-word"></strong><span class="mood-amount"></span></p>
       <p class="mood-about"></p>
       <div class="mood-scale" aria-hidden="true"><i class="mood-mark"></i></div>
-      <p class="mood-ends" aria-hidden="true"><span>0</span><span>50, average</span><span>100</span></p>
+      <p class="mood-points" aria-hidden="true"><span>0</span><span>20</span><span>50</span><span>100</span></p>
       <p class="mood-news"></p>
-      <p class="mood-rule">The happier your people are, the more new ones come every morning.</p>
+      <p class="mood-rule">At 50 the town grows as usual every evening, and at 100 twice as fast. At 20 nobody new comes, and below it people leave.</p>
     </div>
   </dialog>
   <p id="announcer" class="only-for-readers" aria-live="polite"></p>
@@ -168,6 +172,7 @@
 <script src="src/cast/night-looks.js"></script>
 <script src="src/cast/visitor-looks.js"></script>
 <script src="src/cast/envoy-looks.js"></script>
+<script src="src/cast/medusa-looks.js"></script>
 <script src="src/cast-motion.js"></script>
 <script src="src/unrest-view.js"></script>
 <script src="src/town.js"></script>
@@ -178,6 +183,7 @@
 <script src="src/realm-rules.js"></script>
 <script src="src/requests.js"></script>
 <script src="src/quests/quest-types.js"></script>
+<script src="src/quests/bubbles.js"></script>
 <script src="src/quests/stories.js"></script>
 <script src="src/quests/roles.js"></script>
 <script src="src/quests/timings.js"></script>
@@ -241,6 +247,7 @@
 <script src="src/deals/pictures.js"></script>
 <script src="src/deals/luck-pictures.js"></script>
 <script src="src/deals/quest-pictures.js"></script>
+<script src="src/deals/medusa-pictures.js"></script>
 <script src="src/deals/outcome-pictures.js"></script>
 <script src="src/deals/room.js"></script>
 <script src="src/deals/place.js"></script>

@@ -22,78 +22,66 @@ amounts and morning gifts in every line (`validate.js` prints SAME).
 ## The whole economy (up to date)
 
 `node tools/balance/difficulty.js 200 careful,sensible,saver,yes,no` plays 200 kingdoms x 60 days with the bigger amounts, the
-debts and the happiness. All rules are in `src/realm-rules.js`; `tests/economy.test.mjs` and `tests/realm/` watch the limits.
+debts, the taxes of the evening, the growth and the happiness. All rules are in `src/realm-rules.js`; `tests/economy.test.mjs` and `tests/realm/` watch the limits.
 
 **How hard it should be:** 6.5, where Sort the Court is 5. For us this means, for a king who thinks a little ("sensible"):
 one to three short troubles a month, a calm evening on most days, several answers a day that are not obvious (also after day 30), a thing
 of 100 to 250 gold about once a week, one of 300 to 500 after two or three weeks of saving, and a way out of the worst state.
 
-"Before" is the same game with the debts and the happiness, but with the small amounts and the first rules.
+**With the rules of 27 December 2026 the game is easier than that.** They are measured here as they were decided, without any change of
+the prices: 50 gold on every evening end nearly every debt, and fewer answers are hard after day 30.
 
-| | sensible before | sensible now | careful now | saver now | always yes now | always no now |
+"Before" is the game of 26 December 2026.
+
+| | sensible before | sensible | careful | saver | always yes | always no |
 |---|---|---|---|---|---|---|
-| Evenings in debt | 70% | 14% | 0% | 5% | 36% | 0% |
-| Calm evenings | - | 98% | 99% | 98% | 100% | 0% |
-| First debt | day 6 | day 9 | never | day 26 | day 3 | never |
-| First visit of the tax collector | never | day 33 | never | day 51 | day 6 | never |
-| Taxes a month | - | 0.2 | 0 | 0.2 | 4.2 | 0 |
-| Troubles a month / 3 days or longer | 2.3 / 2.1 | 3.1 / 0.3 | 0.3 / 0 | 1.2 / 0.1 | 5.6 / 1.2 | 1 / 1 |
-| First unrest | - | never | never | never | never | day 2 |
-| Answers a day that are not obvious (days 1-5, 6-30, 31-60) | 1.6, 3.2, 3.7 | 4.8, 5.2, 4.9 | 4.8, 5.0, 4.8 | 4.0, 4.7, 4.7 | 4.5, 3.8, 3.3 | - |
-| Buys something for 100 to 250 gold (days 1-30, 31-60) | - | every 4.8, 4.5 days | 9.5, 5.2 | hardly | 3.3, 3.3 | never |
-| Buys something for 300 to 500 gold | - | every 47 days | 110 | 11 | 11 | never |
-| Gold on day 30 / 60 | -17 / - | 67 / 100 | 149 / 189 | 192 / 181 | 83 / 68 | 150 / 150 |
-| Happiness on day 30 / 60 (0 to 100) | - | 57 / 63 | 62 / 66 | 55 / 55 | 67 / 67 | 0 / 0 |
+| Evenings in debt | 11% | 1% | 0% | 0% | 4% | 0% |
+| Calm evenings | 97% | 99% | 100% | 99% | 100% | 1% |
+| First visit of the tax collector | day 46 | day 3 | never | never | day 2 | never |
+| Taxes of the collector a month | 0.2 | 2.2 | 0 | - | 10.2 | 0 |
+| Troubles a month / 3 days or longer | - | 0.6 / 0 | 0.1 / 0 | 0.3 / 0 | 0.9 / 0 | 1 / 1 |
+| First unrest | never | never | never | never | never | day 3 |
+| Answers a day that are not obvious (days 1-5, 6-30, 31-60) | - | 4.3, 3.7, 2.8 | 4.0, 3.4, 2.7 | 3.0, 1.7, 0.9 | 4.1, 3.1, 2.1 | - |
+| Buys something for 100 to 250 gold (days 1-30, 31-60) | - | every 1.8, 2.1 days | 2.6, 2.6 | 4.2, 2.5 | 1.4, 1.8 | never |
+| Buys something for 300 to 500 gold | - | every 17 days | 18 | 7 | 11 | never |
+| Gold on day 30 / 60 (average) | - | 529 / 898 | 536 / 675 | 1531 / 1871 | 889 / 948 | 1650 / 3150 |
+| Happiness on day 30 / 60 (0 to 100) | 55 / - | 65 / 70 | 65 / 69 | 61 / 70 | 66 / 71 | 0 / 0 |
 
 The players are assumptions. "Sensible" pays into a small debt when it is worth it; "saver" lets the middle things go and waits for a
 huge one; "careful" always keeps 50 gold. "Not obvious" means that a yes leads into debt or costs a good part of what the king has of something. Wood
 and bread are often scarce, so small costs count here too, and the number is higher than what a player would call a real dilemma.
 
-**Saving for a 300 to 500 thing** depends on what the king still buys meanwhile (200 kingdoms, hall only). More gold from trade would
-make the huge things more frequent, but also the big ones, which come more often than once a week already.
+**Out of the worst state** (-200 gold, -20 bread and wood, happiness 0): it does not matter how many people there are. For a careful king
+the unrest ends after 3 days in the middle, the slowest of all needed 7. Everybody is calm after 5 days in the middle, the slowest needed 8.
+The debt is paid on the first day, because the tax collector comes at once.
 
-| Pays at most this share of his gold for other things | 300 to 500 gold every | 100 to 250 gold every | first huge one (middle) |
-|---|---|---|---|
-| 15% (the "saver") | 11 days | hardly | day 19 |
-| 30% | 13 | 23 days | day 26 |
-| 50% | 19 | 10 | day 33 |
-| 70% | 23 | 8 | day 33 |
-| 30%, and never a debt | 31 | 11 | day 42 |
-| Does not save ("sensible") | 49 | 5 | day 42 |
+**The tax and the growth of the evening.** After the last answer the people pay 50 gold, whatever happens. Then the town grows by a
+share of its people: 10% up to 100 people, 5% from 1000 on, and a straight line between them. The happiness is the factor: 2 at 100, 1 at
+50, 0 at 20, on straight lines between them. The result is rounded up, so at least one person comes above 20. Below 20 people leave: 1% just
+below it, 3% at 15, 9% at 10, 18% at 5 and 30% at 0, also rounded up; the last 5 stay. The people in the middle of 200 kingdoms, hall only:
 
-The tax collector comes to a king who always says yes on day 6 (the middle; half of the kingdoms between day 5 and 9).
+| | day 10 | day 30 | day 60 | day 100 | gold on day 100 | happiness on day 100 |
+|---|---|---|---|---|---|---|
+| Sensible | 50 (before 19) | 459 (43) | 3718 (122) | 48067 (322) | 581 (116) | 69 (57) |
+| Careful | 52 (22) | 472 (52) | 3828 (144) | 47880 (358) | 511 (221) | 70 (59) |
+| Always yes | 49 (20) | 341 (35) | 1978 (72) | 10896 (106) | 589 (47) | 70 (66) |
+| Always no | 5 (5) | 5 (5) | 5 (5) | 5 (5) | 5150 (150) | 0 (0) |
 
-**Out of the worst state** (-200 gold, -20 bread and wood, happiness 0): it does not matter any more how many people there are. For a
-careful king the unrest ends after 1 or 2 days in the middle, in 95% within 4, the slowest of all needed 12. Everybody is calm after
-3 days in the middle, in 95% within 7, the slowest needed 14.
+From about 1000 people on they double every ten days. Nothing is ever more than 1,000,000,000,000 (`STOCK_MOST`), otherwise a very old
+kingdom could not be saved any more.
 
-**People and their arrivals.** New people come every morning by themselves: the square root of a tenth of the people, times a factor of
-the happiness, rounded down. The factor is 0 up to happiness 30, 1 at 50 and 2.5 at 100, on straight lines between them. So 10 people
-bring 1 more, 1000 bring 10, and 25 when they could not be happier. The people in the middle of 100 kingdoms, hall only:
+What other numbers would do (sensible, the middle of 200 kingdoms):
 
-| | day 7 | day 30 | day 60 | day 100 | happiness (10%, middle, 90% of the evenings) |
+| | people on day 30 / 100 | gold on day 30 / 100 | evenings in debt | visits of the collector a month | not obvious a day |
 |---|---|---|---|---|---|
-| Sensible | 34 | 136 | 357 | 823 | 50, 62, 75 |
-| Careful | 32 | 138 | 364 | 913 | 54, 66, 78 |
-| Saver | 36 | 124 | 279 | 590 | 45, 56, 70 |
-| Always yes (a tax every 8 days) | 38 | 146 | 311 | 548 | 57, 69, 80 |
-| Two noes a day | 32 | 100 | 203 | 364 | 48, 55, 62 |
-| Three noes a day | 28 | 81 | 161 | 300 | 42, 52, 56 |
-| Always no | 10 | 5 | 5 | 5 | 0, 0, 0 |
-| Sensible, and all side places every day | 34 | 179 | 612 | 1614 | 59, 77, 87 |
+| As it is | 459 / 48067 | 283 / 581 | 0% | 3.3 | 2.8 |
+| A tax of 20 | 396 / 31373 | 195 / 227 | 2% | 4.6 | 3.4 |
+| No tax | 329 / 23251 | 136 / 184 | 6% | 6.3 | 3.8 |
+| Growth of 5% to 2% instead of 10% to 5% | 126 / 2149 | 283 / 581 | 0% | 3.3 | 2.8 |
 
-Before the arrivals a sensible king had 59 people on day 30, 109 on day 60 and 190 on day 100. Now 80 to 90% of the new people are
-arrivals; the presents of the guests, the inn and the festivals matter in the first weeks.
-
-**What hangs on the number of people.** Adjusted, so it comes on about the same day or stays about as big as before:
-
-| | before | now |
-|---|---|---|
-| Stages of the town | 20, 50, 100, 200 people | 20, 120, 330, 900 people |
-| ... a sensible king reaches them on day | 5, 26, 58, 106 | 3, 27, 59, 107 |
-| Gold of a tax for every person | 1 | 0.3 |
-| ... gold left after the debt, days 61-100, sensible | 247 (would be 422) | 280 |
-| Gold, bread and wood for the angry villagers, share of the people | 40%, 6%, 6% | 10%, 1.5%, 1.5% (at least 20, 5, 5 as before) |
+**What hangs on the number of people.** The stages of the town begin with 20, 120, 330 and 900 people. A sensible king has 120 on day 18,
+330 on day 27 and 900 on day 38; before he had 120 on day 60, and the others not within 100 days. The gold for the angry villagers goes up in
+three steps and stays the same from 60 people on.
 
 A kingdom from before keeps every house: `leastTown` in its save is the number of people that shows the same town today, and the town is
 never drawn for fewer. The guard still comes with 50 people. The royal seals count faces and the places open through stories, so neither
@@ -101,17 +89,18 @@ depends on the people. Nobody eats bread by the day, so hunger does not grow wit
 on 10% of days 31-60, on 9% of days 61-100 and on 7% of days 101-150, when he has 800 people and more.
 
 **How the rules do it**
-- A tax takes the whole debt, 100 gold and 0.3 for every person, rounded up to tens, at most 500. So one tax ends a debt, also a small one.
-- The collector may come from 40 gold of debt on, and the deeper the debt, the more likely he is. He can be refused until the limit.
-- With every tax a tenth of the people moves away, at least 1, but the last 5 stay. The collector says the number before the answer.
+- The tax collector comes as soon as the gold is below 0: he is the very next one, instead of a guest who was still to come today, or the
+  first of the next morning. He comes at most once a day. He collects 200 gold, and the happiness falls by 12.
+- He can be refused until -190 gold. The next day he is there again if there is still a debt.
 - **Every answer moves the happiness,** which is a scale of its own from 0 to 100, however many people there are. 50 is average, below 40
-  they grumble, at 25 there is unrest. A yes to a villager or a funny guest brings 6, to lasting 2, to trade 1; a no costs 3, 2, 1 and 1.
+  they grumble, below 20 there is unrest. A yes to a villager or a funny guest brings 6, to lasting 2, to trade 1; a no costs 3, 2, 1 and 1.
   From 50 on a yes adds only 40% of its step (at least 1), and every morning a quarter of what stands above 50 melts. So a normal king
   settles a little above the average, and 100 is hard to reach and harder to keep. A tax costs 12, a hungry night 2, a no to the angry
   villagers 3, and a yes to them brings back 70% of what is missing to 50 (at least 10).
-- Two noes a day are fine: 98% calm evenings. Three: 93%. Four: 73%, and an unrest around day 42.
+- Two noes a day are fine: next to no unrest and little grumbling (`tests/economy.test.mjs`).
 - Kingdoms of the older scale are converted once when they are opened: happiness / people * 50. The mark in the save is `happinessScale`.
-- The king begins with 150 gold: one big thing on the first days, but not a huge one. A 500 thing needs 300 gold in hand.
+- The king begins with 150 gold: one big thing on the first days, but not a huge one. A 500 thing needs 300 gold in hand, but the dearest
+  of today's guests asks for 250, since Telon Pusk pays the king.
 
 **Amounts for new visits** (`check-roles.js` checks them): a villager 10-30 gold, 3-10 bread or wood, 1-4 people; a funny guest costs or
 brings 10-40, a few big madnesses 100-500; trade 40-200, a few up to 300, and 5-30 bread or wood; lasting 20-100 or 150-500. Gold is

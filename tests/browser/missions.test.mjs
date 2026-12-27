@@ -34,7 +34,7 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   await tab.until("document.querySelector('#deals-button').dataset.count === '2'"); // written with the next frame
   await openRoom(tab);
   const papers = await tab.run(PAPERS);
-  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*14 more evenings[^]*every evening[^]*\+40[^]*−3[^]*End the deal/);
+  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*14 more evenings[^]*every evening[^]*\+20[^]*−3[^]*End the deal/);
   assert.match(papers[1], /Night market[^]*with Shady Sid[^]*4 more evenings[^]*\+25[^]*End the deal/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
   await tab.click('.deal-list li:first-child .deal-end');
@@ -90,7 +90,7 @@ const bring = (id) => `goTo('asking'); { const next = game.queue.visitors[1]; ne
 
 test('the king says how many logs he wants, with the keys, the buttons and the field', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock({ gold: -160, wood: 10 }); ${bring('timber-tom')}`);
+  await tab.run(`goTo('asking'); ${bring('timber-tom')} setStock({ gold: -160, wood: 10 });`);
   const before = await tab.run('({ ...stockBar.amounts(), decisions: game.decisions })');
   await tab.run('game.answer(true)');
   const field = () => tab.run("({ isOpen: !document.querySelector('.pieces').hidden, value: document.querySelector('.pieces input').value, cost: document.querySelector('.pieces-cost').textContent.trim(), hasFocus: document.activeElement === document.querySelector('.pieces input') })");

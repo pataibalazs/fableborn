@@ -1,7 +1,7 @@
-// The small window behind the happiness counter: how content the people are, and how many new ones that brings.
+// The small window behind the happiness counter: how content the people are, and how many come or leave because of it.
 // "to" is the greatest happiness that still has the word.
 const MOOD_WORDS = [
-  { to: HAPPINESS_RULES.unrestAt, word: 'Angry', about: 'They stand outside with signs and shout.' },
+  { to: HAPPINESS_RULES.unrestBelow - 1, word: 'Angry', about: 'They stand outside with signs and shout.' },
   { to: HAPPINESS_RULES.calmFrom - 1, word: 'Grumpy', about: 'They sigh when somebody mentions the king.' },
   { to: 59, word: 'Content', about: 'Nobody cheers, and nobody shouts.' },
   { to: 79, word: 'Happy', about: 'They hum when they walk past the castle.' },
@@ -10,15 +10,15 @@ const MOOD_WORDS = [
 
 const moodWordFor = (happiness) => MOOD_WORDS.find(({ to }) => happiness <= to);
 
-// What the night brings when nothing changes any more today.
+// What the end of the day brings when nothing changes any more before it.
 function moodNewsFor(amounts) {
   const arriving = arrivalsFor(amounts);
   const leaving = countOfLeaving(amounts);
-  if (leaving === 1) return 'If it stays like this, 1 person will leave tonight, and nobody new will come.';
-  if (leaving > 0) return `If it stays like this, ${shortAmount(leaving)} people will leave tonight, and nobody new will come.`;
-  if (arriving === 0) return 'If it stays like this, nobody new will come tomorrow.';
-  if (arriving === 1) return 'If it stays like this, 1 new person will come tomorrow.';
-  return `If it stays like this, ${shortAmount(arriving)} new people will come tomorrow.`;
+  if (leaving === 1) return 'If it stays like this, 1 person leaves in the evening.';
+  if (leaving > 0) return `If it stays like this, ${shortAmount(leaving)} people leave in the evening.`;
+  if (arriving === 0) return 'If it stays like this, nobody new comes in the evening.';
+  if (arriving === 1) return 'If it stays like this, 1 new person comes in the evening.';
+  return `If it stays like this, ${shortAmount(arriving)} new people come in the evening.`;
 }
 
 class MoodWindow {

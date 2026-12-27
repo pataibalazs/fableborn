@@ -118,12 +118,17 @@ test('a double click or a tap for the last guest does not turn a card', options,
   assert.match((await tab.run('card()')).words, /Mister Burrows/);
 });
 
-test('a day without bigger decisions goes to the results at once when nothing comes in', options, async () => {
-  const tab = await page.open();
-  await tab.run(HELP);
-  const state = await tab.run("inTestTime(() => { while (!game.isDayOver) meet('bumbles', true); for (let i = 0; i < 400 && !['news', 'summary'].includes(game.state); i += 1) places.update(0.05); return game.state; })");
-  assert.equal(state, 'summary');
-  assert.equal(await tab.run("document.querySelector('#news-cards').classList.contains('is-open')"), false);
+test('a day without bigger decisions still tells the tax and who has come, and then come the results', options, async () => {
+  const { tab, state } = await openDay([]);
+  assert.equal(state, 'news');
+  await tab.run('pass(2)');
+  const { words, arrivals } = await tab.run('card()');
+  assert.equal(words, 'What came in this evening');
+  assert.equal(arrivals[0], 'Taxes|+50|every day');
+  assert.match(arrivals[1], /^New people\|\+\d+\|$/);
+  assert.equal(await tab.run('newsCards.isLast'), true);
+  await tab.run('game.nextNews()');
+  assert.equal(await tab.run('game.state'), 'summary');
   assertNoProblems(tab);
 });
 
@@ -156,9 +161,9 @@ test('gold for a week: the king pays at once, a part comes every evening, and op
   assert.deepEqual(await tab.run("audience.effects.running.filter(({ id }) => id === 'poppy-the-baker')"), [{ id: 'poppy-the-baker', left: { gold: 60 }, evenings: 7 }]);
   await tab.run(EVENING);
   const paid = await tab.run(AMOUNTS);
-  assert.deepEqual([difference(paid, before, 'gold'), difference(paid, before, 'wood')], [9, 1]);
+  assert.deepEqual([difference(paid, before, 'gold'), difference(paid, before, 'wood')], [50 + 9, 1]);
   const rows = await tab.run("newsCards.cards.at(-1).arrivals.map(({ name, evenings }) => name + ' ' + evenings)");
-  assert.ok(rows.includes('Poppy the Baker 6') && rows.includes('Filbert Quicktail undefined'), rows.join(', '));
+  assert.ok(rows[0] === 'Taxes undefined' && rows.includes('Poppy the Baker 6') && rows.includes('Filbert Quicktail undefined'), rows.join(', '));
   for (const step of ['the cards', 'the results']) {
     if (step === 'the results') await tab.run('game.skipNews()');
     await tab.run('saveKingdom()');
@@ -176,7 +181,7 @@ test('gold for a week: the king pays at once, a part comes every evening, and op
   assert.equal(difference(morning, paid, 'gold'), 0, 'nothing comes in the morning');
   await tab.run("inTestTime(() => { while (!game.isDayOver) { goTo('asking'); setStock({ gold: 500 }); game.decide(false); } })");
   await tab.run(EVENING);
-  assert.equal(difference(await tab.run(AMOUNTS), { gold: 500 }, 'gold'), 9);
+  assert.equal(difference(await tab.run(AMOUNTS), { gold: 500 }, 'gold'), 50 + 9);
   assertNoProblems(tab);
 });
 
@@ -202,7 +207,7 @@ test('starting over forgets what was still to come', options, async () => {
 test('the taxes are a card as well, and the results do not say it again', options, async () => {
   const tab = await page.open();
   await tab.run(HELP);
-  await tab.run("inTestTime(() => { goTo('asking'); setStock({ gold: -190 }); game.queue.first.request = realmRequest({ id: 'tax-collector', isForced: true }); game.startAsking(); game.decide(true); while (!game.isDayOver) meet('marmalade', true); for (let i = 0; i < 400 && game.state !== 'news'; i += 1) places.update(0.05); step(2); })");
+  await tab.run("inTestTime(() => { goTo('asking'); setStock({ gold: -190 }); game.queue.first.request = realmRequest({ id: 'tax-collector' }); game.startAsking(); game.decide(true); while (!game.isDayOver) meet('marmalade', true); for (let i = 0; i < 400 && game.state !== 'news'; i += 1) places.update(0.05); step(2); })");
   const seen = await tab.run('card()');
   assert.ok(await tab.run(`REALM_WORDS.taxed.includes(${JSON.stringify(seen.words)})`), seen.words);
   assert.match(seen.numbers[0], /^Gold \+/);
@@ -278,7 +283,7 @@ test('a deal shows its picture right before the results, until the king switches
   assert.ok(await tab.run('newsCards.cards.at(-1).deal !== undefined'), 'nothing comes between it and the results');
   await tab.run("inTestTime(() => { while (!newsCards.current.deal) game.nextNews(); step(2); })");
   assert.equal(await tab.run("document.querySelector('.deal-title b').textContent"), 'Data center');
-  assert.match((await tab.run('card()')).numbers.join(), /^Gold \+40/);
+  assert.match((await tab.run('card()')).numbers.join(), /^Gold \+20/);
   await pause(ONE_MOMENT);
   await tab.click('#hide-deal');
   assert.equal(await tab.run("document.querySelector('.deal-title b').textContent"), 'Beetle museum'); // and goes on at once
@@ -403,7 +408,9 @@ for (const [name, size, language] of SCREENS) {
 const SHOW_ARRIVALS = `(() => {
   const ids = ['bram-and-little-bee', 'duchess-wilhelmina-of-highcone', 'dowager-augusta-billows', 'hollis-of-the-hollow-oak', 'ambassador-idris-sandrose', 'dame-tally-coffers', 'linus-hum'];
   const change = { gold: 120, people: 12 };
-  audience.effects.arrived = ids.map((id, i) => (i < 5 ? { id, change, evenings: 6 - i } : { id, change: { bread: 1 } }));
+  const ofGuests = ids.map((id, i) => (i < 5 ? { id, change, evenings: 6 - i } : { id, change: { bread: 1 } }));
+  const ofRealm = [{ id: 'taxes', change: { gold: 50 } }, { id: 'leavers', change: { people: -98765 }, evenings: 0 }];
+  audience.effects.arrived = [...ofRealm, ...ofGuests];
   const [arrivals] = game.cardOfArrivals();
   const first = { ...audience.personOf('ben-the-carpenter'), accepted: true, words: 'Ben is here.', changes: [{ key: 'gold', label: 'Gold', difference: 5 }] };
   newsCards.open(1, [first, arrivals], daySummary.sky);
@@ -428,9 +435,10 @@ for (const [name, size, language] of SCREENS) {
     const moved = Math.abs(topOf({ parts }) - topOf(before));
     assert.ok(moved <= 1, `the button moved from ${topOf(before)} to ${topOf({ parts })}`);
     const rows = await tab.run('card().arrivals');
-    assert.equal(rows.length, 5);
-    const others = await tab.run("translated('3 others')");
-    assert.equal(rows.at(-1), `${others}|+120+2+12|`);
+    assert.equal(rows.length, 6);
+    assert.match(rows[1], /98765/);
+    const others = await tab.run("translated('4 others')");
+    assert.equal(rows.at(-1), `${others}|+240+2+24|`);
     assertNoProblems(tab);
   });
 }

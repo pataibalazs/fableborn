@@ -28,6 +28,7 @@ class Audience {
     this.place = 0;
     this.returning = []; // those who stood in the queue when the game was closed
     this.magic = null; // { effect }: the picture is strange until the last decision of the day
+    this.collectorDay = 0; // the last day on which the tax collector stood before the king
     this.isRestless = false; // whether the people are unhappy, as the last guest or the evening has seen it
     const { planner } = this.guestBook;
     const isPeacemaker = (id) => id === PEACEMAKER.guest;
@@ -36,9 +37,9 @@ class Audience {
     planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.missionOf(id) !== undefined || this.effects.isMourning(id); // nobody sells a second one while the first one runs
   }
 
-  // The day is over: what earlier answers and those of today bring now. Returns the new amounts; the second time they stay as they are.
+  // The day is over: what it brings by itself, and what earlier answers and those of today bring now. Returns the new amounts; the second time they stay as they are.
   endDay(day, amounts) {
-    const presents = [...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
+    const presents = [...giftsOfRealm(amounts), ...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
     const evening = this.effects.endDay(day, amounts, presents);
     this.noteMood(evening);
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
@@ -90,9 +91,11 @@ class Audience {
     if (accepted && request.magic) this.magic = { effect: request.magic };
   }
 
-  // Name and look of anybody who can stand before the king, or undefined.
+  // Name and look of anybody who can stand before the king or in the list of the evening, or undefined.
   // carries: what the guest had with him on that visit, when it is not always the same
   personOf(id, carries) {
+    const row = ROWS_OF_REALM.get(id);
+    if (row) return row;
     const visitor = realmVisitorsById.get(id);
     if (visitor) return { ...visitor, look: REALM_LOOKS[id] };
     const guest = this.guestBook.guests.get(id);
@@ -116,6 +119,18 @@ class Audience {
     const guestsWhoLeave = leaving.filter(({ id }) => guests.has(id));
     guestsWhoLeave.forEach(({ id }) => planner.forget(id, day));
     return coming;
+  }
+
+  // As soon as the king owes gold, the tax collector is the very next one, but only once a day. "requests" are those who wait,
+  // and the first "count" of them still come today. One of these stays away for him, so after the last answer he has to wait
+  // for the evening, see realmVisitorsAfter(). Returns who waits now.
+  callCollector(requests, count, day, amounts) {
+    const wasHere = this.collectorDay === day;
+    if (wasHere || !isInDebt(amounts)) return requests;
+    const ofToday = requests.slice(0, count);
+    const later = requests.slice(count);
+    const coming = this.makeRoomFor([{ id: TAX_COLLECTOR }], ofToday, day);
+    return [...coming, ...later];
   }
 
   countOf(day) {
@@ -239,6 +254,7 @@ class Audience {
     if (this.guestBook.guests.has(request.id)) this.recordGuest(request, day, accepted, decisionsToday);
     if (isAboutMission(request)) this.settleMission(request, accepted);
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
+    if (request.id === TAX_COLLECTOR) this.collectorDay = day;
     this.storybook.record(request, accepted);
   }
 

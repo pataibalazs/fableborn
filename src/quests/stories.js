@@ -252,8 +252,8 @@ Grrumble! (He gives the best hugs in the forest. They last an hour, with honey. 
 # bumbles | series | 5 | odd | rarely
 Bzzz?! (Somebody told him that he cannot fly. He brought honey. Will you say that it is fine?) | BZZZ! (He flies into the wall, happily.) | (He walks home. It takes a while.) | b5
 # goldie-the-wish-fish | gamble | 7 | odd | rarely
-Blub! Second wish! Last time somebody asked for a longer nose. Will you be wiser? | Granted! It comes by post. | Blub. That was the wisest answer of all. | g200
-Blub! I misheard. You did not wish for forty geese? They eat a cartload of bread. May they stay? | They already like you. Run. | Blub. Then I shall post them back. | b-20
+Blub! I grant wishes, and you have one left. But I do not hear well. The last king asked for a rose and got a longer nose. Shall I grant yours? | Granted! The postman is already here. | Blub. That was the wisest answer of all. | g200
+Blub! I grant wishes, but I misheard yours. Forty geese stand outside. They eat a cartload of bread, but they like you. May they stay? | They already like you. Run. | Blub. Then I shall post them back. | b-20
 # azura-of-the-woods | changer | 6 | odd | sometimes |  | animals
 The tree gave you a seed, small king. May I plant it under your window? The gardener asks for little. | In a hundred years, look out. | Then the wind shall choose a place. | g-20 | flower | keepsake
 # bomli-beardfoot | gamble | 5 | odd | rarely
@@ -308,9 +308,10 @@ STORY_TEXT.trim().split('\n').forEach((line) => {
     STORIES[id] = currentStory;
     return;
   }
-  const [words, thanks, sorry, changes, gift, effect] = cells;
+  const [text, thanks, sorry, changes, gift, effect] = cells;
+  const { words, bubbles } = spokenWords(text);
   const [yesText, noText = ''] = changes.split('/');
   const change = parseChange(yesText);
   const changeIfRefused = parseChange(noText);
-  currentStory.later.push({ words, thanks, sorry, change, changeIfRefused, gift: gift || '', effect: effect || '' });
+  currentStory.later.push({ words, bubbles, thanks, sorry, change, changeIfRefused, gift: gift || '', effect: effect || '' });
 });

@@ -1,7 +1,7 @@
 // The eight guests of December 26, 2026: who dies after a no, what the evening brings, and how long it stays calm.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadRules } from './realm/kingdom.mjs';
+import { loadRules, withoutRealm } from './realm/kingdom.mjs';
 import { openPage } from './open-page.mjs';
 
 const run = loadRules();
@@ -24,7 +24,7 @@ test('Kingsley always insults the people, and nothing else', () => {
   const audience = run('new Audience()');
   for (let day = 1; day <= 50; day += 1) {
     audience.begin(requestOf('kingsley-knockoff'), day);
-    const after = plain(audience.endDay(day, START));
+    const after = withoutRealm(run, START, plain(audience.endDay(day, START)));
     assert.deepEqual(after, { ...START, happiness: START.happiness - 8 });
     const { line, outcome } = audience.effects.arrived.find(({ id }) => id === 'kingsley-knockoff');
     assert.ok(line.length > 20);
@@ -41,7 +41,7 @@ test('Al Liance comes alone, and his deal brings nothing but people: news on eve
   const told = [];
   for (let day = 1; day <= 40; day += 1) {
     const { effects } = page.audience;
-    const evening = plain(page.audience.endDay(day, START));
+    const evening = withoutRealm(run, START, plain(page.audience.endDay(day, START)));
     assert.deepEqual(evening, START, `day ${day}`);
     const news = effects.arrived.filter(({ id }) => id === 'al-liance');
     const coming = plain(effects.envoysOfTomorrow());
@@ -72,7 +72,7 @@ test('the nine friends of Al Liance stand beside him, take the place of a guest,
     const waiting = coming.find((request) => request.id === id);
     const request = audience.readyRequest(waiting, 2, START);
     assert.equal(request.name, 'Al Liance');
-    assert.ok(request.words.length <= 106, request.words);
+    request.bubbles.forEach((bubble) => assert.ok(bubble.length <= 168, bubble));
     assert.ok(announced.length <= 80, announced); // it stands below the picture of the evening
     [request.thanks, request.sorry].forEach((words) => assert.ok(words.length <= 66, words));
     const { happiness, ...goods } = request.change;
@@ -97,7 +97,7 @@ test('an older friendship of Al Liance that brought something every evening goes
     const { audience } = await openPage({ saved });
     const [{ left, isOpen, title, soFar }] = plain(audience.effects.running);
     assert.deepEqual([left, isOpen, title, soFar], [{}, true, undefined, { gold: 20 }]);
-    assert.deepEqual(plain(audience.endDay(1, START)), START);
+    assert.deepEqual(withoutRealm(run, START, plain(audience.endDay(1, START))), START);
   }
 });
 
@@ -106,7 +106,7 @@ test('Doctor Downside costs fifteen gold every evening until he is stopped, and 
   audience.begin(requestOf('doctor-downside'), 1);
   let amounts = { ...START };
   for (let day = 1; day <= 40; day += 1) {
-    const after = plain(audience.endDay(day, amounts));
+    const after = withoutRealm(run, amounts, plain(audience.endDay(day, amounts)));
     assert.equal(after.gold - amounts.gold, -15);
     assert.ok(audience.effects.arrived.find(({ id }) => id === 'doctor-downside').line);
     amounts = { ...after, happiness: START.happiness };

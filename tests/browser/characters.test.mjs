@@ -24,10 +24,12 @@ test('everybody of the game is there with a picture and words, and nothing can b
   await tab.until("document.querySelectorAll('#characters .character').length > 0");
   const shown = await tab.run("[...document.querySelectorAll('#characters h3')].map((title) => title.textContent)");
   const guests = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ name }) => name)');
-  assert.equal(guests.length, 52);
-  assert.deepEqual([...shown].sort(), [...guests, 'Bill Overdue', 'The Angry Villagers', 'Rick'].sort());
+  const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
+  assert.ok(announced.includes('Rick'));
+  assert.equal(guests.length + announced.length, 54);
+  assert.deepEqual([...shown].sort(), [...guests, 'Bill Overdue', 'The Angry Villagers', ...announced].sort());
   const soon = await tab.run("[...document.querySelectorAll('.timing.is-soon')].map((badge) => [badge.textContent, badge.closest('li').querySelector('h3').textContent, badge.closest('li').querySelectorAll('details').length])");
-  assert.deepEqual(soon, [['Coming soon', 'Rick', 0]]); // he is only announced
+  assert.deepEqual(soon, announced.map((name) => ['Coming soon', name, 0])); // they are only announced
   const words = await tab.run("[...document.querySelectorAll('#characters .character > p:not(.timing), #characters li li p:not(.effect)')].map((quote) => quote.textContent)");
   words.forEach((text) => assert.match(text, /^[^{}]{8,}$/)); // the Dark One says little
   const everything = words.join('\n');
@@ -64,12 +66,13 @@ test('it shows what a yes and a no change, as the game counts it', { skip }, asy
   assert.equal(await timingFor('Granny Turbo'), 'Works at the end of the day');
   assert.equal(await timingFor('Fungilina'), 'Magic, works at once');
   const about = await tab.run('Object.entries(ABOUT_CHARACTERS)');
-  assert.equal(about.length, 55);
+  assert.equal(about.length, 56);
   about.forEach(([id, text]) => assert.ok(text.split(/[.?!](?: |$)/).filter(Boolean).length <= 2, `${id}: ${text}`));
   const statistics = await tab.run("[...document.querySelectorAll('#characters .statistics div')].map((row) => [row.className, Number(row.querySelector('dd').textContent)])");
   const badges = await tab.run("[...document.querySelectorAll('.timing')].map((badge) => badge.className.replace('timing ', ''))");
   const [everybody, ...byKind] = statistics;
-  assert.deepEqual(everybody, ['is-all', 54]); // the first number: how many there are
+  const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
+  assert.deepEqual(everybody, ['is-all', comingCount + 2]); // the first number: how many there are, with the two of the realm
   assert.equal(byKind.length, 4);
   byKind.forEach(([kind, count]) => assert.equal(count, badges.filter((badge) => badge === kind).length, kind));
   const everything = await tab.run("[...document.querySelectorAll('.effect')].map((line) => line.textContent)");
@@ -99,7 +102,7 @@ test('the second page has every deal, with its evening picture and its numbers',
     assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });
   const data = texts.find((text) => text.includes('Data center'));
-  assert.match(data, /until the king ends it[^]*\+40[^]*−3[^]*−300/);
+  assert.match(data, /until the king ends it[^]*\+20[^]*−3[^]*\+100/);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });
@@ -112,7 +115,10 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   const shownIn = (page) => tab.run(`[...document.querySelectorAll('#${page} [data-outcome]:not([hidden]) h3')].map((title) => title.textContent)`);
   const buttonsOf = (page) => tab.run(`[...document.querySelectorAll('#${page} .filter button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])`);
   const press = (page, number) => tab.run(`document.querySelectorAll('#${page} .filter button')[${number}].click()`);
-  assert.deepEqual(await buttonsOf('characters'), [['Everybody 54', 'true'], ['Sure outcome 47', 'false'], ['Random outcome 7', 'false']]);
+  const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
+  const randomCount = RANDOM.length;
+  const sureCount = 48;
+  assert.deepEqual(await buttonsOf('characters'), [[`Everybody ${sureCount + randomCount}`, 'true'], [`Sure outcome ${sureCount}`, 'false'], [`Random outcome ${randomCount}`, 'false']]);
   await press('characters', 2);
   assert.deepEqual((await shownIn('characters')).sort(), [...RANDOM].sort());
   assert.equal((await buttonsOf('characters'))[2][1], 'true');
@@ -120,10 +126,10 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   assert.equal(emptyHeadings, 0);
   await press('characters', 1);
   const sure = await shownIn('characters');
-  assert.equal(sure.length, 47);
+  assert.equal(sure.length, sureCount);
   assert.ok(RANDOM.every((name) => !sure.includes(name)));
   await press('characters', 0);
-  assert.equal((await shownIn('characters')).length, 55); // with Rick, who comes soon
+  assert.equal((await shownIn('characters')).length, sureCount + randomCount + announced.length); // with those who come soon
   await press('deals-page', 2);
   assert.deepEqual((await shownIn('deals-page')).sort(), ['Boulder bar']);
   assert.deepEqual(tab.problems, []);

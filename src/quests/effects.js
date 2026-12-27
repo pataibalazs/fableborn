@@ -280,12 +280,15 @@ class RunningEffects {
     return this.paidOn === day;
   }
 
-  // Returns the amounts after the evening of this day. "presents" are those that never end: [{ id, change }].
+  // Returns the amounts after the evening of this day. "presents" are those that never end: [{ id, change }]. They come first.
   endDay(day, amounts, presents) {
     if (this.isPaid(day)) return amounts;
+    this.paidOn = day;
+    this.arrived = [];
+    const withPresents = presents.reduce((before, gift) => this.receive(before, gift), amounts);
     const resting = this.running.filter(({ isStopping }) => isStopping); // they bring nothing and cost nothing
     const working = this.running.filter(({ isStopping }) => !isStopping);
-    const today = working.map((effect) => withIllness(effect, amounts));
+    const today = working.map((effect) => withIllness(effect, withPresents));
     const parts = today.map((effect) => {
       const next = afterEvening(effect);
       const deal = dealOfEvening(effect);
@@ -302,10 +305,8 @@ class RunningEffects {
     });
     const goingOn = nextOnes.filter(isStillRunning);
     this.running = [...goingOn, ...resting];
-    this.paidOn = day;
-    this.arrived = [];
     const told = parts.filter((part, index) => !isSilentEvening(today[index]));
-    return [...told, ...presents].reduce((before, gift) => this.receive(before, gift), amounts);
+    return told.reduce((before, gift) => this.receive(before, gift), withPresents);
   }
 
   receive(before, gift) {

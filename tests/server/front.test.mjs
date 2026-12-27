@@ -83,6 +83,23 @@ test('the pictures have the size that is written in the page, and stay light', a
   assert.ok(bytes < 200_000, `${bytes} bytes of pictures`);
 });
 
+test('the pictures of the game are there in every language, all with the same size', async () => {
+  const script = await readOwn('src/languages/language.js');
+  const others = valuesOf(script, /\{ id: '(\w+)', name:/g).filter((id) => id !== 'en');
+  const english = valuesOf(front, /data-in-every-language src="([^"]+)"/g);
+  assert.equal(others.length, 3);
+  assert.equal(english.length, 2);
+  for (const path of english) {
+    const size = await sizeOf(path);
+    for (const id of others) {
+      const own = path.replace('.webp', `-${id}.webp`);
+      const { size: bytes } = await stat(new URL(own, ROOT));
+      assert.deepEqual(await sizeOf(own), size, own);
+      assert.ok(bytes < 60_000, `${own}: ${bytes} bytes`);
+    }
+  }
+});
+
 test('every page has the icon of the game', async () => {
   for (const name of PAGES) {
     const page = await readOwn(name);

@@ -36,7 +36,7 @@ function townFor(people) {
   return [...town, ...inFrontFirst.slice(0, arrivedCount)];
 }
 
-// Before people arrived every morning the town was complete with 200 of them. The number that shows the same town today, so
+// Before people came by themselves the town was complete with 200 of them. The number that shows the same town today, so
 // an older kingdom loses no house. It is rounded up, because a house that was almost there may stand.
 const OLD_TOWN_STARTS = [0, 20, 50, 100, 200];
 

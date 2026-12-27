@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { assertFits } from './bubbles.mjs';
+import { assertFits, bubblesOf } from './bubbles.mjs';
 import { gameFile, loadGame } from './load-game.mjs';
 
 const require = createRequire(import.meta.url);
@@ -86,7 +86,7 @@ test('there are small prices and big ones', () => {
   const big = prices.filter((price) => price >= 100);
   assert.ok(prices.length >= 25, `${prices.length} prices`);
   assert.ok(big.length >= 4, `${big.length} big ones`);
-  assert.equal(Math.max(...prices), 500); // the largest data center
+  assert.equal(Math.max(...prices), 250); // the second picture of Coco Splatt
   prices.forEach((price) => assert.equal(price % 5, 0, `${price} is a round number`));
 });
 
@@ -111,11 +111,23 @@ test('many of the trophies cost gold', () => {
 });
 
 test('requests fit into the speech bubble', () => {
-  allVisits.forEach(({ name, words }) => assertFits(words, name));
+  allVisits.forEach((visit) => assertFits(visit, visit.name));
+});
+
+test('the last of several bubbles says the whole price, and only a few guests need more than one', () => {
+  const inSeveral = allVisits.filter((visit) => bubblesOf(visit).length > 1);
+  inSeveral.forEach((visit) => {
+    const { id, name, change } = visit;
+    const lastBubble = [...bubblesOf(visit)].at(-1);
+    assert.equal(describePriceProblem(lastBubble, change ?? {}, PRICE_TALK[id]), null, name);
+  });
+  const share = inSeveral.length / allVisits.length;
+  assert.ok(share > 0 && share <= 1 / 3, `${inSeveral.length} of ${allVisits.length}`); // people want to be quick
 });
 
 // ---- the tax collector and the angry villagers
-const realmCode = readFileSync(gameFile('src/cast/realm.js'), 'utf8');
+const realmFiles = ['src/quests/bubbles.js', 'src/cast/realm.js'];
+const realmCode = realmFiles.map((file) => readFileSync(gameFile(file), 'utf8')).join('\n');
 const { REALM_VISITORS, REALM_WORDS } = vm.runInNewContext(`${realmCode}\n({ REALM_VISITORS, REALM_WORDS })`);
 const [taxCollector, villagers] = ['tax-collector', 'angry-villagers'].map((id) => REALM_VISITORS.find((visitor) => visitor.id === id));
 const LONGEST_NUMBER = '500';
@@ -130,14 +142,17 @@ test('the tax collector and the villagers have enough to say, and nothing is sai
   const visits = [...taxCollector.visits, ...taxCollector.forcedVisits, ...villagers.visits];
   const lines = visits.flatMap(({ words, thanks, sorry }) => [words, thanks, sorry]).filter(Boolean);
   assert.equal(new Set(lines).size, lines.length);
-  visits.forEach(({ words }) => assert.ok(withNumber(words).length <= 103, words));
+  visits.flatMap(({ bubbles }) => bubbles).forEach((bubble) => assert.ok(withNumber(bubble).length <= 168, bubble));
   [...taxCollector.visits, ...villagers.visits].forEach(({ words, sorry }) => assert.ok(sorry, words));
   taxCollector.forcedVisits.forEach(({ words, sorry }) => assert.equal(sorry, undefined, words)); // nobody can refuse
 });
 
-test('they say the amount exactly where there is one', () => {
+test('they say the amount exactly where there is one, and the collector says who pays for it', () => {
   const placesIn = (words) => [...words.matchAll(/\{(\w+)\}( \w+)/g)].map(([, name, unit]) => name + unit);
-  [...taxCollector.visits, ...taxCollector.forcedVisits].forEach(({ words }) => assert.deepEqual(placesIn(words).sort(), ['count of', 'gold gold'], words));
+  [...taxCollector.visits, ...taxCollector.forcedVisits].forEach(({ words }) => {
+    assert.deepEqual(placesIn(words), ['gold gold'], words);
+    assert.match(words, /([Yy]our people|they) will be less happy/);
+  });
   const wanted = { gold: ['price gold'], bread: ['price loaves'], wood: ['price logs'], nothing: [] };
   villagers.visits.forEach(({ pays, words }) => {
     assert.deepEqual(placesIn(words), wanted[pays], words);

@@ -6,7 +6,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const ROOT = join(__dirname, '..', '..');
-const FILES = ['src/lasting/keepsakes.js', 'src/lasting/news.js', 'src/quests/roles.js', 'src/quests/stories.js'];
+const FILES = ['src/lasting/keepsakes.js', 'src/lasting/news.js', 'src/quests/roles.js', 'src/quests/bubbles.js', 'src/quests/stories.js'];
 const NAMES = '({ NOBODY, KEEPSAKE_GIVERS, KEEPSAKE_NEWS, GUEST_ROLES, STORIES, countKeepsakes, keepsakesOfMorning, saidYesOn, keepsakeNewsFor })';
 
 function loadLists() {

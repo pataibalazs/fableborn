@@ -36,11 +36,18 @@ const HELP = `
     return ids;
   };
   var goOn = () => { game.goToSleep(); return goTo('asking'); };
-  // The rest of what somebody says is there at once, and the buttons stand still.
-  var talkOver = () => { speechBubble.update(60); speechBubble.update(60); };
+  // Everything that somebody says is over at once, and the buttons stand still.
+  var wholeBubble = () => { speechBubble.update(60); speechBubble.update(60); };
+  var talkOver = () => {
+    wholeBubble();
+    while (game.state === 'asking' && speechBubble.hasMore) {
+      game.goOn();
+      wholeBubble();
+    }
+  };
   var kingdomNow = () => ({
     day: game.day, decisions: game.decisions, stock: stockBar.amounts(), morning: game.morningStock,
-    guests: game.openRequests.map(({ id, isForced }) => id + (isForced ? ' forced' : '')),
+    guests: game.openRequests.map(({ id }) => id),
   });
 `;
 
