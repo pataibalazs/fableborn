@@ -130,3 +130,11 @@ test('nothing of the front page is left out when the site is put online', async 
   const ignored = await readOwn('.vercelignore');
   assert.doesNotMatch(ignored, /front|icons|fonts/);
 });
+
+test('on the new address the pages lead to the game, and the front page finds its own letters, styles and pictures there', () => {
+  const [move] = settings.redirects.filter(({ has }) => has?.some(({ value }) => value === 'fableborn.vercel.app'));
+  const [, pages] = move.source.match(/^\/:page\((.*)\)$/);
+  const isMoved = (path) => new RegExp(`^/(${pages})$`).test(path);
+  ['/play', '/characters', '/news', '/ideas', '/privacy', '/api/me', '/api/auth/callback'].forEach((path) => assert.ok(isMoved(path), path));
+  ['/', '/fonts/baloo2.css', '/front/front.css', '/languages.css', '/src/languages/page.js', '/front/pictures/night.webp'].forEach((path) => assert.ok(!isMoved(path), path));
+});
