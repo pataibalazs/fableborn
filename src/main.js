@@ -21,11 +21,10 @@ if (saved) {
 const game = new Game(roomCanvas, { bubble: speechBubble, stock: stockBar, goods, newsCards, summary: daySummary, dayView, audience, saved });
 sound.speakers = () => game.queue.visitors.map(({ request }) => request);
 
-const wardrobe = new Wardrobe(document.getElementById('wardrobe'), game);
-game.chooseSeat(wardrobe.savedSeat());
+const settingsWindow = new SettingsWindow(document.getElementById('wardrobe'));
 const gearButton = document.getElementById('gear');
 gearButton.innerHTML = gearPicture();
-gearButton.addEventListener('click', () => wardrobe.open());
+gearButton.addEventListener('click', () => settingsWindow.open());
 const moodWindow = new MoodWindow(document.getElementById('mood'), stockBar);
 const soundButton = new SoundButton(document.getElementById('sound'));
 
@@ -34,7 +33,7 @@ const restOfHarbour = oldPlaces.takeRest();
 stockBar.apply(restOfHarbour);
 const places = new Places(document.querySelector('.stage'), { game, stockBar, goods });
 const dealsButton = new DealsButton(document.getElementById('deals-button'), places);
-const startOver = new StartOver(document.getElementById('start-over'), document.getElementById('start-over-hint'), wardrobe);
+const startOver = new StartOver(document.getElementById('start-over'), document.getElementById('start-over-hint'), settingsWindow.dialog);
 const hallInput = new HallInput(document.querySelector('.stage'), { game, places, newsCards, summary: daySummary });
 
 // ---- The book of faces notes everybody who gets an answer. A new seal is only a line of news.

@@ -81,14 +81,11 @@
 }
 @keyframes twinkle { 0%, 60%, 100% { opacity: 0; } 80% { opacity: .85; } }
 
-/* ---- the window with the seats */
+/* ---- the windows */
 .wardrobe[open] { animation: window-in .34s var(--soft); }
 .wardrobe[open]::backdrop { animation: fade-in .25s; }
 @keyframes window-in { from { opacity: 0; transform: translateY(2.5em) scale(.97); } }
 @keyframes fade-in { from { opacity: 0; } }
-.seat-card { transition: transform .18s var(--spring), background .15s, border-color .15s; }
-.seat-card:hover { transform: translateY(-.25em); }
-.seat-card:active { transform: scale(.96); }
 
 @media (max-aspect-ratio: 1/1) {
   .bubble { translate: none; } /* there it is high enough for everybody */
@@ -100,5 +97,5 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, *::backdrop { animation: none !important; transition-duration: .01s !important; }
   .stock-change { animation: show-change 1.8s both !important; }
-  .answer:hover, .gear:hover, .seat-card:hover { transform: none; }
+  .answer:hover, .gear:hover { transform: none; }
 }

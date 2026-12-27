@@ -6,15 +6,14 @@ const STOCK_LIMITS = { gold: -200, bread: -20, wood: -20, people: 0, happiness: 
 const STOCK_MOST = 1e12; // of anything; the ranking believes no more, see lib/ranking-rules.mjs
 const PRICE_GOODS = ['gold', 'bread', 'wood', 'people']; // what a guest can ask for
 
-// How content the people are, on a scale of its own: 50 is average, however many people there are. No step is 0: every answer
-// moves the happiness.
+// How content the people are, on a scale of its own: 50 is average, however many people there are. Every yes makes them a bit
+// happier. A no costs nothing by itself: only when something bad follows from it, and then it stands with the visit.
 const HAPPINESS_RULES = {
   average: 50,
   most: 100,
   calmFrom: 40, // the people grumble below it
   unrestBelow: 20, // and below this they are angry
   yes: { villager: 6, funny: 6, trade: 1, lasting: 2 }, // a joke pays in happiness
-  no: { villager: 3, funny: 2, trade: 1, lasting: 1 },
   yesToHappy: { share: 0.2, least: 1 }, // so much of the step for a yes is left from the average on
   hunger: 2, // lost every morning while there is less than no bread
   gettingUsed: { share: 0.35, least: 1 }, // so much of what stands above the average is gone every morning: people get used to good things
@@ -115,10 +114,9 @@ function missingGoodFor(change = {}, amounts) {
 }
 
 // ---- happiness
-function happinessOfAnswer(role, accepted, { happiness }, ownStep) {
-  const steps = accepted ? HAPPINESS_RULES.yes : HAPPINESS_RULES.no;
-  const usualStep = steps[role] ?? steps[ROLE_OF_OTHERS];
-  const change = ownStep ?? (accepted ? usualStep : -usualStep); // some guests know their step themselves
+function happinessOfYes(role, { happiness }, ownStep) {
+  const steps = HAPPINESS_RULES.yes;
+  const change = ownStep ?? steps[role] ?? steps[ROLE_OF_OTHERS]; // some guests know their step themselves
   const areHappy = happiness >= HAPPINESS_RULES.average;
   const isLess = change > 0 && areHappy;
   return isLess ? stepFor(change, HAPPINESS_RULES.yesToHappy) : change;
@@ -132,13 +130,13 @@ function sellsJoy({ gold = 0, happiness = 0 } = {}) {
 const IDS_OF_THE_REALM = new Set([TAX_COLLECTOR, ANGRY_VILLAGERS]); // and those who come about a mission, see quests/missions.js
 const isOfTheRealm = ({ id }) => IDS_OF_THE_REALM.has(id);
 
-// Everything that an answer changes. The visitors of the realm know their happiness themselves, for all the others
-// it follows from their role.
+// Everything that an answer changes. After a no it is only what stands with the visit. The happiness after a yes follows from the
+// role, but some guests and the visitors of the realm know it themselves.
 function changeOfAnswer(request, accepted, role, amounts) {
-  const change = accepted ? request.change : request.changeIfRefused;
-  if (isOfTheRealm(request)) return { ...change };
-  if (accepted && sellsJoy(change)) return { ...change };
-  const happiness = happinessOfAnswer(role, accepted, amounts, change?.happiness);
+  if (!accepted) return { ...request.changeIfRefused };
+  const { change } = request;
+  if (isOfTheRealm(request) || sellsJoy(change)) return { ...change };
+  const happiness = happinessOfYes(role, amounts, change?.happiness);
   return { ...change, happiness };
 }
 

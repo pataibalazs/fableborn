@@ -190,7 +190,7 @@ body {
 .answer:focus-visible { outline: none; background: var(--outline); }
 .answer:focus-visible .face { background: #fff18e; }
 
-/* ---- the gear button and the window with the seats */
+/* ---- the gear button and the windows */
 .gear {
   color: #fff6de;
   position: absolute; z-index: 1; top: .9em; right: .9em; width: 4em; height: 4em; padding: .7em; border: 0; font-size: 1em; cursor: pointer;
@@ -211,20 +211,11 @@ body {
 }
 .wardrobe::before { content: ''; position: absolute; z-index: -1; inset: var(--p); background: #fffaf0; clip-path: var(--one-step); }
 .wardrobe[open] { display: flex; flex-direction: column; }
+#wardrobe { height: auto; padding-bottom: 1.6em; }
 .wardrobe::backdrop { background: rgba(29, 18, 48, .6); }
 .wardrobe-top { display: flex; align-items: center; justify-content: space-between; padding: 1em 1.6em; border-bottom: .2em solid #e6dccb; }
 .wardrobe-top h2 { font-size: 2.6em; line-height: 1.1; font-weight: 800; }
 .wardrobe-top .answer { width: 8em; }
-.seat-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2em; padding: 1.4em 1.6em 2em; align-content: start; }
-.seat-card {
-  display: grid; justify-items: center; padding: .4em .4em .6em; cursor: pointer; font: inherit; color: inherit;
-  background: #ecdcc6; border: calc(.75 * var(--p)) solid #ecdcc6; clip-path: var(--one-step);
-}
-.seat-card canvas { width: 100%; height: auto; image-rendering: pixelated; }
-.seat-card span { font-size: 1.6em; line-height: 1.2; font-weight: 700; }
-.seat-card:hover { background: #f6e8d2; border-color: #f6e8d2; }
-.seat-card[aria-pressed='true'] { border-color: #2f8a5a; background: #dff3d2; }
-.seat-card:focus-visible { outline: none; border-color: #1d1230; background: #fff18e; }
 
 /* ---- end of the day: a big window with the night behind the results */
 .summary, .news-cards {
@@ -290,8 +281,6 @@ body {
   .gear { top: auto; bottom: calc(100% + 16em); right: auto; left: calc(119vw - 9em); width: 7em; height: 7em; padding: 1.3em; }
   .wardrobe { width: 94vw; height: 88dvh; }
   .wardrobe-top h2 { font-size: 3.4em; }
-  .seat-list { grid-template-columns: repeat(2, 1fr); }
-  .seat-card span { font-size: 2.5em; }
   .summary-list b { font-size: 3.2em; }
   .change { font-size: 2.6em; }
   .bubble :is(.words, .words-room) { font-size: 2.75em; }

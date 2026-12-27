@@ -20,10 +20,9 @@ body.is-away { touch-action: none; } /* the whole page takes the finger for the 
 }
 .toast.toast.is-open { transform: translate(-50%, 0); opacity: 1; }
 
-/* ---- the sound, above the seats */
+/* ---- the sound */
 .sound-row { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 1em 1.6em; border-bottom: .125em solid #e6dccb; }
-.sound-row h3, .seats-title { font-size: 2em; line-height: 1.1; font-weight: 800; }
-.seats-title { flex: none; margin-left: .8em; padding-top: .7em; }
+.sound-row h3 { font-size: 2em; line-height: 1.1; font-weight: 800; }
 .sound-switch {
   display: flex; align-items: center; justify-content: center; gap: .6em; width: 8.5em; padding: .35em .6em; border: 0; cursor: pointer; font: inherit; font-size: 1.8em; font-weight: 800; color: #1c5b45;
   background: #dcf0cf; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #a9d891;
@@ -41,8 +40,7 @@ body.is-away { touch-action: none; } /* the whole page takes the finger for the 
 .start-over.is-sure { --edge: #821a3a; --face: #c02c3c; --face-shade: #821a3a; --letters: #fff6de; }
 
 @media (max-aspect-ratio: 1/1) {
-  .sound-row h3, .seats-title, .sound-switch { font-size: 2.8em; }
-  .seats-title { margin-left: .57em; }
+  .sound-row h3, .sound-switch { font-size: 2.8em; }
   .home { right: auto; left: calc(19vw + 1em); top: auto; bottom: calc(100% + 1em); width: 8em; font-size: 2.4em; }
   .toast { top: calc(100% + .6em); left: calc(19vw + 50vw); font-size: 2.6em; transform: translate(-50%, 1.5em); } /* under the picture, it must not cover the bubble */
   .start-over-row { flex-wrap: wrap; }

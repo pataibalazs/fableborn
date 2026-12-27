@@ -147,16 +147,14 @@ function morningLine(evening) {
 }
 
 // ---- lines about the mood
-// One line in the evening is enough. The line about the extra tax is in the news already when it was paid today. An unrest that
-// goes on is told by those whom it drives away: "leftCount" is how many of them left this evening.
-function eveningLineAbout(morning, evening, day, news = [], leftCount = 0) {
-  const { hungry, calm, taxed } = REALM_WORDS;
+// One line in the evening is enough. An unrest that goes on is told by those whom it drives away: "leftCount" is how many of them
+// left this evening.
+function eveningLineAbout(morning, evening, day, leftCount = 0) {
+  const { hungry, calm } = REALM_WORDS;
   const mood = moodOf(evening);
-  const wasTaxed = news.some((line) => taxed.includes(line));
   const isOldUnrest = mood === 'unrest' && moodOf(morning) === 'unrest';
   if (isOldUnrest && leftCount > 0) return leavingLine(leftCount, day);
   if (mood === 'unrest') return inTurn(REALM_WORDS.unrest, day);
-  if (wasTaxed) return null;
   if (mood === 'grumbling') return inTurn(REALM_WORDS.grumbling, day);
   if (evening.bread < 0) return inTurn(hungry, day);
   const wasCalm = moodOf(morning) === 'calm';
@@ -169,25 +167,6 @@ const DEBT_IS_KNOWN = 'debt-is-known';
 function firstDebtLine({ gold }, facts) {
   if (gold >= 0 || facts.has(DEBT_IS_KNOWN)) return null;
   return filled(REALM_WORDS.firstDebt, { debt: -gold, most: -STOCK_LIMITS.gold });
-}
-
-// What the evening tells: first what the guests of the day have started. Such a line never makes room for the mood.
-// Three lines are enough, so the mood is only told beside two others. On the evening when it changes there may be four,
-// and if that is still too much, the line about the taxes goes first.
-const EVENING_LINES = { usual: 3, most: 4 };
-
-function eveningNews(morning, evening, day, news, leftCount = 0) {
-  const { hungry, taxed } = REALM_WORDS;
-  const { usual, most } = EVENING_LINES;
-  const lastLine = eveningLineAbout(morning, evening, day, news, leftCount);
-  if (!lastLine) return news;
-  const isAboutMood = !hungry.includes(lastLine);
-  const isMoodNew = moodOf(morning) !== moodOf(evening);
-  const room = isAboutMood && isMoodNew ? most : usual;
-  if (news.length < room) return [...news, lastLine];
-  if (room === usual) return news;
-  const results = news.filter((line) => !taxed.includes(line));
-  return results.length < room ? [...results, lastLine] : news;
 }
 
 function leavingLine(count, day) {

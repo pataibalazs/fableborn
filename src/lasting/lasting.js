@@ -101,14 +101,6 @@ class Lasting {
     });
   }
 
-  // Called after an answer.
-  tellNews(request, accepted) {
-    if (!accepted) return;
-    const things = countKeepsakes(this.history);
-    const line = keepsakeNewsFor(request.id, things);
-    if (line) this.game.storybook.news.push(line);
-  }
-
   // The night sky behind the results of the day.
   showNightSky() {
     const things = countKeepsakes(this.history);

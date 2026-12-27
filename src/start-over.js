@@ -1,4 +1,4 @@
-// The button in the settings that starts the whole game again: the kingdom, the trophies, the book of faces and the king's seat
+// The button in the settings that starts the whole game again: the kingdom, the trophies and the book of faces
 // are gone, here and in the account. Only the name of the kingdom stays. It takes two taps.
 const START_OVER = { from: 0.6, to: 6 }; // seconds in which the second tap counts, so a double tap forgets nothing
 const START_OVER_WORDS = {
@@ -7,16 +7,15 @@ const START_OVER_WORDS = {
 };
 
 class StartOver {
-  constructor(button, hint, wardrobe) {
+  constructor(button, hint, dialog) {
     this.button = button;
     this.hint = hint;
-    this.wardrobe = wardrobe;
     this.label = button.firstElementChild;
     this.words = { label: this.label.textContent, hint: hint.textContent };
     this.timer = null;
     this.askedAt = null;
     button.addEventListener('click', () => this.tap());
-    wardrobe.dialog.addEventListener('close', () => this.reset());
+    dialog.addEventListener('close', () => this.reset());
   }
 
   tap() {
@@ -36,7 +35,6 @@ class StartOver {
 
   restart() {
     clearTimeout(this.timer);
-    this.wardrobe.forgetSeat();
     album.forgetEverybody();
     noteRestart();
     forgetPanelCopy();

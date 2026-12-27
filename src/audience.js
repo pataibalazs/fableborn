@@ -6,19 +6,6 @@ if (HAS_STORY_PEOPLE) TODAYS_PEOPLE.forEach(({ id }) => { STORIES[id].chance = '
 const NEVER = 99999; // a day
 const QUEUE_LENGTH = 6; // as many as QUEUE_PLACES in visitors.js
 const goneFact = (id) => `gone-${id}`; // among the facts of the stories, because they are saved
-const EFFECT_NEWS = {
-  gold: 'From now on, a gold coin comes in every evening.',
-  bread: 'From now on, there is one more loaf every evening.',
-  wood: 'From now on, a fresh log lies at the gate every evening.',
-  people: 'From now on, somebody moves in every evening.',
-  guest: 'The horn was heard far away. Sillier people come now.',
-  animals: 'The animals told their friends about the king.',
-  odd: 'Stranger and stranger guests are on their way.',
-  tower: 'A new tower stands by the castle. It leans a little.',
-  garden: 'A maze grows around the potato. I mean, the lion.',
-  night: 'The night watch has a lantern now. He found the door.',
-};
-
 class Audience {
   constructor() {
     this.guestBook = new GuestBook();
@@ -314,8 +301,6 @@ class Audience {
 
   recordGuest(request, day, accepted, decisionsToday) {
     this.guestBook.record(request, day, accepted, decisionsToday);
-    const { [request.effect]: news } = EFFECT_NEWS;
-    if (accepted && news) this.storybook.news.push(news);
     const goesOnElsewhere = HAS_STORY_PEOPLE && !accepted && request.then?.no; // the story of a no is told in stories.js
     if (goesOnElsewhere) this.guestBook.planner.history.get(request.id).lastPlanned = NEVER; // so he is never free again
   }

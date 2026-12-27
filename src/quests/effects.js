@@ -357,3 +357,13 @@ class RunningEffects {
     Object.assign(this, { running: stillRunning, paidOn, arrived: stillShown, heard: { ...heard } });
   }
 }
+
+// ---- the list of the evening
+const WORTH_IN_GOLD = { gold: 1, bread: 2, wood: 2, people: 10, happiness: 1 }; // about, for one of them
+
+function weightOf({ change = {} }) {
+  const parts = Object.entries(change).map(([key, difference]) => Math.abs(difference) * WORTH_IN_GOLD[key]);
+  return parts.reduce((sum, part) => sum + part, 0);
+}
+
+const largestFirst = (gifts) => [...gifts].sort((one, other) => weightOf(other) - weightOf(one));

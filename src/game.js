@@ -9,7 +9,6 @@ const VIEW_AT_NIGHT = 0.8; // outside it never gets completely dark, so the ligh
 const DAWN_DARKNESS = 0.5; // the hall waits in this light while new houses rise outside
 const HURRY = 3.5; // how much faster the queue walks when the player does not want to wait
 const RENEWAL_SECONDS = 1.35; // a richer hall and throne appear from left to right
-const SEAT_FALL = { height: 11, seconds: 0.26, bounce: 1.4, bounceSeconds: 0.18 }; // a newly chosen seat drops into its place
 // How many dots of the canvas one square takes. The king is 15% bigger than the rest, without uneven squares.
 const ROOM_SCALE = 13;
 const KING_SCALE = 15;
@@ -49,10 +48,8 @@ class Game {
     this.shownChoice = null; // what the bubble says about the two answers now
     this.morningGoods = [];
     this.debtLine = null; // what this evening says about the first debt
-    this.toldLines = []; // what the cards of this evening have said
     this.king = new King(THRONE.x, THRONE.y - 3);
     this.seat = royalSteps;
-    this.seatFallTime = Infinity;
     this.guard = new Guard(10, 106);
     this.hen = null;
     this.leastTown = leastTown; // the town never looks smaller than for so many people, see withTown() in save.js
@@ -143,20 +140,6 @@ class Game {
 
   get levels() {
     return this.room.levels;
-  }
-
-  // Changes what the king sits on. It can happen at any time, not only in the morning.
-  chooseSeat(id) {
-    this.seat = seatById(id);
-    this.room = this.buildRoom(this.room.levels, this.room);
-    if (this.nextRoom) this.nextRoom = this.buildRoom(this.nextRoom.levels, this.nextRoom);
-  }
-
-  // Shows the newly chosen seat when the window is closed.
-  presentSeat() {
-    if (wantsLessMotion.matches) return;
-    this.seatFallTime = 0;
-    sound.play('sit', { volume: 0.7, delay: SEAT_FALL.seconds });
   }
 
   // "known" is a room of the same levels, then only the seat is new.
@@ -324,16 +307,12 @@ class Game {
     const differences = this.stock.apply(now);
     this.bubble.reply(accepted, REACTION_DELAY, promise, pressed);
     this.goods.carry(differences, visitor.hands);
-    const newsBefore = this.storybook.news.length;
     this.audience.effects.begin(request.id, later);
     if (accepted) this.audience.begin(request, this.day);
     this.audience.beginMagic(request, accepted);
     this.audience.record(request, this.day, accepted, this.decisions);
-    this.noteTax(request, accepted);
     this.onAnswer(request, accepted);
-    this.lasting.tellNews(request, accepted);
-    const startedNews = this.storybook.news.slice(newsBefore);
-    this.noteAnswer({ request, accepted, isForced: !canRefuse, differences, startedNews });
+    this.noteAnswer({ request, accepted, isForced: !canRefuse, differences });
     this.callCollector();
     if (accepted && request.isLast) sound.play('storyend', { volume: 0.3, delay: 1 });
   }
@@ -349,28 +328,19 @@ class Game {
     if (!isSame) queue.replaceWaiting(coming);
   }
 
-  // Keeps what the evening needs: { id, accepted }, isForced when the king had no choice, and for a bigger decision also what
-  // the town says about it and what it has changed, for example { gold: -60, people: 4, happiness: 1 }.
-  noteAnswer({ request, accepted, isForced, differences, startedNews }) {
+  // Keeps what the evening needs: { id, accepted }, isForced when the king had no choice, and only for something that takes place
+  // in the evening also the line for it and what it has changed, for example { gold: -60, people: 4, happiness: 1 }.
+  noteAnswer({ request, accepted, isForced, differences }) {
     const { id } = request;
-    const { audience } = this;
     const answered = { id, accepted };
     if (request.carries) answered.carries = request.carries;
     if (isForced) answered.isForced = true;
     this.today.push(answered);
-    const role = audience.roleOf(id);
-    if (!isBigDecision(request, role)) return;
-    const guest = audience.guestBook.guests.get(id);
+    if (!accepted || !hasPictureOfYes(request)) return;
     const entries = differences.map(({ key, difference }) => [key, Math.round(difference)]);
-    answered.news = newsLineFor(request, accepted, guest, startedNews);
+    answered.news = request.news.yes;
     answered.change = Object.fromEntries(entries);
-    if (accepted && hasPictureOfYes(request)) answered.outcome = 'yes';
-  }
-
-  noteTax(request, accepted) {
-    if (!accepted || request.id !== TAX_COLLECTOR) return;
-    const line = inTurn(REALM_WORDS.taxed, this.day);
-    this.storybook.news.push(line);
+    answered.outcome = 'yes';
   }
 
   // The king has ended a deal, see deals/place.js. It rests at once, and its owner comes angrily and wants to sign it again.
@@ -443,7 +413,6 @@ class Game {
   openNews() {
     this.receiveLateGifts();
     const cards = [...this.cardsOfToday(), ...this.cardsOfLuck(), ...this.cardOfArrivals(), ...this.cardsOfDeals()];
-    this.toldLines = [];
     this.goods.finish();
     this.lasting.showNightSky();
     if (cards.length === 0) {
@@ -452,12 +421,13 @@ class Game {
     }
     this.state = 'news';
     this.newsCards.open(this.day, cards, this.summary.sky);
-    this.noteToldLine();
+    this.moveNumbers();
   }
 
-  // { name, look, accepted, words, changes: [{ key, label, difference }] } for every bigger decision of today.
+  // { name, look, accepted, words, changes: [{ key, label, difference }] } for what the king has allowed today and what takes place
+  // in the evening: a wedding or a party. Of everything else he has seen in the hall what came of it.
   cardsOfToday() {
-    const answers = newsOfDay(this.today);
+    const answers = this.today.filter(({ outcome }) => outcome !== undefined);
     const known = answers.filter(({ id }) => this.audience.personOf(id));
     return known.map(({ id, accepted, carries, news, change = {}, outcome }) => {
       const { name, look } = this.audience.personOf(id, carries);
@@ -504,8 +474,8 @@ class Game {
     if (known.length === 0) return [];
     const ofRealm = known.filter(isGiftOfRealm);
     const ofGuests = known.filter((gift) => !isGiftOfRealm(gift));
-    const largestFirst = heaviest(ofGuests, ofGuests.length);
-    const arrivals = [...ofRealm, ...largestFirst].map(({ id, change, evenings }) => {
+    const ofGuestsInOrder = largestFirst(ofGuests);
+    const arrivals = [...ofRealm, ...ofGuestsInOrder].map(({ id, change, evenings }) => {
       const { name, look } = this.audience.personOf(id);
       return { name, look, accepted: id !== LEAVERS, evenings, changes: this.changesOf(change) };
     });
@@ -537,14 +507,9 @@ class Game {
     return changed.map(({ key, label }) => ({ key, label, difference: change[key] }));
   }
 
-  noteToldLine() {
-    const { current } = this.newsCards;
-    this.toldLines.push(current.words);
-    this.moveNumbers(current);
-  }
-
   // What has come with this card is added to the numbers at the top, where everybody can see it.
-  moveNumbers({ changes, arrivals = [], isOfTheEvening }) {
+  moveNumbers() {
+    const { changes, arrivals = [], isOfTheEvening } = this.newsCards.current;
     if (!isOfTheEvening) return; // the numbers of an answer have moved in the hall
     const all = [...changes, ...arrivals.flatMap((arrival) => arrival.changes)];
     this.stock.showChanges(all);
@@ -557,7 +522,7 @@ class Game {
       return;
     }
     this.newsCards.showNext();
-    this.noteToldLine();
+    this.moveNumbers();
   }
 
   skipNews() {
@@ -576,12 +541,11 @@ class Game {
       const difference = amount - this.morningStock[key];
       return { key, label, amount, difference };
     });
-    const { news: startedNews, facts } = this.storybook;
-    const startedToday = startedNews.filter((line) => !this.toldLines.includes(line)); // a card has just told the others
+    const { facts } = this.storybook;
     const evening = this.stock.amounts();
     this.debtLine = firstDebtLine(evening, facts);
-    const todaysNews = this.debtLine ? [this.debtLine, ...startedToday] : startedToday;
-    const news = eveningNews(this.morningStock, evening, this.day, todaysNews, this.leftThisEvening);
+    const moodLine = eveningLineAbout(this.morningStock, evening, this.day, this.leftThisEvening);
+    const news = [this.debtLine, moodLine].filter(Boolean);
     const guests = this.guestsOfToday();
     this.summary.open(this.day, results, guests, news);
   }
@@ -632,7 +596,6 @@ class Game {
   }
 
   update(delta) {
-    this.seatFallTime += delta;
     this.king.update(delta);
     this.guard.update(delta);
     if (this.lasting.isHenHere) this.hen?.update(delta);
@@ -817,8 +780,7 @@ class Game {
     const { painter } = this;
     const { left, top } = this.kingCorner();
     const growth = KING_SCALE / ROOM_SCALE;
-    const height = this.seatHeightNow();
-    const stamp = (layer, x = 0, y = 0) => painter.stamp(layer, left + x * growth, top + y * growth - height, KING_SCALE);
+    const stamp = (layer, x = 0, y = 0) => painter.stamp(layer, left + x * growth, top + y * growth, KING_SCALE);
     const stampSeat = (layer) => {
       stamp(layer);
       if (lit > 0) painter.faded(lit, () => stamp(litLayer(layer, SEAT_BEAM)));
@@ -828,11 +790,5 @@ class Game {
     this.king.draw(stamp, levels);
     if (lit > 0) painter.faded(lit, () => this.king.draw(stamp, levels, true));
     stampSeat(seatLayers.front);
-  }
-
-  seatHeightNow() {
-    const { height, seconds, bounce, bounceSeconds } = SEAT_FALL;
-    const fall = shareOf(this.seatFallTime, 0, seconds);
-    return height * (1 - fall * fall) + bounce * arch(shareOf(this.seatFallTime, seconds, bounceSeconds));
   }
 }

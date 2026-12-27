@@ -99,11 +99,6 @@ const REALM_WORDS = {
     'Somebody has packed a cart and left.',
     'Somebody left for good. He came back once, for his hat.',
   ],
-  taxed: [
-    'The extra tax is paid. Nobody waved at Bill Overdue.',
-    'Bill Overdue counted the coins. The people counted, too.',
-    'The purse makes a sound again. The village makes a long face.',
-  ],
   calm: [
     'The signs are firewood now. It was a warm evening.',
     'The people are happy again. The goat, too.',
