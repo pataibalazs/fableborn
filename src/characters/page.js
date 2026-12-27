@@ -17,6 +17,8 @@ const TIMING_WORDS = { now: 'Works at once', evening: 'Works at the end of the d
 const DEAL_TIME = 'every evening until the king ends it'; // the game still gives most deals a last evening
 const OUTCOME_WORDS = { sure: 'Sure outcome', random: 'Random outcome' };
 const WEDDING_TIMING = 'After the wedding: at the end of every day';
+const FRIENDSHIP_TIMING = 'Works every fourth day';
+const FRIENDSHIP_TIME = 'every fourth day, until the king ends it, he brings somebody with an offer';
 
 const isSameAsBefore = (request, before) => before.some(({ words }) => words === request.words);
 
@@ -24,15 +26,23 @@ const isSameAsBefore = (request, before) => before.some(({ words }) => words ===
 function requestsOfGuest({ id, name, visits }) {
   const asGuest = (visit, amounts) => readyRequest({ ...visit, id, name }, ANY_DAY, amounts);
   const usual = visits.map((visit) => asGuest(visit, EXAMPLE_KINGDOM));
+  if (id === DIPLOMAT) return [...usual, ...requestsOfEnvoys()];
   if (id !== TAKES_ALL.guest) return usual;
   const toTheRich = asGuest(visits[0], RICH_KINGDOM);
   const toThePoor = asGuest(visits[0], POOR_KINGDOM);
   return [...usual, toTheRich, toThePoor];
 }
 
+// What Al Liance says when he does not come alone.
+function requestsOfEnvoys() {
+  return ENVOYS.map((envoy) => readyRequest(realmRequest(envoy), ANY_DAY, EXAMPLE_KINGDOM));
+}
+
 // Everything that somebody can bring, each with a picture of its own. Most guests always look the same.
 function looksOf(guestBook, { id }) {
-  const things = [...new Set(CARRIES[id] ?? [''])];
+  const envoys = ENVOYS.map(({ look }) => look);
+  const carried = id === DIPLOMAT ? ['', ...envoys] : CARRIES[id] ?? [''];
+  const things = [...new Set(carried)];
   return things.map((thing) => ({ id: `${id} ${thing}`, look: guestBook.lookOf(id, thing) }));
 }
 
@@ -113,7 +123,9 @@ function effectLine(request, accepted, role) {
   if (accepted && request.event) parts.push('this evening', ...chipsOf(request.event.change));
   if (accepted && request.isLucky) parts.push('the evening decides the rest');
   if (accepted && request.magic) parts.push(MAGIC_WORDS[request.magic]);
-  if (accepted && request.mission) parts.push(DEAL_TIME, ...eveningChips(request.mission));
+  const isAboutFriends = request.id === DIPLOMAT;
+  if (accepted && request.mission && isAboutFriends) parts.push(FRIENDSHIP_TIME);
+  if (accepted && request.mission && !isAboutFriends) parts.push(DEAL_TIME, ...eveningChips(request.mission));
   if (accepted && request.isInvention) parts.push('the evening shows what it is');
   if (accepted && request.keepsCalm) parts.push(`no angry villagers for ${PEACEMAKER.calmEvenings} days`);
   if (accepted && request.sells) parts.push(`for one piece, and the king says how many: ${request.sells.most} at most`);
@@ -243,8 +255,8 @@ function outcomeBadge(character) {
 
 function timingBadges(character) {
   return kindsOf(character).map((kind) => {
-    const isQueen = character.id === WEDDING.guest && kind === 'daily';
-    const text = isQueen ? WEDDING_TIMING : TIMING_WORDS[kind];
+    const ownDailyText = { [WEDDING.guest]: WEDDING_TIMING, [DIPLOMAT]: FRIENDSHIP_TIMING }[character.id];
+    const text = kind === 'daily' && ownDailyText ? ownDailyText : TIMING_WORDS[kind];
     return badgeOf(kind, text);
   });
 }

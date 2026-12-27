@@ -1,4 +1,4 @@
-// The tax collector, the angry villagers and whoever comes about a mission (missions.js) take the places of guests who were planned for a day. They never add a
+// The tax collector, the angry villagers, whoever comes about a mission (missions.js) and the envoys (envoys.js) take the places of guests who were planned for a day. They never add a
 // decision, and whoever loses his place has not been seen and comes on a later day.
 const realmVisitorsById = new Map(REALM_VISITORS.map((visitor) => [visitor.id, visitor]));
 
@@ -42,6 +42,7 @@ function readyRequest(request, day, amounts) {
   if (request.id === TAX_COLLECTOR) return taxRequest(request, day, amounts);
   if (request.id === ANGRY_VILLAGERS) return angryRequest(request, day, amounts);
   if (isAboutMission(request)) return missionRequest(request, amounts);
+  if (isEnvoy(request)) return envoyRequest(request);
   if (request.takesAll) return requestForAll(request, amounts);
   if (request.eats) return hungryRequest(request, amounts);
   return request;
@@ -79,14 +80,20 @@ function placeToTake(requests, wantedRole, roleOf) {
   return roles.findLastIndex((role) => role !== 'taken');
 }
 
+function roleToReplace(visitor) {
+  if (visitor.id === TAX_COLLECTOR) return DEBT_RULES.takesPlaceOf;
+  if (isEnvoy(visitor)) return ENVOY_RULES.takesPlaceOf;
+  return UNREST_RULES.takesPlaceOf;
+}
+
 // Puts the visitors into the first guests of a day. The tax collector is always the first of the morning, before a trade
-// can fill the purse that he calls empty. The angry villagers stand where the guest stood. Returns { requests, leaving }.
+// can fill the purse that he calls empty. The others stand where the guest stood. Returns { requests, leaving }.
 function withRealmVisitors(requests, visitors, roleOf) {
   let coming = [...requests];
   const leaving = [];
   visitors.forEach((visitor) => {
     const isCollector = visitor.id === TAX_COLLECTOR;
-    const { takesPlaceOf } = isCollector ? DEBT_RULES : UNREST_RULES;
+    const takesPlaceOf = roleToReplace(visitor);
     const index = placeToTake(coming, takesPlaceOf, roleOf);
     if (index < 0) return;
     const request = realmRequest(visitor);

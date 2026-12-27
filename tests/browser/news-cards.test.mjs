@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pause } from './browser.mjs';
-import { assertNoProblems, options, pressKey, reopen, SIZES, useBrowser } from './realm-page.mjs';
+import { assertNoProblems, options, pressKey, reopen, SIZES, useBrowser, whenReady } from './realm-page.mjs';
 
 const page = useBrowser();
 const ONE_MOMENT = 450; // longer than a double click, see hall-input.js
 const folder = process.env.REALM_PICTURES;
+const LANGUAGE_IDS = ['en', 'es', 'hu', 'de'];
+const SCREENS = Object.entries(SIZES).flatMap(([name, size]) => LANGUAGE_IDS.map((language) => [name, size, language]));
 const BEN = 'Ben laid the first stone of a new home.';
 const BENS_NUMBERS = /^Wood \u221212, Happiness \+\d$/; // his people come later
 const THREE = [['ben-the-carpenter', true], ['mister-burrows', false], ['orlando-archwright', true]];
@@ -41,8 +43,13 @@ const HELP = `
   });
 `;
 
-async function openDay(answers, size) {
+async function openDay(answers, size, language = 'en') {
   const tab = await page.open(size);
+  if (language !== 'en') {
+    await tab.run(`localStorage.setItem('king-game-language', '${language}')`);
+    await tab.reload();
+    await whenReady(tab);
+  }
   await tab.run(HELP);
   const state = await tab.run(`playDay(${JSON.stringify(answers)})`);
   return { tab, state };
@@ -189,7 +196,7 @@ test('starting over forgets what was still to come', options, async () => {
   assert.ok(await tab.run('audience.effects.running.length') > 0);
   await tab.run('kingdomSave.startOver()');
   await reopen(tab);
-  assert.deepEqual(await tab.run('audience.effects.pack()'), { running: [], paidOn: 0, arrived: [] });
+  assert.deepEqual(await tab.run('audience.effects.pack()'), { running: [], paidOn: 0, arrived: [], heard: {} });
 });
 
 test('the taxes are a card as well, and the results do not say it again', options, async () => {
@@ -222,12 +229,15 @@ const MEASURE = `(() => {
 const isInside = (box, frame) => box.left >= frame.left && box.right <= frame.right && box.top >= frame.top && box.bottom <= frame.bottom;
 const isApart = (one, other) => one.right <= other.left + 0.5 || other.right <= one.left + 0.5 || one.bottom <= other.top + 0.5 || other.bottom <= one.top + 0.5;
 
-for (const [name, size] of Object.entries(SIZES)) {
-  test(`${name}: the longest sentences, the tallest and widest guests and four numbers fit, and the button never moves`, options, async () => {
-    const { tab } = await openDay(THREE, size);
+for (const [name, size, language] of SCREENS) {
+  test(`${name}, ${language}: the longest sentences, the tallest and widest guests and four numbers fit, and the button never moves`, options, async () => {
+    const { tab } = await openDay(THREE, size, language);
     const count = await tab.run(`(() => {
-      const own = Object.entries(NEWS_LINES).flatMap(([id, visits]) => visits.filter(Boolean).flatMap(({ yes, no }) => [yes, no].filter(Boolean).map((words) => ({ id, words }))));
-      const longest = own.sort((one, other) => other.words.length - one.words.length).slice(0, 5);
+      const ofVisits = [...audience.guestBook.guests.values()].map(({ id, visits }) => [id, visits.map(({ news }) => news)]);
+      const ofEnvoys = ENVOYS.map(({ news }) => [DIPLOMAT, [news]]);
+      const all = [...Object.entries(NEWS_LINES), ...ofVisits, ...ofEnvoys];
+      const own = all.flatMap(([id, visits]) => visits.filter(Boolean).flatMap(({ yes, no }) => [yes, no].filter(Boolean).map((words) => ({ id, words }))));
+      const longest = own.sort((one, other) => translated(other.words).length - translated(one.words).length).slice(0, 5);
       const changes = [['gold', -500], ['wood', -20], ['people', -1234], ['happiness', -100]].map(([key, difference]) => ({ key, label: key, difference }));
       const ofLines = longest.map(({ id, words }) => ({ id, words }));
       const ofLooks = ['hattie-brimble', 'bram-and-little-bee', 'angry-villagers', 'dowager-augusta-billows', 'nibbles'].map((id) => ({ id, words: longest[0].words }));
@@ -247,7 +257,7 @@ for (const [name, size] of Object.entries(SIZES)) {
         shown.slice(at + 1).forEach((other) => assert.ok(isApart(box, other), `card ${i}: ${box.name} and ${other.name}`));
       });
       buttons.push(Math.round(parts.find((part) => part.name === 'next-news').top));
-      if (folder && i % 4 === 0) await tab.picture(`${folder}/card-${i}-${name}.png`);
+      if (folder && i % 4 === 0) await tab.picture(`${folder}/card-${i}-${name}-${language}.png`);
       if (i < count - 1) await tab.run('newsCards.showNext()');
     }
     assert.equal(new Set(buttons).size, 1, `the button moved: ${buttons}`);
@@ -294,14 +304,14 @@ test('what happens only once has a picture, too, but nothing to switch off', opt
   assertNoProblems(tab);
 });
 
-for (const [name, size] of Object.entries(SIZES)) {
-  test(`${name}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
-    const { tab } = await openDay(THREE, size);
+for (const [name, size, language] of SCREENS) {
+  test(`${name}, ${language}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
+    const { tab } = await openDay(THREE, size, language);
     const count = await tab.run(`(() => {
-      const lines = [...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words)];
-      const longest = lines.sort((one, other) => other.length - one.length);
+      const lines = [...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words), ...ENVOYS.map(({ announced }) => announced)];
+      const longest = lines.sort((one, other) => translated(other).length - translated(one).length);
       const changes = [['gold', -500], ['happiness', -100]].map(([key, difference]) => ({ key, label: key, difference }));
-      const deals = ['al-liance', 'zark-muckerberg', 'adam-wondra'].map((id) => ({ id, title: MISSIONS[id].titles?.[0] ?? MISSIONS[id].title, evenings: 14 }));
+      const deals = ['al-liance', 'zark-muckerberg', 'adam-wondra'].map((id) => ({ id, title: MISSIONS[id].title, evenings: 14 }));
       const cards = deals.map((deal, i) => { const { name, look } = audience.personOf(deal.id); return { name, look, accepted: true, words: longest[i], changes, deal: { ...deal, look } }; });
       const first = { ...audience.personOf('ben-the-carpenter'), accepted: true, words: 'Ben is here.', changes };
       newsCards.open(1, [first, ...cards], daySummary.sky);
@@ -319,7 +329,7 @@ for (const [name, size] of Object.entries(SIZES)) {
         shown.slice(at + 1).forEach((other) => assert.ok(isApart(box, other), `card ${i}: ${box.name} and ${other.name}`));
       });
       if (i > 0) assert.ok(await tab.run("document.querySelector('.deal-title').getBoundingClientRect().top >= document.querySelector('#news-title').getBoundingClientRect().bottom - 2"), 'the title is below the day');
-      if (folder) await tab.picture(`${folder}/deal-${i}-${name}.png`);
+      if (folder) await tab.picture(`${folder}/deal-${i}-${name}-${language}.png`);
       buttons.push(Math.round(parts.find((part) => part.name === 'next-news').top));
       if (i < count - 1) await tab.run('newsCards.showNext()');
     }
@@ -338,15 +348,15 @@ const SHOW_ARRIVALS = `(() => {
   newsCards.open(1, [first, arrivals], daySummary.sky);
 })()`;
 
-for (const [name, size] of Object.entries(SIZES)) {
-  test(`${name}: everything that came in fits on one card, and the button stays where it was`, options, async () => {
-    const { tab } = await openDay(THREE, size);
+for (const [name, size, language] of SCREENS) {
+  test(`${name}, ${language}: everything that came in fits on one card, and the button stays where it was`, options, async () => {
+    const { tab } = await openDay(THREE, size, language);
     await tab.run(SHOW_ARRIVALS);
     await pause(700);
     const before = await tab.run(MEASURE);
     await tab.run('newsCards.showNext()');
     await pause(1200);
-    if (folder) await tab.picture(`${folder}/arrivals-${name}.png`);
+    if (folder) await tab.picture(`${folder}/arrivals-${name}-${language}.png`);
     const { frame, parts } = await tab.run(MEASURE);
     const shown = parts.filter(({ left, right }) => right > left);
     shown.forEach((box, at) => {
@@ -358,7 +368,8 @@ for (const [name, size] of Object.entries(SIZES)) {
     assert.ok(moved <= 1, `the button moved from ${topOf(before)} to ${topOf({ parts })}`);
     const rows = await tab.run('card().arrivals');
     assert.equal(rows.length, 5);
-    assert.equal(rows.at(-1), '3 others|+120+2+12|');
+    const others = await tab.run("translated('3 others')");
+    assert.equal(rows.at(-1), `${others}|+120+2+12|`);
     assertNoProblems(tab);
   });
 }

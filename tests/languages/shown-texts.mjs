@@ -50,13 +50,19 @@ function textsOfTheEvening() {
 
 function textsOfDeals() {
   const missions = ofThoseWhoCome(constant('MISSIONS'));
-  const titles = missions.flatMap(({ title, titles: ownTitles = [] }) => [title, ...ownTitles]);
+  const titles = missions.map(({ title }) => title);
   const linesOf = constant('EVENING_LINES_OF_MISSIONS');
-  const linesByTitle = titles.flatMap((title) => linesOf[title] ?? []);
-  const lines = [...ofThoseWhoCome(linesOf).flat(), ...linesByTitle];
+  const lines = ofThoseWhoCome(linesOf).flat();
+  const envoys = constant('ENVOYS').flatMap(({ announced, news, ...visit }) => [announced, ...textsOfVisit(visit), ...allTexts(news)]);
   const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
   const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => allTexts(stop));
-  return [...titles, ...lines, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS'))];
+  return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS'))];
+}
+
+export function linesOfTheDiplomat() {
+  const announced = constant('ENVOYS').map((envoy) => envoy.announced);
+  const picture = constant('DEAL_PICTURES')['al-liance'].words;
+  return { announced, picture };
 }
 
 function textsOfTheRealm() {

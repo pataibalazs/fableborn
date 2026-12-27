@@ -53,7 +53,17 @@ function readGuests(game) {
     const amounts = [...gold.visits, ...people.visits, ...price.visits];
     if (amounts.some((amount) => amount > 0)) entries.push([id, { gold, people, price }]);
   });
+  entries.push(...readEnvoys(game));
   return Object.fromEntries(entries);
+}
+
+// Those whom Al Liance brings say the same every time, see src/quests/envoys.js.
+function readEnvoys(game) {
+  const envoys = readOrNull(game, 'ENVOYS') ?? [];
+  return envoys.map(({ id, change }) => {
+    const visitor = { visits: [{ change }] };
+    return [id, { gold: gainsOf(visitor, 'gold'), people: gainsOf(visitor, 'people'), price: pricesOf(visitor) }];
+  });
 }
 
 // What comes in every morning when every guest who brings such a thing has done so.

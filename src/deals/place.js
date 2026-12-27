@@ -5,6 +5,8 @@ Object.assign(BACKGROUND, { deals: { 'music-night': 0.2, hall: 0.12 } }); // wha
 
 const DEAL_SCROLL_STEP = 120; // pixels for one arrow key
 const EVERY_EVENING = 'every evening';
+const EVERY_FOURTH_EVENING = 'every fourth evening'; // see ENVOY_RULES
+const SOMEBODY_COMES = 'somebody comes with an offer';
 
 const SECRETARY_WORDS = {
   none: 'No deals today, Your Majesty. I have sorted the pins by size.',
@@ -65,9 +67,10 @@ function dealEvening(deal) {
 function dealLines(deal, today) {
   const { atOnce = {}, isSecret, soFar } = deal;
   const since = Math.max(1, today - eveningsBehind(deal));
-  const lines = [[`Since day ${since}`, [eveningsAhead(deal)]], ['Result', [EVERY_EVENING]]];
+  const lines = [[`Since day ${since}`, [eveningsAhead(deal)]], ['Result', [isFriendship(deal) ? EVERY_FOURTH_EVENING : EVERY_EVENING]]];
   const [label, change, mostGold] = dealEvening(deal);
   if (isSecret) lines.push(['Each time', ['we will see tonight']]);
+  else if (isFriendship(deal)) lines.push(['Each time', [SOMEBODY_COMES]]);
   else lines.push([label, dealChanges(change, mostGold)]);
   if (!isEmptyChange(atOnce)) lines.push(['At once', dealChanges(atOnce)]);
   if (soFar) lines.push(['So far', dealChanges(sumOfMission(deal))]);

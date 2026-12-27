@@ -132,7 +132,8 @@ export class HonestPlayer {
     if (happiest !== null) stock.changeTo({ ...stock.amounts(), happiness: happiest });
     const evening = stock.amounts();
     if (realm) {
-      const visitors = realm.realmVisitorsAfter(evening, random());
+      const envoys = audience.effects?.envoysOfTomorrow?.() ?? []; // whom Al Liance brings
+      const visitors = [...realm.realmVisitorsAfter(evening, random()), ...envoys];
       const count = audience.countOf(this.day + 1);
       const ofTomorrow = this.queue.slice(0, count);
       const later = this.queue.slice(count);

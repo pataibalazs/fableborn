@@ -541,6 +541,32 @@ test('gold and people that come later are believed on every evening', () => {
   }
 });
 
+test('what the friends of Al Liance bring is believed as often as they were heard, and not more often', () => {
+  const player = begin(61, { luck: 0 });
+  const { audience } = player;
+  const diplomat = audience.guestBook.requestOf('al-liance');
+  audience.begin(diplomat, player.day);
+  let notes = null;
+  while (player.day < 42) {
+    while (player.decisions < audience.countOf(player.day)) player.answerOne();
+    player.pass(11 * MINUTE);
+    const result = judgeNow(player, notes);
+    assert.equal(result.trouble, null, `day ${player.day}`);
+    notes = result.notes;
+    player.receiveLateGifts();
+    player.sleep();
+  }
+  const { heard } = audience.effects;
+  assert.ok(Object.keys(heard).length >= 8, JSON.stringify(heard));
+  const kingdom = player.save();
+  const isRefused = (heardMore) => {
+    const lie = change(kingdom, ({ effects }) => { effects.heard = heardMore; });
+    return judge({ kingdom: lie, savedAt: player.now, notes: null, now: player.now }).trouble !== null;
+  };
+  assert.ok(isRefused({ ...heard, 'envoy-hussar': 99999 }));
+  assert.ok(isRefused({ 'ben-the-carpenter': 5 }), 'only envoys are counted there');
+});
+
 // The game before the effects brought the presents in the morning, and neither its saves nor the notes about them know them.
 test('a kingdom with presents that began before the effects goes on without a break', () => {
   const player = begin(56, { says: bringsNobody, luck: 0 });

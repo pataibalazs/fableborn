@@ -119,18 +119,16 @@
     },
   });
 
-  // ---- Al Liance: a feather from every country, and the flag of the whole world
+  // ---- Al Liance as he sits at supper: a feather from every country. For the throne room see envoy-looks.js
   const FEATHERS = [[2, -7, P.red], [4, -6, P.gold], [6, -7, P.blue], [8, -6, P.pink]];
   const sash = (brush, ramp) => { for (let step = 0; step < 7; step += 1) brush(2 + step, 10 + step, 3, 1, ramp[3]); brush(8, 16, 2, 2, P.gold[3]); };
-  const flag = (brush, x, y) => { brush(x, y, 1, 24 - y, P.wood[3]); brush(x + 1, y, 10, 7, P.blue[3]); brush(x + 1, y + 6, 10, 1, P.blue[2]); brush(x + 4, y + 1, 4, 5, P.white[4]); brush(x + 3, y + 2, 6, 3, P.white[4]); dots(brush, [[x + 4, y + 2], [x + 5, y + 2], [x + 5, y + 3], [x + 7, y + 3], [x + 7, y + 4], [x + 6, y + 4]], P.green[2]); };
   const diplomat = (extra) => person({
     skin: T.tan, cloth: P.green, legsOf: P.brown,
     clothes: (brush) => sash(brush, P.gold),
     onHead: (brush) => { FEATHERS.forEach(([x, y, ramp]) => brush(x, y, 2, 6, ramp[3])); brush(1, -2, 10, 2, P.green[3]); },
     extra,
   });
-  TODAYS_LOOKS['al-liance'] = diplomat((brush, skin) => { flag(brush, 15, -4); fist(brush, skin, 14, 12); });
-  PICTURE_LOOKS['al-liance'] = diplomat((brush, skin) => fist(brush, skin, 14, 12)); // nobody brings a flag to supper
+  PICTURE_LOOKS['al-liance'] = diplomat((brush, skin) => fist(brush, skin, 14, 12)); // nobody brings a flag there
   PICTURE_LOOKS['al-liance'].id = 'picture-al-liance';
 
   // ---- Sir Rave of the Crab: nothing but a crab
@@ -235,6 +233,6 @@
     up(13, 13, 2, 2, skin[3]);
   });
 
-  const NEW_ONES = ['professor-oops', 'mawrice', 'ragnar-lothbrok', 'attila-the-hungry', 'monky', 'al-liance', 'sir-rave-of-the-crab', 'kingsley-knockoff', 'doctor-downside'];
+  const NEW_ONES = ['professor-oops', 'mawrice', 'ragnar-lothbrok', 'attila-the-hungry', 'monky', 'sir-rave-of-the-crab', 'kingsley-knockoff', 'doctor-downside'];
   NEW_ONES.forEach((id) => { TODAYS_LOOKS[id].id = `today-${id}`; });
 }

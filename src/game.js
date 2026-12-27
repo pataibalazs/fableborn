@@ -564,17 +564,18 @@ class Game {
     sound.fallNight();
   }
 
-  // Debts bring the tax collector and unrest brings angry villagers. They stand in the queue before it is saved as the one
+  // Debts bring the tax collector, unrest brings angry villagers, and Al Liance brings friends. They stand in the queue before it is saved as the one
   // of tomorrow, so nobody gets rid of them by closing the page.
   inviteForTomorrow() {
     const { audience, queue } = this;
     const tomorrow = this.day + 1;
     const becauseOfState = realmVisitorsAfter(this.stock.amounts(), Math.random());
+    const visitors = [...becauseOfState, ...audience.effects.envoysOfTomorrow()];
     const requests = queue.visitors.map(({ request }) => request);
     const guestCount = audience.countOf(tomorrow);
     const ofTomorrow = requests.slice(0, guestCount);
     const later = requests.slice(guestCount);
-    const coming = audience.makeRoomFor(becauseOfState, ofTomorrow, tomorrow);
+    const coming = audience.makeRoomFor(visitors, ofTomorrow, tomorrow);
     queue.replaceRequests([...coming, ...later]);
   }
 

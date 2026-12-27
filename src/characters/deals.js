@@ -34,10 +34,12 @@ function eveningRows({ everyEvening, mostGold, isInvention }) {
 function dealRows(guest) {
   const deal = MISSIONS[guest.id];
   const { goesOn, stopped } = MISSION_MOODS;
+  const isAboutFriends = guest.id === DIPLOMAT;
+  const friendRows = [['Each time', ['news in the evening, and in the morning he brings somebody with an offer']]];
   return [
     ['How long', ['until the king ends it']],
-    ['Result', ['every evening']],
-    ...eveningRows(deal),
+    ['Result', [isAboutFriends ? 'every fourth evening' : 'every evening']],
+    ...(isAboutFriends ? friendRows : eveningRows(deal)),
     ['At once', changesWithOr(atOnceOfDeal(guest))],
     ['Ended by the king', [...chipsOf(stopped), 'and the guest comes and wants to sign again']],
     ['Signed again', ['it goes on', ...chipsOf(goesOn)]],
@@ -79,15 +81,9 @@ function eveningPictures({ id, look }) {
       return eveningFigureOf({ id, look, title }, { title, words, parts: chipsOf(everyEvening) });
     });
   }
-  const { titles, everyEvening } = MISSIONS[id];
-  if (titles) {
-    return titles.map((title, index) => {
-      const [words] = EVENING_LINES_OF_MISSIONS[title];
-      return eveningFigureOf({ id, look, title }, { title, words, parts: chipsOf(everyEvening[index]) });
-    });
-  }
   const { words } = pictureOfDeal(id);
-  const saidWords = EVENING_LINES_OF_MISSIONS[id]?.[0] ?? words;
+  const [{ announced }] = ENVOYS;
+  const saidWords = id === DIPLOMAT ? announced : EVENING_LINES_OF_MISSIONS[id]?.[0] ?? words;
   return [eveningFigureOf({ id, look }, { title: 'In the evening', words: saidWords })];
 }
 

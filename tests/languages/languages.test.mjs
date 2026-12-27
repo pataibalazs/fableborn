@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { gameFile } from '../load-game.mjs';
-import { shownTexts, withoutValues } from './shown-texts.mjs';
+import { linesOfTheDiplomat, shownTexts, withoutValues } from './shown-texts.mjs';
 
 const IDS = ['es', 'hu', 'de'];
 const MOST_MISSING = 0.03; // a new sentence is shown in English until somebody translates it
 const LONGEST_WORDS = 126; // letters in the speech bubble; the longest English ones have 125
 const LONGEST_NEWS = 104;
+const LONGEST_BELOW_A_PICTURE = 80;
 const LONGEST_BUTTON = 26;
 const BUTTONS = ['Accept', 'Refuse', 'Flirt', 'Go on', 'Skip', 'Next day', 'Settings', 'Done', 'To the throne', 'End the deal', 'Put it back', 'Close', 'Sign in', 'Sign out', 'Not now', 'Restart the game', 'Yes, restart'];
 const languageCode = readFileSync(gameFile('src/languages/language.js'), 'utf8');
@@ -93,6 +94,16 @@ test('what is said and the news are not longer than their places', () => {
       return length > most;
     });
     assert.deepEqual(tooLong.map((text) => `${translated(text).length}: ${translated(text)}`), [], id);
+  });
+});
+
+test('what Al Liance says in the evening stays short, because it stands below a picture', () => {
+  const { announced, picture } = linesOfTheDiplomat();
+  assert.equal(announced.length, 9);
+  IDS.forEach((id) => {
+    const { translated } = pageIn(id);
+    const tooLong = [...announced, picture].map(translated).filter((text) => text.length > LONGEST_BELOW_A_PICTURE);
+    assert.deepEqual(tooLong, [], id);
   });
 });
 
