@@ -6,13 +6,13 @@
 <meta name="description" content="The throne is yours. People come with their wishes, and you say yes or no. A small game for the browser, and it is free.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1a1644">
-<link rel="canonical" href="https://king-game-beta.vercel.app/">
+<link rel="canonical" href="https://fableborn.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FableBorn">
 <meta property="og:title" content="FableBorn">
 <meta property="og:description" content="The throne is yours. People come with their wishes, and you say yes or no.">
-<meta property="og:url" content="https://king-game-beta.vercel.app/">
-<meta property="og:image" content="https://king-game-beta.vercel.app/front/pictures/link.png">
+<meta property="og:url" content="https://fableborn.vercel.app/">
+<meta property="og:image" content="https://fableborn.vercel.app/front/pictures/link.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Night. An empty golden throne full of light.">
@@ -28,8 +28,7 @@
 <body>
 <header class="head">
   <a class="name" href="/"><img src="front/pictures/crown.svg" width="32" height="32" alt="">FableBorn</a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a href="/characters">Characters</a><a href="/news">What's new</a><a href="/ideas">Tell the king</a></nav>
-  <a class="answer" href="/play"><span class="face">Play</span></a>
+  <nav aria-label="Main"><a href="/characters">Characters</a><a href="/news">What's new</a></nav>
   <div class="languages" role="group" aria-label="Language"></div>
 </header>
 <main>
@@ -39,12 +38,12 @@
       <i class="fly fly-1"></i><i class="fly fly-2"></i><i class="fly fly-3"></i><i class="fly fly-4"></i>
       <div class="words">
         <h1><span>Fable</span><span>Born</span></h1>
-        <p>There you are. The throne is yours, and so is the kingdom.</p>
-        <p>Your people are waiting. Listen to them and say yes or no. Then see what comes.</p>
+        <p>The throne is yours.</p>
+        <p>Yes or no?</p>
       </div>
       <div class="seat">
-        <a class="answer sit" href="/play"><span class="face">Sit down and play</span></a>
-        <p>It is free. You only sign in with Google.</p>
+        <a class="answer sit" href="/play"><span class="face">Play</span></a>
+        <p>It is free.</p>
       </div>
     </section>
     <section class="story">
@@ -52,77 +51,61 @@
       <ol>
         <li>
           <img src="front/pictures/story-bang.webp" width="176" height="104" loading="lazy" alt="A huge explosion behind the houses of a town. In front stands a small old shop made of boards, with a bent tin roof and a crooked sign: Corner Crumb.">
-          <p>One evening the sky went bang. After that there was no town, no money and no phone signal.</p>
+          <p>One evening: bang!</p>
         </li>
         <li>
           <img src="front/pictures/story-till.webp" width="176" height="104" loading="lazy" alt="Inside the shop. A bearded man in a green apron sits at an old till. The shelves behind the counter are full of bread, cheese, tins and bottles.">
-          <p>Only Corner Crumb was still there, the smallest shop in town. And you, at the till.</p>
+          <p>Only your little shop was left.</p>
         </li>
         <li>
           <img src="front/pictures/story-food.webp" width="176" height="104" loading="lazy" alt="The back room. The shelves are full of bread, cheese, jars, tins and bottles up to the ceiling, with sacks and crates in front. The man stands in the middle, his hands on his hips.">
-          <p>The back room was full to the roof. Bread, cheese, beans, and behind the beans more beans.</p>
+          <p>It was full of food.</p>
         </li>
         <li>
           <img src="front/pictures/story-door.webp" width="176" height="104" loading="lazy" alt="Dusk over the ruins. The door of the shop is open and lit, and the man waves at the people who come: an old woman, somebody in pyjamas, a painter and a goat.">
-          <p>So you opened the door and called everybody in. They named it a kingdom and voted. Only the goat was against you.</p>
+          <p>So they made you king.</p>
         </li>
       </ol>
     </section>
     <section class="robe">
-      <h2>Try a few answers</h2>
+      <h2>What do you say?</h2>
       <ul id="cases">
         <li>
           <img src="front/pictures/banana.webp" alt="">
-          <p>Don Banana sells you a big box of bananas. Do not ask if he knows them! You say <span class="pick" data-start="yes"></span>
-            <span class="yes">Breakfast: banana. Dinner: banana. You get used to it.</span>
-            <span class="no">His lawyers will write to you. They are bananas, too.</span></p>
+          <p>Don Banana sells bananas. Buy some?</p>
+          <div class="pick"></div>
+          <p class="end" aria-live="polite"><span class="yes">Breakfast: banana. Dinner: banana.</span><span class="no">His lawyers are bananas, too.</span></p>
         </li>
         <li>
           <img src="front/pictures/granny.webp" alt="">
-          <p>Granny Turbo wants to ride down the castle hill on a tea tray. She needs wheels. You say <span class="pick" data-start="yes"></span>
-            <span class="yes">So close! She came fourth. She waved at somebody.</span>
-            <span class="no">Then she goes without wheels. Very slowly.</span></p>
-        </li>
-        <li>
-          <img src="front/pictures/mimi.webp" alt="">
-          <p>Queen Mimi is very small. Her army is six snails, and they need hats. You say <span class="pick" data-start="no"></span>
-            <span class="yes">Now they march. Very slowly.</span>
-            <span class="no">Then her snails stay without hats.</span></p>
+          <p>Granny Turbo needs wheels for her tea tray. Buy them?</p>
+          <div class="pick"></div>
+          <p class="end" aria-live="polite"><span class="yes">She came fourth!</span><span class="no">Then she goes without wheels.</span></p>
         </li>
         <li>
           <img src="front/pictures/kingsley.webp" alt="">
-          <p>Kingsley Knockoff looks just like you. May he talk to the town for you? You say <span class="pick" data-start="yes"></span>
-            <span class="yes">He said their hats are ugly. They think it was you!</span>
-            <span class="no">Now he is only a man with a crown.</span></p>
-        </li>
-        <li>
-          <img src="front/pictures/shape.webp" alt="">
-          <p>Somebody asks: <span lang="zh">月魚豆腐?</span> You say <span class="pick" data-start="yes"></span>
-            <span class="yes">Nobody knows to what.</span>
-            <span class="no">Nobody knows to what.</span></p>
+          <p>Kingsley Knockoff looks just like you. May he talk for you?</p>
+          <div class="pick"></div>
+          <p class="end" aria-live="polite"><span class="yes">He called the hats ugly. They think it was you!</span><span class="no">Now he is only a man with a crown.</span></p>
         </li>
       </ul>
     </section>
-    <section class="how" id="how">
+    <section class="how">
       <h2>How it works</h2>
-      <figure class="shot">
-        <img class="is-tall" data-in-every-language src="front/pictures/hall.webp" width="1456" height="819" loading="lazy" alt="The throne room. A banana in a hat asks: I am Don Banana, the boss of all bananas. A big box of bananas costs a few coins. Do not ask if I know them! Do you buy it? (Bigger town, bigger prices!) Below it the buttons Accept and Refuse.">
-        <figcaption>Seven people come to your throne every day. They tell you what they want, and you accept or refuse.</figcaption>
-      </figure>
-      <figure class="shot">
-        <img class="is-tall is-middle" data-in-every-language src="front/pictures/evening.webp" width="1456" height="819" loading="lazy" alt="The evening. Five rows show gold, bread, wood, people and happiness, and how much each has changed today. At the foot of the window stand the guests of the day.">
-        <figcaption>
-          <p>In the evening you see what it cost you and what happened.</p>
-          <p>You can spend more gold than you have. Then the tax collector is next in the queue. Unhappy people come too, with a pitchfork.</p>
-        </figcaption>
-      </figure>
-      <div class="last">
-        <p>Your seat is still free.</p>
-        <a class="answer" href="/play"><span class="face">Sit down and play</span></a>
+      <div class="shots">
+        <figure class="shot">
+          <img class="is-tall" data-in-every-language src="front/pictures/hall.webp" width="1456" height="819" loading="lazy" alt="The throne room. A banana in a hat asks: I am Don Banana, the boss of all bananas. A big box of bananas costs a few coins. Do not ask if I know them! Do you buy it? (Bigger town, bigger prices!) Below it the buttons Accept and Refuse.">
+          <figcaption>Seven guests a day. Yes or no?</figcaption>
+        </figure>
+        <figure class="shot">
+          <img class="is-tall is-middle" data-in-every-language src="front/pictures/evening.webp" width="1456" height="819" loading="lazy" alt="The evening. Five rows show gold, bread, wood, people and happiness, and how much each has changed today. At the foot of the window stand the guests of the day.">
+          <figcaption>In the evening you see what you did.</figcaption>
+        </figure>
       </div>
+      <a class="answer last" href="/play"><span class="face">Play</span></a>
     </section>
 </main>
-<footer class="foot"><a href="/characters">Characters</a><a href="/news">What's new</a><a href="/ideas">Tell the king</a><a href="/privacy">Privacy</a><div class="languages" role="group" aria-label="Language"></div></footer>
+<footer class="foot"><a href="/characters">Characters</a><a href="/news">What's new</a><a href="/ideas">Tell the king</a><a href="/privacy">Privacy</a></footer>
 <script src="src/languages/page.js"></script>
 <script src="front/front.js"></script>
 </body>

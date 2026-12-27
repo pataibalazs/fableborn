@@ -12,7 +12,7 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body {
-  padding: 32px 24px 128px; background: var(--wall); color: var(--ink);
+  padding: 0 24px 200px; background: var(--wall); color: var(--ink);
   font: 500 19px/1.5 'Baloo 2', 'Trebuchet MS', sans-serif;
 }
 main { max-width: 640px; margin: 0 auto; }
@@ -30,7 +30,7 @@ button { padding: 0; border: 0; background: none; cursor: pointer; }
 #nickname .message { margin-top: 12px; }
 
 /* ---- the king looks over the edge of the paper */
-header { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 56px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 88px; }
 h1 { padding-bottom: 8px; font-size: 48px; line-height: 1; font-weight: 800; letter-spacing: -.01em; }
 .king { position: relative; flex: none; width: calc(20 * var(--p)); height: calc(18 * var(--p)); margin-right: calc(6 * var(--p)); overflow: hidden; }
 .king canvas { position: absolute; top: 0; left: 0; width: 100%; image-rendering: pixelated; }
@@ -94,19 +94,19 @@ textarea::placeholder { color: var(--faded); opacity: 1; }
 #more { margin-top: 56px; }
 
 /* ---- the page about privacy: only text */
-.plain h1 { margin-top: 56px; }
-.plain h2 { margin-top: 40px; font-size: 24px; line-height: 1.25; font-weight: 800; }
-.plain p, .plain ul { margin-top: 10px; }
+.plain h1 { margin-top: 88px; }
+.plain h2 { margin-top: 72px; font-size: 24px; line-height: 1.25; font-weight: 800; }
+.plain p, .plain ul { margin-top: 16px; }
 .plain ul { padding-left: 1.1em; list-style: square; }
-.plain li { margin-top: 8px; }
+.plain li { margin-top: 12px; }
 .plain a { color: inherit; overflow-wrap: anywhere; }
 .plain .changed { margin-top: 48px; color: var(--faded); font-size: 16px; }
 .page-foot { margin-top: 88px; }
 
 @media (max-width: 560px) {
   :root { --p: 3px; }
-  body { padding: 20px 18px 96px; font-size: 18px; }
-  header { margin-top: 40px; }
+  body { padding: 0 24px 128px; font-size: 18px; }
+  header, .plain h1 { margin-top: 56px; }
   h1 { font-size: 38px; }
   .king { margin-right: calc(4 * var(--p)); }
   .order, #note { margin-top: 64px; }

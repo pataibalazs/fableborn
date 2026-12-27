@@ -6,6 +6,7 @@
   "regions": ["fra1"],
   "functions": { "api/**/*.mjs": { "maxDuration": 15 } },
   "routes": [
+    { "src": "^/$", "has": [{ "type": "host", "value": "king-game-beta.vercel.app" }], "status": 307, "headers": { "Location": "https://fableborn.vercel.app/" } },
     {
       "src": "^/$",
       "dest": "/front.html",
@@ -21,7 +22,7 @@
   ],
   "redirects": [
     { "source": "/lib/(.*)", "destination": "/", "permanent": false },
-    { "source": "/:page(play|characters|news|ideas|privacy|api/.*)", "has": [{ "type": "host", "value": "fableborn.vercel.app" }], "destination": "https://king-game-beta.vercel.app/:page", "permanent": false }
+    { "source": "/:page(play|characters|news|ideas|privacy|admin.html)", "has": [{ "type": "host", "value": "king-game-beta.vercel.app" }], "destination": "https://fableborn.vercel.app/:page", "permanent": false }
   ],
   "rewrites": [
     { "source": "/play", "destination": "/index.html" },

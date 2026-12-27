@@ -5,7 +5,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { test } from 'node:test';
 
 const ROOT = new URL('../../', import.meta.url);
-const OWN_ADDRESS = 'https://king-game-beta.vercel.app/';
+const OWN_ADDRESS = 'https://fableborn.vercel.app/';
 const PAGES = ['front.html', 'index.html', 'admin.html', 'ideas.html', 'privacy.html', 'characters.html', 'news.html'];
 const ICONS = ['icons/king-32.png', 'icons/king.svg', 'icons/king-180.png'];
 const readOwn = (path) => readFile(new URL(path, ROOT), 'utf8');
@@ -28,7 +28,7 @@ async function sizeOf(path) {
 }
 
 test('/ shows the front page and /play the game', () => {
-  const [route, ...others] = settings.routes;
+  const [, route, ...others] = settings.routes; // the first one leads away from the old address
   assert.deepEqual(others, []);
   assert.equal(route.dest, '/front.html');
   const pattern = new RegExp(route.src);
@@ -43,7 +43,7 @@ test('the front page has the same safety rules as every other address', () => {
   const forEverything = settings.headers.find(({ source }) => source === '/(.*)');
   const pairs = forEverything.headers.map(({ key, value }) => [key, value]);
   const expected = Object.fromEntries(pairs);
-  assert.deepEqual(settings.routes[0].headers, expected);
+  assert.deepEqual(settings.routes[1].headers, expected);
 });
 
 test('the page obeys these rules: nothing is written into it, and nobody else is asked', () => {
@@ -100,6 +100,26 @@ test('the pictures of the game are there in every language, all with the same si
   }
 });
 
+test('every language has a flag', async () => {
+  const script = await readOwn('src/languages/language.js');
+  const ids = valuesOf(script, /\{ id: '(\w+)', name:/g);
+  assert.equal(ids.length, 4);
+  for (const id of ids) {
+    const flag = await readOwn(`icons/flags/${id}.svg`);
+    assert.match(flag, /^<svg [^>]*viewBox="0 0 20 14"/, id);
+  }
+});
+
+test('the pages say little', async () => {
+  const MOST_WORDS = { 'front.html': 140, 'news.html': 60, 'characters.html': 20, 'ideas.html': 40, 'privacy.html': 330 };
+  for (const [name, most] of Object.entries(MOST_WORDS)) {
+    const page = await readOwn(name);
+    const [, body] = page.split('<body>');
+    const words = body.replace(/<[^>]+>/g, ' ').trim().split(/\s+/);
+    assert.ok(words.length <= most, `${name}: ${words.length} words`);
+  }
+});
+
 test('every page has the icon of the game', async () => {
   for (const name of PAGES) {
     const page = await readOwn(name);
@@ -109,8 +129,8 @@ test('every page has the icon of the game', async () => {
   ICONS.forEach((path) => assert.equal(existsSync(new URL(path, ROOT)), true, path));
 });
 
-test('the other pages have the same two buttons at the top: to the front page and into the game', async () => {
-  const buttons = '<nav class="ways"><a class="way" href="/"><span>Back to the front page</span></a><a class="way into-game" href="/play"><span>Play</span></a></nav>';
+test('the other pages have the same bar at the top: to the front page, into the game, and the flag', async () => {
+  const buttons = '<nav class="ways"><a class="way" href="/"><span>Back</span></a><a class="way into-game" href="/play"><span>Play</span></a><div class="languages" role="group" aria-label="Language"></div></nav>';
   for (const name of ['characters.html', 'news.html', 'ideas.html', 'privacy.html']) {
     const page = await readOwn(name);
     assert.ok(page.includes(buttons), name);
@@ -138,10 +158,15 @@ test('nothing of the front page is left out when the site is put online', async 
   assert.doesNotMatch(ignored, /front|icons|fonts/);
 });
 
-test('on the new address the pages lead to the game, and the front page finds its own letters, styles and pictures there', () => {
-  const [move] = settings.redirects.filter(({ has }) => has?.some(({ value }) => value === 'fableborn.vercel.app'));
+test('the old address leads to the new one, but a page that is still open there can go on saving', () => {
+  const isOld = ({ has }) => has?.some(({ value }) => value === 'king-game-beta.vercel.app');
+  const [home] = settings.routes.filter(isOld);
+  assert.deepEqual([home.src, home.status, home.headers.Location], ['^/$', 307, OWN_ADDRESS]);
+  const [move, ...others] = settings.redirects.filter(isOld);
+  assert.deepEqual(others, []);
+  assert.equal(move.destination, `${OWN_ADDRESS}:page`);
   const [, pages] = move.source.match(/^\/:page\((.*)\)$/);
   const isMoved = (path) => new RegExp(`^/(${pages})$`).test(path);
-  ['/play', '/characters', '/news', '/ideas', '/privacy', '/api/me', '/api/auth/callback'].forEach((path) => assert.ok(isMoved(path), path));
-  ['/', '/fonts/baloo2.css', '/front/front.css', '/languages.css', '/src/languages/page.js', '/front/pictures/night.webp'].forEach((path) => assert.ok(!isMoved(path), path));
+  ['/play', '/characters', '/news', '/ideas', '/privacy', '/admin.html'].forEach((path) => assert.ok(isMoved(path), path));
+  ['/api/me', '/api/save', '/fonts/baloo2.css', '/src/main.js'].forEach((path) => assert.ok(!isMoved(path), path));
 });

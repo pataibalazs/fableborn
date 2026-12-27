@@ -59,16 +59,19 @@ function rowsAsList(rows) {
 }
 
 // ---- the pictures of the evening
+// An invention has its name below the picture. What is said and what it changes is only shown on an open card.
 function eveningFigureOf(deal, { title, words, parts = [] }) {
   const figure = document.createElement('figure');
   const caption = document.createElement('figcaption');
-  const name = document.createElement('b');
+  const more = document.createElement('p');
   const effect = document.createElement('span');
-  name.textContent = translated(title);
+  more.className = 'evening-words';
+  more.textContent = translated(words);
   effect.className = 'effect';
   effect.append(...parts);
-  caption.append(name, translated(words));
-  if (parts.length > 0) caption.append(effect);
+  if (title) caption.append(translated(title));
+  if (parts.length > 0) more.append(effect);
+  caption.append(more);
   figure.append(dealPicture(deal), caption);
   return figure;
 }
@@ -84,7 +87,7 @@ function eveningPictures({ id, look }) {
   const { words } = pictureOfDeal(id);
   const [{ announced }] = ENVOYS;
   const saidWords = id === DIPLOMAT ? announced : EVENING_LINES_OF_MISSIONS[id]?.[0] ?? words;
-  return [eveningFigureOf({ id, look }, { title: 'In the evening', words: saidWords })];
+  return [eveningFigureOf({ id, look }, { words: saidWords })];
 }
 
 function dealItem(guest) {
@@ -92,8 +95,6 @@ function dealItem(guest) {
   const [{ look }] = looks;
   const item = document.createElement('li');
   const pictures = document.createElement('div');
-  const head = document.createElement('header');
-  const names = document.createElement('div');
   const title = document.createElement('h3');
   const owner = document.createElement('p');
   const figures = eveningPictures({ id, look });
@@ -101,38 +102,22 @@ function dealItem(guest) {
   pictures.className = 'evenings';
   pictures.append(...figures);
   title.textContent = translated(MISSIONS[id].title);
-  owner.textContent = translated(`with ${name}`);
-  names.append(title, owner, outcomeBadge(guest));
-  item.dataset.outcome = outcomeOf(guest);
-  head.append(dealBust({ id, look }), names);
+  owner.className = 'owner';
+  owner.textContent = translated(name);
   const saidWhenEnded = everyBubble(MISSION_WORDS[id].stop);
-  item.append(pictures, head, rowsAsList(dealRows(guest)), sayingLine('When it is ended:', saidWhenEnded));
+  const more = foldedAway(rowsAsList(dealRows(guest)), sayingLine('When it is ended:', saidWhenEnded));
+  item.append(pictures, title, owner, more);
   return item;
-}
-
-function countOfDeals(count) {
-  const list = document.createElement('dl');
-  const row = document.createElement('div');
-  const number = document.createElement('dd');
-  const name = document.createElement('dt');
-  list.className = 'statistics';
-  row.className = 'is-all';
-  number.textContent = count;
-  name.textContent = translated('deals');
-  row.append(number, name);
-  list.append(row);
-  return list;
 }
 
 function showDeals() {
   const owners = guestsOfToday().filter(({ id }) => id in MISSIONS);
   const list = document.createElement('ul');
-  const items = owners.map(dealItem);
+  const items = newestFirst(owners).map(dealItem);
   list.className = 'deals';
   list.append(...items);
-  const page = document.getElementById('deals-page');
-  const filter = outcomeFilter(page, owners, 'All deals');
-  page.append(countOfDeals(owners.length), filter, list);
+  showCount('#deals', owners.length);
+  document.getElementById('deals-page').append(list);
 }
 
 // The address says which of the two pages is open.

@@ -1,4 +1,4 @@
-// Every "You say" gets its two answers, and the end of the sentence follows the chosen one.
+// Every guest gets two answers. What comes of it is only shown after one of them.
 {
   const ANSWERS = ['yes', 'no'];
 
@@ -18,10 +18,10 @@
       button.type = 'button';
       button.dataset.answer = answer;
       button.textContent = translated(answer);
+      button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => choose(entry, answer));
       place.append(button);
     });
-    choose(entry, place.dataset.start);
   }
 
   const entries = document.querySelectorAll('#cases li');

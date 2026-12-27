@@ -116,7 +116,7 @@ test('a stranger sees one window, and nothing behind it can be pressed', options
 test('the language can be chosen in the window, before the sign-in and before the name', options, async () => {
   const tab = await open();
   await tab.until(IS_SEEN);
-  assert.deepEqual(await tab.run(`[...document.querySelectorAll('${GATE} .languages button')].map((button) => button.textContent)`), ['English', 'Español', 'Magyar', 'Deutsch']);
+  assert.deepEqual(await tab.run(`[...document.querySelectorAll('${GATE} .languages button')].map((button) => button.getAttribute('aria-label'))`), ['English', 'Español', 'Magyar', 'Deutsch']);
   await tab.waitForLoad(() => press(tab, '.languages [lang="hu"]'));
   await tab.until(`${TITLE} === 'Tiéd a trón' && ${IS_SEEN}`);
   assert.match(await words(tab), /Bejelentkezés Google-fiókkal/);

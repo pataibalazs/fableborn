@@ -14,7 +14,7 @@ const HEADING = "document.querySelector('h1').textContent";
 const buttonOf = (id) => `.languages button[lang="${id}"]`;
 const dayText = "document.querySelector('#day').textContent";
 
-// Presses the name of a language and waits for the page that comes back.
+// Presses the flag of a language and waits for the page that comes back.
 async function choose(tab, id) {
   await tab.waitForLoad(() => tab.run(`document.querySelector('${buttonOf(id)}').click()`));
   await tab.until(`${LANGUAGE_NOW} === '${id}'`);
@@ -67,10 +67,10 @@ test('a choice wins over the browser, also that of English and of the language t
   await tab.reload();
   assert.equal(await tab.run(LANGUAGE_NOW), 'en');
   await choose(tab, 'hu');
-  await tab.click(buttonOf('hu'));
   assert.equal(await tab.run(`localStorage.getItem('${KEY}')`), 'hu');
   const other = await openSpeaking('fr');
   await other.click(buttonOf('en'));
+  await other.click(buttonOf('en')); // it opens the flags, and closes them again
   assert.equal(await other.run(`localStorage.getItem('${KEY}')`), 'en');
   assertNoProblems(other);
 });
@@ -98,7 +98,7 @@ test('another language in the settings changes every text and keeps the game', o
   assertNoProblems(tab);
 });
 
-test('the other pages use the same choice, and each has the four names', options, async () => {
+test('the other pages use the same choice, and each has the four flags', options, async () => {
   page.answerFor = () => ({ body: { guests: null, ideas: [], next: null, reader: null, loginReady: true } });
   const tab = await page.open();
   await goToPage(tab, '/');
@@ -107,11 +107,11 @@ test('the other pages use the same choice, and each has the four names', options
   for (const address of ['/characters', '/privacy', '/news', '/ideas']) {
     await goToPage(tab, address);
     assert.equal(await tab.run(LANGUAGE_NOW), 'hu');
-    assert.deepEqual(await tab.run("[...document.querySelectorAll('.languages button')].map((button) => button.textContent)"), ['English', 'Español', 'Magyar', 'Deutsch']);
-    assert.equal(await tab.run("document.querySelector('.languages [aria-pressed=\"true\"]').lang"), 'hu');
+    assert.deepEqual(await tab.run("[...document.querySelectorAll('.languages button')].map((button) => button.getAttribute('aria-label'))"), ['Magyar', 'English', 'Español', 'Deutsch']);
+    assert.equal(await tab.run("document.querySelector('.languages [aria-expanded]').lang"), 'hu');
     headings.push(await tab.run(HEADING));
   }
-  assert.deepEqual(headings, ['Kik jönnek a királyhoz', 'Adatvédelem', 'Újdonságok', 'Szólj a királynak']);
+  assert.deepEqual(headings, ['Szereplők', 'Adatvédelem', 'Újdonságok', 'Szólj a királynak']);
   await goToPage(tab, '/play');
   await whenReady(tab);
   assert.equal(await tab.run(dayText), '1.\u00a0nap');
