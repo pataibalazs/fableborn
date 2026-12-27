@@ -42,6 +42,23 @@ test('an illness is an outcome as well, and what happens in any case has none', 
   assert.equal('outcome' in cardOf(page, 'glitchy-glenn'), false);
 });
 
+test('the picture of Al Liance shows whom he brings tomorrow, one after the other', async () => {
+  const page = await openPage();
+  const envoys = plain(page.run('ENVOYS').map(({ id, look }) => ({ id, look })));
+  page.audience.begin(requestOf(page, 'al-liance'), 1);
+  const seen = [];
+  for (let day = 1; day <= envoys.length * 4; day += 1) {
+    page.audience.endDay(day, START);
+    const card = cardOf(page, 'al-liance');
+    if (!card) continue;
+    const [coming] = plain(page.audience.effects.envoysOfTomorrow());
+    assert.equal(envoys.find(({ look }) => look === card.outcome).id, coming.id);
+    seen.push(card.outcome);
+    page.audience.record(coming, day + 1, true, 1);
+  }
+  assert.deepEqual(seen, envoys.map(({ look }) => look));
+});
+
 test('a save keeps the outcome before the evening and in the middle of it', async () => {
   const ids = ['kingsley-knockoff', 'granny-purl', 'coughing-carl'];
   const page = await openPage();
@@ -82,7 +99,7 @@ test('every outcome that is seen in the evening has a picture, and both pages lo
   twoWays.forEach((id) => assert.match(rowOf(id), /good: draw.* bad: draw/, id));
   assert.match(rowOf('kingsley-knockoff'), /0: draw/);
   assert.match(rowOf('coughing-carl'), /ill: draw/);
-  const inOrder = ['pictures', 'luck-pictures', 'quest-pictures', 'outcome-pictures'];
+  const inOrder = ['pictures', 'luck-pictures', 'quest-pictures', 'supper-pictures', 'outcome-pictures'];
   ['index.html', 'characters.html'].map(read).forEach((page) => {
     const places = inOrder.map((name) => page.indexOf(`<script src="src/deals/${name}.js"`));
     assert.ok(places.every((place) => place > 0));

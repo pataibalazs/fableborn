@@ -497,10 +497,10 @@ class Game {
   cardsOfDeals() {
     const { arrived } = this.audience.effects;
     const known = arrived.filter((gift) => hasPicture(gift) && this.audience.personOf(gift.id));
-    return known.map(({ id, change, line, evenings, title }) => {
+    return known.map(({ id, change, line, evenings, title, outcome }) => {
       const { name, look } = this.audience.personOf(id);
       const { words } = pictureOfDeal(id, title);
-      const deal = { id, look, title: title ?? MISSIONS[id].title, evenings };
+      const deal = { id, look, title: title ?? MISSIONS[id].title, evenings, outcome };
       return { name, look, accepted: true, words: line ?? words, changes: this.changesOf(change), deal };
     });
   }

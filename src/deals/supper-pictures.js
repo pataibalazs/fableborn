@@ -1,5 +1,5 @@
 // Al Liance at supper with each of those he brings (quests/envoys.js). Behind the table it looks like their country.
-// These pictures are not in the game yet: no page loads this file. They wait until the king has said yes to them.
+// The picture comes on the evening before the visit, see deals/outcome-pictures.js.
 function drawEveningSky(layer, colors) {
   const { width } = DEAL_PICTURE;
   colors.forEach((color, i) => layer.rect(0, i * 8, width, 40, color));
@@ -224,4 +224,11 @@ function drawSoupWith(envoy) {
     }));
     plates.forEach((x) => layer.rect(x + 1, 36, 9, 1, orange[3]));
   };
+}
+
+// look of the envoy -> draw(layer)
+function supperPictures() {
+  const envoys = Object.keys(COUNTRIES);
+  const entries = envoys.map((envoy) => [envoy, drawSoupWith(envoy)]);
+  return Object.fromEntries(entries);
 }

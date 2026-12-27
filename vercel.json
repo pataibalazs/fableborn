@@ -19,7 +19,10 @@
       }
     }
   ],
-  "redirects": [{ "source": "/lib/(.*)", "destination": "/", "permanent": false }],
+  "redirects": [
+    { "source": "/lib/(.*)", "destination": "/", "permanent": false },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "fableborn.vercel.app" }], "destination": "https://king-game-beta.vercel.app/:path*", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/play", "destination": "/index.html" },
     { "source": "/characters", "destination": "/characters.html" },

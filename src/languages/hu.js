@@ -1285,6 +1285,8 @@ learnLanguage({
     'What\'s new - FableBorn': 'Újdonságok - FableBorn',
     'The evening is easier to follow': 'Az este jobban követhető',
     'The numbers at the top now go up when a card says what came in. The scratching sound is gone.': 'A felső számok akkor nőnek, amikor a kártya megmutatja, mi jött be. A firkálós hang eltűnt.',
+    'Supper with friends': 'Vacsora barátokkal',
+    'Al Liance now shows you who comes tomorrow. Each of his nine friends has a picture.': 'Frigykötő Frigyes mostantól megmutatja, ki jön holnap. Mind a kilenc barátjának van képe.',
     'Easier words': 'Egyszerűbb szavak',
     'Everybody now speaks in short, simple sentences, in all four languages.': 'Mostantól mindenki rövid, egyszerű mondatokban beszél, mind a négy nyelven.',
     'You may say no': 'Mondhatsz nemet',

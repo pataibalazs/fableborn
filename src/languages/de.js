@@ -1285,6 +1285,8 @@ learnLanguage({
     'What\'s new - FableBorn': 'Neuigkeiten - FableBorn',
     'The evening is easier to follow': 'Der Abend ist leichter zu verstehen',
     'The numbers at the top now go up when a card says what came in. The scratching sound is gone.': 'Die Zahlen oben steigen, wenn eine Karte zeigt, was gekommen ist. Das Kritzelgeräusch ist weg.',
+    'Supper with friends': 'Abendessen mit Freunden',
+    'Al Liance now shows you who comes tomorrow. Each of his nine friends has a picture.': 'Al Lianz zeigt dir jetzt, wer morgen kommt. Jeder seiner neun Freunde hat ein Bild.',
     'Easier words': 'Einfachere Wörter',
     'Everybody now speaks in short, simple sentences, in all four languages.': 'Alle sprechen jetzt in kurzen, einfachen Sätzen, in allen vier Sprachen.',
     'You may say no': 'Du darfst Nein sagen',

@@ -15,6 +15,7 @@ function titlesOfLuck({ share, onDays, isAtOnce }) {
 
 // What stands below the picture of an outcome.
 function titleOfOutcome(id, outcome) {
+  if (id === DIPLOMAT) return ENVOYS.find(({ look }) => look === outcome).announced;
   const isLuck = outcome === 'good' || outcome === 'bad';
   if (!isLuck) return ONLY_EVENING_TITLE;
   const titles = titlesOfLuck(LUCK[id]);

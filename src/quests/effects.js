@@ -62,6 +62,11 @@ function lineOfEvening({ id, line, isMission }, heard) {
   return everyEvening ? pickLine(everyEvening) : line;
 }
 
+// How it went, for the picture of the evening: what luck has decided, or whom Al Liance brings tomorrow.
+function outcomeOfEvening(effect, heard) {
+  return isFriendship(effect) ? nextEnvoy(heard).look : effect.outcome;
+}
+
 // The deal with Al Liance. Only on some evenings there is something to tell about it.
 const isFriendship = ({ id, isMission }) => isMission === true && id === DIPLOMAT;
 const isSilentEvening = (effect) => isFriendship(effect) && !isNewsEvening((effect.lived ?? 0) + 1);
@@ -314,7 +319,7 @@ class RunningEffects {
       const next = afterEvening(effect);
       const deal = dealOfEvening(effect);
       const part = { id: effect.id, change: partOfEvening(effect), evenings: eveningsLeftOf(next), ...deal };
-      const { outcome } = effect;
+      const outcome = outcomeOfEvening(effect, this.heard);
       if (outcome !== undefined) part.outcome = outcome;
       const line = lineOfEvening(effect, this.heard);
       return line ? { ...part, line } : part;

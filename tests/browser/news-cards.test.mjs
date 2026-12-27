@@ -361,7 +361,10 @@ test('every picture of an outcome belongs to one that can happen, can be drawn, 
   const pictures = await tab.run(`Object.entries(OUTCOME_PICTURES).flatMap(([id, drawings]) => {
     const { look } = audience.personOf(id);
     const { outcomes = { good: 1, bad: 1 } } = LUCK[id] ?? {};
-    const possible = LUCK[id] ? Object.keys(outcomes) : [ILLNESS[id] ? 'ill' : 'yes'];
+    const looks = ENVOYS.map((envoy) => envoy.look);
+    const onlyOne = [ILLNESS[id] ? 'ill' : 'yes'];
+    const withoutLuck = id === DIPLOMAT ? looks : onlyOne;
+    const possible = LUCK[id] ? Object.keys(outcomes) : withoutLuck;
     return Object.keys(drawings).map((outcome) => {
       const drawing = dealPicture({ id, look, title: id, outcome }).toDataURL();
       return { name: id + ' ' + outcome, isPossible: possible.includes(outcome), drawing };
