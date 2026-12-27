@@ -108,7 +108,7 @@ function textsOfRooms() {
 // ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()
 const LITERAL = /'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
 const isSentence = (text) => /^[A-Z+×$].*[a-z]|^\S+ \S+.*[a-z]/.test(text);
-const NO_TEXT = /[<>=#]|^7?(?:px|s|ch|\.mp3)$|^\d+\.mp3$|(?:^| )is-7|place-7|^(?:answer|change|timing|outcome) |^[a-z]+(?:-[a-z]+)+|^[\w-]+(?: [\w-]*(?:-[\w-]*)+)+$|^[A-Z][a-z]+(?:[A-Z][a-z]+)+$|^(?:Arrow|Escape|Enter|Content-Type|POST|PUT)/;
+const NO_TEXT = /[<>=#]|^\.[a-z]|^7?(?:px|s|ch|\.mp3)$|^\d+\.mp3$|(?:^| )is-7|place-7|^(?:answer|change|timing|outcome) |^[a-z]+(?:-[a-z]+)+|^[\w-]+(?: [\w-]*(?:-[\w-]*)+)+$|^[A-Z][a-z]+(?:[A-Z][a-z]+)+$|^(?:Arrow|Escape|Enter|Content-Type|POST|PUT)/;
 const ONLY_FOR_ADMINS = /admin panel|Admin panel|^Hide|^Show|^Hidden|The admin/;
 
 export function textsOfCode(address) {

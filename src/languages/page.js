@@ -82,6 +82,11 @@ function showLanguages(place) {
     setOpen(false);
     opener.focus();
   });
+  // Whoever goes on with the keyboard does not leave the flags open behind. Safari names nobody when a button is pressed.
+  place.addEventListener('focusout', ({ relatedTarget }) => {
+    const isGone = relatedTarget !== null && !place.contains(relatedTarget);
+    if (isGone) setOpen(false);
+  });
   document.addEventListener('pointerdown', ({ target }) => { if (!place.contains(target)) setOpen(false); });
   setOpen(false);
   place.replaceChildren(opener, menu);

@@ -85,9 +85,9 @@ test('kings who have played before go on where they stopped', { skip }, async ()
 });
 
 test('the way back into the kingdom is said in every language, and fits a phone', { skip }, async () => {
-  const words = { en: 'Back to day 123', es: 'Volver al día 123', hu: 'Vissza: 123. nap', de: 'Zurück zu Tag 123' };
+  const words = { en: 'Back to day 1250', es: 'Volver al día 1250', hu: 'Tovább: 1250. nap', de: 'Zurück zu Tag 1250' };
   const tab = await openFront({ width: 360, height: 640 });
-  const saved = JSON.stringify({ version: 2, day: 123 });
+  const saved = JSON.stringify({ version: 2, day: 1250 });
   await tab.run(`localStorage.setItem('${SAVED_KEY}', '${saved}')`);
   for (const [id, expected] of Object.entries(words)) {
     await tab.run(`localStorage.setItem('king-game-language', '${id}')`);
@@ -117,7 +117,7 @@ test('something unreadable in the storage does no harm', { skip }, async () => {
 test('it fits every window, and the button is in the middle below the throne', { skip }, async () => {
   for (const [width, height] of SIZES) {
     const tab = await openFront({ width, height });
-    const { over, off, isCrossed, below, gap } = await tab.run(`(() => {
+    const { over, off, isCrossed, isCut, below, gap } = await tab.run(`(() => {
       const boxOf = (selector) => document.querySelector(selector).getBoundingClientRect();
       const button = boxOf('.sit');
       const picture = boxOf('.picture');
@@ -129,14 +129,17 @@ test('it fits every window, and the button is in the middle below the throne', {
       const night = boxOf('.night');
       const square = picture.height / 296;
       const steps = picture.bottom - 69 * square; // the last row of the throne in the picture
-      return { over, off, isCrossed, below: night.bottom - button.bottom, gap: button.top - steps };
+      const isPhone = Math.min(innerWidth, innerHeight) < 480;
+      const isCut = isPhone && button.bottom > innerHeight;
+      return { over, off, isCrossed, isCut, below: night.bottom - button.bottom, gap: button.top - steps };
     })()`);
     const name = `${width}x${height}`;
     assert.ok(over <= 0, `${name} can be moved sideways by ${over}`);
     assert.ok(off <= 1, `${name}: the button is ${off} beside the throne`);
     assert.equal(isCrossed, false, `${name}: the title runs into the links`);
-    assert.ok(below >= 24, `${name}: only ${below} below the button`);
+    assert.ok(below >= (height < 460 ? 12 : 24), `${name}: only ${below} below the button`);
     assert.ok(gap >= 6, `${name}: the button is ${gap} from the steps`);
+    assert.equal(isCut, false, `${name}: the button is cut off`);
     await tab.close();
   }
 });
@@ -183,6 +186,9 @@ test('the flags close with Escape and with a press beside them, and they can be 
   await tab.click('.languages button');
   await tab.click('h1');
   assert.equal(await isOpen(), 'false');
+  await tab.click('.languages button');
+  await tab.run("document.querySelector('.other-languages button').focus(); document.querySelector('.sit').focus()");
+  assert.equal(await isOpen(), 'false', 'the keyboard has gone on');
   const names = await tab.run("[...document.querySelectorAll('.languages button')].map((button) => button.getAttribute('aria-label'))");
   assert.deepEqual(names, ['English', 'Español', 'Magyar', 'Deutsch']);
   await tab.close();

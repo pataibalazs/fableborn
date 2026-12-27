@@ -113,6 +113,7 @@ textarea::placeholder { color: var(--faded); opacity: 1; }
   h1 { font-size: 38px; }
   .king { margin-right: calc(4 * var(--p)); }
   .order, #note { margin-top: 64px; }
+  .quiet { padding: 10px 0; margin: -10px 0; }
   .idea { grid-template-columns: 46px minmax(0, 1fr); gap: 0 16px; margin-top: 56px; }
   .facts:has(> :nth-child(3)) > span { flex-basis: 100%; } /* one's own idea has many buttons: they stand together below the name */
   .plain h2 { font-size: 25px; }

@@ -13,6 +13,9 @@
 
   function addAnswers(entry) {
     const place = entry.querySelector('.pick');
+    const question = place.previousElementSibling.textContent;
+    place.setAttribute('role', 'group'); // three times yes and no: a reader hears which question they answer
+    place.setAttribute('aria-label', question);
     ANSWERS.forEach((answer) => {
       const button = document.createElement('button');
       button.type = 'button';

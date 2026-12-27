@@ -16,6 +16,7 @@
 @media (min-width: 2800px) and (min-height: 1200px), (min-width: 4000px) { :root { --p: 6px; } }
 @media (min-width: 761px) and (max-width: 1000px) and (orientation: portrait) { :root { --p: 3px; } }
 @media (max-width: 760px) and (max-height: 720px) { :root { --p: 1.5px; } }
+@media (max-width: 1000px) and (max-height: 460px) and (orientation: landscape) { :root { --p: 1.25px; } } /* a phone on its side */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
@@ -125,8 +126,16 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
   :is(.sit, .last) .face { min-width: 192px; min-height: 60px; padding-inline: 24px; } /* a long one, "Back to day 123", still fits */
   .head nav { display: none; } /* both links stand at the foot of the page */
   .story ol, .robe ul, .shots { grid-template-columns: minmax(0, 1fr); }
-  .robe ul { gap: 88px; }
+  .robe ul { gap: 40px; } /* there is room for the end of every story, too */
   .robe li { grid-row: auto; grid-template-rows: none; }
+}
+/* a phone on its side: the button is seen at once */
+@media (max-width: 1000px) and (max-height: 460px) and (orientation: landscape) {
+  :root { --more: 26px; }
+  .night { height: max(100dvh, 340px); }
+  .head { padding-block: 12px; }
+  .sit { font-size: 28px; }
+  .sit .face { min-height: 50px; padding-inline: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .glow { animation: none; }
