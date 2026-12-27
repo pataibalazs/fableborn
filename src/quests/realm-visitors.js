@@ -123,11 +123,16 @@ function withRealmVisitors(requests, visitors, roleOf) {
 }
 
 // The guest who comes next stays away, and this visitor stands there instead. "from" is the first place that can be taken.
+// Nobody stands directly behind himself. When Al Liance's friendship ends, he comes instead of the envoy whom he has invited.
 // Returns { requests, place, leaving }, or null when nobody can make room.
 function withVisitorNext(requests, id, from) {
-  const place = requests.findIndex((request, index) => index >= from && !isOfTheRealm(request));
-  if (place < 0) return null;
   const visitor = realmRequest({ id });
+  const isBehindHimself = (index) => index > 0 && requests[index - 1].name === visitor.name;
+  const canLeave = (request, index) => index >= from && !isOfTheRealm(request) && !isBehindHimself(index);
+  const isEnvoyToo = id === `${STOP_VISIT}${DIPLOMAT}`;
+  const envoyPlace = requests.findIndex((request, index) => isEnvoyToo && index >= from && isEnvoy(request));
+  const place = envoyPlace >= 0 ? envoyPlace : requests.findIndex(canLeave);
+  if (place < 0) return null;
   const coming = requests.with(place, visitor);
   return { requests: coming, place, leaving: requests[place] };
 }

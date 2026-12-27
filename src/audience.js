@@ -215,6 +215,17 @@ class Audience {
     forgotten.forEach(({ id }) => effects.stop(id));
   }
 
+  // Al Liance is a friend no more, so an envoy who is still outside does not come. Somebody else takes the same place.
+  sendEnvoysHome() {
+    const { guestBook } = this;
+    const envoys = guestBook.requests.filter(isEnvoy);
+    envoys.forEach((envoy) => {
+      const place = guestBook.requests.indexOf(envoy);
+      const standIn = guestBook.replacementFor(envoy, []);
+      guestBook.requests.splice(place, 0, standIn);
+    });
+  }
+
   // Whether the guests of today's date are still on their way from the server, and nobody has seen them yet.
   get isExpectingPlan() {
     if (typeof dayPlan === 'undefined') return false;

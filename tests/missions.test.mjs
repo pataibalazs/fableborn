@@ -184,6 +184,31 @@ test('all their words fit into the bubble', () => {
   });
 });
 
+test('nobody comes angrily directly behind himself', () => {
+  const nameOfOwner = run('realmRequest')({ id: 'stop-shady-sid' }).name;
+  const queue = [{ id: 'shady-sid', name: nameOfOwner }, { id: 'bumbles', name: 'Bumbles' }, { id: 'chestnut', name: 'Chestnut' }];
+  const next = run('withVisitorNext')(queue, 'stop-shady-sid', 1);
+  assert.deepEqual(plain(next.requests.map(({ id }) => id)), ['shady-sid', 'bumbles', 'stop-shady-sid']);
+  assert.equal(next.leaving.id, 'chestnut');
+});
+
+test('when the friendship with Al Liance ends he comes instead of his envoy, and never twice', async () => {
+  const guest = (id) => ({ id, name: id });
+  const queue = [guest('bumbles'), guest('chestnut'), run('realmRequest')({ id: 'envoy-hussar' }), guest('granny-purl')];
+  const next = run('withVisitorNext')(queue, 'stop-al-liance', 1);
+  assert.deepEqual(plain(next.requests.map(({ id }) => id)), ['bumbles', 'chestnut', 'stop-al-liance', 'granny-purl']);
+  const other = run('withVisitorNext')(queue, 'stop-shady-sid', 1);
+  assert.deepEqual(plain(other.requests.map(({ id }) => id)), ['bumbles', 'stop-shady-sid', 'envoy-hussar', 'granny-purl'], 'the end of another deal does not touch the envoy');
+
+  const { audience, run: runPage } = await openPage();
+  const { guestBook } = audience;
+  const count = guestBook.requests.length;
+  guestBook.requests[0] = runPage('realmRequest')({ id: 'envoy-hussar' });
+  audience.sendEnvoysHome();
+  assert.equal(guestBook.requests.length, count);
+  assert.ok(guestBook.requests.every(({ id }) => guestBook.guests.has(id)), 'also when the envoy is still outside');
+});
+
 // ---- a deal that the king has ended, and a page that is opened again
 const QUEUE_LENGTH = 6;
 
