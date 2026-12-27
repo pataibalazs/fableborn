@@ -49,7 +49,7 @@ test('the front page has the same safety rules as every other address', () => {
 test('the page obeys these rules: nothing is written into it, and nobody else is asked', () => {
   assert.doesNotMatch(front, /<style|\sstyle=|\son\w+=|javascript:/i);
   const scripts = valuesOf(front, /<script([^>]*)>/g);
-  scripts.forEach((script) => assert.match(script, / src="front\//));
+  scripts.forEach((script) => assert.match(script, / src="(?:front|src\/languages)\//));
   const addresses = valuesOf(front, /(https?:[^"]*)/g);
   addresses.forEach((address) => assert.equal(address.startsWith(OWN_ADDRESS), true, address));
 });

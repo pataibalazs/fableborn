@@ -15,11 +15,13 @@ test('the address leads to the page, and the sign-in and the ideas lead to the a
   assert.match(await readOwn('ideas.html'), /href="\/privacy"/);
 });
 
-test('the page has no script and asks nobody else for anything', async () => {
+test('the page has no script but that of the languages, and asks nobody else for anything', async () => {
   const page = await readOwn('privacy.html');
-  assert.doesNotMatch(page, /<script|<iframe|<img|\son\w+=|javascript:|https?:|\/\/\w/i);
+  const scripts = [...page.matchAll(/<script[^>]*>/g)].map(([tag]) => tag);
+  assert.deepEqual(scripts, ['<script src="src/languages/language.js">', '<script src="src/languages/page.js">']);
+  assert.doesNotMatch(page, /<script[^>]*>[^<]|<iframe|<img|\son\w+=|javascript:|https?:|\/\/\w/i);
   const styles = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(([, path]) => path);
-  assert.deepEqual(styles, ['fonts/baloo2.css', 'ideas.css']);
+  assert.deepEqual(styles, ['fonts/baloo2.css', 'ideas.css', 'languages.css']);
   const others = [...page.matchAll(/<link rel="(?!stylesheet)[^"]+" href="([^"]+)"/g)].map(([, path]) => path);
   others.forEach((path) => assert.match(path, /^icons\/king/)); // only the icon of the game
   assert.doesNotMatch(page, /@|mailto/); // no address of a person
