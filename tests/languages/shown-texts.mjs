@@ -11,6 +11,7 @@ const CODE_WITH_TEXTS = [
 const MORE_FILES = ['src/characters/about.js'];
 // Always the same in every language: the name of the game, signs, and the guest who speaks Chinese.
 const NEEDS_NO_WORDS = /^[^a-z]*$|^.$|^King Game$|^King$|^Game$/i;
+const MOST_BROTHERS = 11; // of a knight, with himself; the last name is for all later ones
 const SAMPLE = '7'; // in the place of a value
 
 const run = loadGame({ last: 'src/ranking.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], more: [...MORE_FILES, 'src/gate.js'], before: 'var BACKGROUND = {};' });
@@ -40,7 +41,8 @@ function textsOfGuests() {
     const visits = brother ? [...usual, brother] : usual;
     const oldLines = visits.map((visit, index) => (visit.news ? null : newsLines[id]?.[index]));
     const keepsakes = visits.map((visit, index) => run('keepsakeLineAt')(id, index + 1));
-    return [name, ...visits.flatMap(textsOfVisit), ...allTexts(oldLines), ...keepsakes];
+    const names = brother ? Array.from({ length: MOST_BROTHERS }, (_, count) => run('nameOfBrother')(name, count)) : [name];
+    return [...names, ...visits.flatMap(textsOfVisit), ...allTexts(oldLines), ...keepsakes];
   });
 }
 
