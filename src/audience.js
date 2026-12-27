@@ -198,8 +198,32 @@ class Audience {
     guestBook.planAgainAfter(lastDay);
     if (this.day <= lastDay) return; // nobody of the new day was in the queue yet
     Object.assign(this, { day: lastDay + 1, place: 0 });
+    const waitingOutside = guestBook.requests.filter(isOfTheRealm);
     guestBook.dropLateGuests();
-    this.expectAgain(realmVisitors, this.day);
+    const outsideOnly = waitingOutside.filter(({ id }) => !realmVisitors.some((visitor) => visitor.id === id));
+    this.expectAgain([...realmVisitors, ...outsideOnly], this.day);
+  }
+
+  // A kingdom is opened again. The king has ended a deal, but its owner is not on his way to him any more. Then it is simply over.
+  // Whoever has lost his power is invited again every evening, see angryOwnersOfTomorrow().
+  endForgottenDeals() {
+    const { effects, guestBook } = this;
+    const expected = [...this.returning, ...guestBook.requests];
+    const isExpected = (visitorId) => expected.some(({ id }) => id === visitorId);
+    const ended = effects.missions.filter(({ isStopping, isCutOff }) => isStopping && !isCutOff);
+    const forgotten = ended.filter(({ id }) => !isExpected(`${STOP_VISIT}${id}`));
+    forgotten.forEach(({ id }) => effects.stop(id));
+  }
+
+  // Al Liance is a friend no more, so an envoy who is still outside does not come. Somebody else takes the same place.
+  sendEnvoysHome() {
+    const { guestBook } = this;
+    const envoys = guestBook.requests.filter(isEnvoy);
+    envoys.forEach((envoy) => {
+      const place = guestBook.requests.indexOf(envoy);
+      const standIn = guestBook.replacementFor(envoy, []);
+      guestBook.requests.splice(place, 0, standIn);
+    });
   }
 
   // Whether the guests of today's date are still on their way from the server, and nobody has seen them yet.

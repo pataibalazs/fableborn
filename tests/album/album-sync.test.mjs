@@ -83,14 +83,17 @@ test('signing in for the first time on a device with a book of its own', async (
   assert.deepEqual(server.facesOf('Anna'), BOTH, 'the account learns the new face at once');
 });
 
-test('a new kingdom goes to the account together with the book', async () => {
+test('a kingdom that begins again without the button gets the one of the account back, together with the book', async () => {
   const { server, home, phone } = await twoDevices();
   home.meet('a-quiet-stranger');
   await home.sync('Anna');
-  home.startOver();
+  const { decisions } = server.saves.get('Anna').kingdom;
+  home.startOver(); // as after a save that was damaged
   await home.sync('Anna');
-  assert.equal(server.saves.get('Anna').kingdom.decisions, 0);
-  assert.deepEqual(server.facesOf('Anna'), ['a-quiet-stranger']);
+  assert.equal(home.asked, 0);
+  assert.equal(home.run('kingdom.decisions'), decisions);
+  assert.equal(server.saves.get('Anna').kingdom.decisions, decisions);
+  assert.deepEqual([home.names, server.facesOf('Anna')], [['a-quiet-stranger'], ['a-quiet-stranger']]);
   await phone.sync('Anna');
   assert.deepEqual(phone.names, ['a-quiet-stranger']);
 });

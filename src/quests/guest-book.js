@@ -85,8 +85,8 @@ class GuestBook {
   }
 
   isExpectedAfter(day, id) {
-    const { lastPlanned } = this.planner.history.get(id);
-    return lastPlanned > day;
+    const past = this.planner.history.get(id); // visitors of the realm have none
+    return past !== undefined && past.lastPlanned > day;
   }
 
   // Forgets what was planned for the days after this one, and plans the next one again.
@@ -126,7 +126,8 @@ class GuestBook {
   // Somebody else for a guest who cannot come, because he stands in the hall already.
   replacementFor(guest, away) {
     const awayIds = [...this.guests.keys()].filter((id) => away.includes(this.nameOf(id)));
-    const expected = this.requests.map(({ id }) => id);
+    const guestsOnly = this.requests.filter(({ id }) => this.guests.has(id)); // without the visitors of the realm
+    const expected = guestsOnly.map(({ id }) => id);
     const id = this.planner.standIn(this.plannedDay, [...awayIds, ...expected]);
     this.requests = this.requests.filter((request) => request !== guest);
     return this.requestOf(id);

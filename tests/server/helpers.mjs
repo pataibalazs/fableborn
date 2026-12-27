@@ -144,9 +144,9 @@ export class FakeSupabase {
   }
 }
 
-export function makeUser({ email = 'ada@example.com', isVerified = true, provider = 'google', name = 'Ada King', metadata = {} } = {}) {
+export function makeUser({ email = 'ada@example.com', isVerified = true, provider = 'google', name = 'Ada King', metadata = {}, createdAt } = {}) {
   const facts = { email, email_verified: isVerified, name, picture: 'https://lh3.googleusercontent.com/a/x' };
-  return { id: randomUUID(), aud: 'authenticated', email, user_metadata: metadata, identities: [{ provider, identity_data: facts }] };
+  return { id: randomUUID(), aud: 'authenticated', email, created_at: createdAt, user_metadata: metadata, identities: [{ provider, identity_data: facts }] };
 }
 
 export function makeServices(supabase, database = null, config = CONFIG) {

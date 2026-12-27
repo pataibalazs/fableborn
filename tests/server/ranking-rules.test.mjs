@@ -7,7 +7,7 @@ import { FIRST_NUMBERS } from '../../lib/ranking-first-numbers.mjs';
 import { NINTH_NUMBERS } from '../../lib/ranking-ninth-numbers.mjs';
 import { NUMBERS } from '../../lib/ranking-numbers.mjs';
 import { mostArrivals } from '../../lib/town-growth.mjs';
-import { FASTEST, TROUBLE, judge } from '../../lib/ranking-rules.mjs';
+import { FASTEST, STEADY, TROUBLE, judge } from '../../lib/ranking-rules.mjs';
 import { SECOND_NUMBERS } from '../../lib/ranking-second-numbers.mjs';
 import { readNumbers, textOf } from '../../tools/ranking/write-numbers.mjs';
 import { HonestPlayer, openGame } from './honest-player.mjs';
@@ -64,9 +64,11 @@ test('somebody who taps as fast as the game allows is ranked, and faster is not 
     let notes = first.notes;
     while (player.day < 150) {
       player.playDay();
-      const results = [judgeNow(player, notes), judgeNow(player, first.notes)];
-      assert.deepEqual(results.map(({ trouble }) => trouble), [null, null], `seed ${seed}, day ${player.day}`);
-      notes = results[0].notes;
+      const next = judgeNow(player, notes);
+      assert.equal(next.trouble, null, `seed ${seed}, day ${player.day}`);
+      notes = next.notes;
+      const isShort = player.day <= STEADY.days; // nobody keeps this up for longer without the server seeing it
+      if (isShort) assert.equal(judgeNow(player, first.notes).trouble, null, `seed ${seed}, day ${player.day}, all at once`);
     }
   }
   const player = begin(4);
@@ -298,7 +300,84 @@ test('a clock that is wrong does not hurt', () => {
   assert.equal(judgeNow(player, notes, { savedAt: 1 }).trouble, null);
 });
 
+test('eight hours without a connection come in one save, and the ranking believes it', () => {
+  for (const seed of [71, 72, 73]) {
+    const player = begin(seed, { pause: 4, night: 12 }); // 40 seconds for a day
+    const accountSince = player.now;
+    player.answerOne();
+    const { notes } = judgeNow(player, null, { accountSince });
+    const end = player.now + 8 * HOUR * 1000;
+    while (player.now < end) player.playDay();
+    const results = [judgeNow(player, notes, { accountSince }), judgeNow(player, null, { accountSince }), judgeNow(player, notes, { accountSince, isChosen: true })];
+    const troubles = results.map(({ trouble }) => trouble);
+    assert.deepEqual(troubles, [null, null, null], `seed ${seed}, day ${player.day}`);
+  }
+});
+
+test('two devices of a new account: a fast player may keep either kingdom, also one that the server has never seen', () => {
+  for (const seed of [74, 75]) {
+    const values = { pause: 1.2, night: 8 }; // taps without reading much
+    const one = begin(seed, values);
+    const accountSince = one.now;
+    let { notes } = judgeNow(one, null, { accountSince });
+    while (one.day < 260) {
+      one.playDay();
+      const result = judgeNow(one, notes, { accountSince });
+      assert.equal(result.trouble, null, `seed ${seed}, day ${one.day}`);
+      notes = result.notes;
+    }
+    const other = begin(seed + 10, values);
+    playUntil(other, 255);
+    other.now = one.now;
+    const kept = judgeNow(other, notes, { accountSince, isChosen: true });
+    assert.equal(kept.trouble, null, 'the kingdom of the other device');
+    const back = judgeNow(one, kept.notes, { accountSince, isChosen: true });
+    assert.equal(back.trouble, null, 'and the first one again');
+    one.playDay();
+    assert.equal(judgeNow(one, back.notes, { accountSince }).trouble, null, 'and on with it');
+  }
+});
+
 // ---- cheating
+// The largest day that is believed at this moment, with one answer for every day.
+function furthestDay(kingdom, notes, now, values = {}) {
+  let believed = 1;
+  let refused = 100000;
+  while (refused - believed > 1) {
+    const day = Math.floor((believed + refused) / 2);
+    const lie = change(kingdom, (copy) => {
+      copy.day = day;
+      copy.decisions = 0;
+      copy.stories.answers = day * 7;
+    });
+    const { trouble } = judge({ kingdom: lie, savedAt: now, notes, now, ...values });
+    if (trouble === null) believed = day;
+    else refused = day;
+  }
+  return believed;
+}
+
+test('nobody invents more days than there was time for since the account was made', () => {
+  const player = begin(76);
+  const kingdom = player.save();
+  const accountSince = player.now;
+  const after = (hours, values = {}) => furthestDay(kingdom, null, accountSince + hours * HOUR * 1000, { accountSince, ...values });
+  assert.ok(after(1 / 60) < 15, `${after(1 / 60)} days after a minute`);
+  assert.ok(after(1) < 160, `${after(1)} days after an hour`);
+  assert.ok(after(24) < 1500, `${after(24)} days after a day`);
+  assert.ok(after(96) < 3200, `${after(96)} days after four days`);
+  assert.equal(after(1, { isChosen: true }), after(1), 'also not by choosing it');
+});
+
+test('an account from before everybody needed one keeps its kingdom, although that is older', () => {
+  const accountSince = Date.UTC(2026, 11, 25, 20);
+  const player = begin(77, { now: accountSince - 24 * HOUR * 1000 });
+  playUntil(player, 40);
+  player.now = accountSince + MINUTE * 1000;
+  assert.equal(judgeNow(player, null, { accountSince }).trouble, null);
+  assert.equal(judgeNow(player).trouble, null, 'and when nobody knows since when there is an account');
+});
+
 test('gold, people and days that were typed in are noticed in a kingdom that the server knows', () => {
   const player = begin(11);
   playUntil(player, 15);

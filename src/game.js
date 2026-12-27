@@ -367,6 +367,7 @@ class Game {
   stopMission(guestId) {
     const { effects } = this.audience;
     effects.askToStop(guestId);
+    if (guestId === DIPLOMAT) this.audience.sendEnvoysHome();
     const isComing = this.callNext(STOP_VISIT, guestId);
     if (!isComing) effects.stop(guestId);
   }

@@ -66,6 +66,22 @@ test('every named kingdom is shown, and nobody can leave', async () => {
   assert.deepEqual(functions.sort(), ['GET', 'PATCH']);
 });
 
+test('an account that was made a moment ago cannot have a kingdom of many days, whatever it says', async () => {
+  const createdAt = new Date().toISOString();
+  const eve = await addPlayer(services, makeUser({ email: 'eve@example.com', createdAt }));
+  const played = playedUntil(60, 24);
+  const kingdom = played.save();
+  await save(eve, kingdom, played.now);
+  await nameIt(eve, 'Eve');
+  assert.deepEqual((await look()).body.people, []);
+  await save(eve, kingdom, played.now + 1, played.now, { isChosen: true, accountSince: 0 });
+  assert.deepEqual((await look()).body.people, [], 'also not as the chosen one, and nobody can say how old the account is');
+  assert.equal((await lookAs(eve)).body.mine.trouble, 'impossible');
+  await save(ada, kingdom, played.now);
+  await nameIt(ada, 'Ada');
+  assert.deepEqual((await look()).body.people.map(({ name }) => name), ['Ada'], 'the same kingdom in an older account');
+});
+
 test('the numbers in a request with a name count for nothing', async () => {
   await addKingdom(ada, 'Ada', 3, 2);
   const honest = (await look()).body;

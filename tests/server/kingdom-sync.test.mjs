@@ -34,11 +34,40 @@ test('a new device, where nothing was done yet, simply takes the kingdom of the 
   assert.equal(choose(makeSave(1, 900, { decisions: 0 }), makeSave(5, 100)), 'adopt');
 });
 
-test('playing on after the last common save is sent, also after a new beginning', () => {
+test('playing on after the last common save is sent', () => {
   const common = makeSave(5, 100);
   assert.equal(choose(makeSave(6, 200), common, linkTo(common)), 'upload');
-  assert.equal(choose(makeSave(1, 200, { decisions: 0 }), common, linkTo(common)), 'upload');
+  assert.equal(choose(makeSave(5, 200, { bread: 99 }), common, linkTo(common)), 'upload', 'the same moment, but something is different');
   assert.equal(choose(makeSave(5, 200, { gold: 99 }), common, linkTo(common)), 'nothing');
+  const firstDay = makeSave(1, 100, { decisions: 0 });
+  assert.equal(choose(makeSave(1, 200, { decisions: 1 }), firstDay, linkTo(firstDay)), 'upload');
+  assert.equal(choose(makeSave(1, 200, { decisions: 0 }), firstDay, linkTo(firstDay)), 'nothing');
+});
+
+test('a kingdom that is suddenly less far than the common one never goes over it silently', () => {
+  const common = makeSave(5, 100);
+  const link = linkTo(common);
+  const fresh = makeSave(1, 200, { decisions: 0 });
+  assert.equal(choose(fresh, common, link), 'adopt', 'the save here was damaged, and nobody has played since');
+  assert.equal(choose(makeSave(1, 200, { decisions: 2 }), common, link), 'ask', 'somebody has played on without a connection');
+  assert.equal(choose(makeSave(5, 200, { decisions: 1 }), common, link), 'ask');
+  const early = makeSave(1, 100);
+  assert.equal(choose(fresh, early, linkTo(early)), 'adopt', 'also on the first day');
+});
+
+test('the admin panel may move a kingdom back, and put an earlier one back', () => {
+  const common = makeSave(5, 100);
+  const moved = makeSave(2, 200);
+  moved.kingdom.panelChanges = 1;
+  assert.equal(choose(moved, common, linkTo(common)), 'upload');
+  const movedTwice = makeSave(1, 300, { decisions: 0 });
+  movedTwice.kingdom.panelChanges = 2;
+  assert.equal(choose(movedTwice, moved, linkTo(moved)), 'upload');
+  const further = makeSave(50, 400);
+  further.kingdom.panelChanges = 3;
+  const wayBack = makeSave(5, 500);
+  assert.equal(choose(wayBack, further, { ...linkTo(further), isPutBack: true }), 'upload');
+  assert.equal(choose(wayBack, further, linkTo(further)), 'ask', 'nobody has pressed the button for it');
 });
 
 test('crews who only went on sailing are no new work, also beside a save that knows nothing about them', () => {
