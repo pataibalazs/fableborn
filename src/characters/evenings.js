@@ -2,17 +2,23 @@
 // end. They are those of the game, see deals/pictures.js and deals/outcome-pictures.js.
 const ONLY_EVENING_TITLE = 'In the evening';
 
+// When luck was good and when it was bad: { good, bad }
+function titlesOfLuck({ share, onDays, isAtOnce }) {
+  if (onDays) {
+    const otherDays = onDays === 'even' ? 'odd' : 'even';
+    return { good: `In the evening of ${onDays} days`, bad: `In the evening of ${otherDays} days` };
+  }
+  const percent = Math.round(share * 100);
+  if (isAtOnce) return { good: `At once, with luck (${percent}%)`, bad: `At once, without luck (${100 - percent}%)` };
+  return { good: `In the evening, with luck (${percent}%)`, bad: `In the evening, without luck (${100 - percent}%)` };
+}
+
 // What stands below the picture of an outcome.
 function titleOfOutcome(id, outcome) {
-  const luck = LUCK[id];
-  const isGood = outcome === 'good';
-  if (!isGood && outcome !== 'bad') return ONLY_EVENING_TITLE;
-  if (luck.onDays) {
-    const otherDays = luck.onDays === 'even' ? 'odd' : 'even';
-    return `In the evening of ${isGood ? luck.onDays : otherDays} days`;
-  }
-  const percent = Math.round(luck.share * 100);
-  return isGood ? `In the evening, with luck (${percent}%)` : `In the evening, without luck (${100 - percent}%)`;
+  const isLuck = outcome === 'good' || outcome === 'bad';
+  if (!isLuck) return ONLY_EVENING_TITLE;
+  const titles = titlesOfLuck(LUCK[id]);
+  return titles[outcome];
 }
 
 // [{ outcome, title }], empty for most guests. Only what can end in several ways has an outcome.

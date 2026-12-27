@@ -6,7 +6,7 @@ import { gameFile, loadGame } from '../load-game.mjs';
 const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html'];
 const CODE_WITH_TEXTS = [
   'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
-  'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/page', 'start-over', 'main',
+  'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main',
 ].map((name) => `src/${name}.js`);
 const MORE_FILES = ['src/characters/about.js'];
 // Always the same in every language: the name of the game, signs, and the guest who speaks Chinese.

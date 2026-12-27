@@ -233,14 +233,9 @@ function luckItems(id) {
   const onlyOutcome = onlyOutcomeOf(id);
   if (onlyOutcome) return [luckItem('In the evening, every time', onlyOutcome)];
   if (luck.outcomes) return luck.outcomes.map((outcome, index) => luckItem(`In the evening, one of ${luck.outcomes.length} by chance: number ${index + 1}`, outcome));
-  const percent = Math.round(luck.share * 100);
-  const otherDays = luck.onDays === 'even' ? 'odd' : 'even';
-  const luckyTitle = luck.isAtOnce ? `At once, with luck (${percent}%)` : `In the evening, with luck (${percent}%)`;
-  const unluckyTitle = luck.isAtOnce ? `At once, without luck (${100 - percent}%)` : `In the evening, without luck (${100 - percent}%)`;
-  const goodTitle = luck.onDays ? `In the evening of ${luck.onDays} days` : luckyTitle;
-  const badTitle = luck.onDays ? `In the evening of ${otherDays} days` : unluckyTitle;
-  const good = luckItem(goodTitle, luck.good, luck);
-  const bad = luckItem(badTitle, luck.bad);
+  const titles = titlesOfLuck(luck);
+  const good = luckItem(titles.good, luck.good, luck);
+  const bad = luckItem(titles.bad, luck.bad);
   return [good, bad];
 }
 
