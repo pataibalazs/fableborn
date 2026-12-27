@@ -106,10 +106,12 @@ function effectOfMission({ evenings, everyEvening, mostGold, isOpen = false }) {
 }
 
 // What luck has decided for this evening, or what happens then in any case, as an effect: what it brings, and what it takes.
-function effectOfLuck({ change, line }) {
+// "outcome" is only there when it could have ended in another way.
+function effectOfLuck({ change, line, outcome }) {
   const left = partOfChange(change, (key, amount) => amount > 0);
   const cost = partOfChange(change, (key, amount) => amount < 0);
   const effect = { left, evenings: 1, line };
+  if (outcome !== undefined) effect.outcome = outcome;
   return isEmptyChange(cost) ? effect : { ...effect, cost };
 }
 
@@ -201,9 +203,9 @@ function withoutOldFriendship(effect) {
 // nothing comes twice when the page is opened again in the evening.
 class RunningEffects {
   constructor() {
-    this.running = []; // { id, left, evenings }, "line" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" when the evenings are not all the same, "keepsCalm" while the angry villagers stay at home, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
+    this.running = []; // { id, left, evenings }, "line" and "outcome" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" when the evenings are not all the same, "keepsCalm" while the angry villagers stay at home, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
     this.paidOn = NO_EVENING;
-    this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; and { isDeal, title, isQuiet } of a mission
+    this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; { isDeal, title, isQuiet } of a mission, and "outcome" of what could end in several ways
     this.heard = {}; // how often each envoy has been here, see envoys.js; the ranking counts what they brought
   }
 
@@ -270,6 +272,8 @@ class RunningEffects {
       const next = afterEvening(effect);
       const deal = dealOfEvening(effect);
       const part = { id: effect.id, change: partOfEvening(effect), evenings: eveningsLeftOf(next), ...deal };
+      const { outcome } = effect;
+      if (outcome !== undefined) part.outcome = outcome;
       const line = lineOfEvening(effect, this.heard);
       return line ? { ...part, line } : part;
     });

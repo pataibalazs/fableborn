@@ -594,25 +594,29 @@ function goesWell({ share, onDays }, day) {
   return isEvenDay === (onDays === 'even');
 }
 
-// What the evening of this day brings after a yes, or null: { change, line, isGood, isLast }
+// What the evening of this day brings after a yes, or null: { change, line, isGood, isLast, outcome }. "outcome" is 'good', 'bad'
+// or the place in the list of "outcomes", from 0. The card of the evening finds its picture with it, see deals/outcome-pictures.js.
 function drawLuck(request, day) {
   const luck = LUCK[request.id];
   if (!luck || !request.isLucky) return null;
   if (luck.outcomes) {
-    const { change, lines } = pickLine(luck.outcomes);
-    return { change, line: pickLine(lines), isGood: false, isLast: false };
+    const chosen = pickLine(luck.outcomes);
+    const { change, lines } = chosen;
+    const outcome = luck.outcomes.indexOf(chosen);
+    return { change, line: pickLine(lines), isGood: false, isLast: false, outcome };
   }
   const isGood = goesWell(luck, day);
-  const side = isGood ? luck.good : luck.bad;
+  const outcome = isGood ? 'good' : 'bad';
+  const side = luck[outcome];
   const change = isGood ? goodLuckChange(luck, request) : side.change;
-  return { change, line: pickLine(side.lines), isGood, isLast: isGood && Boolean(luck.isLast) };
+  return { change, line: pickLine(side.lines), isGood, isLast: isGood && Boolean(luck.isLast), outcome };
 }
 
 // The share of the people who will die this evening is decided with the yes.
 function illnessOf(id) {
   const { least, most, lines } = ILLNESS[id];
   const illShare = least + Math.random() * (most - least);
-  return { left: {}, evenings: 1, illShare, line: pickLine(lines) };
+  return { left: {}, evenings: 1, illShare, line: pickLine(lines), outcome: 'ill' };
 }
 
 // What the yes to an inventor starts. Nobody knows it before the evening.
