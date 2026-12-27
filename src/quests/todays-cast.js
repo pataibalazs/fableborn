@@ -241,16 +241,24 @@ The people love us, Your Majesty. Me a little more. Eighty gold for one more spe
 You are all upside down, Your Majesty. I can help. My device costs only one hundred and fifty gold. Yes? | Hold on to something. Not to me. | Then stay down there. Up there. Whatever. | g-150 h0 / h-1 | The new device works. Nobody knows what it is good for. | The children would have loved to float. Now they have to jump.
 Your chair could float, Your Majesty! Nobody could sit on it. One hundred and fifty gold for the device? | It works! What is it good for? Good question. | You will regret it when everything falls. | g-150 h0 / h-1 | A chair hangs under the ceiling. Everybody agrees that it is up there. | The chair stays on the floor. Doctor Downside calls that old fashioned.
 The new one is larger and does the same. One hundred and fifty gold, and a little oil. Shall I bring it? | Please do not look for the switch. There is none. | I would shake my head. But then I start to spin. | g-150 h0 / h-1 | The larger device is here. It does the same, but louder. | Doctor Downside shook his head and is still spinning.
+# madame-dusa | Madame Dusa | special |  | trade | 8 | none | evening
+Five of your people, Your Majesty. I look at them once, and tonight they are gold. It often works. Yes? | This way, please. Chin up. That is how you will stay. | As you like. They are softer this way. | p-5 h-2 / h1 | Five people went to see a lady with snakes. They had combed their hair. | A lady with snakes left alone. She looked at nobody, to be polite.
+My snakes have practised, Your Majesty. Ten of your people, please. Tonight they are gold. May I? | Look at me, everybody. Not at the snakes. They are shy. | Then we practise on a turnip. The turnip trusts me. | p-10 h-2 / h1 | Ten people stood in a row and tried not to blink. | Somebody has looked at a turnip for a whole day. The turnip won.
+Fifteen of your people, Your Majesty. One long look from me, and tonight they are gold. Shall I? | The tall ones at the back, please. And nobody sneezes. | Then I look at the wall. It has been stone for years. | p-15 h-2 / h1 | Fifteen people went to become gold. The tall ones had to stand at the back. | A lady looked at the castle wall all day. The wall did not mind.
+I had my eyes checked, Your Majesty. Twenty-five of your people, and tonight they are gold. Deal? | The eye doctor is stone now. But he was very pleased. | All those small letters, for nothing. | p-25 h-2 / h1 | Half a street went to become gold. They left the key under the mat. | The eye doctor says that her eyes are fine. He says it very stiffly.
+Forty of your people, Your Majesty. All at once, it is better for my neck. Tonight they are gold. Yes? | Forty! I need a hill to see them all. Is that hill free? | Then we go home. So many heads, and nobody says a word. | p-40 h-2 / h1 | Forty people climbed a hill to be looked at. They took sandwiches. | A lady walked home with all her snakes. None of them said a word.
 `;
 
 // Who is still the way he was, see stories.js and the files of the cast.
 const UNCHANGED_GUESTS = ['goldie-the-wish-fish'];
 
 // Who is not ready yet. They do not come to the king, and the page of the characters says that they will.
-const COMING_SOON = new Set(['professor-oops']);
+// Whoever is taken out of this list comes from then on. Madame Dusa waits for her look, see MEDUSA_LOOK in cast/medusa-looks.js.
+const COMING_SOON = new Set(['professor-oops', 'madame-dusa']);
 
 // Whoever leaves something to luck. It is decided with the yes and seen in the evening. "share" is how often it goes well.
 // onDays: no luck at all, but a quest that only goes well on 'even' or on 'odd' days of the kingdom; pays: so many times the price
+// visits: every visit has a good and a bad evening of its own
 // from: the first visit with luck, isLast: nobody comes again after he was lucky, times: so many times the gold that he took
 const LUCK = {
   'granny-purl': {
@@ -302,6 +310,33 @@ const LUCK = {
     share: 0.5, from: 1,
     good: { change: { gold: 25 }, most: 60, lines: ['(A purse lies on your pillow. It is a little wet.)'] },
     bad: { change: { happiness: 1 }, lines: ['(A mouse lies on your pillow. He is very proud.)'] },
+  },
+  // The people go with the yes. She pays more for all of them together from visit to visit, but less for each, because there
+  // are more and more people in the kingdom. When it does not work, now and then some of them come home.
+  'madame-dusa': {
+    share: 0.6,
+    visits: [
+      {
+        good: { change: { gold: 120 }, lines: ['All five are gold! The last one was just scratching his head.'] },
+        bad: { change: { people: 2 }, lines: ['I looked into a mirror. I was stone all day. Two of them waited for me.'] },
+      },
+      {
+        good: { change: { gold: 200 }, lines: ['All ten are gold! One was yawning. He will yawn for a long time.'] },
+        bad: { change: {}, lines: ['Stone. Not gold. I blinked. But look how much the pigeons love them!'] },
+      },
+      {
+        good: { change: { gold: 270 }, lines: ['Gold from head to toe! One of them wanted to keep his hat on. He did.'] },
+        bad: { change: {}, lines: ['They are gold, but they do not want to be spent. They ran away. Slowly.'] },
+      },
+      {
+        good: { change: { gold: 400 }, lines: ['All of them are gold! My eyes are excellent. It is a pity about the doctor.'] },
+        bad: { change: { people: 10 }, lines: ['I sneezed. Now only their shoes are gold. Ten of them could still walk home.'] },
+      },
+      {
+        good: { change: { gold: 600 }, lines: ['The whole hill is gold! One snake winked. So one of them is a little green.'] },
+        bad: { change: {}, lines: ['My snakes argued about who looks first. The people went home. Another home.'] },
+      },
+    ],
   },
 };
 
@@ -402,7 +437,7 @@ const EATERS = { grumbold: { share: 0.1, least: 2 }, 'ragnar-lothbrok': { share:
 const PARTY_GUESTS = ['sir-rave-of-the-crab'];
 
 // Nobody wants to see them too often: they never come before their time.
-const GUESTS_WITH_PATIENCE = [...Object.keys(EATERS), 'mawrice', 'monky', 'kingsley-knockoff'].filter((id) => id !== 'grumbold');
+const GUESTS_WITH_PATIENCE = [...Object.keys(EATERS), 'mawrice', 'monky', 'kingsley-knockoff', 'madame-dusa'].filter((id) => id !== 'grumbold');
 
 // He comes when the people are unhappy, before all the others. In good times he only comes now and then. After his work the angry
 // villagers stay at home for some days.
@@ -467,10 +502,23 @@ function readCastVisit(cells) {
 // What a quest brings home: the price again, and more.
 const questReward = ({ pays }, { change }) => ({ gold: Math.round(-change.gold * pays) });
 
+// The luck of one visit. Most guests have the same on all of them.
+function luckOfVisit(id, index) {
+  const { visits, ...shared } = LUCK[id];
+  return visits ? { ...shared, ...visits[index] } : shared;
+}
+
+// The most of everything that one of the two evenings brings.
+function mostOfBothSides({ good, bad }) {
+  const most = (key) => Math.max(0, good.change[key] ?? 0, bad.change[key] ?? 0);
+  return { gold: most('gold'), people: most('people') };
+}
+
 // The most that luck can bring with a yes; the ranking has to know it.
 function mostLuckOf(id, visit) {
   const luck = LUCK[id];
   if (!luck) return {};
+  if (luck.visits) return mostOfBothSides(visit.luck);
   if (luck.outcomes) return {};
   if (luck.pays) return questReward(luck, visit);
   if (luck.times) return { gold: luck.times * TAKES_ALL.most };
@@ -532,6 +580,7 @@ function addTodaysExtras(id, visit, index) {
   }
   if (id in ILLNESS) visit.isIll = true;
   const isLucky = id in LUCK && index >= (LUCK[id].from ?? 0);
+  if (isLucky && LUCK[id].visits) visit.luck = luckOfVisit(id, index);
   if (isLucky) Object.assign(visit, { isLucky, mostLuck: mostLuckOf(id, visit) });
   if (id in WISDOM_OF_GUESTS) visit.wisdom = WISDOM_OF_GUESTS[id][index];
   if (id === TAKES_ALL.guest) visit.takesAll = true;
@@ -596,7 +645,7 @@ function goesWell({ share, onDays }, day) {
 
 // What the evening of this day brings after a yes, or null: { change, line, isGood, isLast }
 function drawLuck(request, day) {
-  const luck = LUCK[request.id];
+  const luck = request.luck ?? LUCK[request.id];
   if (!luck || !request.isLucky) return null;
   if (luck.outcomes) {
     const { change, lines } = pickLine(luck.outcomes);
