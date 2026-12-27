@@ -90,16 +90,18 @@ test('an older kingdom without outcomes is still opened, and nonsense is not', a
 test('every outcome that is seen in the evening has a picture, and both pages load the drawings before the table', () => {
   const read = (address) => readFileSync(gameFile(address), 'utf8');
   const code = read('src/deals/outcome-pictures.js');
-  const drawings = `${read('src/deals/luck-pictures.js')}${read('src/deals/quest-pictures.js')}`;
+  const drawings = `${read('src/deals/luck-pictures.js')}${read('src/deals/quest-pictures.js')}${read('src/deals/knight-pictures.js')}`;
   const drawNames = [...code.matchAll(/: (draw\w+)/g)].map(([, name]) => name);
-  assert.equal(new Set(drawNames).size, drawNames.length);
+  const drawnOnce = drawNames.filter((name) => !name.startsWith('drawKnight')); // the two knights share theirs
+  assert.equal(new Set(drawnOnce).size, drawnOnce.length);
   drawNames.forEach((name) => assert.ok(drawings.includes(`function ${name}(`), name));
   const rowOf = (id) => code.split('\n').find((line) => line.startsWith(`  '${id}'`)) ?? '';
   const twoWays = ['granny-purl', 'scarlet-the-pirate', 'griselda-the-witch', 'sir-evenfall', 'sir-oddbright'];
   twoWays.forEach((id) => assert.match(rowOf(id), /good: draw.* bad: draw/, id));
+  ['sir-evenfall', 'sir-oddbright'].forEach((id) => assert.match(rowOf(id), /good: drawKnightVictory, bad: drawKnightBones/, id));
   assert.match(rowOf('kingsley-knockoff'), /0: draw/);
   assert.match(rowOf('coughing-carl'), /ill: draw/);
-  const inOrder = ['pictures', 'luck-pictures', 'quest-pictures', 'supper-pictures', 'outcome-pictures'];
+  const inOrder = ['pictures', 'luck-pictures', 'quest-pictures', 'knight-pictures', 'supper-pictures', 'outcome-pictures'];
   ['index.html', 'characters.html'].map(read).forEach((page) => {
     const places = inOrder.map((name) => page.indexOf(`<script src="src/deals/${name}.js"`));
     assert.ok(places.every((place) => place > 0));

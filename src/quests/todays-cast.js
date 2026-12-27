@@ -290,13 +290,13 @@ const LUCK = {
   },
   'sir-evenfall': {
     onDays: 'even', pays: 2.5, isDeadly: true,
-    good: { change: {}, lines: ['The dragon is dead, Your Majesty! I counted the gold in twos.', 'I won! Here are two sacks of gold. I always win on even days.'] },
-    bad: { change: {}, lines: ['The dragon won, and the knight is dead. He only wins on even days.', 'Only his helmet came back. The knight is dead, and your gold is gone.'] },
+    good: { change: {}, lines: ['The dragon is dead, Your Majesty! I counted the gold in twos.', 'I won! Here is all its gold. I always win on even days.'] },
+    bad: { change: {}, lines: ['The dragon won, and the knight is dead. He only wins on even days.', 'Only his helmet and his bones are left, and your gold is gone.'] },
   },
   'sir-oddbright': {
     onDays: 'odd', pays: 2.5, isDeadly: true,
-    good: { change: {}, lines: ['I WON! The dragon is dead, and the chest is full! Hurrah!', 'I won! I always win on odd days!'] },
-    bad: { change: {}, lines: ['The dragon won and ate the knight. He only wins on odd days.', 'The dragon ate the knight. Only his helmet and boots are left.'] },
+    good: { change: {}, lines: ['I WON! The dragon is dead, and all the gold is yours! Hurrah!', 'I won! I always win on odd days!'] },
+    bad: { change: {}, lines: ['The dragon won and ate the knight. He only wins on odd days.', 'The dragon ate the knight. Only his helmet and his bones are left.'] },
   },
   // The old knight is not worth much, but now and then he really ends the unrest.
   'sir-osbert-rustwick': {
