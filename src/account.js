@@ -30,8 +30,23 @@ function isAtLeastAsFar(one, other) {
   return one.decisions >= other.decisions;
 }
 
-// local and remote: { kingdom, savedAt } or null. link: { base, work, isSameOwner } or null; base is the savedAt of the
-// save that both had last, work is what was done until then.
+// How far a kingdom was, read from what workOf() has made of it.
+function progressOf(work) {
+  const [day, decisions, , , , , , , panelChanges] = JSON.parse(work);
+  return { day, decisions, panelChanges };
+}
+
+// Whether a kingdom is less far than the last one that the account has, although nobody wanted that: the save of this browser
+// was damaged, or somebody has cleared it. The admin panel may move a kingdom back, and so does its way back ("isPutBack").
+function isStepBack(kingdom, last, isPutBack = false) {
+  const { panelChanges = 0 } = kingdom;
+  const { panelChanges: lastChanges = 0 } = last;
+  const isByPanel = isPutBack || panelChanges > lastChanges;
+  return !isByPanel && !isAtLeastAsFar(kingdom, last);
+}
+
+// local and remote: { kingdom, savedAt } or null. link: { base, work, isSameOwner, isPutBack } or null; base is the savedAt of
+// the save that both had last, work is what was done until then. "Start a new kingdom" is not decided here, see isRestarted.
 // Returns 'nothing', 'upload' (this browser's wins), 'adopt' (the account's wins) or 'ask'.
 function chooseKingdom({ local, remote, link }) {
   if (!local) return remote ? 'adopt' : 'nothing';
@@ -40,7 +55,9 @@ function chooseKingdom({ local, remote, link }) {
   if (!remote) return isOwn || isFresh ? 'upload' : 'ask';
   const hasNewWork = !link || workOf(local.kingdom) !== link.work;
   const isAccountUnchanged = link !== null && link.base === remote.savedAt;
-  if (isAccountUnchanged) return hasNewWork || !isOwn ? 'upload' : 'nothing'; // also after "Start a new kingdom"
+  const isBehind = isAccountUnchanged && isStepBack(local.kingdom, remote.kingdom, link.isPutBack);
+  if (isBehind) return isFresh ? 'adopt' : 'ask';
+  if (isAccountUnchanged) return hasNewWork || !isOwn ? 'upload' : 'nothing';
   if (link && !isOwn) return hasNewWork && !isFresh ? 'ask' : 'adopt'; // somebody else played here, and that kingdom is safe
   if (isFresh) return 'adopt';
   const isRemoteAsFar = isAtLeastAsFar(remote.kingdom, local.kingdom);
@@ -101,7 +118,7 @@ class KingdomSync {
     const hasArrived = remote && link.sentAt === remote.savedAt;
     const base = hasArrived ? link.sentAt : link.base;
     const work = hasArrived ? workOf(remote.kingdom) : link.work;
-    return { base, work, isSameOwner: link.owner === this.owner };
+    return { base, work, isSameOwner: link.owner === this.owner, isPutBack: link.isPutBack === true };
   }
 
   // One conversation with the server at a time. Whatever goes wrong, the game goes on and the next turn tries again.
@@ -124,11 +141,13 @@ class KingdomSync {
 
   look() {
     this.lookedAt = Date.now();
-    return this.run(async () => {
-      const { status, body } = await askServer('/api/save');
-      if (status === 401) this.endSession();
-      if (status === 200) await this.settle(body);
-    });
+    return this.run(() => this.compare());
+  }
+
+  async compare() {
+    const { status, body } = await askServer('/api/save');
+    if (status === 401) this.endSession();
+    if (status === 200) await this.settle(body);
   }
 
   lookAgain() {
@@ -159,7 +178,8 @@ class KingdomSync {
       return;
     }
     const isAccountKnown = remote !== null && link !== null && link.base === base; // then its book is in this one already, unless the admin panel took something out
-    if (!isAccountKnown) this.settleAlbum(remoteAlbum, isOwnAlbum);
+    const isBookMissing = choice === 'adopt'; // whatever has damaged the save here can have taken the book as well
+    if (!isAccountKnown || isBookMissing) this.settleAlbum(remoteAlbum, isOwnAlbum);
     const isAlbumAhead = choice === 'nothing' && remote !== null && album.hasMoreThan(remoteAlbum);
     if (choice === 'upload' || isAlbumAhead) await this.upload(base);
     if (choice === 'adopt') this.adopt(usableRemote);
@@ -230,6 +250,15 @@ class KingdomSync {
     kingdomSave.startOver();
   }
 
+  // A kingdom that is less far than the last common one never goes over it: first the two are compared, and perhaps the player is
+  // asked. While somebody is leaving nobody can be asked, so then it waits for the next visit.
+  async sendSafely(local, link, isLeaving = false) {
+    const last = progressOf(link.work);
+    const isBehind = !this.isRestarted && isStepBack(local.kingdom, last, link.isPutBack);
+    if (!isBehind) await this.upload(link.base, { isLeaving });
+    if (isBehind && !isLeaving) await this.compare();
+  }
+
   // Sends what the player has done since the last time.
   sendNews(isLeaving = false) {
     return this.run(async () => {
@@ -237,7 +266,7 @@ class KingdomSync {
       const { local } = this;
       const isLinked = link !== null && link.owner === this.owner;
       if (!local || !isLinked || workOf(local.kingdom) === link.work) return;
-      await this.upload(link.base, { isLeaving });
+      await this.sendSafely(local, link, isLeaving);
     });
   }
 
@@ -250,21 +279,29 @@ class KingdomSync {
       saveKingdom();
       const { local } = this;
       const isRecent = local !== null && local.savedAt - link.base < RECENT;
-      if (local && !isRecent) await this.upload(link.base);
+      if (local && !isRecent) await this.sendSafely(local, link);
     });
   }
 }
 
-// The next upload begins the account's kingdom again, too. Nothing to do for somebody who has never had an account here.
-function noteRestart() {
+// Nothing to do for somebody who has never had an account here.
+function markLink(marks) {
   try {
     const text = localStorage.getItem(ACCOUNT_KEY);
     const link = JSON.parse(text);
-    if (link) localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ ...link, isRestarted: true }));
+    if (!link) return;
+    const markedText = JSON.stringify({ ...link, ...marks });
+    localStorage.setItem(ACCOUNT_KEY, markedText);
   } catch {
     // nothing is remembered in this browser
   }
 }
+
+// The next upload begins the account's kingdom again, too.
+const noteRestart = () => markLink({ isRestarted: true });
+
+// The admin panel has put an earlier kingdom back, so the next upload may be less far.
+const notePutBack = () => markLink({ isPutBack: true });
 
 // ---- the button and its windows
 const PLAYER_ROWS = [
