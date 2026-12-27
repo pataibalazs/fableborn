@@ -53,6 +53,13 @@ test('nearly every sentence that is shown has a translation', () => {
   });
 });
 
+test('no note about a translation stands where the translation should be', () => {
+  IDS.forEach((id) => {
+    const notes = pageIn(id).entries().filter(([, translation]) => /->|=>/.test(translation));
+    assert.deepEqual(notes, [], id);
+  });
+});
+
 test('a translation has the same values as its sentence', () => {
   IDS.forEach((id) => {
     const different = pageIn(id).entries().filter(([english, translation]) => {

@@ -45,7 +45,7 @@ learnLanguage({
     'I grow giant vegetables, Your Majesty. This pumpkin has a door, and people live in it! For a full purse they move to your town. Do you want them?': 'Ich züchte riesiges Gemüse, Majestät. Dieser Kürbis hat eine Tür, und darin wohnen Leute! Für einen vollen Beutel Gold ziehen sie in Eure Stadt. Wollt Ihr sie haben?',
     'Please knock first. They are eating.': 'Bitte erst anklopfen. Sie essen gerade.',
     'Then I move in. It is warm inside.': 'Dann ziehe ich ein. Drinnen ist es warm.',
-    'I grow giant vegetables, Your Majesty. My carrot won first prize at the fair! It is taller than the judge. Do you want half of the money?': '"als der Preisrichter" -> "als der Preisrichter"',
+    'I grow giant vegetables, Your Majesty. My carrot won first prize at the fair! It is taller than the judge. Do you want half of the money?': 'Ich züchte riesiges Gemüse, Majestät. Meine Karotte hat auf dem Markt den ersten Preis gewonnen! Sie ist größer als der Preisrichter. Wollt Ihr die Hälfte vom Geld?',
     'The carrot and I are very proud!': 'Die Karotte und ich sind sehr stolz!',
     'Then the carrot gets your half.': 'Dann bekommt die Karotte Eure Hälfte.',
     'I grow giant vegetables, Your Majesty. But it did not rain, and this cabbage stayed small. It is still good food. Do you want it for a few coins?': 'Ich züchte riesiges Gemüse, Majestät. Aber es hat nicht geregnet, und dieser Kohl blieb klein. Er ist trotzdem gutes Essen. Wollt Ihr ihn für ein paar Münzen?',
