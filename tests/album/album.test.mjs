@@ -6,6 +6,8 @@ import { Device, memoryStorage, SAVE_KEY } from './device.mjs';
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const membersOf = (device, group) => plain(device.run(`album.membersOf('${group}').map(({ id }) => id)`));
 const everybody = (device) => plain(device.run('album.members.map(({ id }) => id)'));
+const EVERYBODY_KNOWN = 54; // with those who are only announced, see COMING_SOON
+const countOfGuests = (device) => EVERYBODY_KNOWN - device.run('COMING_SOON.size');
 const sealsOf = (device) => Object.keys(device.album.seals).sort();
 
 test('the book has all guests of today, each of them once and in a known group', () => {
@@ -14,8 +16,8 @@ test('the book has all guests of today, each of them once and in a known group',
   const groups = plain(device.run('Object.keys(ALBUM_GROUPS)'));
   const inGroups = groups.flatMap((group) => membersOf(device, group));
   const inGuestBook = plain(device.run('[...audience.guestBook.guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ id }) => id)'));
-  assert.equal(ids.length, 52);
-  assert.equal(new Set(ids).size, 52);
+  assert.equal(ids.length, countOfGuests(device));
+  assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual([...inGroups].sort(), [...ids].sort());
   assert.deepEqual([...inGuestBook].sort(), [...ids].sort());
 });
@@ -50,7 +52,7 @@ test('seals for the number of faces come exactly once and at the right face', ()
     const earned = device.meet(id);
     earned.forEach((seal) => earnedAt.set(seal, i + 1));
   });
-  const wanted = { 'first-guest': 1, 'faces-10': 10, everybody: 52 };
+  const wanted = { 'first-guest': 1, 'faces-10': 10, everybody: countOfGuests(device) };
   Object.entries(wanted).forEach(([seal, count]) => assert.equal(earnedAt.get(seal), count, seal));
   assert.deepEqual(device.meet('a-quiet-stranger'), [], 'nothing is earned twice');
 });
