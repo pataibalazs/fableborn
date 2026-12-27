@@ -4,7 +4,7 @@
 // "outcomes" from 0 for Kingsley Knockoff, 'ill' for Coughing Carl, and 'yes' when there is only one way it can go. The drawings are
 // in luck-pictures.js and quest-pictures.js.
 const OUTCOME_PICTURES = {
-  'granny-purl': { good: drawLuckRecordStep, bad: drawLuckFourthPlace },
+  'granny-purl': { good: drawLuckRecordStep, bad: drawLuckNoStep },
   'scarlet-the-pirate': { good: drawLuckTreasure, bad: drawLuckOldBoot },
   'griselda-the-witch': { good: drawLuckRisingChart, bad: drawLuckFallingChart },
   'coughing-carl': { ill: drawLuckGraves },

@@ -343,14 +343,22 @@ test('what comes for certain has its picture on the card of the day, never a sec
   assertNoProblems(tab);
 });
 
-test('every picture of an outcome can be drawn, and no two are the same', options, async () => {
+test('every picture of an outcome belongs to one that can happen, can be drawn, and no two are the same', options, async () => {
   const { tab } = await openDay(THREE);
-  const pictures = await tab.run(`Object.entries(OUTCOME_PICTURES).flatMap(([id, outcomes]) => Object.keys(outcomes).map((outcome) => {
-    const { look, name } = audience.personOf(id);
-    return dealPicture({ id, look, title: name, outcome }).toDataURL();
-  }))`);
-  assert.equal(new Set(pictures).size, pictures.length);
-  assert.ok(pictures.length >= 15);
+  const pictures = await tab.run(`Object.entries(OUTCOME_PICTURES).flatMap(([id, drawings]) => {
+    const { look } = audience.personOf(id);
+    const { outcomes = { good: 1, bad: 1 } } = LUCK[id] ?? {};
+    const possible = LUCK[id] ? Object.keys(outcomes) : [ILLNESS[id] ? 'ill' : 'yes'];
+    return Object.keys(drawings).map((outcome) => {
+      const drawing = dealPicture({ id, look, title: id, outcome }).toDataURL();
+      return { name: id + ' ' + outcome, isPossible: possible.includes(outcome), drawing };
+    });
+  })`);
+  const impossible = pictures.filter(({ isPossible }) => !isPossible).map(({ name }) => name);
+  const drawings = new Set(pictures.map(({ drawing }) => drawing));
+  assert.ok(pictures.length > 0);
+  assert.deepEqual(impossible, []);
+  assert.equal(drawings.size, pictures.length);
   assertNoProblems(tab);
 });
 

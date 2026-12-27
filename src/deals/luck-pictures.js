@@ -1,4 +1,5 @@
-// What came of a yes that was left to luck, one picture for each outcome, see outcome-pictures.js. The brushes are in pictures.js.
+// What came of a yes that was left to luck, one picture for each outcome that the king has chosen, and the graves of those whom
+// Coughing Carl has made ill. The table is in outcome-pictures.js, the brushes are in pictures.js.
 
 // ---- brushes
 function drawLuckNight(layer, moonX = null) {
@@ -75,53 +76,60 @@ function drawLuckFirework(layer, x, y, ramp) {
 }
 
 // ---- Granny Turbo
+// The best three of a race. "left" is where the step of the second begins, "wides" are the widths of the steps from left to right.
+// Whoever has won is drawn afterwards.
+function drawLuckPodium(layer, { left, wides }) {
+  const [second, , third] = TOWNSPEOPLE;
+  const [secondWide, firstWide, thirdWide] = wides;
+  const firstX = left + secondWide;
+  const thirdX = firstX + firstWide;
+  putFigure(layer, second, left + Math.floor(secondWide / 2), 36);
+  putFigure(layer, third, thirdX + Math.floor(thirdWide / 2), 38, { isFlipped: true });
+  drawLuckStep(layer, { x: left, top: 37, wide: secondWide, digit: 2 });
+  drawLuckStep(layer, { x: thirdX, top: 39, wide: thirdWide, digit: 3 });
+  drawLuckStep(layer, { x: firstX, top: 26, wide: firstWide, digit: 1 });
+}
+
 function drawLuckRecordStep(layer, { look }) {
   const { red, blue } = PALETTE;
-  const [second, , third] = TOWNSPEOPLE;
   drawLuckNight(layer);
   drawLuckFirework(layer, 7, 8, red);
   drawLuckFirework(layer, 89, 9, blue);
-  putFigure(layer, second, 18, 36);
-  putFigure(layer, third, 79, 38, { isFlipped: true });
-  drawLuckStep(layer, { x: 8, top: 37, wide: 21, digit: 2 });
-  drawLuckStep(layer, { x: 69, top: 39, wide: 20, digit: 3 });
-  drawLuckStep(layer, { x: 29, top: 26, wide: 40, digit: 1 });
+  drawLuckPodium(layer, { left: 8, wides: [21, 40, 20] });
   putFigure(layer, look, 46, 25);
   drawLuckCup(layer, 62, 26);
 }
 
-// Behind her glasses: she looks at the ground, and there is a tear.
-function drawLuckSadEyes(layer, x, floor) {
-  const { skin, white, blue } = PALETTE;
-  const top = floor - 14;
-  layer.rect(x - 2, top, 7, 1, skin[2]);
-  layer.rect(x - 2, top + 1, 7, 2, white[4]);
-  [x, x + 3].forEach((eye) => layer.rect(eye, top + 2, 1, 1, OUTLINE));
-  layer.rect(x + 5, top + 3, 1, 2, blue[4]);
+// Granny Turbo, sad: she looks down, and her scarf has slipped so far that her mouth can be seen.
+function putLuckSadGranny(layer, look, x, floor = DEAL_PICTURE.ground) {
+  const { white, blue, grey, skin } = PALETTE;
+  putFigure(layer, look, x, floor);
+  const lenses = [x - 2, x + 2];
+  lenses.forEach((left) => {
+    layer.rect(left, floor - 14, 3, 3, white[4]);
+    layer.rect(left + 1, floor - 13, 1, 2, OUTLINE);
+  });
+  layer.rect(x - 4, floor - 11, 9, 2, skin[3]);
+  layer.rect(x, floor - 11, 3, 1, skin[1]); // the corners of her mouth hang down
+  [x - 1, x + 3].forEach((corner) => layer.dot(corner, floor - 10, skin[1]));
+  [[x - 2, 15], [x - 1, 16], [x, 16], [x + 2, 16], [x + 3, 16], [x + 4, 15]].forEach(([brow, up]) => layer.dot(brow, floor - up, grey[0]));
+  layer.rect(x - 3, floor - 11, 1, 2, blue[3]);
+  layer.dot(x - 3, floor - 9, blue[4]);
 }
 
-// The same steps, but others stand on them.
-function drawLuckFourthPlace(layer, { look }) {
-  const { red, blue } = PALETTE;
-  const [second, , third, winner] = TOWNSPEOPLE;
-  const granny = { x: 17, floor: DEAL_PICTURE.ground + 1 };
+// Others have won, and there is no step for her.
+function drawLuckNoStep(layer, { look }) {
+  const [, winner] = TOWNSPEOPLE;
   drawLuckNight(layer);
-  drawLuckFirework(layer, 16, 10, red);
-  drawLuckFirework(layer, 88, 8, blue);
-  putFigure(layer, second, 39, 36);
-  putFigure(layer, third, 83, 38, { isFlipped: true });
-  drawLuckStep(layer, { x: 31, top: 37, wide: 16, digit: 2 });
-  drawLuckStep(layer, { x: 76, top: 39, wide: 16, digit: 3 });
-  drawLuckStep(layer, { x: 47, top: 28, wide: 29, digit: 1 });
-  putFigure(layer, winner, 54, 27, { isSmiling: true });
-  drawLuckCup(layer, 68, 28);
-  putFigure(layer, look, granny.x, granny.floor);
-  drawLuckSadEyes(layer, granny.x, granny.floor);
+  drawLuckPodium(layer, { left: 28, wides: [18, 30, 18] });
+  putFigure(layer, winner, 53, 25, { isSmiling: true });
+  drawLuckCup(layer, 67, 26);
+  putLuckSadGranny(layer, look, 15);
 }
 
 // ---- Captain Forgetbeard
-// His own look without the hat, and with something else in his hand. "holds" draws the arm and the thing.
-function luckCaptain(look, { holds, id, hasSpade = false, hat = undefined }) {
+// Captain Forgetbeard without his map. "holds" draws the arm and what he has found.
+function luckCaptain(look, { holds, id }) {
   const { red, gold } = PALETTE;
   const front = (brush) => {
     brush(1, 10, 10, 3, red[2]);
@@ -130,7 +138,14 @@ function luckCaptain(look, { holds, id, hasSpade = false, hat = undefined }) {
     brush(2, 17, 8, 1, gold[2]);
     holds(brush);
   };
-  return { ...look, id: `picture-${id}`, hat, front, back: hasSpade ? look.back : undefined, raised: 'right' };
+  return { ...look, id: `picture-${id}`, front, raised: 'right' };
+}
+
+function drawLuckArm(brush) {
+  const { blue } = PALETTE;
+  const { tan } = SKIN_TONES;
+  brush(10, 12, 4, 2, blue[3]);
+  brush(13, 11, 2, 2, tan[3]);
 }
 
 const LUCK_BOOT = [
@@ -145,69 +160,49 @@ const LUCK_BOOT = [
   'm.m.m.mm.',
 ];
 
-function drawLuckHole(layer, x, y, halfWide) {
+const LUCK_HOLE = { x: 65, y: 48, halfWide: 15 };
+
+// A large hole in the night, and what he has dug out of it.
+function drawLuckDigging(layer) {
   const { dirt } = PALETTE;
-  fillLuckEllipse(layer, x, y, halfWide + 1, 2, dirt[3]);
-  fillLuckEllipse(layer, x, y, halfWide, 1, '#1a0e1c');
-}
-
-const LUCK_GOBLET = [
-  'yggggG',
-  'yggggG',
-  'yggggG',
-  '.gggG.',
-  '..gG..',
-  '..gG..',
-  '.gggG.',
-];
-
-// He holds what he has found up in his hand.
-function luckCaptainWithFind(look, { id, rows, colors }) {
-  const { blue } = PALETTE;
-  const { tan } = SKIN_TONES;
-  const bottom = 12;
-  const top = bottom - rows.length;
-  const holds = (brush) => {
-    brush(10, 12, 4, 2, blue[3]);
-    brush(13, 11, 2, 2, tan[3]);
-    rows.forEach((row, y) => [...row].forEach((letter, x) => {
-      const color = colors[letter];
-      if (color) brush(14 + x, top + y, 1, 1, color);
-    }));
-  };
-  return luckCaptain(look, { id, hasSpade: true, hat: look.hat, holds });
-}
-
-function drawLuckDiggingPlace(layer) {
-  const { dirt } = PALETTE;
+  const { x: holeX, y: holeY, halfWide } = LUCK_HOLE;
   drawLuckNight(layer, 82);
-  layer.outlined((part) => { // what he has dug out
+  layer.outlined((part) => {
     fillCorners(part, [[62, 46], [73, 31], [79, 31], [94, 46]], dirt[2]);
     fillCorners(part, [[62, 46], [73, 31], [76, 31], [72, 46]], dirt[3]);
   });
   [[74, 36], [80, 40], [70, 42], [86, 43]].forEach(([x, y]) => layer.rect(x, y, 2, 1, dirt[1]));
-  drawLuckHole(layer, 65, 48, 15);
+  fillLuckEllipse(layer, holeX, holeY, halfWide + 1, 2, dirt[3]);
+  fillLuckEllipse(layer, holeX, holeY, halfWide, 1, '#1a0e1c');
 }
 
 function drawLuckOldBoot(layer, { look }) {
   const { brown } = PALETTE;
   const colors = { m: brown[2], n: brown[4], k: OUTLINE };
-  const captain = luckCaptainWithFind(look, { id: 'captain-with-boot', rows: LUCK_BOOT, colors });
-  drawLuckDiggingPlace(layer);
+  const captain = luckCaptain(look, { id: 'captain-with-boot', holds: (brush) => {
+    drawLuckArm(brush);
+    LUCK_BOOT.forEach((row, y) => [...row].forEach((letter, x) => {
+      const color = colors[letter];
+      if (color) brush(14 + x, 3 + y, 1, 1, color);
+    }));
+  } });
+  drawLuckDigging(layer);
   putFigure(layer, captain, 30);
 }
 
+// The hole is full of gold, and he holds up the first coin.
 function drawLuckTreasure(layer, { look }) {
-  const { gold, dirt, red, blue } = PALETTE;
-  const colors = { y: gold[4], g: gold[3], G: gold[1] };
-  const captain = luckCaptainWithFind(look, { id: 'captain-with-goblet', rows: LUCK_GOBLET, colors });
-  drawLuckDiggingPlace(layer);
-  drawLuckHeap(layer, 65, 48, [2, 5, 7, 9, 11, 12]);
-  layer.rect(52, 49, 27, 1, '#1a0e1c');
-  layer.rect(53, 50, 25, 1, dirt[3]); // the edge of the hole in front of it
-  layer.rect(62, 41, 2, 2, red[3]);
-  layer.rect(69, 44, 2, 2, blue[4]);
-  putFigure(layer, captain, 30, DEAL_PICTURE.ground, { isSmiling: true });
+  const { dirt } = PALETTE;
+  const { x, y, halfWide } = LUCK_HOLE;
+  const captain = luckCaptain(look, { id: 'captain-with-gold', holds: (brush) => {
+    drawLuckArm(brush);
+    drawPictureCoin({ rect: brush }, 13, 6);
+  } });
+  drawLuckDigging(layer);
+  drawGlow(layer, x, y - 6, 16);
+  drawLuckHeap(layer, x, y + 1, [3, 5, 7, 9, 10]);
+  layer.rect(x - halfWide, y + 1, halfWide * 2 + 1, 1, dirt[3]); // the edge in front of it
+  putFigure(layer, captain, 30);
 }
 
 // ---- Brock Chain
@@ -251,6 +246,17 @@ function drawLuckRisingChart(layer, { look }) {
   putFigure(layer, look, 16, DEAL_PICTURE.ground, { isSmiling: true });
 }
 
+// The line falls out of the board and through the floor.
+function drawLuckFallingChart(layer, { look }) {
+  const { red, wood } = PALETTE;
+  drawEveningRoom(layer);
+  drawLuckBoard(layer);
+  layer.outlined((part) => fillCorners(part, [[64, 46], [82, 46], [79, 49], [84, 51], [62, 51], [66, 49]], '#1a0e1c'));
+  layer.rect(66, 46, 4, 1, wood[4]);
+  layer.outlined((part) => drawLuckPath(part, [[42, 13], [49, 8], [54, 14], [60, 11], [67, 27], [70, 24], [74, 48]], red));
+  putFigure(layer, luckBrockWithoutCoin(look), 19);
+}
+
 // When the gold is gone, the large coin in his hand is gone, too: whatever his look draws right of the arm is left out.
 function luckBrockWithoutCoin(look) {
   const coinStart = 13;
@@ -261,17 +267,6 @@ function luckBrockWithoutCoin(look) {
     look.front(brushWithoutCoin, pose);
   };
   return { ...look, id: 'picture-brock-without-coin', front };
-}
-
-// The line falls out of the board and through the floor.
-function drawLuckFallingChart(layer, { look }) {
-  const { red, wood } = PALETTE;
-  drawEveningRoom(layer);
-  drawLuckBoard(layer);
-  layer.outlined((part) => fillCorners(part, [[64, 46], [82, 46], [79, 49], [84, 51], [62, 51], [66, 49]], '#1a0e1c'));
-  layer.rect(66, 46, 4, 1, wood[4]);
-  layer.outlined((part) => drawLuckPath(part, [[42, 13], [49, 8], [54, 14], [60, 11], [67, 27], [70, 24], [74, 48]], red));
-  putFigure(layer, luckBrockWithoutCoin(look), 19);
 }
 
 // ---- Coughing Carl
