@@ -463,8 +463,14 @@ class Game {
   }
 
   // What the guests of today and of earlier days bring this evening. It is there at once, but the numbers at the top only move when
-  // the card tells it. When the page is opened again in the evening, everything is there already.
+  // the card tells it. When the page is opened again in the evening, everything is there already, so the top goes back to the time
+  // before the cards.
   receiveLateGifts() {
+    const { effects } = this.audience;
+    if (effects.isPaid(this.day)) {
+      const changesOfEvening = effects.arrived.flatMap(({ change }) => this.changesOf(change));
+      this.stock.hideChanges(changesOfEvening);
+    }
     const amounts = this.stock.amounts();
     const afterGifts = this.audience.endDay(this.day, amounts);
     this.stock.changeTo(afterGifts);

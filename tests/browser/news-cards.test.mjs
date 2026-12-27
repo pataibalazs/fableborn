@@ -149,10 +149,13 @@ test('a day on which nothing waits for the evening still tells the tax and who h
   assertNoProblems(tab);
 });
 
+const NUMBERS_AT_THE_TOP = "[...document.querySelectorAll('.stock-label b')].map((number) => number.textContent)";
+
 test('a page that is closed during the news shows the same cards again, and nothing is paid twice', options, async () => {
   const { tab } = await openDay(FOUR);
   await tab.run('pass(1); saveKingdom()');
   const stock = await tab.run('stockBar.amounts()');
+  const shownWithFirstCard = await tab.run(NUMBERS_AT_THE_TOP);
   await tab.run("document.querySelector('#next-news').click()");
   await reopen(tab);
   await tab.run(HELP);
@@ -161,6 +164,7 @@ test('a page that is closed during the news shows the same cards again, and noth
   const first = await tab.run('card()');
   assert.deepEqual([first.state, first.words, first.dots], ['news', CAKE, 1]);
   assert.match(first.numbers.join(', '), NUMBERS_OF_CAKE);
+  assert.deepEqual(await tab.run(NUMBERS_AT_THE_TOP), shownWithFirstCard, 'what the next cards tell is not in them yet');
   const { gold, people } = await tab.run('stockBar.amounts()');
   assert.deepEqual([gold, people], [stock.gold, stock.people]);
   assertNoProblems(tab);

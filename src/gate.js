@@ -231,6 +231,10 @@ class PlayGate {
     const row = makeElement('div', 'account-answers');
     row.append(button);
     form.append(field, message, row);
+    const showTrouble = (trouble) => {
+      message.textContent = translated(trouble);
+      message.classList.add('is-trouble');
+    };
     const named = new Promise((resolve) => {
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -238,7 +242,7 @@ class PlayGate {
         const { kingdomName, trouble } = await this.sendName(field.value);
         button.disabled = false;
         if (kingdomName) resolve(kingdomName);
-        else message.textContent = translated(trouble);
+        else showTrouble(trouble);
       });
     });
     return { form, named };

@@ -155,6 +155,15 @@ class StockBar {
     sums.forEach((difference, key) => this.showChange(key, difference));
   }
 
+  // They are there already, but a card will tell them first.
+  hideChanges(changes) {
+    changes.forEach(({ key, difference }) => {
+      const entry = this.entries.get(key);
+      entry.shown -= difference;
+      this.write(key);
+    });
+  }
+
   // Whatever has not been shown yet. After this the numbers at the top are the real ones.
   showEverything() {
     this.entries.forEach(({ amount, shown }, key) => this.showChange(key, amount - shown));

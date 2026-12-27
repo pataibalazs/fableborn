@@ -28,6 +28,12 @@ function secretaryWords(count) {
   return SECRETARY_WORDS.many(count);
 }
 
+// An ended deal still has its paper until its owner has been here, but it brings nothing any more.
+function countOfWorkingDeals(deals) {
+  const working = deals.filter(({ isStopping }) => !isStopping);
+  return working.length;
+}
+
 // How many evenings of it are over. Only an invention ends by itself.
 function eveningsBehind({ id, evenings, isOpen, lived = 0 }) {
   return isOpen ? lived : MISSIONS[id].evenings - evenings;
@@ -106,7 +112,8 @@ class DealsPlace extends Place {
     this.time = 0;
     this.board.scrollTop = 0;
     this.write();
-    this.words.textContent = translated(secretaryWords(this.deals.length));
+    const count = countOfWorkingDeals(this.deals);
+    this.words.textContent = translated(secretaryWords(count));
   }
 
   write() {
@@ -218,7 +225,8 @@ class DealsButton {
   }
 
   showCount() {
-    const count = this.places.game.audience.effects.missions.length;
+    const { missions } = this.places.game.audience.effects;
+    const count = countOfWorkingDeals(missions);
     if (count === this.shownCount) return;
     this.shownCount = count;
     this.button.dataset.count = count > 0 ? count : '';

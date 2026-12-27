@@ -204,6 +204,7 @@ test('the kingdom gets a name before the first guest gets an answer', options, a
     await tab.type(name);
     await tab.press('Enter');
     await tab.until(`document.querySelector('${GATE} .name-message').textContent.match(${message})`);
+    assert.equal(await tab.run(`document.querySelector('${GATE} .name-message').classList.contains('is-trouble')`), true);
   }
   await tab.run(`document.querySelector('${GATE} input').value = ''`);
   await tab.type('Wandaland');

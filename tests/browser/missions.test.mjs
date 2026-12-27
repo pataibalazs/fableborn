@@ -55,6 +55,10 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   assert.equal(await tab.run("document.querySelector('.deal-end').disabled"), true);
   assert.match(await tab.run("document.querySelector('.secretary-words').textContent"), /Telon Pusk knows it/);
   await leaveRoom(tab);
+  await tab.until("document.querySelector('#deals-button').dataset.count === '1'"); // the ended one does not count
+  await openRoom(tab);
+  assert.match(await tab.run("document.querySelector('.secretary-words').textContent"), /^One deal/);
+  await leaveRoom(tab);
   await tab.run("game.decide(false); goTo('reacting'); goTo('asking')");
   const angry = await firstNow(tab);
   assert.equal(angry.id, 'stop-telon-pusk');
