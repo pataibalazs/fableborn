@@ -101,6 +101,21 @@ test('the papers scroll, every one has its button, and nothing covers the secret
 const bring = (id) => `goTo('asking'); { const next = game.queue.visitors[1]; next.request = audience.guestBook.requestOf('${id}'); next.look = next.request.look; }
   game.decide(false); goTo('reacting'); goTo('asking'); talkOver();`;
 
+for (const seller of ['timber-tom', 'crumbs']) {
+  test(`${seller}: the key A opens the field with its number, and the letter is not written into it`, options, async () => {
+    const tab = await page.open();
+    await tab.run(`goTo('asking'); ${bring(seller)} setStock({ gold: 200, wood: 10, bread: 10 }); talkOver(); step(1);`);
+    const valueNow = () => tab.run("document.querySelector('.pieces input').value");
+    await tab.press('a');
+    assert.equal(await tab.run("document.querySelector('.pieces').hidden"), false);
+    assert.equal(await valueNow(), '10');
+    await pause(500); // the bubble stands still
+    await tab.press('Enter');
+    await tab.until("game.state === 'reacting'");
+    assertNoProblems(tab);
+  });
+}
+
 test('the king says how many logs he wants, with the keys, the buttons and the field', options, async () => {
   const tab = await page.open();
   await tab.run(`goTo('asking'); ${bring('timber-tom')} setStock({ gold: -160, wood: 10 });`);
