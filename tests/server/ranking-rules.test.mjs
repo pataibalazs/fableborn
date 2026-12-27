@@ -309,15 +309,6 @@ test('a penalty for a stopped mission can lead into debt, but only when there wa
   assert.equal(afterTax(neverBegan, 0), TROUBLE.impossible);
 });
 
-test('the owners of missions are those of the game', () => {
-  const text = readFileSync(new URL('../../src/quests/todays-cast.js', import.meta.url), 'utf8');
-  const rules = readFileSync(new URL('../../lib/ranking-rules.mjs', import.meta.url), 'utf8');
-  const missions = text.slice(text.indexOf('const MISSIONS = {'), text.indexOf('// What he builds'));
-  const owners = [...missions.matchAll(/^ {2}'([a-z-]+)': \{.*penalty: (\d+)/gm)].filter(([, , penalty]) => Number(penalty) > 0).map(([, id]) => id);
-  assert.ok(owners.length >= 4);
-  assert.ok(rules.includes(`const MISSION_OWNERS = [${owners.map((id) => `'${id}'`).join(', ')}];`));
-});
-
 test('a tax is only believed when there were debts', { skip: openGame(1).realm ? false : 'this game has no debts' }, () => {
   const player = begin(18, { says: (request) => !isSpender(request), luck: 0 });
   playUntil(player, 12);

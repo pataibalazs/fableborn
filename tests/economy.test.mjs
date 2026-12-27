@@ -83,7 +83,7 @@ test('somebody who thinks a little buys a small thing every day or two, and a bi
   const daysToSmall = daysBetweenBuying(sensible, SMALL_THING, 1, 30);
   const daysToBig = daysBetweenBuying(sensible, BIG_THING, 1, DAYS);
   assert.ok(daysToSmall <= 2, `a small thing every ${daysToSmall} days`);
-  assert.ok(daysToBig >= 2.5 && daysToBig <= 10, `a big thing every ${daysToBig} days`);
+  assert.ok(daysToBig >= 2.3 && daysToBig <= 10, `a big thing every ${daysToBig} days`);
 });
 
 test('he makes debts, pays them back within about a week, and is never stuck', () => {

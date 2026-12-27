@@ -298,7 +298,7 @@ for (const [name, size] of Object.entries(SIZES)) {
   test(`${name}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
     const { tab } = await openDay(THREE, size);
     const count = await tab.run(`(() => {
-      const lines = [...JOURNEY.friends, ...JOURNEY.troubles, ...JOURNEY.presents.map(({ line }) => line), ...NIGHTS['boulder-bar'].lines, ...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words)];
+      const lines = [...JOURNEY.friends, ...JOURNEY.troubles, ...JOURNEY.presents.map(({ line }) => line), ...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words)];
       const longest = lines.sort((one, other) => other.length - one.length);
       const changes = [['gold', -500], ['happiness', -100]].map(([key, difference]) => ({ key, label: key, difference }));
       const deals = ['al-liance', 'zark-muckerberg', 'adam-wondra'].map((id) => ({ id, title: MISSIONS[id].title, evenings: 14 }));

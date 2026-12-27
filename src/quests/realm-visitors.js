@@ -103,7 +103,7 @@ function withRealmVisitors(requests, visitors, roleOf) {
 function withVisitorNext(requests, id, from) {
   const place = requests.findIndex((request, index) => index >= from && !isOfTheRealm(request));
   if (place < 0) return null;
-  const visitor = realmRequest({ id, isForced: isRevenge({ id }) });
+  const visitor = realmRequest({ id, isForced: false });
   const coming = requests.with(place, visitor);
   return { requests: coming, place, leaving: requests[place] };
 }

@@ -5,14 +5,14 @@ const OR = 'or';
 const isSameChange = (one, other) => JSON.stringify(one) === JSON.stringify(other);
 
 // A deal can be another one on every visit. Each different change once, with "or" between them.
-function changesWithOr(changes) {
+function changesWithOr(changes, mostGold) {
   const different = changes.filter((change, index) => changes.findIndex((other) => isSameChange(change, other)) === index);
   const filled = different.filter((change) => !isEmptyChange(change));
   if (filled.length === 0) return ['nothing'];
   return filled.flatMap((change, index) => {
     const choice = document.createElement('span');
     choice.className = 'choice';
-    choice.append(...chipsOf(change));
+    choice.append(...eveningChips({ everyEvening: change, mostGold }));
     return index === 0 ? [choice] : [OR, choice];
   });
 }
@@ -26,32 +26,26 @@ function atOnceOfDeal({ requests, role }) {
 }
 
 // What it brings on one evening: [label, parts] for every kind of evening that it has.
-function eveningRows({ nights, everyEvening, isInvention, isJourney }) {
+function eveningRows({ everyEvening, mostGold, isInvention, isJourney }) {
   if (isInvention) return [['Each time', [`one of these ${INVENTIONS.good.length + INVENTIONS.bad.length} inventions`]]];
   if (isJourney) {
     const { share, goldOfFriend, presentEvery } = JOURNEY;
     const percent = Math.round(share * 100);
     return [['Each time', [goodChip('gold', signed(goldOfFriend)), 'from every friend']], ['A new friend', [`on ${percent}% of the evenings`]], ['A present', [`on every ${presentEvery}th evening`]]];
   }
-  if (!nights) return [['Each time', changesWithOr(everyEvening)]];
-  const { share, good, bad } = NIGHTS[nights];
-  const percent = Math.round(share * 100);
-  return [[`A good one (${percent}%)`, chipsOf(good)], [`A bad one (${100 - percent}%)`, chipsOf(bad)]];
+  return [['Each time', changesWithOr(everyEvening, mostGold)]];
 }
 
 function dealRows(guest) {
   const deal = MISSIONS[guest.id];
-  const { penalty } = deal;
   const { goesOn, stopped } = MISSION_MOODS;
-  const revenge = penalty > 0 ? ['then the guest takes', goodChip('gold', signed(-penalty))] : [];
   return [
     ['How long', ['until the king ends it']],
     ['Result', ['every evening']],
     ...eveningRows(deal),
     ['At once', changesWithOr(atOnceOfDeal(guest))],
-    ['Ended by the king', ['the guest comes angrily and wants to sign again']],
+    ['Ended by the king', [...chipsOf(stopped), 'and the guest comes and wants to sign again']],
     ['Signed again', ['it goes on', ...chipsOf(goesOn)]],
-    ['Ended for good', [...chipsOf(stopped), ...revenge]],
   ];
 }
 
@@ -90,13 +84,9 @@ function eveningPictures({ id, look }) {
       return eveningFigureOf({ id, look, title }, { title, words, parts: chipsOf(everyEvening) });
     });
   }
-  const { words, bad } = pictureOfDeal(id);
-  if (!bad) return [eveningFigureOf({ id, look }, { title: 'In the evening', words: EVENING_LINES_OF_MISSIONS[id]?.[0] ?? words })];
-  const [badWords] = NIGHTS[MISSIONS[id].nights].lines;
-  return [
-    eveningFigureOf({ id, look }, { title: 'A good evening', words }),
-    eveningFigureOf({ id, look, isBad: true }, { title: 'A bad evening', words: badWords }),
-  ];
+  const { words } = pictureOfDeal(id);
+  const saidWords = EVENING_LINES_OF_MISSIONS[id]?.[0] ?? words;
+  return [eveningFigureOf({ id, look }, { title: 'In the evening', words: saidWords })];
 }
 
 function dealItem(guest) {

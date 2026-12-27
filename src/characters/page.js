@@ -96,11 +96,11 @@ function whenText({ evenings }) {
   return evenings === 1 ? 'this evening' : `over ${evenings} evenings`;
 }
 
-function eveningChips({ everyEvening, nights }) {
-  if (!nights) return chipsOf(everyEvening);
-  const { share, good, bad } = nights;
-  const percent = Math.round(share * 100);
-  return [`${percent}% of them bring`, ...chipsOf(good), 'and the others', ...chipsOf(bad)];
+// "mostGold" when the gold is not the same every evening.
+function eveningChips({ everyEvening, mostGold }) {
+  if (!mostGold) return chipsOf(everyEvening);
+  const { gold, ...others } = everyEvening;
+  return [goodChip('gold', `${signed(gold)} to ${signed(mostGold)}`), ...chipsOf(others)];
 }
 
 function journeyChips() {
@@ -236,7 +236,7 @@ function outcomeOf({ id }) {
   const luck = LUCK[id];
   const isLuckyGuest = Boolean(luck) && !luck.onDays;
   const deal = MISSIONS[id];
-  const isLuckyDeal = Boolean(deal?.nights || deal?.isJourney || deal?.isInvention);
+  const isLuckyDeal = Boolean(deal?.mostGold || deal?.isJourney || deal?.isInvention);
   return isLuckyGuest || isLuckyDeal ? 'random' : 'sure';
 }
 

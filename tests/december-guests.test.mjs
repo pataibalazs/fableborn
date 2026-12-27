@@ -63,7 +63,6 @@ test('Doctor Downside costs fifteen gold every evening until he is stopped, and 
     assert.ok(audience.effects.arrived.find(({ id }) => id === 'doctor-downside').line);
     amounts = { ...after, happiness: START.happiness };
   }
-  assert.equal(run('takesRevenge')('doctor-downside'), false);
 });
 
 test('Monky comes first when the people are angry, and after his work nobody riots for five days', () => {

@@ -83,11 +83,6 @@ test('Doctor Pricey is no deal: he is paid once, and everybody is much happier a
   assert.equal(audience.effects.running.length, 0);
 });
 
-test('nobody takes a penalty for the device that floats', () => {
-  assert.equal(run('takesRevenge')('doctor-downside'), false);
-  ['shady-sid', 'professor-oops', 'telon-pusk'].forEach((id) => assert.equal(run('takesRevenge')(id), true));
-});
-
 test('Rick is not ready yet: nobody meets him, and an older kingdom loses him and his invention without losing a guest', async () => {
   const isOfRick = ({ id }) => id.endsWith('professor-oops');
   const page = await openPage();

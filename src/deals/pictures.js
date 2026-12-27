@@ -1,6 +1,6 @@
 // The small pictures of the deals: what every deal does in the evening. One of them stands on its card before the results of
-// the day, see news-cards.js, and all of them are on the page of the deals, see characters/deals.js. The boulder bar has one for
-// a good evening and one for a bad one, and every invention has its own.
+// the day, see news-cards.js, and all of them are on the page of the deals, see characters/deals.js. Every
+// invention has its own.
 const DEAL_PICTURE = { width: 96, height: 52, ground: 47 };
 const DEAL_BUST = { width: 28, height: 23, headRow: SPRITE.footY - 29, floorRow: SPRITE.footY + 1 };
 const HEAD_BELOW = ['doctor-downside']; // he floats head down
@@ -35,16 +35,6 @@ function dealBust({ id, look }) {
 function putFigure(layer, look, x, floor = DEAL_PICTURE.ground, options = {}) {
   const figure = standingFigure(look, options);
   layer.stamp(figure, x - SPRITE.footX, floor - SPRITE.footY);
-}
-
-function putHeadDown(layer, look, x, ceiling) {
-  const figure = standingFigure(look);
-  const { context } = layer;
-  context.save();
-  context.translate(x - SPRITE.footX, ceiling + SPRITE.footY);
-  context.scale(1, -1);
-  context.drawImage(figure.canvas, 0, 0);
-  context.restore();
 }
 
 function fillDisc(layer, centerX, centerY, radius, color) {
@@ -212,42 +202,35 @@ function drawMugs(part, x, y, count) {
   for (let i = 0; i < count; i += 1) drawMug(part, x + i * 8, y);
 }
 
-function drawGoodBarNight(layer, { look }) {
+// Somebody who sits on the floor, with the legs to the right: the upper half of a standing figure, and new legs.
+function drawSitter(layer, look, x, floor) {
+  const { brown, black } = PALETTE;
+  const hips = SPRITE.footY - 6;
+  const upper = new PixelLayer(SPRITE.width, hips);
+  upper.stamp(standingFigure(look, { isSmiling: true }));
+  layer.stamp(upper, x - SPRITE.footX, floor - 3 - hips);
+  layer.outlined((part) => {
+    part.rect(x - 4, floor - 3, 12, 3, brown[3]);
+    part.rect(x + 8, floor - 5, 3, 5, black[3]);
+  });
+}
+
+// Two climb, one sits on the mat and one has a rest at the bar. The owner stands in the middle of it, with his own mug.
+function drawBarNight(layer) {
   const { wood } = PALETTE;
-  const [low, reaching, steep] = CLIMBING_POSES;
+  const [low, reaching] = CLIMBING_POSES;
+  const [climber, otherClimber, sitter, drinker] = TOWNSPEOPLE;
   drawBoulderHall(layer);
-  drawClimber(layer, { hair: 'brown', top: 'blue' }, 13, 13, low);
-  drawClimber(layer, { hair: 'gold', top: 'red', hasLongHair: true }, 35, 7, reaching);
-  drawClimber(layer, { hair: 'black', top: 'green' }, 53, 17, steep);
-  drawClimber(layer, { hair: 'red', top: 'purple', hasLongHair: true }, 73, 5, low);
-  putFigure(layer, look, 72, 50, { isSmiling: true });
+  drawClimber(layer, climber, 32, 4, low);
+  drawClimber(layer, { ...otherClimber, hasLongHair: true }, 62, 6, reaching);
+  drawSitter(layer, sitter, 80, 45);
+  putFigure(layer, drinker, 11, 47, { isSmiling: true });
+  putFigure(layer, PICTURE_LOOKS['adam-wondra'], 44, 50, { isSmiling: true });
   layer.outlined((part) => {
     part.rect(2, 41, 28, 2, wood[4]);
     part.rect(3, 43, 26, 9, wood[2]);
     part.rect(16, 43, 1, 9, wood[1]);
-    drawMugs(part, 5, 36, 3);
-  });
-}
-
-// Somebody has jumped for the top and is in the soup now.
-function drawBadBarNight(layer, { look }) {
-  const { stone, orange, gold, brown } = PALETTE;
-  const [, reaching] = CLIMBING_POSES;
-  drawBoulderHall(layer);
-  drawClimber(layer, { hair: 'gold', top: 'red', hasLongHair: true }, 47, 7, reaching);
-  putHeadDown(layer, TOWNSPEOPLE[2], 18, 5);
-  putFigure(layer, look, 72, 50);
-  layer.outlined((part) => {
-    part.rect(5, 32, 27, 2, stone[4]);
-    part.rect(6, 34, 25, 11, stone[1]);
-    part.rect(8, 45, 21, 2, stone[0]);
-    part.rect(9, 47, 3, 3, brown[2]);
-    part.rect(25, 47, 3, 3, brown[2]);
-  });
-  layer.rect(6, 32, 25, 1, orange[3]);
-  [[4, 26], [7, 20], [30, 24], [27, 18], [33, 29]].forEach(([x, y]) => {
-    layer.rect(x, y, 2, 2, orange[3]);
-    layer.dot(x, y, gold[4]);
+    drawMugs(part, 16, 36, 2);
   });
 }
 
@@ -347,11 +330,11 @@ const FOREIGN_KINGS = [
   { x: 12, top: 'blue', beard: 'white' }, { x: 30, top: 'green', beard: 'brown' }, { x: 66, top: 'purple', beard: 'gold' }, { x: 84, top: 'orange', beard: 'black' },
 ];
 
-function drawSoupWithKings(layer, { look }) {
+function drawSoupWithKings(layer) {
   const { red, wood, white, orange } = PALETTE;
   const plates = [18, 36, 56, 74];
   drawEveningRoom(layer, red);
-  putFigure(layer, look, 48, 43, { isSmiling: true });
+  putFigure(layer, PICTURE_LOOKS['al-liance'], 48, 43, { isSmiling: true });
   FOREIGN_KINGS.forEach(({ x, top, beard }) => {
     const king = { hair: 'white', top, beard, hat: 'pictureCrown' };
     putFigure(layer, king, x, 44, { isFlipped: x > 48, isSmiling: true });
@@ -579,7 +562,7 @@ function drawScreamingClock(layer) {
 const DEAL_PICTURES = {
   'telon-pusk': { draw: drawFlowingGold, words: 'The barn hums all night. Gold falls out of it, and nobody can sleep.' },
   'shady-sid': { draw: drawNightMarket, words: 'Business was good tonight. Nobody has seen anything.' },
-  'adam-wondra': { draw: drawGoodBarNight, bad: drawBadBarNight, words: 'A full wall and a full bar. Nobody fell on anybody.' },
+  'adam-wondra': { draw: drawBarNight, words: 'A full wall and a full bar. Nobody fell on anybody.' },
   'barnaby-bugg': { draw: drawBeetleDrawers, words: 'The people love the beetles. The beetles love their supper.' },
   'zark-muckerberg': { draw: drawHousesOnStrings, words: 'Every house is connected now. Nobody has left one for days.' },
   'al-liance': { draw: drawSoupWithKings, words: 'Your friends send their best wishes, and a little gold.' },
@@ -596,12 +579,11 @@ const INVENTION_PICTURES = {
 
 const pictureOfDeal = (id, title) => INVENTION_PICTURES[title] ?? DEAL_PICTURES[id] ?? EVENT_PICTURES[id];
 
-// { id, look, title, isBad }: a canvas, drawn anew every time because the card moves it in anew.
-function dealPicture({ id, look, title, isBad = false }) {
-  const { draw, bad = draw } = pictureOfDeal(id, title);
-  const drawThis = isBad ? bad : draw;
+// { id, look, title }: a canvas, drawn anew every time because the card moves it in anew.
+function dealPicture({ id, look, title }) {
+  const { draw } = pictureOfDeal(id, title);
   const layer = new PixelLayer(DEAL_PICTURE.width, DEAL_PICTURE.height);
-  drawThis(layer, { look });
+  draw(layer, { look });
   layer.canvas.className = 'deal-picture';
   layer.canvas.style.setProperty('--wide', DEAL_PICTURE.width);
   layer.canvas.setAttribute('aria-hidden', 'true');

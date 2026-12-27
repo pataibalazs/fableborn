@@ -314,17 +314,18 @@ const TAKES_ALL = {
 };
 
 // Long missions: with a yes they run for many evenings, and the king can stop them early, see missions.js. "everyEvening" has
-// one entry for each visit. "penalty" is what somebody takes who was stopped. isOpen: it never ends by itself.
+// one entry for each visit. mostGold: the gold is another
+// amount on every evening, from the one in "everyEvening" up to this one. isOpen: it never ends by itself.
 const OPEN_END = 999; // evenings
 const MISSIONS = {
-  'telon-pusk': { title: 'Data center', evenings: 14, everyEvening: [{ gold: 40, happiness: -2 }, { gold: 50, happiness: -2 }, { gold: 65, happiness: -2 }], penalty: 200 },
-  'shady-sid': { title: 'Night market', evenings: 4, everyEvening: [{ gold: 25 }, { gold: 30 }, { gold: 35 }], penalty: 100 },
-  'professor-oops': { title: 'An invention', evenings: 10, isInvention: true, penalty: 30 },
-  'adam-wondra': { title: 'Boulder bar', evenings: 12, nights: 'boulder-bar', penalty: 100 },
-  'barnaby-bugg': { title: 'Beetle museum', evenings: 12, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }], penalty: 60 },
-  'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: 14, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }], penalty: 150 },
-  'al-liance': { title: 'Friends everywhere', evenings: 12, isJourney: true, penalty: 80 },
-  'doctor-downside': { title: 'Antigravity device', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -15 }, { gold: -15 }, { gold: -15 }], penalty: 0 },
+  'telon-pusk': { title: 'Data center', evenings: 14, everyEvening: [{ gold: 40, happiness: -3 }, { gold: 50, happiness: -3 }, { gold: 65, happiness: -3 }] },
+  'shady-sid': { title: 'Night market', evenings: 4, everyEvening: [{ gold: 25 }, { gold: 30 }, { gold: 35 }] },
+  'professor-oops': { title: 'An invention', evenings: 10, isInvention: true },
+  'adam-wondra': { title: 'Boulder bar', evenings: 12, everyEvening: [{ gold: 20, happiness: 1 }, { gold: 20, happiness: 1 }], mostGold: 30 },
+  'barnaby-bugg': { title: 'Beetle museum', evenings: 12, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
+  'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: 14, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
+  'al-liance': { title: 'Friends everywhere', evenings: 12, isJourney: true },
+  'doctor-downside': { title: 'Antigravity device', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -15 }, { gold: -15 }, { gold: -15 }] },
 };
 
 // What the owner of a mission says on every evening of it.
@@ -372,19 +373,6 @@ const JOURNEY = {
     { change: { wood: 10 }, line: 'Our friends sent wood. It was a bridge. They have built a nicer one.' },
     { change: { happiness: 4 }, line: 'Our friends sent an elephant for one evening. Everybody has touched it.' },
   ],
-};
-
-// Missions with good and bad evenings: "share" says how often an evening is a good one, and "lines" what went wrong on a bad one.
-const NIGHTS = {
-  'boulder-bar': {
-    share: 0.7, good: { gold: 35 }, bad: { gold: -15, happiness: -1 },
-    lines: [
-      'Somebody jumped for the top and landed in the soup. I paid for the soup.',
-      'We found out that the wall was not a wall. It was the door. I paid for the door.',
-      'A man has been hanging up there since lunch. We had to buy a longer ladder.',
-      'Free beer for everybody who reaches the top! Everybody reached the top.',
-    ],
-  },
 };
 
 // What he builds for the king. In the evening it turns out whether it is a good one ("share" says how often), and then it runs
@@ -515,9 +503,9 @@ function mostLuckOf(id, visit) {
 
 // What a mission brings and costs on every evening of it.
 function missionOf(id, index) {
-  const { evenings, everyEvening, nights, isOpen = false } = MISSIONS[id];
-  if (nights) return { evenings, everyEvening: NIGHTS[nights].good, nights: NIGHTS[nights], isOpen };
-  return { evenings, everyEvening: everyEvening[index], isOpen };
+  const { evenings, everyEvening, mostGold, isOpen = false } = MISSIONS[id];
+  const mission = { evenings, everyEvening: everyEvening[index], isOpen };
+  return mostGold ? { ...mission, mostGold } : mission;
 }
 
 const mostGoldOfInventions = () => {
@@ -532,7 +520,7 @@ const mostGoldOfJourney = ({ evenings }) => {
   return evening.reduce((sum, gold) => sum + gold, 0);
 };
 
-const goldOfMission = ({ evenings, everyEvening }) => evenings * Math.max(0, everyEvening.gold ?? 0);
+const goldOfMission = ({ evenings, everyEvening, mostGold }) => evenings * Math.max(0, mostGold ?? everyEvening.gold ?? 0);
 
 // The most gold that a yes can cost all in all: the price and every evening of a mission. The ranking has to know it, because whoever has paid so much can be in debt, and then the tax collector pays the debt.
 function mostPriceOf(id, visit) {
@@ -545,7 +533,7 @@ function mostPriceOf(id, visit) {
   if (!(id in MISSIONS) || MISSIONS[id].isJourney) return atOnce + worstOutcome;
   const { isInvention, isOpen } = MISSIONS[id];
   const evenings = isOpen ? EVENINGS_THAT_COUNT : MISSIONS[id].evenings;
-  const worstEvenings = isInvention ? INVENTIONS.bad.map(({ everyEvening }) => everyEvening) : [visit.mission.nights?.bad ?? visit.mission.everyEvening];
+  const worstEvenings = isInvention ? INVENTIONS.bad.map(({ everyEvening }) => everyEvening) : [visit.mission.everyEvening];
   const perEvening = worstEvenings.map(({ gold: amount = 0 }) => amount);
   const mostPerEvening = Math.max(0, ...perEvening.map((amount) => -amount));
   return atOnce + mostPerEvening * evenings;

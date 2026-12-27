@@ -91,14 +91,15 @@ test('the second page has every deal, with its evening picture and its numbers',
   assert.deepEqual([...titles].sort(), [...missions].sort());
   assert.equal(await tab.run("Number(document.querySelector('#deals-page .statistics dd').textContent)"), missions.length);
   const pictures = await tab.run("[...document.querySelectorAll('.deal-picture')].map((canvas) => canvas.toDataURL())");
-  assert.equal(new Set(pictures).size, missions.length + 1); // two evenings of the boulder bar
+  assert.equal(new Set(pictures).size, missions.length); // one for each
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
-    assert.match(text, /How long[^]*Result[^]*every evening[^]*At once[^]*Signed again[^]*Ended for good[^]*When it is ended:/);
+    assert.match(text, /How long[^]*Result[^]*every evening[^]*At once[^]*Ended by the king[^]*Signed again[^]*When it is ended:/);
+    assert.doesNotMatch(text, /for good|A bad/);
     assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });
   const data = texts.find((text) => text.includes('Data center'));
-  assert.match(data, /until the king ends it[^]*\+40[^]*−2[^]*−300[^]*−200/);
+  assert.match(data, /until the king ends it[^]*\+40[^]*−3[^]*−300/);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });

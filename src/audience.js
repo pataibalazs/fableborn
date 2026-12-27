@@ -232,9 +232,8 @@ class Audience {
     this.storybook.record(request, accepted);
   }
 
-  // The answer to somebody whose deal the king has ended. He asks for the opposite, so a no is the end of it.
+  // The answer to somebody whose deal the king has ended. He asks for the opposite, so with a no it stays ended.
   settleMission(request, accepted) {
-    if (isRevenge(request)) return;
     const guestId = missionGuestOf(request);
     if (accepted) this.effects.goOnWith(guestId);
     else this.effects.stop(guestId);

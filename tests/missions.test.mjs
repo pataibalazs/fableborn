@@ -24,7 +24,7 @@ function playEvenings(audience) {
 }
 
 test('every visit of a mission brings and costs the same on each of its evenings', () => {
-  const withEnd = Object.entries(MISSIONS).filter(([, { isOpen, isInvention, isJourney, nights }]) => !isOpen && !isInvention && !isJourney && !nights);
+  const withEnd = Object.entries(MISSIONS).filter(([, { isOpen, isInvention, isJourney, mostGold }]) => !isOpen && !isInvention && !isJourney && !mostGold);
   assert.ok(withEnd.length >= 3);
   withEnd.forEach(([id, { evenings, everyEvening }]) => {
     assert.equal(guests.get(id).visits.length, everyEvening.length);
@@ -37,66 +37,31 @@ test('every visit of a mission brings and costs the same on each of its evenings
   });
 });
 
-test('a mission with good and bad evenings: every evening is one of the two, and the save knows how the next ones will go', async () => {
+test('the boulder bar brings 20 to 30 gold and a little happiness every evening, and the save knows how the next ones will go', async () => {
   const page = await openPage();
   const { effects } = page.audience;
-  const { good, bad, lines } = plain(page.run('NIGHTS')['boulder-bar']);
+  const { evenings } = MISSIONS['adam-wondra'];
   page.audience.begin(requestOf('adam-wondra'), 1);
-  const { nights, left } = plain(effects.running[0]);
-  const goodCount = [...nights].filter((letter) => letter === 'g').length;
-  assert.equal(nights.length, MISSIONS['adam-wondra'].evenings);
-  assert.equal(left.gold ?? 0, good.gold * goodCount);
-  const opened = await openPage({ saved: page.save() });
-  const { audience } = opened;
+  const { ahead, left } = plain(effects.running[0]);
+  const golds = ahead.map(({ gold }) => gold);
+  assert.equal(ahead.length, evenings);
+  assert.ok(golds.every((gold) => gold >= 20 && gold <= 30), golds.join());
+  assert.ok(new Set(golds).size > 1, 'not every evening is the same');
+  assert.deepEqual(left, { gold: golds.reduce((sum, gold) => sum + gold, 0), happiness: evenings });
+  const { audience } = await openPage({ saved: page.save() });
   assert.deepEqual(plain(audience.effects.running), plain(effects.running));
-  let amounts = { ...START };
-  [...nights].forEach((letter, i) => {
-    const after = plain(audience.endDay(i + 1, amounts));
-    const wanted = letter === 'g' ? good : bad;
-    const { line } = audience.effects.arrived.find(({ id }) => id === 'adam-wondra');
-    assert.deepEqual([after.gold - amounts.gold, after.happiness - amounts.happiness], [wanted.gold, wanted.happiness ?? 0]);
-    if (letter === 'b') assert.ok(lines.includes(line), String(line));
-    amounts = { ...after, happiness: START.happiness };
-  });
-  assert.deepEqual(plain(audience.effects.running), []);
+  const played = playEvenings(audience);
+  assert.deepEqual(played, golds.map((gold) => ({ gold, happiness: 1, people: 0 })));
 });
 
-test('nobody offers a second one while the first one runs', () => {
-  const audience = run('new Audience()');
-  const { planner } = audience.guestBook;
-  assert.equal(planner.mayCome('telon-pusk'), true);
-  audience.begin(requestOf('telon-pusk'), 1);
-  assert.equal(planner.mayCome('telon-pusk'), false);
-  playEvenings(audience);
-  assert.equal(planner.mayCome('telon-pusk'), true);
-});
-
-test('who is stopped wants to sign again: a yes lets it go on, a no ends it', () => {
-  const audience = run('new Audience()');
-  audience.begin(requestOf('telon-pusk'), 1);
-  audience.effects.askToStop('telon-pusk');
-  assert.equal(audience.effects.missions[0].isStopping, true);
-  const visitor = run('realmRequest')({ id: 'stop-telon-pusk' });
-  const asked = run('readyRequest')(visitor, 1, START);
-  assert.deepEqual(plain([asked.change, asked.changeIfRefused]), [{ happiness: -1 }, { happiness: 2 }]);
-  audience.record(asked, 1, true, 1);
-  assert.equal(audience.effects.missions[0].isStopping, undefined);
-  audience.effects.askToStop('telon-pusk');
-  audience.record(asked, 1, false, 2);
-  assert.deepEqual(plain(audience.effects.missions), []);
-});
-
-test('a deal that the king has ended rests until its owner has been there: no gold, no cost, no evening less', () => {
-  const audience = run('new Audience()');
-  audience.begin(requestOf('telon-pusk'), 1);
-  audience.begin(requestOf('barnaby-bugg'), 1);
-  audience.effects.askToStop('telon-pusk');
-  const before = plain(audience.effects.missionOf('telon-pusk'));
-  const after = plain(audience.endDay(1, START));
-  assert.deepEqual([after.gold - START.gold, after.happiness - START.happiness], [-10, 2]); // only the beetles
-  assert.deepEqual(plain(audience.effects.missionOf('telon-pusk')), before);
-  audience.effects.goOnWith('telon-pusk');
-  assert.equal(audience.endDay(2, START).gold - START.gold, 30);
+test('a boulder bar of an older kingdom, with good and bad evenings, goes on like a new one', async () => {
+  const page = await openPage();
+  const saved = page.save();
+  saved.effects.running.push({ id: 'adam-wondra', left: { gold: 70 }, evenings: 3, isMission: true, nights: 'gbg', goodNight: { gold: 35 }, badNight: { gold: -15, happiness: -1 }, soFar: { gold: 20 } });
+  const { audience } = await openPage({ saved });
+  const [{ nights, goodNight, badNight, evenings, ahead, soFar }] = plain(audience.effects.running);
+  assert.deepEqual([nights, goodNight, badNight, evenings, ahead.length, soFar], [undefined, undefined, undefined, 3, 3, { gold: 20 }]);
+  playEvenings(audience).forEach(({ gold, happiness }) => assert.ok(gold >= 20 && gold <= 30 && happiness === 1));
 });
 
 test('the king can switch off the picture of a deal: it stays off, also in a save, until the deal is signed again', () => {
@@ -134,19 +99,14 @@ test('an older kingdom loses the deals that are none any more, and whoever came 
   assert.deepEqual([opened.queue[1].id, opened.queue[2].id], ['doctor-pricey', 'glitchy-glenn']);
 });
 
-test('the revenge cannot be refused, and takes no more than the king can still borrow', () => {
-  const priceOf = (id, gold) => {
-    const visitor = run('realmRequest')({ id: `revenge-${id}`, isForced: true });
-    const { change, isForced, words } = run('readyRequest')(visitor, 1, { ...START, gold });
-    assert.equal(isForced, true);
-    assert.equal(run('missingGoodFor')(change, { ...START, gold }), undefined);
-    const price = Math.abs(change.gold ?? 0);
-    assert.equal(words.includes(`${price} gold`), price > 0, words);
-    assert.ok(change.happiness < 0);
-    return price;
-  };
-  assert.deepEqual([1000, 0, -150, -190, -200].map((gold) => priceOf('telon-pusk', gold)), [200, 200, 50, 0, 0]);
-  assert.deepEqual([1000, -150, -200].map((gold) => priceOf('shady-sid', gold)), [100, 50, 0]);
+test('nobody takes anything when a deal stays ended, and whoever came for it in an older kingdom is a guest again', async () => {
+  const visitor = run('realmRequest')({ id: 'stop-telon-pusk' });
+  const { change, changeIfRefused } = plain(run('readyRequest')(visitor, 1, START));
+  assert.deepEqual([change, changeIfRefused], [{ happiness: -1 }, { happiness: 2 }]);
+  const saved = (await openPage()).save();
+  saved.queue[1] = { id: 'revenge-telon-pusk', isForced: true };
+  const { queue } = await openPage({ saved });
+  assert.deepEqual([queue[1].id, queue[1].isForced], ['telon-pusk', undefined]);
 });
 
 test('an illness takes 20 to 25 percent of the people in the same evening, and the last five live', () => {
@@ -182,7 +142,7 @@ test('a save keeps the mission, and that its owner is on the way', async () => {
 });
 
 test('all their words fit into the bubble', () => {
-  const words = Object.values(run('MISSION_WORDS')).flatMap(({ stop, revenge }) => [stop, revenge]).filter(Boolean);
+  const words = Object.values(run('MISSION_WORDS')).map(({ stop }) => stop);
   words.forEach(({ words: asked, poor = '', thanks, sorry = '' }) => {
     [asked, poor].forEach((line) => assert.ok(line.length <= 106, line));
     [thanks, sorry].forEach((line) => assert.ok(line.length <= 66, line));

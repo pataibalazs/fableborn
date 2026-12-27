@@ -28,13 +28,13 @@ test('nothing runs at first, and the board says so', options, async () => {
   assertNoProblems(tab);
 });
 
-test('an ended deal rests, its owner comes next and wants to sign again, and after a no comes once more for the gold', options, async () => {
+test('an ended deal rests, its owner comes next and wants to sign again, and after a no it stays ended and costs nothing', options, async () => {
   const tab = await page.open();
   await tab.run(START);
   await tab.until("document.querySelector('#deals-button').dataset.count === '2'"); // written with the next frame
   await openRoom(tab);
   const papers = await tab.run(PAPERS);
-  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*14 more evenings[^]*every evening[^]*\+40[^]*−2[^]*End the deal/);
+  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*14 more evenings[^]*every evening[^]*\+40[^]*−3[^]*End the deal/);
   assert.match(papers[1], /Night market[^]*with Shady Sid[^]*4 more evenings[^]*\+25[^]*End the deal/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
   await tab.click('.deal-list li:first-child .deal-end');
@@ -47,17 +47,13 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   assert.equal(angry.id, 'stop-telon-pusk');
   assert.match(angry.words, /Sign again/);
   await tab.run("talkOver(); game.decide(true); goTo('asking')");
-  assert.doesNotMatch((await firstNow(tab)).id, /revenge/);
   assert.equal(await tab.run("audience.effects.missionOf('telon-pusk').isStopping === undefined"), true); // it goes on
   await tab.run("game.stopMission('telon-pusk'); game.decide(false); goTo('reacting'); goTo('asking')");
   assert.equal((await firstNow(tab)).id, 'stop-telon-pusk');
-  await tab.run("game.decide(false); goTo('asking')");
-  const revenge = await firstNow(tab);
-  assert.deepEqual([revenge.id, revenge.canRefuse], ['revenge-telon-pusk', false]);
-  assert.match(revenge.words, /200 gold/);
   const before = await tab.run('stockBar.amounts().gold');
-  await tab.run('game.decide(true)');
-  assert.equal(await tab.run('stockBar.amounts().gold'), before - 200);
+  await tab.run("game.decide(false); goTo('asking')");
+  assert.doesNotMatch((await firstNow(tab)).id, /telon/); // nobody comes back for it
+  assert.equal(await tab.run('stockBar.amounts().gold'), before);
   await tab.until("document.querySelector('#deals-button').dataset.count === '1'");
   await tab.run('finishDay(false)');
   assert.equal(await tab.run('game.decisions'), 7);
@@ -156,7 +152,7 @@ test('four right answers bring the gold of the Dark One and are one decision, a 
   assertNoProblems(tab);
 });
 
-test('an invention is shown only after its first evening, and the device that floats goes without a penalty', options, async () => {
+test('an invention is shown only after its first evening, and the device that floats can be ended', options, async () => {
   const tab = await page.open();
   await tab.run(`goTo('asking'); setStock({ gold: 600, people: 30, happiness: 50 });
     ['professor-oops', 'doctor-downside'].forEach((id) => audience.begin(audience.guestBook.requestOf(id), game.day)); places.update(1 / 20);`);
@@ -173,7 +169,6 @@ test('an invention is shown only after its first evening, and the device that fl
   await tab.run("game.decide(false); goTo('reacting'); goTo('asking')");
   assert.equal((await firstNow(tab)).id, 'stop-doctor-downside');
   await tab.run("game.decide(false); goTo('asking')");
-  assert.doesNotMatch((await firstNow(tab)).id, /revenge/);
   await tab.run('finishDay(false); goOn()');
   await openRoom(tab);
   const [known, ...others] = await rows();

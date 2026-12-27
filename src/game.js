@@ -318,8 +318,6 @@ class Game {
     this.audience.beginMagic(request, accepted);
     this.audience.record(request, this.day, accepted, this.decisions);
     this.noteTax(request, accepted);
-    const isStopped = !accepted && request.id.startsWith(STOP_VISIT);
-    if (isStopped && takesRevenge(missionGuestOf(request))) this.callNext(REVENGE_VISIT, missionGuestOf(request));
     this.onAnswer(request, accepted);
     this.lasting.tellNews(request, accepted);
     const startedNews = this.storybook.news.slice(newsBefore);
@@ -481,10 +479,10 @@ class Game {
   cardsOfDeals() {
     const { arrived } = this.audience.effects;
     const known = arrived.filter((gift) => hasPicture(gift) && this.audience.personOf(gift.id));
-    return known.map(({ id, change, line, evenings, title, isBad }) => {
+    return known.map(({ id, change, line, evenings, title }) => {
       const { name, look } = this.audience.personOf(id);
       const { words } = pictureOfDeal(id, title);
-      const deal = { id, look, title: title ?? MISSIONS[id].title, isBad, evenings };
+      const deal = { id, look, title: title ?? MISSIONS[id].title, evenings };
       return { name, look, accepted: true, words: line ?? words, changes: this.changesOf(change), deal };
     });
   }

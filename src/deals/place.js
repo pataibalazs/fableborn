@@ -34,7 +34,8 @@ function eveningsAhead({ evenings, isOpen }) {
   return evenings === 1 ? '1 more evening' : `${evenings} more evenings`;
 }
 
-function dealChanges(change) {
+// "mostGold" when the gold is not the same every evening.
+function dealChanges(change, mostGold) {
   const entries = Object.entries(change).filter(([, amount]) => amount !== 0);
   if (entries.length === 0) return ['nothing'];
   return entries.map(([key, amount]) => {
@@ -44,17 +45,20 @@ function dealChanges(change) {
     part.innerHTML = iconPicture(key);
     name.className = 'only-for-readers';
     name.textContent = ` ${key}`;
-    part.append(signedAmount(amount), name);
+    const isChanging = key === 'gold' && mostGold !== undefined;
+    const text = isChanging ? `${signedAmount(amount)} to ${signedAmount(mostGold)}` : signedAmount(amount);
+    part.append(text, name);
     return part;
   });
 }
 
-// What it does on one evening: [label, change] for every kind of evening that it has.
-function dealEvenings(deal) {
-  const { nights, goodNight, badNight, diary, friends = 0 } = deal;
-  if (diary) return [[friends === 1 ? '1 friend sends' : `${friends} friends send`, { gold: friends * JOURNEY.goldOfFriend }]];
-  if (nights === undefined) return [['Each time', partOfEvening(deal)]];
-  return [['A good one', goodNight], ['A bad one', badNight]];
+// What it does on one evening: [label, change, mostGold].
+function dealEvening(deal) {
+  const { id, ahead, diary, friends = 0 } = deal;
+  if (diary) return [friends === 1 ? '1 friend sends' : `${friends} friends send`, { gold: friends * JOURNEY.goldOfFriend }];
+  if (!ahead) return ['Each time', partOfEvening(deal)];
+  const { everyEvening: [everyEvening], mostGold } = MISSIONS[id];
+  return ['Each time', everyEvening, mostGold];
 }
 
 // The lines on a paper: [label, parts].
@@ -62,8 +66,9 @@ function dealLines(deal, today) {
   const { atOnce = {}, isSecret, soFar } = deal;
   const since = Math.max(1, today - eveningsBehind(deal));
   const lines = [[`Since day ${since}`, [eveningsAhead(deal)]], ['Result', [EVERY_EVENING]]];
+  const [label, change, mostGold] = dealEvening(deal);
   if (isSecret) lines.push(['Each time', ['we will see tonight']]);
-  else dealEvenings(deal).forEach(([label, change]) => lines.push([label, dealChanges(change)]));
+  else lines.push([label, dealChanges(change, mostGold)]);
   if (!isEmptyChange(atOnce)) lines.push(['At once', dealChanges(atOnce)]);
   if (soFar) lines.push(['So far', dealChanges(sumOfMission(deal))]);
   return lines;

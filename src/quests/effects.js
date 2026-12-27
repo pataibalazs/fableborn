@@ -32,36 +32,34 @@ function partsOfAnswer(request, accepted, change) {
   return { now, later: { left, evenings: eveningsOf(timing) } };
 }
 
-// ---- missions with good and bad evenings
-// With the yes it is decided how every evening will go: "nights" has one letter for each of them, and the first is tonight.
-const GOOD_NIGHT = 'g';
-const BAD_NIGHT = 'b';
-const isGoodNight = ({ nights }) => nights.startsWith(GOOD_NIGHT);
-
-function effectOfNights({ evenings, nights: { share, good, bad } }) {
-  const letters = Array.from({ length: evenings }, () => (Math.random() < share ? GOOD_NIGHT : BAD_NIGHT));
-  const goodCount = letters.filter((letter) => letter === GOOD_NIGHT).length;
-  const wholes = Object.entries(good).map(([key, amount]) => [key, amount * goodCount]);
-  const left = goodCount > 0 ? Object.fromEntries(wholes) : {};
-  return { left, evenings, isMission: true, nights: letters.join(''), goodNight: good, badNight: bad };
+// ---- missions that do not bring the same every evening
+// With the yes it is decided what every evening will bring: "ahead" has one change for each of them, and the first is tonight.
+function changeOfEvening({ everyEvening, mostGold }) {
+  const { gold: leastGold } = everyEvening;
+  const choices = mostGold - leastGold + 1;
+  const extra = Math.floor(Math.random() * choices);
+  return { ...everyEvening, gold: leastGold + extra };
 }
 
-// What its owner says in the evening. Only a bad evening has a story.
+function effectOfChanging({ evenings, everyEvening, mostGold }) {
+  const ahead = Array.from({ length: evenings }, () => changeOfEvening({ everyEvening, mostGold }));
+  const left = ahead.reduce((sum, change) => sumOfChanges(sum, change), {});
+  return { left, evenings, isMission: true, ahead };
+}
+
+// What its owner says in the evening.
 function lineOfEvening(effect) {
-  const { id, line, nights, diary, isMission } = effect;
+  const { id, line, diary, isMission } = effect;
   if (diary) return diary[0].line;
   const everyEvening = isMission ? EVENING_LINES_OF_MISSIONS[id] : undefined;
-  if (everyEvening) return pickLine(everyEvening);
-  if (line || !nights || isGoodNight(effect)) return line;
-  const { lines } = NIGHTS[MISSIONS[id].nights];
-  return pickLine(lines);
+  return everyEvening ? pickLine(everyEvening) : line;
 }
 
 // The part of this evening: whole numbers, the larger ones first, and all of them together are what was left.
 function partOfEvening(effect) {
-  const { left, evenings, cost = {}, nights, goodNight, badNight, diary } = effect;
+  const { left, evenings, cost = {}, ahead, diary } = effect;
   if (diary) return diary[0].change;
-  if (nights) return isGoodNight(effect) ? goodNight : badNight;
+  if (ahead) return ahead[0];
   const parts = Object.entries(left).map(([key, amount]) => [key, Math.ceil(amount / evenings)]);
   return { ...Object.fromEntries(parts), ...cost };
 }
@@ -69,12 +67,10 @@ function partOfEvening(effect) {
 function afterEvening(effect) {
   const { left, evenings } = effect;
   const part = partOfEvening(effect);
-  const isBadNight = effect.nights !== undefined && !isGoodNight(effect);
-  const brought = isBadNight ? {} : part;
-  const rest = Object.entries(left).map(([key, amount]) => [key, amount - (brought[key] ?? 0)]);
+  const rest = Object.entries(left).map(([key, amount]) => [key, amount - (part[key] ?? 0)]);
   const stillLeft = rest.filter(([, amount]) => amount > 0);
   const next = { ...effect, left: Object.fromEntries(stillLeft), evenings: evenings - 1 };
-  if (effect.nights) next.nights = effect.nights.slice(1);
+  if (effect.ahead) next.ahead = effect.ahead.slice(1);
   if (effect.diary) Object.assign(next, { diary: effect.diary.slice(1), friends: effect.diary[0].friends });
   if (effect.isOpen) Object.assign(next, { evenings, lived: (effect.lived ?? 0) + 1 });
   if (!effect.isMission) return next;
@@ -83,24 +79,23 @@ function afterEvening(effect) {
 }
 
 // What the card of a mission has to know in the evening, see cardsOfDeals() in game.js. Nothing for all the others.
-function dealOfEvening({ isMission, nights, title, isQuiet }, isBad) {
+function dealOfEvening({ isMission, title, isQuiet }) {
   if (!isMission) return {};
   const deal = { isDeal: true };
-  if (nights && isBad) deal.isBad = true;
   if (title) deal.title = title;
   if (isQuiet) deal.isQuiet = true;
   return deal;
 }
 
 // A mission that costs something goes on until its last evening.
-function isStillRunning({ left, evenings, cost, nights, diary }) {
-  const hasMore = !isEmptyChange(left) || cost !== undefined || nights !== undefined || diary !== undefined;
+function isStillRunning({ left, evenings, cost, diary }) {
+  const hasMore = !isEmptyChange(left) || cost !== undefined || diary !== undefined;
   return evenings > 0 && hasMore;
 }
 
 // A long mission as an effect: what it brings is still to come, and "cost" is what it takes on every evening.
-function effectOfMission({ evenings, everyEvening, nights, isOpen = false }) {
-  if (nights) return effectOfNights({ evenings, nights });
+function effectOfMission({ evenings, everyEvening, mostGold, isOpen = false }) {
+  if (mostGold) return effectOfChanging({ evenings, everyEvening, mostGold });
   const brings = partOfChange(everyEvening, (key, amount) => amount > 0);
   const cost = partOfChange(everyEvening, (key, amount) => amount < 0);
   const wholes = Object.entries(brings).map(([key, amount]) => [key, amount * evenings]);
@@ -132,9 +127,9 @@ function withIllness(effect, amounts) {
 }
 
 // On how many evenings something really comes: 2 loaves for a week are there after two evenings.
-function eveningsLeftOf({ left, evenings, cost, nights, diary, isOpen }) {
+function eveningsLeftOf({ left, evenings, cost, ahead, diary, isOpen }) {
   if (isOpen) return undefined; // it never ends by itself
-  if (cost || nights !== undefined || diary) return evenings;
+  if (cost || ahead || diary) return evenings;
   const mostParts = Math.max(0, ...Object.values(left));
   return Math.min(evenings, mostParts);
 }
@@ -182,13 +177,23 @@ function isKnownDeal({ id, title }) {
   return id in MISSIONS && !COMING_SOON.has(id) && isInventionKnown;
 }
 
+// Older kingdoms can have a boulder bar with good and bad evenings. Its other evenings are now like those of a new one.
+function withoutNights(effect) {
+  const { nights, goodNight, badNight, ...others } = effect;
+  if (nights === undefined) return effect;
+  const { evenings } = effect;
+  const { everyEvening: [everyEvening], mostGold } = MISSIONS[effect.id];
+  const { left, ahead } = effectOfChanging({ evenings, everyEvening, mostGold });
+  return { ...others, left, ahead };
+}
+
 // Everything that is still to come. It is saved with the kingdom, together with the day whose evening has been paid, so
 // nothing comes twice when the page is opened again in the evening.
 class RunningEffects {
   constructor() {
-    this.running = []; // { id, left, evenings }, "line" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" and "isSecret" of an invention, "nights", "goodNight" and "badNight" when not all evenings are the same, "diary" and "friends" of a journey, "keepsCalm" while the angry villagers stay at home, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
+    this.running = []; // { id, left, evenings }, "line" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" and "isSecret" of an invention, "ahead" when the evenings are not all the same, "diary" and "friends" of a journey, "keepsCalm" while the angry villagers stay at home, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
     this.paidOn = NO_EVENING;
-    this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; and { isDeal, isBad, title, isQuiet } of a mission
+    this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; and { isDeal, title, isQuiet } of a mission
   }
 
   begin(id, later) {
@@ -239,8 +244,7 @@ class RunningEffects {
     const today = working.map((effect) => withIllness(effect, amounts));
     const parts = today.map((effect) => {
       const next = afterEvening(effect);
-      const isBad = effect.nights !== undefined && !isGoodNight(effect);
-      const deal = dealOfEvening(effect, isBad);
+      const deal = dealOfEvening(effect);
       const part = { id: effect.id, change: partOfEvening(effect), evenings: eveningsLeftOf(next), ...deal };
       const line = lineOfEvening(effect);
       return line ? { ...part, line } : part;
@@ -277,7 +281,8 @@ class RunningEffects {
 
   // Older kingdoms have nothing that is still to come.
   unpack({ running = [], paidOn = NO_EVENING, arrived = [] } = {}) {
-    const stillRunning = running.filter((effect) => !effect.isMission || isKnownDeal(effect));
+    const known = running.filter((effect) => !effect.isMission || isKnownDeal(effect));
+    const stillRunning = known.map(withoutNights);
     const stillShown = arrived.filter((gift) => !gift.isDeal || isKnownDeal(gift));
     Object.assign(this, { running: stillRunning, paidOn, arrived: stillShown });
   }

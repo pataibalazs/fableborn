@@ -2,7 +2,7 @@
 const ABOUT_CHARACTERS = {
   'odo-bigpumpkin': 'Nearly everything he grows is far too large, and a very good deal. After a bad month he only has a small carrot, cabbage or pumpkin, which is still a good price.',
   'don-banana': 'A banana who sells bananas by the crate, and nobody asks if he knows them. Your people get a lot to eat, and they like it.',
-  'adam-wondra': 'Opens a boulder bar: beer below, a climbing wall above. Most evenings bring gold, but on the others somebody falls, and you pay.',
+  'adam-wondra': 'Opens a boulder bar: beer below, a climbing wall above. It brings gold every evening, sometimes a little more, and your people have fun.',
   'barnaby-bugg': 'Runs a museum with four thousand beetles. It makes your people happier every evening, and the beetles eat your gold.',
   'zark-muckerberg': 'Runs two networks where everybody looks at everybody else. He pays you every evening, and your people get sadder and sadder.',
   'granny-purl': 'Tries to break a silly world record every time. One time in ten she does it, and the prize is yours.',

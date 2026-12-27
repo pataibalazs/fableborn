@@ -1,6 +1,7 @@
 // The looks of the five guests who came after the evening of December 26, 2026: the climber with his bar, the woodcutter girl, the man with the beetles,
 // the owner of two networks, and Don Banana, who is a banana. The same grid as in mission-looks.js: x 0-11 is the body, y 0 the
 // top of the head, y 24 the floor, everybody looks to the right.
+const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, when it is not the look for the throne room
 {
   const P = PALETTE;
   const T = SKIN_TONES;
@@ -40,6 +41,16 @@
     brush(17, 12, 2, 3, P.white[4]);
     chalkBag(brush, P.gold);
   } });
+
+  // The same without his rock, for the picture of his bar, where a whole wall stands behind him. He has a mug in his hand.
+  const mug = (brush) => { brush(13, 11, 4, 5, P.gold[3]); brush(13, 10, 4, 2, P.white[4]); brush(17, 12, 1, 3, P.gold[1]); };
+  PICTURE_LOOKS['adam-wondra'] = person({ skin: T.tan, hair: P.black, cloth: P.gold, legsOf: P.black, clothes: tankTop(P.gold), arms: { sleeve: T.tan }, onHead: beanie, extra: (brush, skin) => {
+    climbingShoes(brush, P.orange);
+    mug(brush);
+    brush(12, 13, 2, 2, skin[3]);
+    chalkBag(brush, P.gold);
+  } });
+  PICTURE_LOOKS['adam-wondra'].id = 'picture-adam-wondra';
 
   // ---- Lumber Jill: blonde, with an axe in her hand
   const ponytail = (brush, ramp) => {
