@@ -62,8 +62,8 @@
   };
   TODAYS_LOOKS.grumbold = figure(troll(SLIME, P.dirt));
 
-  // ---- the Horrible Beast: only the frame is made of wood. What gives it away: it never blinks, its mouth never moves, and
-  // small feet stand below.
+  // ---- the Horrible Beast: painted on a thick board. What gives it away: it never blinks, its mouth never moves, two children
+  // look out at the sides, and four pairs of small feet walk below.
   const oneEye = (ramp) => (brush, pose) => {
     [-6, 0, 6, 12].forEach((x, index) => { brush(x, 19, 4, 5, ramp[index % 2 ? 2 : 3]); brush(x, 23, 5, 1, ramp[1]); });
     blob(brush, 5, 5, 15, 17, ramp);
@@ -86,27 +86,55 @@
     }, still);
     return [...squares].map(([key, color]) => [...key.split(',').map(Number), color]);
   };
-  const FLOOR = 19; // the picture ends here, below it are feet
-  const smallLegs = (brush, pose, x, trousers) => {
-    const isStep = pose.legs !== 'stand' && pose.legs !== 'rest';
-    const [one, other] = isStep ? [x - 1, x + 4] : [x, x + 3];
-    [one, other].forEach((left, index) => { brush(left, 18, 2, 4, trousers[index ? 2 : 3]); brush(left, 22, 3, 2, P.brown[1]); });
+  const BOARD_ENDS = 17; // the picture ends here, below it are children
+  // Where the two small feet of a child are, step by step: [how far to the right, how high].
+  const SMALL_STEPS = { pass: [[1, 0], [2, 1]], push: [[0, 0], [4, 1]], stride: [[-1, 0], [5, 0]], reach: [[-1, 1], [3, 0]] };
+  const STEP_NAMES = Object.keys(SMALL_STEPS);
+  const smallFeetOf = (pose, turn) => {
+    const step = STEP_NAMES.indexOf(pose.legs);
+    if (step < 0) return [[0, 0], [3, 0]];
+    const ownStep = STEP_NAMES[(step + turn) % STEP_NAMES.length]; // no two children walk in step
+    return SMALL_STEPS[ownStep];
   };
-  const threePairs = (brush, pose, left, right) => {
-    const middle = Math.round((left + right) / 2) - 2;
-    smallLegs(brush, pose, left, P.blue);
-    smallLegs(brush, pose, middle, P.green);
-    smallLegs(brush, pose, right - 5, P.red);
+  const smallLegs = (brush, pose, { x, turn, shorts, shoes, skin }) => {
+    brush(x, 15, 5, 4, shorts[2]);
+    smallFeetOf(pose, turn).forEach(([moveX, lift], index) => {
+      const left = x + moveX;
+      brush(left, 17, 2, 2, shorts[index ? 2 : 3]);
+      brush(left, 19 - lift, 2, 3, skin[index ? 2 : 3]);
+      brush(left, 22 - lift, 3, 2, shoes[index ? 2 : 3]);
+    });
   };
-  // Sawn out along the edge of the monster, so only a thin line of wood is seen around it.
-  const sawnOut = (draw, { up = 5 } = {}) => {
-    const squares = painted(draw).map(([x, y, color]) => [x, y - up, color]).filter(([, y]) => y < FLOOR);
-    const xs = squares.filter(([, y]) => y > FLOOR - 6).map(([x]) => x);
+  const CHILDREN = [
+    { x: -13, turn: 0, shorts: P.blue, shoes: P.red, skin: T.light, shirt: P.gold, hair: P.orange, peeksAt: -15 },
+    { x: -4, turn: 2, shorts: P.red, shoes: P.gold, skin: T.tan },
+    { x: 7, turn: 1, shorts: P.purple, shoes: P.teal, skin: T.light },
+    { x: 17, turn: 3, shorts: P.teal, shoes: P.orange, skin: T.brown, shirt: P.pink, hair: P.black, peeksAt: 19 },
+  ];
+  const smallHead = (brush, pose, { peeksAt, skin, shirt, hair }) => {
+    brush(peeksAt - 1, 4, 9, 13, OUTLINE);
+    brush(peeksAt, 13, 7, 4, shirt[3]);
+    brush(peeksAt + 5, 13, 2, 4, shirt[2]);
+    brush(peeksAt, 6, 7, 7, skin[3]);
+    brush(peeksAt, 5, 7, 2, hair[3]);
+    brush(peeksAt, 5, 1, 5, hair[2]);
+    if (!pose.eyesClosed) [2, 5].forEach((right) => brush(peeksAt + right, 8, 1, 2, OUTLINE));
+    brush(peeksAt + 3, 11, 2, 1, skin[1]);
+  };
+  // Sawn out along the edge of the monster, with a broad rim of wood around it.
+  const sawnOut = (draw, { up = 4 } = {}) => {
+    const squares = painted(draw).map(([x, y, color]) => [x, y - up, color]).filter(([, y]) => y < BOARD_ENDS - 2);
+    const xs = squares.filter(([, y]) => y > BOARD_ENDS - 6).map(([x]) => x);
+    const left = Math.min(...xs) - 2;
+    const wide = Math.max(...xs) + 3 - left;
     return figure((brush, pose) => {
-      threePairs(brush, pose, Math.min(...xs) + 1, Math.max(...xs));
-      squares.forEach(([x, y]) => brush(x - 1, y - 1, 3, 3, P.wood[3]));
+      CHILDREN.forEach((child) => smallLegs(brush, pose, child));
+      squares.forEach(([x, y]) => brush(x - 2, y - 2, 5, 5, P.wood[3]));
+      squares.forEach(([x, y]) => brush(x - 1, y - 1, 3, 3, P.wood[2]));
       squares.forEach(([x, y, color]) => brush(x, y, 1, 1, color));
-      brush(Math.min(...xs), FLOOR - 1, Math.max(...xs) - Math.min(...xs) + 1, 1, P.wood[2]);
+      brush(left, BOARD_ENDS - 3, wide, 3, P.wood[3]);
+      brush(left, BOARD_ENDS - 1, wide, 1, P.wood[2]);
+      CHILDREN.filter(({ peeksAt }) => peeksAt !== undefined).forEach((child) => smallHead(brush, pose, child));
     });
   };
   TODAYS_LOOKS['horrible-beast'] = sawnOut(oneEye(P.green));

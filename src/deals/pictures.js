@@ -320,34 +320,114 @@ function drawHousesOnStrings(layer, { look }) {
   fillDisc(layer, 48, 5, 3, blue[4]);
 }
 
-HATS.pictureCrown = (brush) => {
-  const { gold } = PALETTE;
-  brush(2, -2, 8, 3, gold[3]);
-  [2, 5, 9].forEach((x) => brush(x, -4, 1, 2, gold[3]));
-  brush(2, 0, 8, 1, gold[1]);
-};
-const FOREIGN_KINGS = [
-  { x: 12, top: 'blue', beard: 'white' }, { x: 30, top: 'green', beard: 'brown' }, { x: 66, top: 'purple', beard: 'gold' }, { x: 84, top: 'orange', beard: 'black' },
-];
+// ---- supper with a friend from another country. Behind the table it looks like there.
+function drawEveningSky(layer, colors) {
+  const { width } = DEAL_PICTURE;
+  colors.forEach((color, i) => layer.rect(0, i * 8, width, 40, color));
+}
 
-function drawSoupWithKings(layer) {
-  const { red, wood, white, orange } = PALETTE;
-  const plates = [18, 36, 56, 74];
-  drawEveningRoom(layer, red);
-  putFigure(layer, PICTURE_LOOKS['al-liance'], 48, 43, { isSmiling: true });
-  FOREIGN_KINGS.forEach(({ x, top, beard }) => {
-    const king = { hair: 'white', top, beard, hat: 'pictureCrown' };
-    putFigure(layer, king, x, 44, { isFlipped: x > 48, isSmiling: true });
+function drawDesert(layer) {
+  const { purple, orange, gold, plaster, dirt } = PALETTE;
+  drawEveningSky(layer, [purple[1], purple[2], orange[1], orange[2], orange[3]]);
+  fillDisc(layer, 72, 17, 7, gold[4]);
+  layer.shape([[30, 28], [45, 12], [60, 28]], [dirt[2], dirt[2], dirt[3], dirt[3], dirt[4]]);
+  layer.shape([[45, 12], [60, 28], [50, 28]], [dirt[1], dirt[1], dirt[2], dirt[2], dirt[2]]);
+  for (let x = 0; x < DEAL_PICTURE.width; x += 1) {
+    const top = 27 + Math.round(Math.sin(x / 9) * 2);
+    layer.rect(x, top, 1, 30, plaster[1]);
+    layer.rect(x, top, 1, 1, plaster[3]);
+  }
+}
+
+function drawTeaRoom(layer) {
+  const { plaster, wood, red, gold, leaf } = PALETTE;
+  layer.rect(0, 0, DEAL_PICTURE.width, 52, plaster[3]);
+  for (let x = 0; x < DEAL_PICTURE.width; x += 16) {
+    layer.rect(x, 0, 2, 52, wood[2]);
+    [8, 20, 32].forEach((y) => layer.rect(x, y, 16, 1, wood[3]));
+  }
+  layer.rect(0, 0, DEAL_PICTURE.width, 2, wood[1]);
+  [10, 84].forEach((x) => {
+    layer.rect(x + 3, 2, 1, 3, wood[0]);
+    layer.outlined((part) => { part.rect(x, 5, 7, 8, red[3]); part.rect(x + 1, 6, 2, 6, gold[4]); });
   });
-  layer.outlined((part) => {
-    part.rect(2, 36, 92, 3, wood[4]);
-    part.rect(5, 39, 86, 11, wood[2]);
+  layer.outlined((part) => { part.rect(81, 35, 8, 5, red[2]); part.rect(84, 28, 2, 7, wood[1]); fillDisc(part, 81, 27, 3, leaf[2]); fillDisc(part, 88, 24, 3, leaf[3]); });
+}
+
+function drawMistyHills(layer) {
+  const { stone, leaf, grass, white, blue } = PALETTE;
+  drawEveningSky(layer, [blue[1], stone[2], stone[3], stone[4], stone[4]]);
+  layer.shape([[0, 26], [20, 8], [44, 30], [0, 40]], [leaf[0], leaf[0], leaf[1], leaf[1], leaf[2]]);
+  layer.shape([[34, 34], [66, 10], [96, 26], [96, 44], [34, 44]], [leaf[0], leaf[1], leaf[1], leaf[2], leaf[2]]);
+  [[6, 24], [13, 20], [27, 22], [58, 24], [66, 20], [74, 22], [84, 27]].forEach(([x, y]) => {
+    layer.rect(x, y, 1, 7, leaf[0]);
+    layer.rect(x - 1, y + 2, 3, 2, grass[0]);
+    layer.rect(x - 2, y + 4, 5, 2, grass[0]);
   });
-  layer.outlined((part) => plates.forEach((x) => {
-    part.rect(x, 32, 9, 2, white[4]);
-    part.rect(x + 1, 34, 7, 2, white[2]);
-  }));
-  plates.forEach((x) => layer.rect(x + 1, 32, 7, 1, orange[3]));
+  [[0, 17, 40], [38, 15, 58], [10, 28, 70]].forEach(([x, y, wide]) => layer.rect(x, y, wide, 1, white[1]));
+  layer.rect(0, 31, DEAL_PICTURE.width, 3, stone[4]);
+  layer.rect(0, 34, DEAL_PICTURE.width, 18, grass[0]);
+}
+
+function drawHighMountains(layer) {
+  const { blue, stone, white, leaf } = PALETTE;
+  drawEveningSky(layer, [blue[2], blue[2], blue[3], blue[3], blue[4]]);
+  [[18, 6, 22], [50, 2, 26], [80, 8, 22]].forEach(([x, top, half]) => {
+    layer.shape([[x - half, 36], [x, top], [x + half, 36]], [stone[1], stone[1], stone[2], stone[2], stone[3]]);
+    layer.shape([[x, top], [x + half, 36], [x + 4, 36]], [stone[0], stone[0], stone[1], stone[1], stone[1]]);
+    for (let row = 0; row < 7; row += 1) layer.rect(x - Math.floor(row * 0.8), top + row, 1 + Math.floor(row * 1.4), 1, white[4]);
+  });
+  [[0, 27, 30], [24, 30, 40], [58, 27, 38]].forEach(([x, y, wide]) => { layer.rect(x, y, wide, 5, white[3]); layer.rect(x + 3, y - 2, wide - 8, 2, white[4]); });
+  layer.rect(0, 34, DEAL_PICTURE.width, 18, leaf[2]);
+}
+
+function drawGreatPlain(layer) {
+  const { red, orange, gold, grass, wood, brown, dirt } = PALETTE;
+  drawEveningSky(layer, [red[1], red[2], orange[2], orange[3], gold[3]]);
+  fillDisc(layer, 50, 27, 8, gold[4]);
+  layer.rect(0, 29, DEAL_PICTURE.width, 23, grass[1]);
+  layer.rect(0, 29, DEAL_PICTURE.width, 1, grass[2]);
+  layer.outlined((part) => { // a well with a long pole
+    part.rect(12, 11, 2, 21, wood[1]);
+    part.line(4, 5, 21, 17, wood[2]);
+    part.rect(4, 6, 1, 18, wood[2]);
+    part.rect(1, 27, 8, 5, dirt[3]);
+  });
+  layer.outlined((part) => { // a horse, far away
+    part.rect(76, 21, 12, 4, brown[2]);
+    part.rect(77, 25, 10, 1, brown[2]);
+    part.line(86, 22, 89, 17, brown[2]);
+    part.line(87, 22, 90, 17, brown[2]);
+    part.line(88, 22, 91, 17, brown[2]);
+    part.rect(90, 15, 2, 3, brown[2]);
+    part.rect(91, 16, 4, 2, brown[2]);
+    part.line(85, 21, 89, 14, brown[0]);
+    [76, 78, 85, 87].forEach((x) => part.rect(x, 25, 1, 7, brown[1]));
+    part.rect(74, 21, 2, 1, brown[0]);
+    part.rect(74, 22, 1, 5, brown[0]);
+  });
+}
+
+const COUNTRIES = { 'desert-queen': drawDesert, 'tea-master': drawTeaRoom, highlander: drawMistyHills, 'llama-trader': drawHighMountains, hussar: drawGreatPlain };
+
+function drawSoupWith(envoy) {
+  return (layer) => {
+    const { wood, white, orange } = PALETTE;
+    const plates = [14, 38, 62];
+    const isWithAnimal = envoy === 'llama-trader';
+    COUNTRIES[envoy](layer);
+    putFigure(layer, PICTURE_LOOKS['al-liance'], 30, 46, { isSmiling: true });
+    putFigure(layer, PICTURE_LOOKS[`al-liance ${envoy}`], isWithAnimal ? 74 : 66, 46, { isFlipped: true, isSmiling: true });
+    layer.outlined((part) => {
+      part.rect(4, 40, 88, 3, wood[4]);
+      part.rect(8, 43, 80, 9, wood[2]);
+    });
+    layer.outlined((part) => plates.forEach((x) => {
+      part.rect(x, 36, 11, 2, white[4]);
+      part.rect(x + 1, 38, 9, 2, white[2]);
+    }));
+    plates.forEach((x) => layer.rect(x + 1, 36, 9, 1, orange[3]));
+  };
 }
 
 // The upper half of the house of Glenn is not there yet, only squares, and a bar shows how far it is.
@@ -565,9 +645,9 @@ const DEAL_PICTURES = {
   'adam-wondra': { draw: drawBarNight, words: 'A full wall and a full bar. Nobody fell on anybody.' },
   'barnaby-bugg': { draw: drawBeetleDrawers, words: 'The people love the beetles. The beetles love their supper.' },
   'zark-muckerberg': { draw: drawHousesOnStrings, words: 'Every house is connected now. Nobody has left one for days.' },
-  'al-liance': { draw: drawSoupWithKings, words: 'Your friends send their best wishes, and a little gold.' },
   'doctor-downside': { draw: drawFloatingSupper, words: 'Supper was above the table again.' },
 };
+const ALLIANCE_PICTURES = Object.fromEntries(ALLIANCES.map(({ envoy, title }) => [title, { draw: drawSoupWith(envoy) }]));
 const EVENT_PICTURES = { 'glitchy-glenn': { draw: drawHalfLoadedHouse } }; // for what happens only once, see EVENING_EVENTS
 const INVENTION_PICTURES = {
   'Coin washer': { draw: drawCoinWasher, words: 'The coins are clean, and there are more of them.' },
@@ -577,7 +657,7 @@ const INVENTION_PICTURES = {
   'Screaming clock': { draw: drawScreamingClock, words: 'It was three o\u2019clock. Everybody knows it.' },
 };
 
-const pictureOfDeal = (id, title) => INVENTION_PICTURES[title] ?? DEAL_PICTURES[id] ?? EVENT_PICTURES[id];
+const pictureOfDeal = (id, title) => INVENTION_PICTURES[title] ?? ALLIANCE_PICTURES[title] ?? DEAL_PICTURES[id] ?? EVENT_PICTURES[id];
 
 // { id, look, title }: a canvas, drawn anew every time because the card moves it in anew.
 function dealPicture({ id, look, title }) {

@@ -55,8 +55,7 @@ function dealChanges(change, mostGold) {
 
 // What it does on one evening: [label, change, mostGold].
 function dealEvening(deal) {
-  const { id, ahead, diary, friends = 0 } = deal;
-  if (diary) return [friends === 1 ? '1 friend sends' : `${friends} friends send`, { gold: friends * JOURNEY.goldOfFriend }];
+  const { id, ahead } = deal;
   if (!ahead) return ['Each time', partOfEvening(deal)];
   const { everyEvening: [everyEvening], mostGold } = MISSIONS[id];
   return ['Each time', everyEvening, mostGold];

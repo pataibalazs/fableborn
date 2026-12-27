@@ -66,7 +66,6 @@ class Audience {
     if (request.isIll) this.effects.begin(request.id, illnessOf(request.id));
     const luck = drawLuck(request, day);
     if (luck) this.effects.begin(request.id, effectOfLuck(luck));
-    if (request.isJourney) this.effects.begin(request.id, { ...journeyOf(request.id), atOnce: request.change });
     if (request.keepsCalm) this.effects.begin(request.id, calmOf());
     const leavesForEver = luck?.isLast || request.isWedding;
     if (leavesForEver) this.storybook.facts.add(goneFact(request.id));

@@ -103,12 +103,6 @@ function eveningChips({ everyEvening, mostGold }) {
   return [goodChip('gold', `${signed(gold)} to ${signed(mostGold)}`), ...chipsOf(others)];
 }
 
-function journeyChips() {
-  const { share, goldOfFriend, presentEvery } = JOURNEY;
-  const percent = Math.round(share * 100);
-  return [`${DEAL_TIME}; on ${percent}% of the evenings he makes a friend, and every friend sends`, goodChip('gold', signed(goldOfFriend)), `every evening, and there is a present on every ${presentEvery}th one`];
-}
-
 // Everything an answer does, as small pictures with numbers and a few words.
 function effectLine(request, accepted, role) {
   const line = document.createElement('p');
@@ -121,7 +115,6 @@ function effectLine(request, accepted, role) {
   if (accepted && request.magic) parts.push(MAGIC_WORDS[request.magic]);
   if (accepted && request.mission) parts.push(DEAL_TIME, ...eveningChips(request.mission));
   if (accepted && request.isInvention) parts.push('the evening shows what it is');
-  if (accepted && request.isJourney) parts.push(...journeyChips());
   if (accepted && request.keepsCalm) parts.push(`no angry villagers for ${PEACEMAKER.calmEvenings} days`);
   if (accepted && request.sells) parts.push(`for one piece, and the king says how many: ${request.sells.most} at most`);
   if (!accepted && request.eats?.share > 0) parts.push(`${Math.round(request.eats.share * 100)}% of the people, but at least ${request.eats.least}`);
@@ -236,7 +229,7 @@ function outcomeOf({ id }) {
   const luck = LUCK[id];
   const isLuckyGuest = Boolean(luck) && !luck.onDays;
   const deal = MISSIONS[id];
-  const isLuckyDeal = Boolean(deal?.mostGold || deal?.isJourney || deal?.isInvention);
+  const isLuckyDeal = Boolean(deal?.mostGold || deal?.isInvention);
   return isLuckyGuest || isLuckyDeal ? 'random' : 'sure';
 }
 

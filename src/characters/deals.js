@@ -18,7 +18,7 @@ function changesWithOr(changes, mostGold) {
 }
 
 function atOnceOfDeal({ requests, role }) {
-  const signings = requests.filter(({ mission, isInvention, isJourney }) => mission || isInvention || isJourney);
+  const signings = requests.filter(({ mission, isInvention }) => mission || isInvention);
   return signings.map((request) => {
     const change = changeOfAnswer(request, true, role, EXAMPLE_KINGDOM);
     return partsOfAnswer(request, true, change).now;
@@ -26,13 +26,8 @@ function atOnceOfDeal({ requests, role }) {
 }
 
 // What it brings on one evening: [label, parts] for every kind of evening that it has.
-function eveningRows({ everyEvening, mostGold, isInvention, isJourney }) {
+function eveningRows({ everyEvening, mostGold, isInvention }) {
   if (isInvention) return [['Each time', [`one of these ${INVENTIONS.good.length + INVENTIONS.bad.length} inventions`]]];
-  if (isJourney) {
-    const { share, goldOfFriend, presentEvery } = JOURNEY;
-    const percent = Math.round(share * 100);
-    return [['Each time', [goodChip('gold', signed(goldOfFriend)), 'from every friend']], ['A new friend', [`on ${percent}% of the evenings`]], ['A present', [`on every ${presentEvery}th evening`]]];
-  }
   return [['Each time', changesWithOr(everyEvening, mostGold)]];
 }
 
@@ -82,6 +77,13 @@ function eveningPictures({ id, look }) {
     return inventions.map(({ title, everyEvening }) => {
       const { words } = pictureOfDeal(id, title);
       return eveningFigureOf({ id, look, title }, { title, words, parts: chipsOf(everyEvening) });
+    });
+  }
+  const { titles, everyEvening } = MISSIONS[id];
+  if (titles) {
+    return titles.map((title, index) => {
+      const [words] = EVENING_LINES_OF_MISSIONS[title];
+      return eveningFigureOf({ id, look, title }, { title, words, parts: chipsOf(everyEvening[index]) });
     });
   }
   const { words } = pictureOfDeal(id);
