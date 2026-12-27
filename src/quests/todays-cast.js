@@ -225,12 +225,10 @@ My grandfather took half of the world. I only take eighty gold. That is polite, 
 I found a riot behind the bakery, Your Majesty. Sixty gold, and I end it with one stick. Yes? | It is over. They are all sitting down now. | Then I only watch. It is a good riot. | g-60 h8 / h-1 | One man with a stick ended a riot. The stick did not even touch anybody.
 Twelve angry men, one bucket, Your Majesty. I have seen worse. Sixty gold, and it is quiet? | Done. The bucket has said sorry. | As you wish. I will stretch meanwhile. | g-60 h8 / h-1 | Twelve angry men are friends now. They share the bucket.
 I hear shouting in the east, Your Majesty. My stick hears it, too. Sixty gold. Shall we go? | Nobody was hurt. Only their feelings. | My stick is disappointed in you. | g-60 h8 / h-1 | It is quiet in the east again. Somebody is even whistling.
-# al-liance | Al Liance | court | court | trade | 8 | hints | now
-This is Queen Semira of the desert. She trades spices, and she never smiles. Friends, for a chest of gold? | She smiled! She has not done that since the last rain. | She leaves. Her camels will look at you for a long time. | g-100 h0 / h-1 | The desert is our friend now. There is sand in everything.
-This is Master Kenji. He walked for a year, and the tea is still hot. A full purse, and he stays? | He bowed. I bowed. We are still bowing. | He bows and walks home. That is another year. | g-80 h0 / h-1 | A master pours tea in the town square. Nobody shouts there any more.
-This is Angus from the misty hills. He has many trees and one bagpipe. Both for a full purse? | He is happy! That sound is him being happy. | He plays a sad song now. It is the same song. | g-60 h0 / h-1 | Wood comes from the misty hills now. So does the music.
-This is Illari, and this is Pablo. He spits. They grow potatoes above the clouds. A full purse? | Pablo likes you! He only spat next to you. | Pablo has an opinion about that. Please step back. | g-70 h0 / h-1 | Potatoes come down from the clouds now. Pablo carries them.
-This is Captain Bence from the great plain. He has horses and paprika. Friends, for a full purse? | He kissed your hand, my hand, and the horse. | He gallops home. He has to come back for his hat. | g-80 h0 / h-1 | Everything tastes of paprika now. The tea, too.
+# al-liance | Al Liance | court | court | trade | 12 | hints | now
+I know everybody, Your Majesty. Nobody knows why. Hire me for a chest of gold, and I bring you friends? | Splendid! I have already packed. I always have. | Then I will be friends with your neighbours. Only them. | g-120 h0 / h-1 | Al Liance left through all the gates at once. He has friends behind each of them. | Al Liance shook hands with the door and left.
+The desert sends greetings, Your Majesty. The mountains, too. A chest of gold, and I bring them here? | I shake hands with both hands. It saves time. | They will be so sad. I will tell them slowly. | g-120 h0 / h-1 | Al Liance travels again. Four countries have put the kettle on. | Four countries took the kettle off again.
+They all ask about you, Your Majesty. A chest of gold, and I say something nice? They may visit you then. | I will say that you are tall. | Then I will only say that you exist. | g-120 h0 / h-1 | Now the whole world believes that the king is tall. | The world knows now that there is a king. That is all it knows.
 # sir-rave-of-the-crab | Sir Rave of the Crab | animals |  | funny | 8 | says | evening
 Clack! (Sir Rave wants to give a party for the whole town. It costs two hundred gold. Do we dance?) | CLACK! (He is already dancing. Sideways.) | Clack. (He turns the music off. It was very quiet music.) | g-200 h20 / h-2 | The whole town danced until morning. Everybody walks sideways now. | There was no party. A crab swept the empty square alone.
 Clack clack! (The last party is still going on in one cellar. Two hundred gold for a new one?) | Clack! (Everybody is invited. The hens, too.) | Clack... (He takes his shells and leaves along the wall.) | g-200 h20 / h-2 | Even the hens danced. One of them was really good. | The people had already put on their good shoes.
@@ -315,37 +313,8 @@ const TAKES_ALL = {
   poor: { words: 'Bro. You have no gold? Respect. That is very early. Take ten of mine. For the look. Okay?', thanks: 'Now we are both investors.', sorry: 'Proud and poor. That is a whole brand, bro.', change: { gold: 10 } },
 };
 
-// Whom Al Liance brings, one for each of his visits: what the friendship is called, and what comes from there every evening.
-const ALLIANCES = [
-  { envoy: 'desert-queen', title: 'Friends of the desert', everyEvening: { gold: 20 }, lines: [
-    'A caravan came through the gate. The last camel is still coming.',
-    'Queen Semira sent gold, and a cat. The cat is in charge now.',
-    'The camels ate the flowers. They paid for them. In gold.',
-  ] },
-  { envoy: 'tea-master', title: 'Tea with Master Kenji', everyEvening: { happiness: 2 }, lines: [
-    'Master Kenji poured tea for the whole street. You could hear it.',
-    'Two neighbours shouted. Then there was tea. Now they whisper.',
-    'The tea was ready after four hours. It was worth it.',
-  ] },
-  { envoy: 'highlander', title: 'Wood from the misty hills', everyEvening: { wood: 4, happiness: -1 }, lines: [
-    'Angus brought wood, and he played for us. Thank you for the wood.',
-    'He knows a second song. It is the first one, but longer.',
-    'More trees came down the hill. The bagpipe came, too.',
-  ] },
-  { envoy: 'llama-trader', title: 'Potatoes from the clouds', everyEvening: { bread: 6 }, lines: [
-    'Pablo carried six sacks down the mountain. He spat at the seventh.',
-    'The potatoes are purple. The children are, too, now.',
-    'Illari sends supper. Pablo sends his regards. We have washed them off.',
-  ] },
-  { envoy: 'hussar', title: 'Riders of the great plain', everyEvening: { gold: 12, happiness: 1 }, lines: [
-    'Captain Bence sold a horse to everybody. Also to the other horses.',
-    'He put paprika into the soup. The cook cried. It was the paprika.',
-    'He danced on the table until midnight. The table wants to go with him.',
-  ] },
-];
-
 // Long missions: with a yes they run for many evenings, and the king can stop them early, see missions.js. "everyEvening" has
-// one entry for each visit, and "titles" when each of them has a name of its own. mostGold: the gold is another
+// one entry for each visit. mostGold: the gold is another
 // amount on every evening, from the one in "everyEvening" up to this one. isOpen: it never ends by itself.
 const OPEN_END = 999; // evenings
 const MISSIONS = {
@@ -355,13 +324,12 @@ const MISSIONS = {
   'adam-wondra': { title: 'Boulder bar', evenings: 12, everyEvening: [{ gold: 20, happiness: 1 }, { gold: 20, happiness: 1 }], mostGold: 30 },
   'barnaby-bugg': { title: 'Beetle museum', evenings: 12, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
   'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: 14, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
-  'al-liance': { title: 'Friends everywhere', evenings: 8, everyEvening: ALLIANCES.map(({ everyEvening }) => everyEvening), titles: ALLIANCES.map(({ title }) => title) },
+  'al-liance': { title: 'Friends everywhere', evenings: OPEN_END, isOpen: true, everyEvening: [{}, {}, {}] }, // he only brings people, see envoys.js
   'doctor-downside': { title: 'Antigravity device', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -15 }, { gold: -15 }, { gold: -15 }] },
 };
 
 // What the owner of a mission says on every evening of it.
 const EVENING_LINES_OF_MISSIONS = {
-  ...Object.fromEntries(ALLIANCES.map(({ title, lines }) => [title, lines])),
   'doctor-downside': [
     'Three houses float now, Your Majesty. The rent does not. That is fifteen gold.',
     'The cat floats now. She acts as if she had planned it. The device needs oil.',
@@ -417,11 +385,9 @@ const FLIRTS = {
 };
 
 // What somebody carries, one name for each visit, when it is not always the same: Big Gourdon has only one harvest at a time.
-// Al Liance brings somebody.
 // The look with such a thing is TODAYS_LOOKS["<guest id> <name>"]; without a name it is the usual look.
 const CARRIES = {
   'odo-bigpumpkin': ['', 'carrot', 'cabbage', 'small-carrot', '', 'carrot', 'small-cabbage', 'melon', '', 'small-pumpkin'],
-  'al-liance': ALLIANCES.map(({ envoy }) => envoy),
 };
 
 // Asks several things in a row, and only the right answers bring something. All of them together are one decision.
@@ -513,10 +479,9 @@ function mostLuckOf(id, visit) {
 
 // What a mission brings and costs on every evening of it.
 function missionOf(id, index) {
-  const { evenings, everyEvening, mostGold, titles, isOpen = false } = MISSIONS[id];
+  const { evenings, everyEvening, mostGold, isOpen = false } = MISSIONS[id];
   const mission = { evenings, everyEvening: everyEvening[index], isOpen };
   if (mostGold) mission.mostGold = mostGold;
-  if (titles) mission.title = titles[index];
   return mission;
 }
 

@@ -47,12 +47,16 @@ function effectOfChanging({ evenings, everyEvening, mostGold }) {
   return { left, evenings, isMission: true, ahead };
 }
 
-// What its owner says in the evening.
-function lineOfEvening(effect) {
-  const { id, title, line, isMission } = effect;
-  const everyEvening = isMission ? EVENING_LINES_OF_MISSIONS[title] ?? EVENING_LINES_OF_MISSIONS[id] : undefined;
+// What its owner says in the evening. "heard" are the envoys who have been here.
+function lineOfEvening({ id, line, isMission }, heard) {
+  const everyEvening = isMission ? EVENING_LINES_OF_MISSIONS[id] : undefined;
+  if (isFriendship({ id, isMission })) return nextEnvoy(heard).announced;
   return everyEvening ? pickLine(everyEvening) : line;
 }
+
+// The deal with Al Liance. Only on some evenings there is something to tell about it.
+const isFriendship = ({ id, isMission }) => isMission === true && id === DIPLOMAT;
+const isSilentEvening = (effect) => isFriendship(effect) && !isNewsEvening((effect.lived ?? 0) + 1);
 
 // The part of this evening: whole numbers, the larger ones first, and all of them together are what was left.
 function partOfEvening(effect) {
@@ -84,21 +88,20 @@ function dealOfEvening({ isMission, title, isQuiet }) {
   return deal;
 }
 
-// A mission that costs something goes on until its last evening.
-function isStillRunning({ left, evenings, cost }) {
-  const hasMore = !isEmptyChange(left) || cost !== undefined;
+// A mission that costs something goes on until its last evening, and an open one until the king ends it.
+function isStillRunning({ left, evenings, cost, isOpen }) {
+  const hasMore = !isEmptyChange(left) || cost !== undefined || isOpen === true;
   return evenings > 0 && hasMore;
 }
 
 // A long mission as an effect: what it brings is still to come, and "cost" is what it takes on every evening.
-function effectOfMission({ evenings, everyEvening, mostGold, title, isOpen = false }) {
+function effectOfMission({ evenings, everyEvening, mostGold, isOpen = false }) {
   if (mostGold) return effectOfChanging({ evenings, everyEvening, mostGold });
   const brings = partOfChange(everyEvening, (key, amount) => amount > 0);
   const cost = partOfChange(everyEvening, (key, amount) => amount < 0);
   const wholes = Object.entries(brings).map(([key, amount]) => [key, amount * evenings]);
   const effect = { left: Object.fromEntries(wholes), evenings, isMission: true };
   if (isOpen) effect.isOpen = true;
-  if (title) effect.title = title;
   return isEmptyChange(cost) ? effect : { ...effect, cost };
 }
 
@@ -170,7 +173,7 @@ function promiseOf(request, later) {
 // Older kingdoms can have deals that are none any more, or one with somebody who does not come now. They end quietly.
 function isKnownDeal({ id, title }) {
   const { good, bad } = INVENTIONS;
-  const namedDeals = [...good, ...bad, ...ALLIANCES];
+  const namedDeals = [...good, ...bad];
   const isNameKnown = title === undefined || namedDeals.some((deal) => deal.title === title);
   return id in MISSIONS && !COMING_SOON.has(id) && isNameKnown;
 }
@@ -185,13 +188,13 @@ function withoutNights(effect) {
   return { ...others, left, ahead };
 }
 
-// Older kingdoms can have the diplomat on a journey from friend to friend. The first of those he brings now stays instead.
-function withoutJourney(effect) {
-  const { diary, friends, ...others } = effect;
-  if (diary === undefined) return effect;
-  const { evenings } = effect;
-  const [{ title, everyEvening }] = ALLIANCES;
-  return { ...others, ...effectOfMission({ evenings, everyEvening, title }) };
+// In older kingdoms the friends of Al Liance brought something every evening, for some days. Now he brings the friends.
+function withoutOldFriendship(effect) {
+  if (!isFriendship(effect) || effect.isOpen) return effect;
+  const { id, isStopping, isQuiet, atOnce, soFar } = effect;
+  const friendship = { id, ...effectOfMission(missionOf(id, 0)), atOnce, soFar, isStopping, isQuiet };
+  const known = Object.entries(friendship).filter(([, value]) => value !== undefined);
+  return Object.fromEntries(known);
 }
 
 // Everything that is still to come. It is saved with the kingdom, together with the day whose evening has been paid, so
@@ -201,6 +204,20 @@ class RunningEffects {
     this.running = []; // { id, left, evenings }, "line" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" when the evenings are not all the same, "keepsCalm" while the angry villagers stay at home, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
     this.paidOn = NO_EVENING;
     this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; and { isDeal, title, isQuiet } of a mission
+    this.heard = {}; // how often each envoy has been here, see envoys.js; the ranking counts what they brought
+  }
+
+  noteEnvoy({ id }) {
+    this.heard[id] = (this.heard[id] ?? 0) + 1;
+  }
+
+  // Who comes with Al Liance on the morning after his news: a list with one of them, or with nobody.
+  envoysOfTomorrow() {
+    const friendship = this.missionOf(DIPLOMAT);
+    const isComing = friendship !== undefined && !friendship.isStopping && isNewsEvening(friendship.lived);
+    if (!isComing) return [];
+    const { id } = nextEnvoy(this.heard);
+    return [{ id }];
   }
 
   begin(id, later) {
@@ -253,7 +270,7 @@ class RunningEffects {
       const next = afterEvening(effect);
       const deal = dealOfEvening(effect);
       const part = { id: effect.id, change: partOfEvening(effect), evenings: eveningsLeftOf(next), ...deal };
-      const line = lineOfEvening(effect);
+      const line = lineOfEvening(effect, this.heard);
       return line ? { ...part, line } : part;
     });
     const nextOnes = today.map((effect, index) => {
@@ -265,7 +282,8 @@ class RunningEffects {
     this.running = [...goingOn, ...resting];
     this.paidOn = day;
     this.arrived = [];
-    return [...parts, ...presents].reduce((before, gift) => this.receive(before, gift), amounts);
+    const told = parts.filter((part, index) => !isSilentEvening(today[index]));
+    return [...told, ...presents].reduce((before, gift) => this.receive(before, gift), amounts);
   }
 
   receive(before, gift) {
@@ -282,15 +300,16 @@ class RunningEffects {
   }
 
   pack() {
-    const { running, paidOn, arrived } = this;
-    return { running, paidOn, arrived };
+    const { running, paidOn, arrived, heard } = this;
+    return { running, paidOn, arrived, heard };
   }
 
   // Older kingdoms have nothing that is still to come.
-  unpack({ running = [], paidOn = NO_EVENING, arrived = [] } = {}) {
-    const known = running.filter((effect) => !effect.isMission || isKnownDeal(effect));
-    const stillRunning = known.map(withoutNights).map(withoutJourney);
+  unpack({ running = [], paidOn = NO_EVENING, arrived = [], heard = {} } = {}) {
+    const ofToday = running.map(withoutOldFriendship);
+    const known = ofToday.filter((effect) => !effect.isMission || isKnownDeal(effect));
+    const stillRunning = known.map(withoutNights);
     const stillShown = arrived.filter((gift) => !gift.isDeal || isKnownDeal(gift));
-    Object.assign(this, { running: stillRunning, paidOn, arrived: stillShown });
+    Object.assign(this, { running: stillRunning, paidOn, arrived: stillShown, heard: { ...heard } });
   }
 }

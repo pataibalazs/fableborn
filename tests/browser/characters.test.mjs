@@ -37,7 +37,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   assert.equal(later.length, 8);
   later.forEach((text) => assert.ok(everything.includes(text), text));
   usual.forEach((visit) => [visit.words, visit.thanks, visit.sorry, visit.wisdom ?? ''].forEach((text) => assert.ok(everything.includes(text), text)));
-  assert.equal(await tab.run("document.querySelectorAll('#characters canvas').length"), shown.length + 10); // Big Gourdon has seven harvests, and Al Liance brings five people
+  assert.equal(await tab.run("document.querySelectorAll('#characters canvas').length"), shown.length + 15); // Big Gourdon has seven harvests, and Al Liance comes alone or with one of nine people
   assert.equal(await tab.run("document.querySelectorAll('input, textarea, select').length"), 0); // the only buttons narrow the list
   assert.deepEqual(tab.problems, []);
   await tab.close();
@@ -91,10 +91,10 @@ test('the second page has every deal, with its evening picture and its numbers',
   assert.deepEqual([...titles].sort(), [...missions].sort());
   assert.equal(await tab.run("Number(document.querySelector('#deals-page .statistics dd').textContent)"), missions.length);
   const pictures = await tab.run("[...document.querySelectorAll('.deal-picture')].map((canvas) => canvas.toDataURL())");
-  assert.equal(new Set(pictures).size, missions.length + 4); // one for each, and five for the friends of Al Liance
+  assert.equal(new Set(pictures).size, missions.length); // one for each
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
-    assert.match(text, /How long[^]*Result[^]*every evening[^]*At once[^]*Ended by the king[^]*Signed again[^]*When it is ended:/);
+    assert.match(text, /How long[^]*Result[^]*every (?:fourth )?evening[^]*At once[^]*Ended by the king[^]*Signed again[^]*When it is ended:/);
     assert.doesNotMatch(text, /for good|A bad/);
     assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });

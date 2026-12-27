@@ -228,6 +228,7 @@ class Audience {
   record(request, day, accepted, decisionsToday) {
     if (this.guestBook.guests.has(request.id)) this.recordGuest(request, day, accepted, decisionsToday);
     if (isAboutMission(request)) this.settleMission(request, accepted);
+    if (isEnvoy(request)) this.effects.noteEnvoy(request);
     this.storybook.record(request, accepted);
   }
 

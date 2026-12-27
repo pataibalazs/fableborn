@@ -90,7 +90,7 @@ export class TestKingdom {
   sleep() {
     const { audience, rules } = this;
     const evening = this.amounts;
-    const visitors = rules.realmVisitorsAfter(evening, this.random());
+    const visitors = [...rules.realmVisitorsAfter(evening, this.random()), ...audience.effects.envoysOfTomorrow()];
     this.queue = audience.makeRoomFor(visitors, this.queue, this.day + 1);
     this.amounts = rules.amountsOfMorning(evening);
     audience.storybook.takeNews();
@@ -104,7 +104,8 @@ const DEEP_DEBT = -100;
 // Borrows only small sums, never bread or wood, gives the angry villagers what they want, and lets taxes be collected
 // only when his debt is deep.
 export function sensibleKing(request, { amounts, canAccept }) {
-  if (request.isIll || request.mission?.isOpen) return false; // a fifth of the people would die, or all of them would be unhappy for ever
+  const costsForEver = request.mission?.isOpen && Object.keys(request.mission.everyEvening).length > 0;
+  if (request.isIll || costsForEver) return false; // a fifth of the people would die, or the king would pay for ever
   if (request.id === 'angry-villagers') return true;
   if (request.id === 'tax-collector') return amounts.gold <= DEEP_DEBT;
   const { gold = 0, bread = 0, wood = 0, happiness = 0 } = request.change ?? {};

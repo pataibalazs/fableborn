@@ -1,5 +1,5 @@
-// Whom Al Liance brings: five people from five countries, each with a thing from home. He stands behind them, with the flag of
-// the whole world. The same grid as in mission-looks.js: x 0-11 is the body, y 0 the top of the head, y 24 the floor.
+// Whom Al Liance brings: nine people from nine countries, each with a thing from home. He stands behind them, with the flag of
+// the whole world. The first time he comes alone. The same grid as in mission-looks.js: x 0-11 is the body, y 0 the top of the head, y 24 the floor.
 {
   const P = PALETTE;
   const T = SKIN_TONES;
@@ -186,6 +186,139 @@
     [10, 12, 14, 16, 18, 20].forEach((y, index) => { brush(index % 2 ? 15 : 12, y, 2, 3, P.red[3]); dots(brush, [[index % 2 ? 16 : 13, y + 2]], P.red[2]); });
   };
 
+  // ---- Signor Bellini: a cape, a hat with three corners, and half of a golden face. The other half is in his hand
+  const maskMaker = (brush, pose) => {
+    const skin = T.light;
+    legsOf(brush, pose, P.black, P.gold);
+    chest(brush, P.red, skin);
+    [12, 14, 16].forEach((y) => dots(brush, [[6, y]], P.gold[3]));
+    brush(-1, 10, 4, 12, P.purple[2]); // the cape
+    brush(-1, 10, 1, 12, P.purple[3]);
+    brush(9, 16, 3, 6, P.purple[1]);
+    brush(3, 9, 6, 2, P.white[4]); // the collar
+    headOf(brush, pose, { skin });
+    shortHair(brush, P.brown);
+    brush(3, 3, 9, 3, P.gold[3]); // his half mask
+    brush(3, 3, 9, 1, P.gold[4]);
+    if (!pose.eyesClosed) { brush(6, 4, 1, 2, OUTLINE); brush(9, 4, 1, 2, OUTLINE); }
+    brush(-1, -2, 14, 2, P.black[3]);
+    brush(2, -5, 8, 3, P.black[3]);
+    brush(-1, -3, 2, 1, P.black[3]);
+    brush(11, -3, 2, 1, P.black[3]);
+    brush(-1, -2, 14, 1, P.gold[3]);
+    brush(8, -8, 2, 5, P.white[4]);
+    brush(9, -9, 2, 3, P.white[3]);
+    brush(15, 8, 1, 8, P.wood[3]); // a mask on a stick
+    brush(13, 2, 6, 6, P.white[4]);
+    brush(14, 8, 4, 1, P.white[4]);
+    dots(brush, [[14, 4], [17, 4]], OUTLINE);
+    brush(15, 6, 3, 1, P.red[3]);
+    brush(13, 1, 6, 1, P.teal[3]);
+  };
+
+  // ---- Rosa: flowers in her hair, and a guitar
+  const singer = (brush, pose) => {
+    const skin = T.tan;
+    const { black, pink, gold, white, red, orange, leaf, wood, blue } = P;
+    shoesUnder(brush, pose, P.brown);
+    chest(brush, white, skin);
+    brush(2, 10, 8, 2, white[4]);
+    dots(brush, [[3, 12], [5, 12], [7, 12], [9, 12]], red[3]);
+    [[17, 1, 10, pink[3]], [18, 1, 10, pink[3]], [19, 0, 12, gold[3]], [20, 0, 12, pink[3]], [21, 0, 12, pink[3]], [22, -1, 14, blue[3]]].forEach(([y, x, wide, color]) => brush(x, y, wide, 1, color));
+    headOf(brush, pose, { skin, lips: red[2] });
+    brush(1, -1, 10, 3, black[2]);
+    brush(0, 1, 3, 5, black[2]);
+    [[0, 6], [0, 9], [0, 12]].forEach(([x, y]) => { brush(x, y, 2, 3, black[3]); brush(x, y + 2, 2, 1, black[1]); }); // a long plait
+    brush(0, 15, 2, 1, red[3]);
+    [[0, -3, red], [3, -4, orange], [6, -4, pink], [9, -3, red]].forEach(([x, y, ramp]) => { brush(x, y, 3, 3, ramp[3]); dots(brush, [[x + 1, y + 1]], gold[4]); });
+    [[2, -1], [6, -1], [9, 0]].forEach(([x, y]) => brush(x, y, 2, 1, leaf[3]));
+    brush(9, 14, 6, 6, wood[3]); // the guitar
+    brush(12, 12, 5, 5, wood[3]);
+    brush(9, 14, 1, 5, wood[4]);
+    brush(12, 15, 2, 2, black[1]);
+    [[16, 11], [17, 10], [18, 9], [19, 8]].forEach(([x, y]) => brush(x, y, 2, 2, wood[1]));
+    brush(20, 6, 3, 3, wood[2]);
+    brush(15, 13, 2, 2, skin[3]);
+  };
+
+  // ---- Prince Kofi: a cloth in all colours, and a drum that is still a small one
+  const drummer = (brush, pose) => {
+    const skin = T.dark;
+    legsOf(brush, pose, P.black, P.gold);
+    chest(brush, P.gold, skin, { sleeve: skin });
+    for (let y = 10; y < 22; y += 1) { // the cloth has its own small pattern
+      for (let x = 1; x < 11; x += 1) {
+        const field = (Math.floor(x / 2) + Math.floor((y - 10) / 2)) % 4;
+        const color = [P.gold[3], P.green[2], P.gold[3], P.red[3]][field];
+        const isShoulder = y < 13 && x > 7;
+        if (!isShoulder) brush(x, y, 1, 1, color);
+      }
+    }
+    brush(8, 10, 3, 3, skin[2]);
+    brush(8, 13, 5, 2, skin[3]);
+    headOf(brush, pose, { skin });
+    brush(1, -1, 10, 2, P.black[2]);
+    brush(1, 1, 2, 3, P.black[2]);
+    brush(1, -4, 10, 3, P.gold[3]);
+    brush(1, -4, 10, 1, P.gold[4]);
+    [2, 5, 8].forEach((x) => brush(x, -3, 2, 1, P.red[3]));
+    brush(1, -1, 10, 1, P.gold[2]);
+    brush(13, 11, 9, 2, P.plaster[4]); // the drum
+    brush(13, 13, 9, 5, P.wood[3]);
+    brush(14, 18, 7, 2, P.wood[2]);
+    brush(15, 20, 5, 2, P.wood[2]);
+    brush(14, 22, 7, 2, P.wood[3]);
+    [14, 17, 20].forEach((x) => { brush(x, 13, 1, 4, P.red[3]); dots(brush, [[x + 1, 14], [x + 1, 16]], P.gold[3]); });
+    brush(20, 13, 2, 5, P.wood[1]);
+    brush(13, 10, 3, 2, skin[3]);
+  };
+
+  // ---- Aino and her reindeer
+  const reindeer = (brush, pose) => {
+    const isApart = pose.legs === 'stride' || pose.legs === 'reach';
+    const { brown, plaster, wood, red, gold } = P;
+    [[14, 0], [17, 1], [20, 0], [23, 1]].forEach(([x, turn]) => {
+      const move = isApart ? (turn ? 1 : -1) : 0;
+      brush(x + move, 17, 2, 6, brown[turn ? 2 : 3]);
+      brush(x + move, 23, 2, 1, P.black[2]);
+    });
+    brush(13, 11, 12, 6, brown[3]);
+    brush(14, 10, 10, 1, brown[4]);
+    brush(13, 16, 12, 1, plaster[3]);
+    brush(20, 5, 5, 8, brown[3]);
+    brush(20, 8, 5, 4, plaster[4]); // the white collar of winter
+    brush(20, 1, 6, 5, brown[3]);
+    brush(24, 3, 2, 3, brown[4]);
+    brush(26, 3, 1, 2, red[3]);
+    brush(18, 2, 2, 2, brown[2]);
+    if (!pose.eyesClosed) dots(brush, [[24, 2]], OUTLINE);
+    [[20, -5], [24, -5]].forEach(([x, y]) => { brush(x, y, 1, 6, wood[3]); brush(x - 2, y + 1, 2, 1, wood[3]); brush(x - 2, y - 1, 1, 2, wood[3]); brush(x + 1, y + 3, 2, 1, wood[3]); });
+    brush(14, 9, 6, 5, red[2]);
+    brush(14, 11, 6, 1, gold[3]);
+  };
+  const northerner = (brush, pose) => {
+    const skin = T.light;
+    legsOf(brush, pose, P.dirt, P.brown);
+    chest(brush, P.blue, skin);
+    brush(1, 17, 10, 4, P.blue[3]);
+    brush(8, 17, 3, 4, P.blue[2]);
+    [[1, 10], [1, 19]].forEach(([x, y]) => { brush(x, y, 10, 1, P.red[3]); brush(x, y + 1, 10, 1, P.gold[3]); });
+    brush(2, 16, 8, 1, P.dirt[3]);
+    headOf(brush, pose, { skin });
+    brush(0, 1, 3, 11, P.gold[3]); // yellow plaits
+    brush(10, 2, 2, 9, P.gold[2]);
+    [[0, 9], [10, 8]].forEach(([x, y]) => brush(x, y, 2, 1, P.red[3]));
+    brush(0, -2, 12, 4, P.red[3]);
+    brush(1, -4, 10, 2, P.red[3]);
+    brush(4, -7, 4, 3, P.white[4]);
+    brush(0, 0, 12, 2, P.white[4]);
+    dots(brush, [[2, -2], [5, -2], [8, -2], [10, -2]], P.gold[4]);
+    brush(0, 2, 2, 4, P.red[2]); // the flaps over the ears
+  };
+  const withReindeer = (brush, pose) => {
+    inFront(brush, (front) => northerner(front, pose), (behind) => reindeer(behind, pose));
+  };
+
   // ---- Al Liance behind them
   const FEATHERS = [[2, -7, P.red], [4, -6, P.gold], [6, -7, P.blue], [8, -6, P.pink]];
   const worldFlag = (brush) => {
@@ -209,11 +342,17 @@
     brush(-3, 12, 2, 3, skin[3]);
   };
 
-  const ENVOYS = { 'desert-queen': desertQueen, 'tea-master': teaMaster, highlander, 'llama-trader': withLlama, hussar };
-  Object.entries(ENVOYS).forEach(([name, draw]) => {
+  TODAYS_LOOKS['al-liance'] = figure(diplomat);
+  TODAYS_LOOKS['al-liance'].id = 'today-al-liance';
+
+  const WITH_ANIMALS = ['llama-trader', 'northerner']; // they need more room
+  const PEOPLE = {
+    'desert-queen': desertQueen, 'tea-master': teaMaster, highlander, 'llama-trader': withLlama, hussar, 'mask-maker': maskMaker, singer, drummer, northerner: withReindeer,
+  };
+  Object.entries(PEOPLE).forEach(([name, draw]) => {
     const together = `al-liance ${name}`;
     TODAYS_LOOKS[together] = figure((brush, pose) => {
-      const drawEnvoy = (front) => draw(movedBrush(front, name === 'llama-trader' ? 2 : PLACE_OF_ENVOY), pose);
+      const drawEnvoy = (front) => draw(movedBrush(front, WITH_ANIMALS.includes(name) ? 2 : PLACE_OF_ENVOY), pose);
       const drawDiplomat = (behind) => diplomat(movedBrush(behind, PLACE_OF_AL), pose);
       inFront(brush, drawEnvoy, drawDiplomat);
     });

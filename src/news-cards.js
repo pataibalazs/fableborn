@@ -14,13 +14,14 @@ function eveningsText(evenings) {
 }
 
 // The title of a deal on the edge of its picture, and how long it still runs. Nothing about that when it happens only once.
-function dealTitle({ title, evenings, isOnce }) {
+function dealTitle({ id, title, evenings, isOnce }) {
   const line = document.createElement('p');
   const name = document.createElement('b');
   const until = document.createElement('small');
   line.className = 'deal-title';
   name.textContent = title;
-  const howLong = evenings === 0 ? 'the last time' : eveningsText(evenings);
+  const untilTheEnd = evenings === 0 ? 'the last time' : eveningsText(evenings);
+  const howLong = id === DIPLOMAT ? 'every 4th day' : untilTheEnd;
   until.textContent = isOnce ? '' : howLong;
   line.append(name, until);
   return line;

@@ -128,9 +128,9 @@ test('an older save has nothing to come, and nonsense is no kingdom', async () =
   const isKingdom = page.run('isKingdom');
   assert.ok(isKingdom(older));
   const opened = await openPage({ saved: older });
-  assert.deepEqual(plain(opened.audience.effects.pack()), { running: [], paidOn: 0, arrived: [] });
+  assert.deepEqual(plain(opened.audience.effects.pack()), { running: [], paidOn: 0, arrived: [], heard: {} });
   const good = { running: [{ id: 'x', left: { gold: 5 }, evenings: 2 }], paidOn: 1, arrived: [{ id: 'x', change: { gold: 5 } }] };
   assert.ok(isKingdom({ ...older, effects: good }));
-  const nonsense = [5, {}, { ...good, paidOn: -1 }, { ...good, running: [{ id: 'x', left: { gold: -5 }, evenings: 2 }] }, { ...good, running: [{ id: 'x', left: { gold: 5 }, evenings: 0 }] }, { ...good, arrived: [{ id: 5, change: {} }] }];
+  const nonsense = [5, {}, { ...good, paidOn: -1 }, { ...good, running: [{ id: 'x', left: { gold: -5 }, evenings: 2 }] }, { ...good, running: [{ id: 'x', left: { gold: 5 }, evenings: 0 }] }, { ...good, arrived: [{ id: 5, change: {} }] }, { ...good, heard: { 'envoy-hussar': -1 } }];
   nonsense.forEach((bad) => assert.ok(!isKingdom({ ...older, effects: bad }), JSON.stringify(bad)));
 });
