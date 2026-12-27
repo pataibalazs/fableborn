@@ -90,9 +90,12 @@ export async function startServer(api = () => null) {
   return { address: `http://127.0.0.1:${port}`, liveAddress: `http://${LIVE_NAME}:${port}`, close: () => server.close() };
 }
 
+// The pages follow the language of the browser. The tests read English, whatever this computer speaks.
+const BROWSER_LANGUAGE = '--accept-lang=en-US';
+
 export async function openBrowser() {
   const profile = mkdtempSync(join(tmpdir(), 'king-game-chrome-'));
-  const options = ['--headless=new', '--remote-debugging-pipe', '--mute-audio', '--hide-scrollbars', '--no-first-run', NAMES, ...ALWAYS_AWAKE, `--user-data-dir=${profile}`, 'about:blank'];
+  const options = ['--headless=new', '--remote-debugging-pipe', '--mute-audio', '--hide-scrollbars', '--no-first-run', BROWSER_LANGUAGE, NAMES, ...ALWAYS_AWAKE, `--user-data-dir=${profile}`, 'about:blank'];
   const chrome = spawn(CHROME, options, { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const [, , , toChrome, fromChrome] = chrome.stdio;
   const waiting = new Map();
@@ -128,8 +131,8 @@ export async function openBrowser() {
 }
 
 class Tab {
-  // before: code that runs in the page before everything else
-  static async open({ send, listeners }, { width = 1400, height = 900, dots = 1, isPhone = false, before = '' } = {}) {
+  // before: code that runs in the page before everything else. languages: what this browser speaks, for example 'hu-HU,en'
+  static async open({ send, listeners }, { width = 1400, height = 900, dots = 1, isPhone = false, before = '', languages = '' } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -140,6 +143,7 @@ class Tab {
     await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dots, mobile: isPhone });
     await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     if (isPhone) await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    if (languages) await tab.speak(languages);
     if (before) await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: before });
     return tab;
   }
@@ -149,6 +153,11 @@ class Tab {
     this.problems = []; // errors of scripts and files that are missing
     this.dialogs = []; // warnings when a page is left
     this.isLoaded = null;
+  }
+
+  async speak(languages) {
+    const { userAgent } = await this.send('Browser.getVersion');
+    await this.send('Emulation.setUserAgentOverride', { userAgent, acceptLanguage: languages });
   }
 
   hear({ method, params }) {

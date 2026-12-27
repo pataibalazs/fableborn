@@ -59,7 +59,8 @@ function createRandom(seed) {
 
 function loadGame() {
   const silent = createSilentThing();
-  const sandbox = { document: silent, window: silent, localStorage: silent, matchMedia: silent, Image: silent, Audio: silent, ImageData: silent, OfflineAudioContext: silent, AudioContext: silent, console };
+  const navigator = { languages: ['en-US'] };
+  const sandbox = { navigator, document: silent, window: silent, localStorage: silent, matchMedia: silent, Image: silent, Audio: silent, ImageData: silent, OfflineAudioContext: silent, AudioContext: silent, console };
   vm.createContext(sandbox);
   readScriptNames().forEach((name) => {
     const filePath = path.join(GAME_FOLDER, name);

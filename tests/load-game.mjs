@@ -23,7 +23,8 @@ const NEEDS_A_PAGE = 'src/languages/page.js';
 const matchMedia = () => ({ matches: false, addEventListener() {} });
 const nothing = new Proxy(() => nothing, { get: () => nothing, set: () => true });
 const document = { createElement: () => nothing, addEventListener() {} };
-const EMPTY_WORLD = { console, setTimeout, clearTimeout, AbortController, window: { matchMedia }, matchMedia, document };
+const navigator = { languages: ['en-US'] };
+const EMPTY_WORLD = { console, setTimeout, clearTimeout, AbortController, window: { matchMedia }, matchMedia, document, navigator };
 
 // Returns a function that evaluates a piece of code among the game's constants.
 // "world" has the few things of a browser that a test wants to play with, "before" is code that runs first,

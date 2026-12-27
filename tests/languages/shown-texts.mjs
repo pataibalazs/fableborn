@@ -3,11 +3,19 @@
 import { readFileSync } from 'node:fs';
 import { gameFile, loadGame } from '../load-game.mjs';
 
-const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html', 'news.html'];
+const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html', 'news.html', 'ideas.html'];
 const CODE_WITH_TEXTS = [
   'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'goods-window', 'conflict-window', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
-  'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main',
+  'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main', 'ideas/server', 'ideas/words-form', 'ideas/nickname', 'ideas/post', 'ideas/page',
 ].map((name) => `src/${name}.js`);
+// What the server says when something does not work is shown on the page Tell the king.
+const SERVER_WITH_TEXTS = ['ideas', 'http', 'visitor', 'serve'].map((name) => `lib/${name}.mjs`);
+// Only somebody who does not use our page could get these. The name of a kingdom has its own words, see NAME_TROUBLES in gate.js.
+const NEVER_SHOWN = [
+  'The words are missing', 'The nickname must be a text', 'The number is missing', 'It must be true or false', 'There is no such page', 'This request came from another site',
+  'The content type must be application/json', 'The request is not valid JSON', 'The request must be a JSON object', 'Please sign in first', // there the page has its own words
+  'Another kingdom already has this name', 'You changed it less than a day ago',
+];
 const MORE_FILES = ['src/characters/about.js'];
 // Always the same in every language: the name of the game, signs, and the guest who speaks Chinese.
 const NEEDS_NO_WORDS = /^[^a-z]*$|^.$|^FableBorn$|^Fable$|^Born$/i;
@@ -111,6 +119,15 @@ export function textsOfCode(address) {
   return filled.filter((text) => !NO_TEXT.test(text) && !text.includes('${'));
 }
 
+const SERVER_ERROR = /(?:HttpError\(\d+, |: \[\d+, |\{ error: )(?:'([^']+)'|`([^`]+)`)/g;
+
+export function textsOfServer(address) {
+  const code = readFileSync(gameFile(address), 'utf8');
+  const errors = [...code.matchAll(SERVER_ERROR)].map(([, quoted, template]) => quoted ?? template);
+  const filled = errors.map((text) => text.replace(/\$\{[^{}]*\}/g, SAMPLE));
+  return filled.filter((text) => !NEVER_SHOWN.includes(text));
+}
+
 // ---- written in the pages
 const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&nbsp;': '\u00a0' };
 const readable = (html) => html.replace(/&\w+;|&#39;/g, (sign) => ENTITIES[sign] ?? sign).replace(/\s+/g, ' ').trim();
@@ -130,7 +147,7 @@ function withoutValues(text) {
 export function shownTexts() {
   const places = {
     guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), realm: textsOfTheRealm(), rooms: textsOfRooms(),
-    code: CODE_WITH_TEXTS.flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage),
+    code: CODE_WITH_TEXTS.flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
   };
   const seen = new Set();
   const entries = Object.entries(places).map(([place, texts]) => {

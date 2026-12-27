@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { gameFile } from '../load-game.mjs';
-import { linesOfTheDiplomat, shownBubbles, shownTexts, withoutValues } from './shown-texts.mjs';
+import { linesOfTheDiplomat, shownBubbles, shownTexts, textsOfCode, textsOfPage, withoutValues } from './shown-texts.mjs';
 
 const IDS = ['es', 'hu', 'de'];
 const MOST_MISSING = 0.03; // a new sentence is shown in English until somebody translates it
@@ -17,13 +17,20 @@ const BUTTONS = ['Accept', 'Refuse', 'Continue', 'Flirt', 'Go on', 'Skip', 'Next
 const languageCode = readFileSync(gameFile('src/languages/language.js'), 'utf8');
 const placeholdersIn = (text) => [...text.matchAll(/\{\w+\}/g)].map(([name]) => name).sort();
 
-// Runs language.js like a browser that has this choice stored.
-function pageIn(id) {
-  const written = [];
-  const localStorage = { getItem: () => id, setItem() {} };
-  const document = { documentElement: { style: {} }, write: (html) => written.push(html) };
-  const context = vm.createContext({ localStorage, document });
+// Runs language.js in a browser that speaks these languages and has this choice stored.
+function startPage({ saved = null, languages = ['en-US'], hasStorage = true } = {}) {
+  const page = { written: [], saved, reloads: 0 };
+  const localStorage = { getItem: () => page.saved, setItem: (key, id) => { page.saved = id; } };
+  const document = { documentElement: { style: {} }, write: (html) => page.written.push(html) };
+  const location = { reload: () => { page.reloads += 1; } };
+  const world = { navigator: { languages }, document, location };
+  const context = vm.createContext(hasStorage ? { ...world, localStorage } : world);
   vm.runInContext(languageCode, context);
+  return Object.assign(page, { context, language: vm.runInContext('language.id', context) });
+}
+
+function pageIn(id) {
+  const { context, written } = startPage({ saved: id });
   if (id !== 'en') {
     const wordsCode = readFileSync(gameFile(`src/languages/${id}.js`), 'utf8');
     vm.runInContext(wordsCode, context);
@@ -139,7 +146,50 @@ test('what has no translation stays English', () => {
 test('only the chosen language is loaded, and English is the default', () => {
   assert.deepEqual(pageIn('de').written, ['<script src="src/languages/de.js"></script>']);
   assert.deepEqual(pageIn('en').written, []);
-  const unknown = vm.createContext({ localStorage: { getItem: () => '"><script>' }, document: { documentElement: { style: {} }, write: () => assert.fail('nothing may be written') } });
-  vm.runInContext(languageCode, unknown);
-  assert.equal(vm.runInContext('language.id', unknown), 'en');
+  const unknown = startPage({ saved: '"><script>' });
+  assert.deepEqual(unknown.written, []);
+  assert.equal(unknown.language, 'en');
+});
+
+// Which file of a language the page loads; none is English.
+const fileIn = (values) => startPage(values).written.join();
+const fileOf = (id) => `<script src="src/languages/${id}.js"></script>`;
+
+test('without a choice the page takes the first language of the browser that we have', () => {
+  assert.equal(fileIn({ languages: ['hu-HU', 'en-US'] }), fileOf('hu'));
+  assert.equal(fileIn({ languages: ['de-AT'] }), fileOf('de'));
+  assert.equal(fileIn({ languages: ['ES'] }), fileOf('es'));
+  assert.equal(fileIn({ languages: ['fr-FR', 'fr', 'de', 'en'] }), fileOf('de'));
+  assert.equal(fileIn({ languages: ['en-GB', 'hu'] }), '');
+  assert.equal(fileIn({ languages: ['fr'] }), '');
+  assert.equal(fileIn({ languages: [] }), '');
+  assert.equal(fileIn({ languages: ['hu'], hasStorage: false }), fileOf('hu'));
+});
+
+test('a stored choice wins, and one that nobody knows does not count', () => {
+  assert.equal(fileIn({ saved: 'es', languages: ['hu-HU'] }), fileOf('es'));
+  assert.equal(fileIn({ saved: 'en', languages: ['hu-HU'] }), '');
+  assert.equal(fileIn({ saved: 'constructor', languages: ['hu-HU'] }), fileOf('hu'));
+});
+
+test('a click on a language keeps it, also on the one that is shown already', () => {
+  const inEnglish = startPage({ languages: ['fr'] });
+  vm.runInContext("chooseLanguage('en')", inEnglish.context);
+  assert.deepEqual([inEnglish.saved, inEnglish.reloads], ['en', 0]);
+  vm.runInContext("chooseLanguage('de')", inEnglish.context);
+  assert.deepEqual([inEnglish.saved, inEnglish.reloads], ['de', 1]);
+  const inHungarian = startPage({ languages: ['hu-HU'] });
+  vm.runInContext(readFileSync(gameFile('src/languages/hu.js'), 'utf8'), inHungarian.context);
+  vm.runInContext("chooseLanguage('hu')", inHungarian.context);
+  assert.deepEqual([inHungarian.saved, inHungarian.reloads], ['hu', 0]);
+});
+
+test('every word of the page Tell the king has a translation', () => {
+  const ideas = [...textsOfPage('ideas.html'), ...['server', 'words-form', 'nickname', 'post', 'page'].flatMap((name) => textsOfCode(`src/ideas/${name}.js`)), ...places.server];
+  const wanted = ideas.filter((text) => /[a-z]{2}/.test(text));
+  assert.ok(wanted.length > 60, `only ${wanted.length}`);
+  IDS.forEach((id) => {
+    const { isTranslated } = pageIn(id);
+    assert.deepEqual(wanted.filter((text) => !isTranslated(text)), [], id);
+  });
 });

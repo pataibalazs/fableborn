@@ -2,7 +2,7 @@
 const DRAFT_KEY = 'king-game-idea'; // an idea that waits while its author signs in
 
 class WordsForm {
-  // send(values) does the work; what it throws is shown below the field. Only a form with cancel() can be closed.
+  // The texts are given in the language of the player. send(values) does the work; what it throws is shown below the field. Only a form with cancel() can be closed.
   constructor({ label, placeholder = '', words = '', buttonText, keepsDraft = false, page, send, cancel = null }) {
     this.page = page;
     this.send = send;
@@ -13,8 +13,8 @@ class WordsForm {
     this.field = this.makeField(label, words);
     this.nickname = this.makeNickname();
     this.button = this.makeButton();
-    this.nicknameHint = makeElement('p', 'hint', 'Others see only this name. You can change it once a week.');
-    this.signInHint = makeElement('p', 'hint', 'You sign in with Google. Your words stay here.');
+    this.nicknameHint = makeElement('p', 'hint', translated('Others see only this name. You can change it once a week.'));
+    this.signInHint = makeElement('p', 'hint', translated('You sign in with Google. Your words stay here.'));
     this.message = makeElement('p', 'message');
     this.message.setAttribute('role', 'status');
     const paper = makeElement('div', 'paper');
@@ -22,7 +22,7 @@ class WordsForm {
     paper.append(this.field);
     this.foot = foot;
     foot.append(this.nickname, this.nicknameHint, this.button);
-    if (cancel) foot.append(makeQuietButton('Cancel', cancel));
+    if (cancel) foot.append(makeQuietButton(translated('Cancel'), cancel));
     this.element.append(paper, foot, this.signInHint, this.message);
     this.element.addEventListener('submit', (event) => this.submit(event));
     this.field.addEventListener('input', () => this.refreshSignInHint());
@@ -39,7 +39,7 @@ class WordsForm {
   }
 
   makeNickname() {
-    const label = makeElement('label', 'nickname', 'Nickname');
+    const label = makeElement('label', 'nickname', translated('Nickname'));
     const input = makeElement('input');
     input.name = 'name';
     input.autocomplete = 'off';
@@ -61,10 +61,10 @@ class WordsForm {
     const { reader, canWrite } = this.page;
     this.nickname.hidden = !reader || reader.name !== null;
     this.nicknameHint.hidden = this.nickname.hidden;
-    this.face.textContent = reader ? this.buttonText : 'Sign in';
+    this.face.textContent = reader ? this.buttonText : translated('Sign in');
     this.foot.hidden = !canWrite;
     this.field.disabled = !canWrite;
-    this.field.placeholder = canWrite ? this.placeholder : 'Signing in does not work yet, so nobody can write';
+    this.field.placeholder = canWrite ? this.placeholder : translated('Signing in does not work yet, so nobody can write');
     this.refreshSignInHint();
   }
 

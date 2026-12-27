@@ -32,7 +32,7 @@ button { padding: 0; border: 0; background: none; cursor: pointer; }
 /* ---- the king looks over the edge of the paper */
 header { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 56px; }
 h1 { padding-bottom: 8px; font-size: 48px; line-height: 1; font-weight: 800; letter-spacing: -.01em; }
-.king { position: relative; width: calc(20 * var(--p)); height: calc(18 * var(--p)); margin-right: calc(6 * var(--p)); overflow: hidden; }
+.king { position: relative; flex: none; width: calc(20 * var(--p)); height: calc(18 * var(--p)); margin-right: calc(6 * var(--p)); overflow: hidden; }
 .king canvas { position: absolute; top: 0; left: 0; width: 100%; image-rendering: pixelated; }
 .king.nods .head { animation: nod .35s steps(2, jump-none) 3 alternate; }
 @keyframes nod { to { transform: translateY(calc(2 * var(--p))); } }

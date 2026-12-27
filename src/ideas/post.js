@@ -23,11 +23,11 @@ function dayText(date) {
   const today = new Date();
   const yesterday = new Date(today - DAY_MILLISECONDS);
   const day = date.toDateString();
-  if (day === today.toDateString()) return 'today';
-  if (day === yesterday.toDateString()) return 'yesterday';
+  if (day === today.toDateString()) return translated('today');
+  if (day === yesterday.toDateString()) return translated('yesterday');
   const isThisYear = date.getFullYear() === today.getFullYear();
   const format = isThisYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' };
-  return date.toLocaleDateString('en-GB', format);
+  return date.toLocaleDateString(language.dates, format);
 }
 
 function makeTime(writtenAt) {
@@ -40,16 +40,16 @@ function makeTime(writtenAt) {
 // Deleting needs two clicks on the same button.
 function makeDeleteButton(remove) {
   let isSure = false;
-  const button = makeQuietButton('Delete', () => {
+  const button = makeQuietButton(translated('Delete'), () => {
     if (isSure) {
       remove();
       return;
     }
     isSure = true;
-    button.textContent = 'Sure?';
+    button.textContent = translated('Sure?');
     setTimeout(() => {
       isSure = false;
-      button.textContent = 'Delete';
+      button.textContent = translated('Delete');
     }, SURE_SECONDS * 1000);
   });
   return button;
@@ -80,9 +80,10 @@ class Entry {
     const { isMine, isHidden } = this.entry;
     const isAdmin = this.page.reader?.isAdmin ?? false;
     const buttons = [];
-    this.editButton = makeQuietButton('Edit', () => this.beginEditing());
+    this.editButton = makeQuietButton(translated('Edit'), () => this.beginEditing());
     if (isMine && !isHidden) buttons.push(this.editButton);
-    if (isAdmin) buttons.push(makeQuietButton(isHidden ? 'Show' : 'Hide', () => this.mark({ isHidden: !isHidden })));
+    const hideWord = isHidden ? translated('Show') : translated('Hide');
+    if (isAdmin) buttons.push(makeQuietButton(hideWord, () => this.mark({ isHidden: !isHidden })));
     if (isMine || isAdmin) buttons.push(makeDeleteButton(() => this.remove()));
     return buttons;
   }
@@ -90,7 +91,7 @@ class Entry {
   makeWordsForm() {
     const { id, words } = this.entry;
     return new WordsForm({
-      label: 'Your words', words, buttonText: 'Save', page: this.page, cancel: () => this.endEditing(),
+      label: translated('Your words'), words, buttonText: translated('Save'), page: this.page, cancel: () => this.endEditing(),
       send: async (values) => {
         const saved = await askServer(this.path, 'PUT', { id, words: values.words });
         Object.assign(this.entry, { words: saved.words, isEdited: true });
@@ -134,7 +135,7 @@ class AnswerEntry extends Entry {
     const text = makeElement('p', 'words');
     const facts = makeElement('div', 'facts');
     text.append(makeElement('b', '', name), ` ${words}  `, makeTime(writtenAt));
-    if (isEdited) text.append(makeElement('span', 'edited', ', edited'));
+    if (isEdited) text.append(makeElement('span', 'edited', `, ${translated('edited')}`));
     facts.append(...this.makeOwnButtons());
     this.element.classList.toggle('is-hidden', isHidden);
     this.element.replaceChildren(text, facts, this.message);
@@ -171,11 +172,12 @@ class IdeaEntry extends Entry {
     const facts = makeElement('div', 'facts');
     const author = makeElement('span', '', `${name}, `);
     author.append(makeTime(writtenAt));
-    if (isEdited) author.append(', edited');
+    if (isEdited) author.append(`, ${translated('edited')}`);
     facts.append(author);
-    this.answerButton = makeQuietButton('Answer', () => this.beginAnswer());
+    this.answerButton = makeQuietButton(translated('Answer'), () => this.beginAnswer());
     if (this.page.canWrite && !isHidden) facts.append(this.answerButton);
-    if (this.page.reader?.isAdmin) facts.append(makeQuietButton(isDone ? 'Not done' : 'Done', () => this.mark({ isDone: !isDone })));
+    const doneWord = isDone ? translated('Not done') : translated('Done');
+    if (this.page.reader?.isAdmin) facts.append(makeQuietButton(doneWord, () => this.mark({ isDone: !isDone })));
     facts.append(...this.makeOwnButtons());
     this.element.classList.toggle('is-done', isDone);
     this.element.classList.toggle('is-hidden', isHidden);
@@ -186,7 +188,7 @@ class IdeaEntry extends Entry {
   makeWords() {
     const { words, isDone } = this.entry;
     const text = makeElement('p', 'words');
-    if (isDone) text.append(makeElement('b', 'done', 'Done.'), ' ');
+    if (isDone) text.append(makeElement('b', 'done', translated('Done.')), ' ');
     text.append(words);
     return text;
   }
@@ -210,10 +212,10 @@ class IdeaEntry extends Entry {
 
   drawVotes() {
     const { votes, isVoted } = this.entry;
-    const word = votes === 1 ? 'vote' : 'votes';
+    const label = votes === 1 ? 'Vote for this, 1 vote' : `Vote for this, ${votes} votes`;
     this.voteCount.textContent = votes;
     this.voteButton.setAttribute('aria-pressed', isVoted);
-    this.voteButton.setAttribute('aria-label', `Vote for this, ${votes} ${word}`);
+    this.voteButton.setAttribute('aria-label', translated(label));
   }
 
   vote() {
@@ -237,7 +239,8 @@ class IdeaEntry extends Entry {
   drawEarlier() {
     const count = this.answerCount - this.answers.children.length;
     this.earlier.hidden = count <= 0;
-    this.earlier.textContent = count === 1 ? '1 earlier answer' : `${count} earlier answers`;
+    const text = count === 1 ? '1 earlier answer' : `${count} earlier answers`;
+    this.earlier.textContent = translated(text);
   }
 
   showEarlier() {
@@ -262,7 +265,7 @@ class IdeaEntry extends Entry {
       this.answerButton.focus();
     };
     const form = new WordsForm({
-      label: 'Your answer', buttonText: 'Answer', page: this.page, cancel: close,
+      label: translated('Your answer'), buttonText: translated('Answer'), page: this.page, cancel: close,
       send: async ({ words, name }) => {
         const { answer } = await askServer('/api/answers', 'POST', { idea: this.entry.id, words, name });
         this.page.learnName(answer.name);

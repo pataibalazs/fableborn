@@ -9,11 +9,14 @@
 <link rel="apple-touch-icon" href="icons/king-180.png">
 <link rel="stylesheet" href="fonts/baloo2.css">
 <link rel="stylesheet" href="ideas.css">
+<link rel="stylesheet" href="languages.css">
 <link rel="stylesheet" href="ways.css">
+<script src="src/languages/language.js"></script>
 </head>
 <body>
 <main>
-  <nav class="ways"><a class="way into-game" href="/play"><span>Back to the game</span></a></nav>
+  <nav class="ways"><a class="way" href="/"><span>Back to the front page</span></a><a class="way into-game" href="/play"><span>Play</span></a></nav>
+  <div class="languages" role="group" aria-label="Language"></div>
   <div class="top"><div id="nickname"></div></div>
   <header>
     <h1>Tell the king</h1>
@@ -29,6 +32,7 @@
   <button id="more" class="quiet" type="button" hidden>Show more</button>
   <p class="page-foot"><a class="quiet" href="/privacy">Privacy</a></p>
 </main>
+<script src="src/languages/page.js"></script>
 <script src="src/palette.js"></script>
 <script src="src/pixels.js"></script>
 <script src="src/king.js"></script>

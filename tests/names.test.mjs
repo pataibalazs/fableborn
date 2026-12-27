@@ -8,8 +8,8 @@ const DECLARATION = /^(?:const|let|class|function|async function) (\w+)/gm;
 const PANEL = ['things', 'kingdom', 'parts', 'guests', 'window'].map((name) => `src/panel/${name}.js`); // see account.js
 const STARTED_LATER = ['src/main.js', 'src/account.js', ...PANEL]; // see start.js
 
-test('no name is declared in two scripts', () => {
-  const addresses = new Set([...gameScripts('src/start.js'), ...STARTED_LATER]);
+// The names that more than one of these files declares.
+function problemsIn(addresses) {
   const owners = new Map();
   const problems = [];
   addresses.forEach((address) => {
@@ -19,6 +19,20 @@ test('no name is declared in two scripts', () => {
       owners.set(name, address);
     });
   });
-  assert.ok(owners.size > 100);
+  return { count: owners.size, problems };
+}
+
+test('no name is declared in two scripts', () => {
+  const addresses = new Set([...gameScripts('src/start.js'), ...STARTED_LATER]);
+  const { count, problems } = problemsIn(addresses);
+  assert.ok(count > 100);
+  assert.deepEqual(problems, []);
+});
+
+test('nor in two scripts of the page Tell the king', () => {
+  const page = readFileSync(gameFile('ideas.html'), 'utf8');
+  const addresses = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, address]) => address);
+  const { problems } = problemsIn(addresses);
+  assert.equal(addresses.length, 10);
   assert.deepEqual(problems, []);
 });

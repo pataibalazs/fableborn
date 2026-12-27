@@ -70,10 +70,20 @@ class PlayGate {
     top.append(this.title);
     this.dialog = makeElement('dialog', 'wardrobe gate-window');
     this.dialog.setAttribute('aria-labelledby', this.title.id);
-    this.dialog.append(top, this.words, this.content, this.foot);
+    this.languages = this.makeLanguages();
+    this.dialog.append(top, this.words, this.content, this.foot, this.languages);
     this.dialog.addEventListener('cancel', (event) => { if (this.isShut) event.preventDefault(); });
     this.dialog.addEventListener('close', () => { if (this.isShut) this.dialog.showModal(); }); // browsers let the second Escape through
     stage.append(this.dialog);
+  }
+
+  // Whoever is new here chooses the language before anything else.
+  makeLanguages() {
+    const place = makeElement('div', 'languages');
+    place.setAttribute('role', 'group');
+    place.setAttribute('aria-label', translated('Language'));
+    showLanguages(place);
+    return place;
   }
 
   // Ends when somebody may play, with what the server knows about him. Without a sign-in only two others get through: a game
@@ -116,6 +126,7 @@ class PlayGate {
     this.words.textContent = translated(words);
     this.content.replaceChildren(...content);
     this.foot.replaceChildren(...foot);
+    this.languages.hidden = false;
     this.isShut = true;
     if (!this.dialog.open) this.dialog.showModal();
     const field = this.content.querySelector('input');
@@ -198,6 +209,7 @@ class PlayGate {
     const cancelButton = makeAnswer('Leave it', 'refuse');
     form.querySelector('.account-answers').append(cancelButton);
     this.show(GATE_WORDS.renaming, [form]);
+    this.languages.hidden = true; // in the middle of the game they stand in the settings
     this.isShut = false;
     cancelButton.addEventListener('click', () => this.dialog.close());
     const closed = new Promise((resolve) => { this.dialog.addEventListener('close', () => resolve(null), { once: true }); });

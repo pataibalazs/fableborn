@@ -102,6 +102,20 @@ test('a stranger sees one window, and nothing behind it can be pressed', options
   assert.equal(world.signIns, 1);
 });
 
+test('the language can be chosen in the window, before the sign-in and before the name', options, async () => {
+  const tab = await open();
+  await tab.until(IS_SEEN);
+  assert.deepEqual(await tab.run(`[...document.querySelectorAll('${GATE} .languages button')].map((button) => button.textContent)`), ['English', 'Español', 'Magyar', 'Deutsch']);
+  await tab.waitForLoad(() => press(tab, '.languages [lang="hu"]'));
+  await tab.until(`${TITLE} === 'Tiéd a trón' && ${IS_SEEN}`);
+  assert.match(await words(tab), /Bejelentkezés Google-fiókkal/);
+  world.user = makeUser(null);
+  await tab.reload();
+  await tab.until(`${TITLE} === 'Nevezd el a királyságodat'`);
+  await tab.waitForLoad(() => press(tab, '.languages [lang="de"]'));
+  await tab.until(`${TITLE} === 'Gib deinem Königreich einen Namen'`);
+});
+
 test('no single request that is blocked opens the game', options, async () => {
   for (const blocked of ['*/api/me', '*src/account.js', '*src/day-plan.js', '*src/gate.js', '*src/window-parts.js', '*src/start.js', '*account.css', '*/api/plan*']) {
     const tab = await browser.newPage(SIZES[0]);
@@ -299,6 +313,7 @@ test('the name stands in the account window and can be changed there', options, 
   await tab.run('new Promise((resolve) => setTimeout(() => resolve(true), 500))');
   await tab.click('.account-name button');
   await tab.until(`${TITLE} === 'Another name for your kingdom'`);
+  assert.equal(await tab.run(`document.querySelector('${GATE} .languages').offsetParent`), null, 'the languages stand in the settings now');
   await press(tab, '.answer.refuse');
   await tab.until("document.querySelector('.account-window').open");
   assert.deepEqual(world.namings, []);

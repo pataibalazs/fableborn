@@ -28,7 +28,7 @@ async function askServer(path, method = 'GET', values = null) {
   return body;
 }
 
-// ---- small helpers for the page. Texts of players only ever become text nodes.
+// ---- small helpers for the page. Texts of players only ever become text nodes, and they are never given to translated().
 function makeElement(tag, className = '', text = '') {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -55,14 +55,14 @@ function tellTrouble(place, error) {
   place.textContent = '';
   if (!(error instanceof ServerError)) {
     console.error(error);
-    place.textContent = NO_ANSWER;
+    place.textContent = translated(NO_ANSWER);
     return;
   }
   if (error.status !== 401) {
-    place.textContent = error.message;
+    place.textContent = translated(error.message); // the server speaks English
     return;
   }
-  const link = makeElement('a', '', 'Sign in with Google');
+  const link = makeElement('a', '', translated('Sign in with Google first'));
   link.href = SIGN_IN_PATH;
-  place.append(link, ' first');
+  place.append(link);
 }
