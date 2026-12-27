@@ -1,6 +1,7 @@
 // The nine guests of the evening of December 26, 2026: pieces for sale, inventions, four questions, a hungry monster and somebody who stays.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { assertFits } from './bubbles.mjs';
 import { loadRules } from './realm/kingdom.mjs';
 import { openPage } from './open-page.mjs';
 
@@ -16,7 +17,7 @@ test('all eight come to the court, and what they say fits into the bubble', () =
     const { comesToCourt, visits } = guests.get(id);
     assert.equal(comesToCourt, true, id);
     visits.forEach(({ words, thanks, sorry }) => {
-      assert.ok(words.length <= 106, `${id}: ${words.length}`);
+      assertFits(words, id);
       [thanks, sorry].forEach((line) => assert.ok(line.length <= 66, `${id}: ${line}`));
     });
   });

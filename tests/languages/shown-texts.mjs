@@ -1,6 +1,7 @@
 // Every sentence that a player can read today, in English: those of the guests who come, of the realm, the deals, the evening,
 // the rooms, the windows and the pages. The tests of the languages look each of them up.
 import { readFileSync } from 'node:fs';
+import { bubblesOf } from '../bubbles.mjs';
 import { gameFile, loadGame } from '../load-game.mjs';
 
 const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html'];
@@ -28,7 +29,7 @@ const comes = (id) => guests.some((guest) => guest.id === id);
 const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(id)).map(([, value]) => value);
 
 function textsOfVisit({ words, thanks, sorry, news, wisdom, sells, flirt, questions }) {
-  return [words, thanks, sorry, wisdom, sells?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
+  return [...bubblesOf(words), thanks, sorry, wisdom, sells?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
 }
 
 function textsOfGuests() {

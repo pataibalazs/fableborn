@@ -115,8 +115,8 @@ class DayPlanner {
 
   bringsFirstGold(id) {
     const { visits } = this.settingsOf(id);
-    const [{ change, isIll }] = visits;
-    if (isIll) return false; // a new kingdom should not begin with an illness
+    const [{ change, isIll, mission }] = visits;
+    if (isIll || mission) return false; // a new kingdom should not begin with an illness, nor with a deal that makes the people sad
     const gold = change?.gold ?? 0;
     return this.mayCome(id) && gold >= FIRST_GOLD.least && gold <= FIRST_GOLD.most;
   }

@@ -34,7 +34,7 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   await tab.until("document.querySelector('#deals-button').dataset.count === '2'"); // written with the next frame
   await openRoom(tab);
   const papers = await tab.run(PAPERS);
-  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*14 more evenings[^]*every evening[^]*\+40[^]*−3[^]*End the deal/);
+  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*14 more evenings[^]*every evening[^]*\+20[^]*−3[^]*End the deal/);
   assert.match(papers[1], /Night market[^]*with Shady Sid[^]*4 more evenings[^]*\+25[^]*End the deal/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
   await tab.click('.deal-list li:first-child .deal-end');
