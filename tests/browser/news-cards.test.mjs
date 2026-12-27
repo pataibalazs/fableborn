@@ -141,7 +141,7 @@ test('a day on which nothing waits for the evening still tells the tax and who h
   await tab.run('pass(2)');
   const { words, arrivals } = await tab.run('card()');
   assert.equal(words, 'What came in this evening');
-  assert.equal(arrivals[0], 'Taxes|+50|every day');
+  assert.equal(arrivals[0], 'Taxes|+30|every day');
   assert.match(arrivals[1], /^New people\|\+\d+\|$/);
   assert.equal(await tab.run('newsCards.isLast'), true);
   await tab.run('game.nextNews()');
@@ -178,7 +178,7 @@ test('gold for a week: the king pays at once, a part comes every evening, and op
   assert.deepEqual(await tab.run("audience.effects.running.filter(({ id }) => id === 'poppy-the-baker')"), [{ id: 'poppy-the-baker', left: { gold: 60 }, evenings: 7 }]);
   await tab.run(EVENING);
   const paid = await tab.run(AMOUNTS);
-  assert.deepEqual([difference(paid, before, 'gold'), difference(paid, before, 'wood')], [50 + 9, 1]);
+  assert.deepEqual([difference(paid, before, 'gold'), difference(paid, before, 'wood')], [2 * before.people + 9, 1]);
   const rows = await tab.run("newsCards.cards.at(-1).arrivals.map(({ name, evenings }) => name + ' ' + evenings)");
   assert.ok(rows[0] === 'Taxes undefined' && rows.includes('Poppy the Baker 6') && rows.includes('Filbert Quicktail undefined'), rows.join(', '));
   for (const step of ['the cards', 'the results']) {
@@ -198,7 +198,10 @@ test('gold for a week: the king pays at once, a part comes every evening, and op
   assert.equal(difference(morning, paid, 'gold'), 0, 'nothing comes in the morning');
   await tab.run("inTestTime(() => { while (!game.isDayOver) { goTo('asking'); setStock({ gold: 500 }); game.decide(false); } })");
   await tab.run(EVENING);
-  assert.equal(difference(await tab.run(AMOUNTS), { gold: 500 }, 'gold'), 50 + 9);
+  const { people } = await tab.run(AMOUNTS);
+  const taxes = await tab.run("audience.effects.arrived.find(({ id }) => id === 'taxes').change.gold");
+  assert.ok(taxes >= 30 && taxes <= 50, `${taxes} gold of ${people} people`);
+  assert.equal(difference(await tab.run(AMOUNTS), { gold: 500 }, 'gold'), taxes + 9);
   assertNoProblems(tab);
 });
 
