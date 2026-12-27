@@ -1,4 +1,4 @@
-// The picture on the evening card of what was left to luck: the card has to know how it went, also after a save.
+// What was left to luck: the card of the evening has to know how it went, also after a save, and it has a picture of it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -19,7 +19,8 @@ const cardOf = (page, id) => plain(page.audience.effects.arrived).find((gift) =>
 test('the evening knows the outcome, and it belongs to the line', async () => {
   const page = await openPage();
   const luck = plain(page.run('LUCK'));
-  Object.entries(luck).forEach(([id, { outcomes, good, bad }]) => {
+  const seenInTheEvening = Object.entries(luck).filter(([, { isAtOnce }]) => !isAtOnce);
+  seenInTheEvening.forEach(([id, { outcomes, good, bad }]) => {
     const linesOf = outcomes ? outcomes.map(({ lines }) => lines) : { good: good.lines, bad: bad.lines };
     const seen = new Set();
     for (let day = 1; day <= 200; day += 1) {
@@ -69,11 +70,21 @@ test('an older kingdom without outcomes is still opened, and nonsense is not', a
   assert.equal(page.run('isKingdom')(saved), false);
 });
 
-test('both pages load the table after the drawings', () => {
-  const inOrder = ['src/deals/pictures.js', 'src/deals/luck-pictures.js', 'src/deals/quest-pictures.js', 'src/deals/outcome-pictures.js'];
-  const pages = ['index.html', 'characters.html'].map((address) => readFileSync(gameFile(address), 'utf8'));
-  pages.forEach((page) => {
-    const places = inOrder.map((address) => page.indexOf(`<script src="${address}"`));
+test('every outcome that is seen in the evening has a picture, and both pages load the drawings before the table', () => {
+  const read = (address) => readFileSync(gameFile(address), 'utf8');
+  const code = read('src/deals/outcome-pictures.js');
+  const drawings = `${read('src/deals/luck-pictures.js')}${read('src/deals/quest-pictures.js')}`;
+  const drawNames = [...code.matchAll(/: (draw\w+)/g)].map(([, name]) => name);
+  assert.equal(new Set(drawNames).size, drawNames.length);
+  drawNames.forEach((name) => assert.ok(drawings.includes(`function ${name}(`), name));
+  const rowOf = (id) => code.split('\n').find((line) => line.startsWith(`  '${id}'`)) ?? '';
+  const twoWays = ['granny-purl', 'scarlet-the-pirate', 'griselda-the-witch', 'sir-evenfall', 'sir-oddbright'];
+  twoWays.forEach((id) => assert.match(rowOf(id), /good: draw.* bad: draw/, id));
+  assert.match(rowOf('kingsley-knockoff'), /0: draw/);
+  assert.match(rowOf('coughing-carl'), /ill: draw/);
+  const inOrder = ['pictures', 'luck-pictures', 'quest-pictures', 'outcome-pictures'];
+  ['index.html', 'characters.html'].map(read).forEach((page) => {
+    const places = inOrder.map((name) => page.indexOf(`<script src="src/deals/${name}.js"`));
     assert.ok(places.every((place) => place > 0));
     assert.deepEqual([...places].sort((one, other) => one - other), places);
   });

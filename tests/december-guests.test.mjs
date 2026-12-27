@@ -20,20 +20,16 @@ test('Ragnar takes five of a hundred people and at least two, Attila always thre
   assert.deepEqual(attila(5), { happiness: -2 }, 'the last ones stay');
 });
 
-test('Kingsley always does harm, in four ways', () => {
+test('Kingsley always insults the people, and nothing else', () => {
   const audience = run('new Audience()');
-  const seen = new Set();
-  for (let i = 0; i < 200; i += 1) {
-    audience.begin(requestOf('kingsley-knockoff'), 1);
-    const after = withoutRealm(run, START, plain(audience.endDay(i + 1, START)));
-    const changes = Object.keys(START).filter((key) => after[key] !== START[key]);
-    assert.equal(changes.length, 1);
-    const [key] = changes;
-    seen.add(`${key} ${after[key] - START[key]}`);
-    const { line } = audience.effects.arrived.find(({ id }) => id === 'kingsley-knockoff');
+  for (let day = 1; day <= 50; day += 1) {
+    audience.begin(requestOf('kingsley-knockoff'), day);
+    const after = withoutRealm(run, START, plain(audience.endDay(day, START)));
+    assert.deepEqual(after, { ...START, happiness: START.happiness - 8 });
+    const { line, outcome } = audience.effects.arrived.find(({ id }) => id === 'kingsley-knockoff');
     assert.ok(line.length > 20);
+    assert.equal(outcome, 0);
   }
-  assert.deepEqual([...seen].sort(), ['bread -20', 'gold -60', 'happiness -8', 'people -3']);
 });
 
 test('Al Liance comes alone, and his deal brings nothing but people: news on every fourth evening, and somebody in the morning', async () => {

@@ -111,13 +111,14 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
-  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Kingsley Knockoff', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra'];
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra'];
   const shownIn = (page) => tab.run(`[...document.querySelectorAll('#${page} [data-outcome]:not([hidden]) h3')].map((title) => title.textContent)`);
   const buttonsOf = (page) => tab.run(`[...document.querySelectorAll('#${page} .filter button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])`);
   const press = (page, number) => tab.run(`document.querySelectorAll('#${page} .filter button')[${number}].click()`);
   const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
   const randomCount = RANDOM.length;
-  assert.deepEqual(await buttonsOf('characters'), [[`Everybody ${47 + randomCount}`, 'true'], ['Sure outcome 47', 'false'], [`Random outcome ${randomCount}`, 'false']]);
+  const sureCount = 48;
+  assert.deepEqual(await buttonsOf('characters'), [[`Everybody ${sureCount + randomCount}`, 'true'], [`Sure outcome ${sureCount}`, 'false'], [`Random outcome ${randomCount}`, 'false']]);
   await press('characters', 2);
   assert.deepEqual((await shownIn('characters')).sort(), [...RANDOM].sort());
   assert.equal((await buttonsOf('characters'))[2][1], 'true');
@@ -125,10 +126,10 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   assert.equal(emptyHeadings, 0);
   await press('characters', 1);
   const sure = await shownIn('characters');
-  assert.equal(sure.length, 47);
+  assert.equal(sure.length, sureCount);
   assert.ok(RANDOM.every((name) => !sure.includes(name)));
   await press('characters', 0);
-  assert.equal((await shownIn('characters')).length, 47 + randomCount + announced.length); // with those who come soon
+  assert.equal((await shownIn('characters')).length, sureCount + randomCount + announced.length); // with those who come soon
   await press('deals-page', 2);
   assert.deepEqual((await shownIn('deals-page')).sort(), ['Boulder bar']);
   assert.deepEqual(tab.problems, []);

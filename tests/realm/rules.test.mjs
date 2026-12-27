@@ -429,14 +429,14 @@ test('the tax collector takes the place of a trade guest who is waiting, the ang
 
 test('whoever has lost his place comes on a later day', () => {
   const A_YEAR = 365; // only two animals come in a week, so one in 150 kingdoms waits longer than 120 days for a certain one
-  const waits = [];
   for (let seed = 1; seed <= 12; seed += 1) {
     const kingdom = new TestKingdom({ seed, amounts: { gold: -200 } });
     const planned = kingdom.queue.map(({ id }) => id);
     const firstDay = kingdom.playDay(alwaysNo);
-    const [gone] = planned.filter((id) => !firstDay.some(({ request }) => request.id === id));
+    const [gone] = planned.filter((id) => !firstDay.some(({ request }) => request.id === id)); // so he was not there on the same day
+    assert.ok(gone, `nobody made room, seed ${seed}`);
     kingdom.sleep();
-    let wait = 0;
+    let wait = 0; // 1 is the next day
     let isBack = false;
     while (!isBack && wait < A_YEAR) {
       wait += 1;
@@ -445,9 +445,7 @@ test('whoever has lost his place comes on a later day', () => {
       kingdom.sleep();
     }
     assert.ok(isBack, `${gone} never came`);
-    waits.push(wait);
   }
-  assert.ok(waits.every((wait) => wait > 1), 'not on the same day');
 });
 
 test('from the worst situation a sensible king gets out of the unrest within five days and everybody is happy within about three weeks, however big the kingdom is', () => {

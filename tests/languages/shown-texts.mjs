@@ -36,7 +36,8 @@ function textsOfVisit({ words, bubbles, thanks, sorry, news, wisdom, sells, flir
 
 function textsOfGuests() {
   const newsLines = constant('NEWS_LINES');
-  return guests.flatMap(({ id, name, visits }) => {
+  return guests.flatMap(({ id, name, visits: usual, brother }) => {
+    const visits = brother ? [...usual, brother] : usual;
     const oldLines = visits.map((visit, index) => (visit.news ? null : newsLines[id]?.[index]));
     const keepsakes = visits.map((visit, index) => run('keepsakeLineAt')(id, index + 1));
     return [name, ...visits.flatMap(textsOfVisit), ...allTexts(oldLines), ...keepsakes];
@@ -71,7 +72,7 @@ export function linesOfTheDiplomat() {
 // Only what is said before an answer.
 export function shownBubbles() {
   const { tooRich, poor } = constant('TAKES_ALL');
-  const visitsOfGuests = guests.flatMap(({ visits }) => [...visits]);
+  const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits]));
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
   return [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => [...bubblesOf(visit)]);
 }
