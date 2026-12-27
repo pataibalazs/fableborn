@@ -174,10 +174,10 @@ I am Don Banana, Your Majesty. Two big boxes of bananas cost a full purse. Every
 I am Don Banana, Your Majesty. Three big boxes of bananas cost a full purse. Never ask what is in the third box! Do you buy them? | It was bananas. It is always bananas. | Then we go home. All of us bananas. | g-80 b45 h3
 # adam-wondra | Adam Wondra | special |  | trade | 9 | now
 I love climbing, Your Majesty. I want to open a bar with a climbing wall. It costs 150 gold, and then I pay you every evening. Yes? | We open tonight. Please climb first, and drink later. | Then I climb up your castle. That is free. | g-150 h0
-My bar with the climbing wall is full, Your Majesty! One more wall costs 150 gold. Then I pay you more every evening. Shall I build it? | The new wall is not quite straight. That is more fun! | Fine. Then people must wait for the wall. | g-150 h0
+I want to open my bar with the climbing wall again, Your Majesty. The new wall is even higher! It costs 150 gold, and then I pay you every evening. Yes? | The new wall is not quite straight. That is more fun! | Fine. Then people must climb trees. | g-150 h0
 # barnaby-bugg | Gubert | special |  | trade | 9 | now
 I have four thousand beetles, Your Majesty. I need a full purse for a museum. People will love it! But you pay for the beetles' food every evening. Yes? | We open at nine. Watch the floor. It moves. | Then they all come home with me again. All of them. | g-80 h0
-Horst is the best beetle in my museum, Your Majesty. People love him! His own room costs a full purse, and you pay for his food every evening. Yes? | Horst says thank you. Did you hear the click? | I will tell him. Please do not look him in the eyes. | g-80 h0
+Horst is my best beetle, Your Majesty, and he misses the museum. For a full purse I open it again. You pay for the beetles' food every evening, and people will love it. Yes? | Horst says thank you. Did you hear the click? | I will tell him. Please do not look him in the eyes. | g-80 h0
 # zark-muckerberg | Zark Muckerberg | special |  | trade | 9 | now
 I build a network, Your Majesty. Everybody can see what the others eat. Some will be jealous and sad, but I pay you every evening. May I? | Great. Now nobody talks to anybody any more. | I knew that you would say no. I read your diary. | h0 / h1
 In my network people see big castles, Your Majesty. Then they look at their small huts and cry. But I pay you every evening. Shall I start it? | Perfect. Now they only look at my network. | No problem. I will ask again tomorrow. And tonight. | h0 / h1

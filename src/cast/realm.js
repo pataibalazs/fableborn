@@ -5,7 +5,7 @@ const REALM_VISITORS = [
   {
     id: 'tax-collector', name: 'Bill Overdue', rank: 'court', voice: { voice: 'ambrose', tone: 2 },
     visits: [
-      { words: 'Your purse is almost empty! I am Bill Overdue, and I collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?', thanks: 'I must run fast. They throw turnips at me.', sorry: 'Your people are glad. Your purse stays empty.' },
+      { words: 'You owe gold, Your Majesty! I am Bill Overdue, and I collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?', thanks: 'I must run fast. They throw turnips at me.', sorry: 'Your people are glad. Your purse stays empty.' },
       { words: 'I collect the taxes. I can knock on every door! By supper your people pay you {gold} gold, but they will be less happy. Shall I go?', thanks: 'I knock with my hand. If nobody opens, I use my foot.', sorry: 'Then I go home. Nobody opens the door there, either.' },
       { words: 'I have a new tax: whoever has a chimney must pay! It brings you {gold} gold, but your people will be less happy. Shall I collect it?', thanks: 'I counted the chimneys already. Now I am stuck in one.', sorry: 'Then smoke stays free. It never says thank you.' },
       { words: 'Beards grow for free! I want a new tax: a beard costs money. It brings you {gold} gold, but your people will be less happy. Shall I collect it?', thanks: 'I measure every beard. I wear a helmet, to be safe.', sorry: 'What a pity. I cut off my own beard for this.' },
