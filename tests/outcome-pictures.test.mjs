@@ -69,10 +69,8 @@ test('an older kingdom without outcomes is still opened, and nonsense is not', a
   assert.equal(page.run('isKingdom')(saved), false);
 });
 
-test('the table is empty until the king has chosen, and both pages load it after the drawings', () => {
-  const code = readFileSync(gameFile('src/deals/outcome-pictures.js'), 'utf8');
-  assert.match(code, /const OUTCOME_PICTURES = \{\};/);
-  const inOrder = ['src/deals/pictures.js', 'src/deals/luck-pictures.js', 'src/deals/outcome-pictures.js'];
+test('both pages load the table after the drawings', () => {
+  const inOrder = ['src/deals/pictures.js', 'src/deals/luck-pictures.js', 'src/deals/quest-pictures.js', 'src/deals/outcome-pictures.js'];
   const pages = ['index.html', 'characters.html'].map((address) => readFileSync(gameFile(address), 'utf8'));
   pages.forEach((page) => {
     const places = inOrder.map((address) => page.indexOf(`<script src="${address}"`));

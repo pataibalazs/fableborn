@@ -318,6 +318,7 @@ test('an outcome with a picture has a card like a one-time event, and without a 
     await tab.run(FIND_CARD_OF('Coughing Carl'));
     return tab.run(CARD_OF_LUCK);
   };
+  await tab.run("delete OUTCOME_PICTURES['coughing-carl']");
   const without = await evening();
   assert.deepEqual([without.name, without.hasPicture, without.canHide], ['Coughing Carl', false, false]);
   await tab.run("window.drawnLooks = []; OUTCOME_PICTURES['coughing-carl'] = { ill: (layer, { look }) => { drawnLooks.push(look.id); layer.rect(0, 0, 96, 52, '#123456'); } }");
@@ -328,23 +329,22 @@ test('an outcome with a picture has a card like a one-time event, and without a 
   assertNoProblems(tab);
 });
 
-test('every picture of luck can be drawn, and no two are the same', options, async () => {
+test('every picture of an outcome belongs to one that can happen, can be drawn, and no two are the same', options, async () => {
   const { tab } = await openDay(THREE);
-  const pictures = await tab.run(`(() => {
-    const drawings = {
-      'granny-purl': [drawLuckRecordStep, drawLuckRecordRace, drawLuckSlowRace, drawLuckSleepingJudge],
-      'scarlet-the-pirate': [drawLuckUnderHat, drawLuckHatFullOfGold, drawLuckOldBoot, drawLuckWrongIsland],
-      'griselda-the-witch': [drawLuckGoldMountain, drawLuckRisingChart, drawLuckEmptyChest, drawLuckFallingChart],
-      'midnight-mittens': [drawLuckWetPurse, drawLuckPurseForKing, drawLuckMouseGift, drawLuckMouseForKing],
-      'coughing-carl': [drawLuckIllTown, drawLuckGraves],
-    };
-    return Object.entries(drawings).flatMap(([id, draws]) => draws.map((draw) => {
-      OUTCOME_PICTURES[id] = { good: draw };
-      const { look } = audience.personOf(id);
-      return dealPicture({ id, look, title: id, outcome: 'good' }).toDataURL();
-    }));
-  })()`);
-  assert.equal(new Set(pictures).size, 18);
+  const pictures = await tab.run(`Object.entries(OUTCOME_PICTURES).flatMap(([id, drawings]) => {
+    const { look } = audience.personOf(id);
+    const { outcomes = { good: 1, bad: 1 } } = LUCK[id] ?? {};
+    const possible = LUCK[id] ? Object.keys(outcomes) : [ILLNESS[id] ? 'ill' : 'yes'];
+    return Object.keys(drawings).map((outcome) => {
+      const drawing = dealPicture({ id, look, title: id, outcome }).toDataURL();
+      return { name: id + ' ' + outcome, isPossible: possible.includes(outcome), drawing };
+    });
+  })`);
+  const impossible = pictures.filter(({ isPossible }) => !isPossible).map(({ name }) => name);
+  const drawings = new Set(pictures.map(({ drawing }) => drawing));
+  assert.ok(pictures.length > 0);
+  assert.deepEqual(impossible, []);
+  assert.equal(drawings.size, pictures.length);
   assertNoProblems(tab);
 });
 
