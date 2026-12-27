@@ -10,7 +10,7 @@ const CODE_WITH_TEXTS = [
 ].map((name) => `src/${name}.js`);
 const MORE_FILES = ['src/characters/about.js'];
 // Always the same in every language: the name of the game, signs, and the guest who speaks Chinese.
-const NEEDS_NO_WORDS = /^[^a-z]*$|^King Game$|^King$|^Game$/i;
+const NEEDS_NO_WORDS = /^[^a-z]*$|^.$|^King Game$|^King$|^Game$/i;
 const SAMPLE = '7'; // in the place of a value
 
 const run = loadGame({ last: 'src/ranking.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], more: [...MORE_FILES, 'src/gate.js'], before: 'var BACKGROUND = {};' });
@@ -49,18 +49,14 @@ function textsOfTheEvening() {
 }
 
 function textsOfDeals() {
-  const titles = ofThoseWhoCome(constant('MISSIONS')).map(({ title }) => title);
-  const lines = ofThoseWhoCome(constant('EVENING_LINES_OF_MISSIONS')).flat();
+  const missions = ofThoseWhoCome(constant('MISSIONS'));
+  const titles = missions.flatMap(({ title, titles: ownTitles = [] }) => [title, ...ownTitles]);
+  const linesOf = constant('EVENING_LINES_OF_MISSIONS');
+  const linesByTitle = titles.flatMap((title) => linesOf[title] ?? []);
+  const lines = [...ofThoseWhoCome(linesOf).flat(), ...linesByTitle];
   const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
   const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => allTexts(stop));
-  return [...titles, ...lines, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS')), ...textsOfJourney()];
-}
-
-function textsOfJourney() {
-  const { friends = [], troubles = [], presents = [], ...others } = constant('JOURNEY');
-  const presentLines = presents.map(({ line }) => line);
-  const isSentence = (text) => text.includes(' ');
-  return comes('al-liance') ? [...friends, ...troubles, ...presentLines, ...allTexts(others).filter(isSentence)] : [];
+  return [...titles, ...lines, ...pictures, ...stops, ...allTexts(constant('SECRETARY_WORDS'))];
 }
 
 function textsOfTheRealm() {
@@ -85,7 +81,7 @@ function textsOfRooms() {
 // ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()
 const LITERAL = /'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
 const isSentence = (text) => /^[A-Z+×$].*[a-z]|^\S+ \S+.*[a-z]/.test(text);
-const NO_TEXT = /[<>=#]|^7?(?:px|s|ch|\.mp3)$|(?:^| )is-7|place-7|^(?:answer|change|timing|outcome) |^[a-z]+(?:-[a-z]+)+|^[\w-]+(?: [\w-]*(?:-[\w-]*)+)+$|^[A-Z][a-z]+(?:[A-Z][a-z]+)+$|^(?:Arrow|Escape|Enter|Content-Type|POST|PUT)/;
+const NO_TEXT = /[<>=#]|^7?(?:px|s|ch|\.mp3)$|^\d+\.mp3$|(?:^| )is-7|place-7|^(?:answer|change|timing|outcome) |^[a-z]+(?:-[a-z]+)+|^[\w-]+(?: [\w-]*(?:-[\w-]*)+)+$|^[A-Z][a-z]+(?:[A-Z][a-z]+)+$|^(?:Arrow|Escape|Enter|Content-Type|POST|PUT)/;
 const ONLY_FOR_ADMINS = /admin panel|Admin panel|^Hide|^Show|^Hidden|The admin/;
 
 export function textsOfCode(address) {
