@@ -12,7 +12,7 @@ const moodWordFor = (happiness) => MOOD_WORDS.find(({ to }) => happiness <= to);
 
 // What the end of the day brings when nothing changes any more before it.
 function moodNewsFor(amounts) {
-  const arriving = arrivalsFor(amounts);
+  const arriving = newcomersFor(amounts);
   const leaving = countOfLeaving(amounts);
   if (leaving === 1) return 'If it stays like this, 1 person leaves in the evening.';
   if (leaving > 0) return `If it stays like this, ${shortAmount(leaving)} people leave in the evening.`;
@@ -65,5 +65,6 @@ class MoodWindow {
     dialog.querySelector('.mood-news').textContent = translated(moodNewsFor(amounts));
     meltElement.textContent = meltNews && translated(meltNews);
     meltElement.hidden = meltNews === '';
+    dialog.querySelector('.mood-help').hidden = happiness >= HAPPINESS_RULES.calmFrom; // a tip for those who need it
   }
 }

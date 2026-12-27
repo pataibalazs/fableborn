@@ -57,8 +57,8 @@ const ENVOYS = [
   },
   {
     look: 'northerner', announced: 'Tomorrow I bring Aino. She talks very, very little.',
-    words: 'This is Aino from the north. She builds a very hot hut. People sit in it and sweat, and they love it! She needs a pile of wood. May she build it?',
-    thanks: 'First you get very hot, then you jump into the snow. What fun!', sorry: 'She says nothing. But she looks a little sad.',
+    words: 'This is Aino from the north. She builds a sledge as long as a street, and the whole town can ride on it! She needs a pile of wood. May she build it?',
+    thanks: 'First it goes fast, then everybody sits in the snow. What fun!', sorry: 'She says nothing. But she looks a little sad.',
     change: { wood: -15, happiness: 7 }, changeIfRefused: {},
   },
 ].map((envoy) => ({ id: `${ENVOY_VISIT}${envoy.look}`, ...envoy, ...spokenWords(envoy.words) }));

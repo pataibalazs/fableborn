@@ -38,10 +38,17 @@ const REALM_LOOKS = {};
     paint(brush, LEDGER, PAPER, 11, 10);
     hand(brush, 10, 14, 'light');
   };
-  const drawTinyGlasses = (brush) => {
+  const drawTinyGlasses = (brush, pose) => {
+    if (pose.smiling && !pose.mouthOpen) drawSmileUnderGlasses(brush);
     brush(4, 7, 2, 1, P.blue[4]);
     brush(6, 7, 1, 1, P.gold[2]);
     brush(7, 7, 2, 1, P.blue[4]);
+  };
+  const drawSmileUnderGlasses = (brush) => { // the usual smile would be hidden behind them
+    const skin = SKIN_TONES.light;
+    brush(4, 8, 4, 1, skin[3]);
+    [4, 7].forEach((x) => brush(x, 8, 1, 1, skin[1]));
+    brush(5, 9, 2, 1, skin[1]);
   };
   HATS.realmQuill = (brush) => {
     brush(8, -7, 3, 5, P.white[4]);

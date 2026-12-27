@@ -28,9 +28,11 @@ test('everybody of the game is there with a picture and words, and nothing can b
   assert.ok(announced.includes('Rick'));
   assert.equal(guests.length + announced.length, 56);
   assert.deepEqual([...shown].sort(), [...guests, 'Bill Overdue', 'The Angry Villagers', ...announced].sort());
-  const soon = await tab.run("[...document.querySelectorAll('.timing.is-soon')].map((badge) => [badge.textContent, badge.closest('li').querySelector('h3').textContent, badge.closest('li').querySelectorAll('details').length])");
-  assert.deepEqual(soon, announced.map((name) => ['Coming soon', name, 0])); // they are only announced
-  const words = await tab.run("[...document.querySelectorAll('#characters .character > p:not(.timing), #characters li li p:not(.effect)')].map((quote) => quote.textContent)");
+  const soon = await tab.run("[...document.querySelectorAll('[data-kinds=\"soon\"]')].map((card) => [card.querySelector('h3').textContent, card.querySelectorAll('ol').length])");
+  assert.deepEqual(soon, announced.map((name) => [name, 0])); // they are only announced
+  const closed = await tab.run("[...document.querySelectorAll('#characters .character')].map((card) => card.innerText.split(/\\s+/).length)");
+  closed.forEach((count) => assert.ok(count <= 14, `${count} words on a closed card`));
+  const words = await tab.run("[...document.querySelectorAll('#characters .about, #characters li li p:not(.effect)')].map((quote) => quote.textContent)");
   words.forEach((text) => assert.match(text, /^[^{}]{8,}$/)); // the Dark One says little
   const everything = words.join('\n');
   const visits = await tab.run('[...TODAYS_CAST.values()].filter(({ id }) => !COMING_SOON.has(id)).flatMap(({ visits }) => visits)');
@@ -61,20 +63,13 @@ test('it shows what a yes and a no change, as the game counts it', { skip }, asy
   const angry = await effectsOf('The Angry Villagers');
   assert.match(angry[0], /−150 gold.*\+\d+ happiness/);
   assert.match(angry[1], /−\d+ happiness/);
-  const timingFor = (name) => tab.run(`[...document.querySelectorAll('.character')].find((item) => item.querySelector('h3').textContent === '${name}').querySelector('.timing').textContent`);
-  assert.equal(await timingFor('Coco Splatt'), 'Works at once');
-  assert.equal(await timingFor('Granny Turbo'), 'Works at the end of the day');
-  assert.equal(await timingFor('Fungilina'), 'Magic, works at once');
+  const badgesOf = (name) => tab.run(`[...[...document.querySelectorAll('.character')].find((item) => item.querySelector('h3').textContent === '${name}').querySelectorAll('.badge')].map((badge) => badge.textContent)`);
+  assert.deepEqual(await badgesOf('Coco Splatt'), ['At once']);
+  assert.deepEqual(await badgesOf('Granny Turbo'), ['In the evening', 'With luck']);
+  assert.deepEqual(await badgesOf('Fungilina'), ['Magic']);
   const about = await tab.run('Object.entries(ABOUT_CHARACTERS)');
   assert.equal(about.length, 58);
   about.forEach(([id, text]) => assert.ok(text.split(/[.?!](?: |$)/).filter(Boolean).length <= 2, `${id}: ${text}`));
-  const statistics = await tab.run("[...document.querySelectorAll('#characters .statistics div')].map((row) => [row.className, Number(row.querySelector('dd').textContent)])");
-  const badges = await tab.run("[...document.querySelectorAll('.timing')].map((badge) => badge.className.replace('timing ', ''))");
-  const [everybody, ...byKind] = statistics;
-  const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
-  assert.deepEqual(everybody, ['is-all', comingCount + 2]); // the first number: how many there are, with the two of the realm
-  assert.equal(byKind.length, 4);
-  byKind.forEach(([kind, count]) => assert.equal(count, badges.filter((badge) => badge === kind).length, kind));
   const everything = await tab.run("[...document.querySelectorAll('.effect')].map((line) => line.textContent)");
   everything.forEach((text) => assert.doesNotMatch(text, /NaN|undefined|null|\{/));
   await tab.close();
@@ -92,46 +87,83 @@ test('the second page has every deal, with its evening picture and its numbers',
   const titles = await tab.run("[...document.querySelectorAll('.deal h3')].map((title) => title.textContent)");
   const missions = await tab.run('Object.entries(MISSIONS).filter(([id]) => !COMING_SOON.has(id)).map(([, { title }]) => title)');
   assert.deepEqual([...titles].sort(), [...missions].sort());
-  assert.equal(await tab.run("Number(document.querySelector('#deals-page .statistics dd').textContent)"), missions.length);
+  assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#deals\"] b').textContent)"), missions.length);
+  assert.deepEqual(titles.slice(0, 2), ['Sauna', 'Town bath']); // the newest ones
+  await tab.run("document.querySelectorAll('.deal details').forEach((details) => { details.open = true; }); 0");
   const pictures = await tab.run("[...document.querySelectorAll('#deals-page .deal-picture')].map((canvas) => canvas.toDataURL())");
   assert.equal(new Set(pictures).size, missions.length); // one for each
+  const isFilled = await tab.run("[...document.querySelectorAll('.deal')].every((deal) => Math.abs(deal.clientWidth - deal.querySelector('.deal-picture').clientWidth) <= 1)");
+  assert.equal(isFilled, true, 'a picture is as wide as its column');
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
-    assert.match(text, /How long[^]*Result[^]*every (?:fourth )?evening[^]*At once[^]*Ended by the king[^]*Signed again[^]*When it is ended:/);
+    assert.match(text, /every (?:fourth )?evening[^]*Ended by the king[^]*Signed again/i);
+    assert.ok(text.split(/\s+/).length <= 50, `few words: ${text}`);
     assert.doesNotMatch(text, /for good|A bad/);
     assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });
   const data = texts.find((text) => text.includes('Data center'));
-  assert.match(data, /until the king ends it[^]*\+10[^]*−3[^]*\+100/);
+  assert.match(data, /At once[^]*\+100 to \+200[^]*Every evening[^]*\+10 to \+15[^]*−3/);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });
 
-test('everybody is marked with a sure or a random outcome, and the list can be narrowed to one of them', { skip }, async () => {
+test('the number of everybody stands at the top, and the list can be narrowed to one kind', { skip }, async () => {
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
   const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick'];
-  const shownIn = (page) => tab.run(`[...document.querySelectorAll('#${page} [data-outcome]:not([hidden]) h3')].map((title) => title.textContent)`);
-  const buttonsOf = (page) => tab.run(`[...document.querySelectorAll('#${page} .filter button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])`);
-  const press = (page, number) => tab.run(`document.querySelectorAll('#${page} .filter button')[${number}].click()`);
-  const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
-  const randomCount = RANDOM.length;
-  const sureCount = 49;
-  assert.deepEqual(await buttonsOf('characters'), [[`Everybody ${sureCount + randomCount}`, 'true'], [`Sure outcome ${sureCount}`, 'false'], [`Random outcome ${randomCount}`, 'false']]);
-  await press('characters', 2);
-  assert.deepEqual((await shownIn('characters')).sort(), [...RANDOM].sort());
-  assert.equal((await buttonsOf('characters'))[2][1], 'true');
-  const emptyHeadings = await tab.run("[...document.querySelectorAll('#characters section:not([hidden])')].filter((section) => !section.querySelector('li:not([hidden])')).length");
-  assert.equal(emptyHeadings, 0);
-  await press('characters', 1);
-  const sure = await shownIn('characters');
-  assert.equal(sure.length, sureCount);
-  assert.ok(RANDOM.every((name) => !sure.includes(name)));
-  await press('characters', 0);
-  assert.equal((await shownIn('characters')).length, sureCount + randomCount + announced.length); // with those who come soon
-  await press('deals-page', 2);
-  assert.deepEqual((await shownIn('deals-page')).sort(), ['Boulder bar']);
+  const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
+  assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#characters\"] b').textContent)"), comingCount + 2); // with the two of the realm
+  const shown = () => tab.run("[...document.querySelectorAll('.character:not([hidden]) h3')].map((title) => title.textContent)");
+  const everybody = await shown();
+  assert.deepEqual(everybody.slice(0, 2), ['Sven Sweatson', 'Baron Bubbles']); // the newest ones
+  const buttons = await tab.run("[...document.querySelectorAll('.filter button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])");
+  assert.deepEqual(buttons.map(([text]) => text.replace(/ \d+$/, '')), ['Everybody', 'At once', 'In the evening', 'Every evening', 'Magic', 'With luck']);
+  assert.deepEqual(buttons.map(([, isPressed]) => isPressed), ['true', 'false', 'false', 'false', 'false', 'false']);
+  for (const [index, [text]] of buttons.entries()) {
+    await tab.run(`document.querySelectorAll('.filter button')[${index}].click()`);
+    const count = index === 0 ? everybody.length : Number(text.match(/\d+$/)[0]);
+    assert.equal((await shown()).length, count, text);
+    const emptyHeadings = await tab.run("[...document.querySelectorAll('#characters section:not([hidden])')].filter((section) => !section.querySelector('.character:not([hidden])')).length");
+    assert.equal(emptyHeadings, 0, text);
+  }
+  assert.deepEqual((await shown()).sort(), [...RANDOM].sort());
+  assert.deepEqual(tab.problems, []);
+  await tab.close();
+});
+
+test('an open card stays in its place, and its words are short and take the whole width below the row', { skip }, async () => {
+  const tab = await browser.newPage({ width: 1280, height: 800 });
+  await tab.goTo(`${server.address}/characters`);
+  await tab.until("document.querySelectorAll('#characters .character').length > 0");
+  const placeOf = (index) => tab.run(`(() => {
+    const card = document.querySelectorAll('.character')[${index}];
+    const { left } = card.getBoundingClientRect();
+    return { left, top: card.offsetTop };
+  })()`);
+  const press = (index, part) => tab.run(`document.querySelectorAll('.character')[${index}].querySelector('${part}').click()`);
+  const openOnes = () => tab.run("[...document.querySelectorAll('.character')].flatMap((card, index) => (card.querySelector('details').open ? [index] : []))");
+  const placeBefore = await placeOf(2);
+  await press(2, 'summary');
+  assert.deepEqual(await openOnes(), [2]);
+  assert.deepEqual(await placeOf(2), placeBefore);
+  const sides = await tab.run(`(() => {
+    const panel = document.querySelector('.character details[open] .opened').getBoundingClientRect();
+    const list = document.querySelector('.cards').getBoundingClientRect();
+    return [panel.left - list.left, panel.right - list.right].map(Math.round);
+  })()`);
+  assert.deepEqual(sides, [0, 0]);
+  await press(5, '.picture'); // the picture opens it, too, and only one is open
+  assert.deepEqual(await openOnes(), [5]);
+  await press(5, 'summary');
+  assert.deepEqual(await openOnes(), []);
+  const wordCounts = await tab.run(`[...document.querySelectorAll('.character > details')].map((details) => {
+    details.open = true;
+    const count = details.innerText.split(/\\s+/).length;
+    details.open = false;
+    return count;
+  })`);
+  wordCounts.forEach((count) => assert.ok(count <= 160, `${count} words on an open card`));
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });
@@ -161,8 +193,9 @@ test('whoever leaves something for the evening has all of its pictures on the ca
   }).filter(([, count]) => count > 0))`);
   const counts = Object.fromEntries(Object.entries(shown).map(([name, titles]) => [name, titles.length]));
   assert.deepEqual(counts, expected);
-  assert.deepEqual(shown['Granny Turbo'], ['In the evening, with luck (10%)', 'In the evening, without luck (90%)']);
+  assert.deepEqual(shown['Granny Turbo'], ['With luck (10%)', 'Without luck (90%)']);
   assert.equal(shown['Madame Dusa'].length, 1);
+  await tab.run("document.querySelectorAll('.character details').forEach((details) => { details.open = true; }); 0");
   const isWide = await tab.run("[...document.querySelectorAll('.evening-pictures canvas')].every((canvas) => canvas.getBoundingClientRect().width >= 180)");
   assert.equal(isWide, true);
   assert.deepEqual(tab.problems, []);

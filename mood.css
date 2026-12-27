@@ -13,6 +13,7 @@ button.stock-label:focus-visible { outline: none; }
 button.stock-label:focus-visible::before { box-shadow: var(--stepped-outline), 0 0 0 calc(1.5 * var(--p)) #fff18e; }
 
 .mood { width: 50em; height: fit-content; }
+#mood { width: 60em; } /* it has the most to say, and nobody should have to scroll */
 .mood-page { display: grid; gap: .9em; padding: 1.4em 2em 2em; overflow-y: auto; }
 .mood-page p { margin: 0; font-size: 1.9em; line-height: 1.35; }
 .mood-page .mood-now { display: flex; align-items: center; gap: .3em; font-size: 3em; font-weight: 800; line-height: 1.1; }
@@ -40,7 +41,7 @@ button.stock-label:focus-visible::before { box-shadow: var(--stepped-outline), 0
 
 @media (max-aspect-ratio: 1/1) {
   button.stock-label { margin-top: 0; }
-  .mood { width: 56em; height: fit-content; }
+  .mood, #mood { width: 56em; height: fit-content; }
   .mood-page { gap: 1.2em; }
   .mood-page p { font-size: 2.8em; }
   .mood-page .mood-now { font-size: 4em; }

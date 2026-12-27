@@ -1,4 +1,4 @@
-// The way to another nickname: one button at the top, which also says who is writing, and a small form that opens below it.
+// The way to another nickname: one button at the foot of the page, which also says who is writing, and a small form that opens below it.
 class NicknameChange {
   constructor(page, place) {
     this.page = page;

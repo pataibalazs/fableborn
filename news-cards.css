@@ -30,12 +30,13 @@
 .news-arrivals small { font-size: 1.5em; color: #d8c9f5; text-align: left; }
 .arrival-goods:has(+ small:empty) { grid-column: 3 / -1; }
 .news-arrivals small:empty { display: none; }
-/* the card of a deal: its picture in a frame, with the title on the upper edge */
-.has-deal .news-guest { position: relative; padding-bottom: 0; background: none; align-items: center; }
+/* the card of a deal: its picture in a frame, with the title on the lower edge, so it never hides a face */
+.has-deal .news-guest { position: relative; padding: .4em 0 0; background: none; flex-direction: column; align-items: center; justify-content: start; } /* the picture stands high, so the title has room above the words */
+.has-deal .news-words { position: relative; top: .2em; } /* a little lower, and nothing else moves */
 .has-deal .news-guest canvas { box-shadow: 0 0 0 .3em #1d1230, 0 0 0 .7em #b5631e, 0 0 0 1em #1d1230; }
 /* a very long sentence: smaller letters in the same place, so the button does not move */
 .has-long-words .news-words { min-height: calc(2.5em / .85); max-width: calc(22em / .85); font-size: calc(2.4em * .85); }
-.deal-title { position: absolute; top: -.1em; left: 50%; display: flex; align-items: baseline; gap: .6em; padding: .1em .7em 0; translate: -50% 0; font-size: 1.6em; line-height: 1.35; white-space: nowrap; color: #2b1225; background: #fccb42; box-shadow: 0 0 0 .18em #1d1230; }
+.deal-title { position: relative; flex: none; margin-top: -.95em; display: flex; align-items: baseline; gap: .6em; padding: .1em .7em 0; font-size: 1.6em; line-height: 1.35; white-space: nowrap; color: #2b1225; background: #fccb42; box-shadow: 0 0 0 .18em #1d1230; }
 .deal-title b { font-weight: 800; }
 .deal-title small { font-size: .85em; font-weight: 700; }
 .deal-title small:empty { display: none; }

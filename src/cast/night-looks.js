@@ -14,7 +14,7 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
     headOf(brush, pose, { skin, chin, ...face });
     hairOf(brush, hair);
     onHead?.(brush, pose, skin);
-    extra?.(brush, skin);
+    extra?.(brush, skin, pose);
   });
 
   // ---- Adam Wondra: his own rock stands beside him, with a flag on top
@@ -173,12 +173,12 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
     brush(2, 17, 8, 1, P.gold[2]);
   };
   const furCollar = (brush) => { brush(0, 9, 12, 2, P.white[4]); brush(8, 9, 4, 2, P.white[2]); dots(brush, [[1, 10], [4, 9], [9, 10], [11, 9]], OUTLINE); };
-  const longBeard = (brush) => { brush(3, 7, 7, 2, P.white[4]); brush(4, 9, 6, 3, P.white[3]); brush(5, 12, 4, 1, P.white[2]); brush(6, 7, 2, 1, P.skin[0]); };
+  const longBeard = (brush, pose) => { brush(3, 7, 7, 2, P.white[4]); brush(4, 9, 6, 3, P.white[3]); brush(5, 12, 4, 1, P.white[2]); drawMouth(brush, pose, P.skin[0]); };
   const goldenBand = (brush) => { brush(1, -2, 10, 2, P.gold[3]); brush(8, -2, 3, 2, P.gold[2]); [1, 5, 9].forEach((x) => brush(x, -4, 2, 2, P.gold[3])); dots(brush, [[6, -1]], P.red[3]); };
   const royalStick = (brush, skin) => { brush(15, 6, 1, 18, P.wood[3]); brush(14, 3, 3, 3, P.gold[3]); brush(14, 3, 1, 1, P.gold[4]); brush(15, 23, 1, 1, P.gold[2]); brush(14, 13, 3, 2, skin[3]); };
   TODAYS_LOOKS['sir-osbert-rustwick'] = person({
     cloth: P.stone, legsOf: P.stone, hairOf: oldHair, behind: royalCloak, clothes: rustyArmour, onHead: goldenBand,
-    extra: (brush, skin) => { furCollar(brush); longBeard(brush); brush(11, 12, 3, 3, P.stone[3]); royalStick(brush, skin); },
+    extra: (brush, skin, pose) => { furCollar(brush); longBeard(brush, pose); brush(11, 12, 3, 3, P.stone[3]); royalStick(brush, skin); },
   });
 
   // ---- Nanette Slick: a snail on the hat, and one for sale on a cushion

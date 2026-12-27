@@ -34,21 +34,62 @@ function showPicturesOfTheLanguage() {
   });
 }
 
-// Every language has its own name, so everybody finds the way back.
-function languageButton({ id, name }) {
+// ---- choosing the language: one flag, and the others come out when it is pressed
+function flagPicture(id) {
+  const flag = document.createElement('img');
+  flag.src = `icons/flags/${id}.svg`;
+  flag.width = 40;
+  flag.height = 28;
+  flag.alt = '';
+  return flag;
+}
+
+// The name is for readers and for the mouse that waits on it. Every language has its own, so everybody finds the way back.
+function flagButton({ id, name }) {
   const button = document.createElement('button');
-  const isChosen = id === language.id;
   button.type = 'button';
   button.lang = id;
-  button.textContent = name;
-  button.setAttribute('aria-pressed', String(isChosen));
-  button.addEventListener('click', () => chooseLanguage(id));
+  button.title = name;
+  button.setAttribute('aria-label', name);
+  button.append(flagPicture(id));
   return button;
 }
 
 function showLanguages(place) {
-  const buttons = LANGUAGES.map(languageButton);
-  place.replaceChildren(...buttons);
+  const own = LANGUAGES.find(({ id }) => id === language.id);
+  const others = LANGUAGES.filter(({ id }) => id !== language.id);
+  const opener = flagButton(own);
+  const menu = document.createElement('div');
+  const isOpen = () => !menu.hidden;
+  const setOpen = (willOpen) => {
+    menu.hidden = !willOpen;
+    opener.setAttribute('aria-expanded', String(willOpen));
+  };
+  others.forEach((other) => {
+    const button = flagButton(other);
+    button.addEventListener('click', () => chooseLanguage(other.id));
+    menu.append(button);
+  });
+  menu.className = 'other-languages';
+  opener.addEventListener('click', () => {
+    if (isOpen()) chooseLanguage(own.id); // the flag that is shown already is a choice, too
+    setOpen(!isOpen());
+  });
+  place.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    event.preventDefault(); // the window around it stays open
+    event.stopPropagation();
+    setOpen(false);
+    opener.focus();
+  });
+  // Whoever goes on with the keyboard does not leave the flags open behind. Safari names nobody when a button is pressed.
+  place.addEventListener('focusout', ({ relatedTarget }) => {
+    const isGone = relatedTarget !== null && !place.contains(relatedTarget);
+    if (isGone) setOpen(false);
+  });
+  document.addEventListener('pointerdown', ({ target }) => { if (!place.contains(target)) setOpen(false); });
+  setOpen(false);
+  place.replaceChildren(opener, menu);
 }
 
 document.documentElement.lang = language.id;

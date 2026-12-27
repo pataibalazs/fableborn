@@ -8,8 +8,8 @@ const GATE_WORDS = {
   stuck: { title: 'The gate is stuck', words: 'Signing in is not possible right now. Try again in a moment.' },
   newcomer: { title: 'The throne is yours', words: 'Sign in, and it stays yours on every device.' },
   signedOut: { title: 'You were signed out', words: 'Sign in again, and your kingdom goes on from here. Nothing is lost.' },
-  naming: { title: 'Name your kingdom', words: 'Everybody can read this name in the ranking, next to your people, your gold and your day.' },
-  renaming: { title: 'Another name for your kingdom', words: 'Everybody can read it in the ranking. You can change it once a day.' },
+  naming: { title: 'Name your kingdom', words: 'Everybody can read this name in the ranking. Do not use your real name.' },
+  renaming: { title: 'Another name for your kingdom', words: 'Everybody can read it in the ranking. Do not use your real name. You can change it once a day.' },
 };
 const SAFE_HERE = 'Your kingdom is safe in this browser.';
 const LOGIN_FAILED = 'That did not work. Please try once more.';

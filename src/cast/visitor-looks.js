@@ -173,6 +173,7 @@
   // ---- Kingsley Knockoff: the king himself, but on his feet. Down to the chest he has the rows of the king, and everything has
   // his colours. The king sits, so the rest is new: arms that hang down, a robe that falls straight, and two boots on the floor.
   const ROWS_LIKE_THE_KING = 19;
+  const SMILE_IN_THE_BEARD = { 10: '...HHHHHrHHrHh....' }; // the two corners above the mouth
   const STANDING_ROWS = [
     '.QPpPPPCCCCCPpPp..', '.QPpbbbbbggbbpPp..', '.WWpPPPCCCCCPpWWw.', '.SSpPPPCCCCCPpSS..', '.SSPQPPCCCCCPPpS..', '...PQPPCCCCCPPp...',
     '...PQPPCCCCCPPp...', '...PQPPCCCCCPPp...', '...PQPPpCCCCPPp...', '..PPQPPpCCCCPPPp..', '..PPQPPpCCCCPPPp..', '..WWWWWWWWWWWWWw..',
@@ -180,6 +181,7 @@
   ];
   TODAYS_LOOKS['kingsley-knockoff'] = figure((brush, pose) => {
     const rows = [...KING_ROWS.slice(0, ROWS_LIKE_THE_KING), ...STANDING_ROWS];
+    if (pose.smiling) Object.assign(rows, SMILE_IN_THE_BEARD);
     const shownRows = pose.eyesClosed ? rows.map((row) => row.replaceAll('E', 'S')) : rows;
     paint(brush, shownRows, kingColors(), -3, 0);
   }, ROWS_LIKE_THE_KING + STANDING_ROWS.length - 24);

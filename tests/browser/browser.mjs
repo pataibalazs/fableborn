@@ -44,7 +44,8 @@ function fileFor(pathname) {
   const file = join(ROOT, 'vercel.json');
   if (!existsSync(file)) return pathname === '/' ? '/index.html' : pathname;
   const { routes = [], rewrites = [] } = JSON.parse(readFileSync(file, 'utf8'));
-  const route = routes.find(({ src }) => new RegExp(src).test(pathname));
+  const ofEveryHost = routes.filter(({ has }) => !has); // the others lead away from an old address
+  const route = ofEveryHost.find(({ src }) => new RegExp(src).test(pathname));
   const rewrite = rewrites.find(({ source }) => source === pathname);
   const wanted = route?.dest ?? rewrite?.destination ?? pathname;
   return wanted === '/' ? '/index.html' : wanted;

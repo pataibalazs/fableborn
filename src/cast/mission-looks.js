@@ -23,8 +23,7 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     else { brush(5, 5, 1, 1, skin[1]); brush(8, 5, 1, 1, skin[1]); }
     if (lashes) dots(brush, [[4, 4], [9, 4]], OUTLINE);
     if (nose) { brush(10, 5, 1, 2, skin[3]); dots(brush, [[10, 6]], skin[2]); }
-    if (pose.mouthOpen) brush(6, 7, 2, 2, '#7a1f2e');
-    else brush(6, 7, 2, 1, lips ?? skin[1]);
+    drawMouth(brush, pose, lips ?? skin[1], skin[1]);
   };
   const figure = (draw, tall = 0) => ({
     animal: (layer, pose) => {
@@ -70,7 +69,8 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     shortHair(brush, P.brown);
     brush(4, 3, 2, 1, P.brown[1]);
     brush(8, 3, 2, 1, P.brown[1]);
-    if (!pose.mouthOpen) { brush(6, 7, 3, 1, skin[1]); dots(brush, [[9, 6]], skin[1]); } // half a smile
+    const isHalfSmiling = !pose.mouthOpen && !pose.smiling;
+    if (isHalfSmiling) { brush(6, 7, 3, 1, skin[1]); dots(brush, [[9, 6]], skin[1]); }
     extra?.(brush, skin);
   }, 2);
   const jacket = (brush, skin, cloth = P.black, shirt = P.grey) => {
@@ -120,7 +120,8 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     clothes?.(brush);
     headOf(brush, pose, { skin });
     if (!pose.eyesClosed) sleepyEyes(brush, skin);
-    if (beard) dots(brush, [[3, 7], [4, 8], [8, 8], [9, 7], [7, 9]], hair[3]); // has not shaved since spring
+    const stubble = pose.smiling ? [[3, 7], [9, 7], [5, 9]] : [[3, 7], [4, 8], [8, 8], [9, 7], [7, 9]]; // a smile needs room
+    if (beard) dots(brush, stubble, hair[3]); // has not shaved since spring
     shortHair(brush, hair);
     onHead?.(brush);
     slippers(brush, feet);
@@ -206,7 +207,7 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     brush(3, 9, 6, long, ramp[3]);
     brush(4, 9 + long, 4, 1, ramp[2]);
     brush(2, 6, 1, 3, ramp[2]);
-    brush(6, 7, 2, pose.mouthOpen ? 2 : 1, pose.mouthOpen ? '#7a1f2e' : ramp[1]);
+    drawMouth(brush, pose, ramp[1]);
   };
   const longHair = (brush, ramp) => { brush(0, 0, 4, 10, ramp[2]); brush(1, -2, 9, 3, ramp[3]); brush(0, 0, 2, 8, ramp[3]); brush(9, -1, 2, 4, ramp[2]); brush(3, -2, 4, 1, ramp[4]); };
   const crook = (brush, x) => { brush(x, -4, 1, 28, P.wood[3]); brush(x, -7, 4, 1, P.wood[3]); brush(x, -6, 1, 2, P.wood[3]); brush(x + 3, -6, 1, 3, P.wood[3]); };

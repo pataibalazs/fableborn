@@ -7,12 +7,13 @@ const TYPING_PLACES = 'input, textarea, select, [contenteditable]';
 const PRESSED_PLACES = 'button, a, dialog, label, input, textarea, select'; // a tap there belongs to them
 
 class HallInput {
-  constructor(stage, { game, places, newsCards, summary }) {
+  constructor(stage, { game, places, newsCards, summary, hurryHint }) {
     this.stage = stage;
     this.game = game;
     this.places = places;
     this.newsCards = newsCards;
     this.summary = summary;
+    this.hurryHint = hurryHint;
     this.continueButton = stage.querySelector('#continue'); // only there while somebody has more to say
     this.acceptButton = stage.querySelector('#accept');
     this.refuseButton = stage.querySelector('#refuse');
@@ -114,7 +115,12 @@ class HallInput {
     if (isElsewhere || isDoubleClick || !this.isInHall) return;
     if (this.game.state === 'news') this.readOn();
     else if (this.game.state === 'asking') this.goOn();
-    else this.game.hurry();
+    else this.hurry();
+  }
+
+  hurry() {
+    this.hurryHint.noteTap();
+    this.game.hurry();
   }
 
   pressKey(event) {

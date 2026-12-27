@@ -200,10 +200,11 @@ const TODAYS_LOOKS = {};
   };
 
   // ---- Big Gourdon
-  const moustache = (color) => (brush) => {
+  const moustache = (color) => (brush, pose) => {
+    const endsY = pose.smiling ? 6 : 8; // no mouth is seen: the ends of the moustache go up instead
     brush(4, 7, 6, 2, P[color][3]);
-    brush(3, 8, 1, 2, P[color][2]);
-    brush(10, 8, 1, 2, P[color][2]);
+    brush(3, endsY, 1, 2, P[color][2]);
+    brush(10, endsY, 1, 2, P[color][2]);
   };
   const overalls = (brush) => {
     brush(3, 13, 6, 5, P.blue[2]);
@@ -259,8 +260,7 @@ const TODAYS_LOOKS = {};
     else { brush(5, 5, 1, 1, skin[1]); brush(8, 5, 1, 1, skin[1]); }
     if (lashes) dots(brush, [[4, 4], [9, 4]], OUTLINE);
     if (nose) { brush(10, 5, 1, 2, skin[3]); dots(brush, [[10, 6]], skin[2]); }
-    if (pose.mouthOpen) brush(6, 7, 2, 2, '#7a1f2e');
-    else brush(6, 7, 2, 1, lips ?? skin[1]);
+    drawMouth(brush, pose, lips ?? skin[1], skin[1]);
   };
   const figure = (draw, tall = 0) => ({
     animal: (layer, pose) => {
@@ -356,7 +356,7 @@ const TODAYS_LOOKS = {};
   // ---- Giga Chadwick
   // Broad shoulders and a narrow waist, two squares taller than the others, and a jaw that is strong but not swollen.
   const gladJaw = (brush, pose, skin, ramp) => {
-    headOf(brush, pose, { skin, chin: 8, nose: false });
+    headOf(brush, { ...pose, smiling: false }, { skin, chin: 8, nose: false }); // he always smiles already
     brush(3, 9, 7, 1, skin[3]);
     brush(4, 9, 1, 1, skin[2]);
     brush(7, 9, 1, 1, skin[2]);
@@ -463,7 +463,7 @@ const TODAYS_LOOKS = {};
     legs(P.wood);
     brush(5, 9, 2, 2, skin[2]);
     coat(brush, P.white, P.purple);
-    headOf(brush, pose, { skin, chin: 4, nose: true });
+    headOf(brush, { ...pose, smiling: false }, { skin, chin: 4, nose: true }); // he always grins already
     if (!pose.mouthOpen) brush(5, 7, 4, 1, P.white[4]); // a grin that knows too much
     dots(brush, [[4, 6], [5, 6], [8, 6]], skin[1]);
     wildHair(brush, P.white, HAIR_ON_END);
