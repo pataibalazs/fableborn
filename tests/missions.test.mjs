@@ -24,11 +24,11 @@ function playEvenings(audience) {
 }
 
 test('every visit of a mission brings and costs the same on each of its evenings', () => {
-  const withEnd = Object.entries(MISSIONS).filter(([, { isOpen, isInvention, isJourney, mostGold }]) => !isOpen && !isInvention && !isJourney && !mostGold);
+  const withEnd = Object.entries(MISSIONS).filter(([, { isOpen, isInvention, mostGold }]) => !isOpen && !isInvention && !mostGold);
   assert.ok(withEnd.length >= 3);
   withEnd.forEach(([id, { evenings, everyEvening }]) => {
     assert.equal(guests.get(id).visits.length, everyEvening.length);
-    everyEvening.forEach(({ gold, happiness = 0 }, visit) => {
+    everyEvening.forEach(({ gold = 0, happiness = 0 }, visit) => {
       const audience = run('new Audience()');
       audience.begin(requestOf(id, visit), 1);
       const played = playEvenings(audience);

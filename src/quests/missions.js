@@ -31,7 +31,7 @@ const MISSION_WORDS = {
   },
   'al-liance': {
     voice: { voice: 'robin', tone: -2 },
-    stop: { words: 'You called me HOME?! In the middle of the soup, with four kings! Sign again, Your Majesty, it gets cold!', thanks: 'Wonderful! I was already on the way.', sorry: 'Then I unpack. I have not done that for years.', news: { yes: 'Al Liance travels on. He waved with both hands.', no: 'Al Liance came home. Nobody recognised him.' } },
+    stop: { words: 'You sent my friend HOME?! After such a long way! Sign again, Your Majesty, before the soup gets cold!', thanks: 'Wonderful! Nobody had really left. We stood outside.', sorry: 'Then I say goodbye for you. With both hands.', news: { yes: 'Al Liance brought his friend back in through the gate.', no: 'The king has one friend less. Al Liance waved for an hour.' } },
   },
   'doctor-downside': {
     voice: { voice: 'ambrose', tone: 5 },

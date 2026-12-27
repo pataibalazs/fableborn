@@ -37,7 +37,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   assert.equal(later.length, 8);
   later.forEach((text) => assert.ok(everything.includes(text), text));
   usual.forEach((visit) => [visit.words, visit.thanks, visit.sorry, visit.wisdom ?? ''].forEach((text) => assert.ok(everything.includes(text), text)));
-  assert.equal(await tab.run("document.querySelectorAll('#characters canvas').length"), shown.length + 6); // Big Gourdon has seven harvests
+  assert.equal(await tab.run("document.querySelectorAll('#characters canvas').length"), shown.length + 10); // Big Gourdon has seven harvests, and Al Liance brings five people
   assert.equal(await tab.run("document.querySelectorAll('input, textarea, select').length"), 0); // the only buttons narrow the list
   assert.deepEqual(tab.problems, []);
   await tab.close();
@@ -91,7 +91,7 @@ test('the second page has every deal, with its evening picture and its numbers',
   assert.deepEqual([...titles].sort(), [...missions].sort());
   assert.equal(await tab.run("Number(document.querySelector('#deals-page .statistics dd').textContent)"), missions.length);
   const pictures = await tab.run("[...document.querySelectorAll('.deal-picture')].map((canvas) => canvas.toDataURL())");
-  assert.equal(new Set(pictures).size, missions.length); // one for each
+  assert.equal(new Set(pictures).size, missions.length + 4); // one for each, and five for the friends of Al Liance
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
     assert.match(text, /How long[^]*Result[^]*every evening[^]*At once[^]*Ended by the king[^]*Signed again[^]*When it is ended:/);
@@ -108,11 +108,11 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
-  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Kingsley Knockoff', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Al Liance'];
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Kingsley Knockoff', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra'];
   const shownIn = (page) => tab.run(`[...document.querySelectorAll('#${page} [data-outcome]:not([hidden]) h3')].map((title) => title.textContent)`);
   const buttonsOf = (page) => tab.run(`[...document.querySelectorAll('#${page} .filter button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])`);
   const press = (page, number) => tab.run(`document.querySelectorAll('#${page} .filter button')[${number}].click()`);
-  assert.deepEqual(await buttonsOf('characters'), [['Everybody 54', 'true'], ['Sure outcome 45', 'false'], ['Random outcome 9', 'false']]);
+  assert.deepEqual(await buttonsOf('characters'), [['Everybody 54', 'true'], ['Sure outcome 46', 'false'], ['Random outcome 8', 'false']]);
   await press('characters', 2);
   assert.deepEqual((await shownIn('characters')).sort(), [...RANDOM].sort());
   assert.equal((await buttonsOf('characters'))[2][1], 'true');
@@ -120,12 +120,12 @@ test('everybody is marked with a sure or a random outcome, and the list can be n
   assert.equal(emptyHeadings, 0);
   await press('characters', 1);
   const sure = await shownIn('characters');
-  assert.equal(sure.length, 45);
+  assert.equal(sure.length, 46);
   assert.ok(RANDOM.every((name) => !sure.includes(name)));
   await press('characters', 0);
   assert.equal((await shownIn('characters')).length, 55); // with Rick, who comes soon
   await press('deals-page', 2);
-  assert.deepEqual((await shownIn('deals-page')).sort(), ['Boulder bar', 'Friends everywhere']);
+  assert.deepEqual((await shownIn('deals-page')).sort(), ['Boulder bar']);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });

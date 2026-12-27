@@ -47,7 +47,7 @@ const ABOUT_CHARACTERS = {
   'ragnar-lothbrok': 'A viking who would rather be paid than plunder. Without gold he kills some of your people, and he wants more every time.',
   'attila-the-hungry': 'A horse archer who asks for gold. Say no, and three of your people meet his arrows.',
   monky: 'Comes when your people are unhappy, and ends the riot with one stick. After that the angry villagers stay at home for five days.',
-  'al-liance': 'A diplomat for hire. He travels until you call him home, and every friend he makes sends you gold every evening, and sometimes a present.',
+  'al-liance': 'A diplomat who always brings somebody from another country. Pay for the friendship, and something from there comes every evening until you end it.',
   'sir-rave-of-the-crab': 'Gives the largest party in the kingdom. It costs a lot of gold, and nobody else makes your people so happy in one evening.',
   'kingsley-knockoff': 'Looks exactly like you and speaks in your name. It always ends badly, and only the evening shows how.',
   'doctor-downside': 'Floats upside down, and wants you to do the same. His device does nothing, and it costs gold every evening until you stop it.',

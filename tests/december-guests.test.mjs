@@ -9,6 +9,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const { guests } = run('new GuestBook()');
 const START = { gold: 1000, bread: 100, wood: 50, people: 100, happiness: 50 };
 const requestOf = (id, visit = 0) => ({ ...guests.get(id).visits[visit], id });
+const lookOf = ({ id, carries }) => run('new GuestBook()').lookOf(id, carries);
 
 test('Ragnar takes five of a hundred people and at least two, Attila always three and some happiness', () => {
   const ragnar = (people) => plain(run('hungryRequest')(requestOf('ragnar-lothbrok'), { ...START, people }).changeIfRefused);
@@ -35,22 +36,38 @@ test('Kingsley always does harm, in four ways', () => {
   assert.deepEqual([...seen].sort(), ['bread -20', 'gold -60', 'happiness -8', 'people -3']);
 });
 
-test('Al Liance: twelve evenings, every friend sends four gold on each of them, and the save knows how it goes on', async () => {
+test('Al Liance never comes alone: five people from five countries, and every friendship brings something else', async () => {
+  const visits = [0, 1, 2, 3, 4].map((visit) => requestOf('al-liance', visit));
+  const looks = visits.map(lookOf);
+  assert.equal(new Set(looks).size, 5);
+  assert.ok(looks.every(Boolean));
+  assert.ok(looks.every((look) => look !== run("TODAYS_LOOKS['al-liance']")), 'somebody stands before him');
+  const brought = visits.map(({ mission }) => JSON.stringify(mission.everyEvening));
+  assert.equal(new Set(brought).size, 5);
+  for (const request of visits) {
+    const page = await openPage();
+    page.audience.begin(request, 1);
+    const { audience } = await openPage({ saved: page.save() });
+    assert.equal(audience.effects.running[0].title, request.mission.title);
+    const after = plain(audience.endDay(1, START));
+    Object.entries(request.mission.everyEvening).forEach(([key, amount]) => assert.equal(after[key] - START[key], amount, `${request.mission.title}: ${key}`));
+    const { line } = audience.effects.arrived.find(({ id }) => id === 'al-liance');
+    assert.ok(run('EVENING_LINES_OF_MISSIONS')[request.mission.title].includes(line));
+  }
+});
+
+test('a journey of Al Liance that an older kingdom still knows becomes the friendship with the desert', async () => {
   const page = await openPage();
-  page.audience.begin(requestOf('al-liance'), 1);
-  const [{ diary }] = plain(page.audience.effects.running);
-  assert.equal(diary.length, 12);
-  diary.forEach(({ change, friends }) => assert.equal(change.gold ?? 0, friends * 4));
-  const { audience } = await openPage({ saved: page.save() });
-  assert.deepEqual(plain(audience.effects.running[0].diary), diary);
-  let amounts = { ...START };
-  diary.forEach(({ change, line }, i) => {
-    const after = plain(audience.endDay(i + 1, amounts));
-    assert.equal(after.gold - amounts.gold, change.gold ?? 0);
-    assert.equal(audience.effects.arrived.find(({ id }) => id === 'al-liance').line, line);
-    amounts = { ...after, happiness: START.happiness };
-  });
-  assert.deepEqual(plain(audience.effects.running), []);
+  page.audience.begin(requestOf('al-liance', 0), 1);
+  const saved = JSON.parse(JSON.stringify(page.save()));
+  const [old] = saved.effects.running;
+  delete old.title;
+  Object.assign(old, { evenings: 7, left: { gold: 60 }, friends: 2, diary: Array.from({ length: 7 }, () => ({ change: { gold: 8 }, line: 'I had tea.', friends: 2 })) });
+  const { audience } = await openPage({ saved });
+  const [effect] = plain(audience.effects.running);
+  assert.equal(effect.title, 'Friends of the desert');
+  assert.equal(effect.evenings, 7);
+  assert.deepEqual(effect.left, { gold: 140 });
 });
 
 test('Doctor Downside costs fifteen gold every evening until he is stopped, and he always has something to say', () => {
