@@ -9,6 +9,10 @@ const ROLE_WITHOUT_ENTRY = 'trade'; // for people who are not in roles.js
 // Whose present still comes every evening in older kingdoms, although his new visits bring something else.
 const FORMER_GIVERS = { bread: 'linus-hum' };
 
+// They ask for the same again until they hear a yes: whoever offers a deal, and whoever tells a story from visit to visit.
+const ASKS_AGAIN = ['bridget-again', 'nanette-slick', 'mawrice', 'madame-dusa', WEDDING.guest];
+const movesOnAfterNo = (id) => !(id in MISSIONS) && !ASKS_AGAIN.includes(id);
+
 // The guests of today have their own words, roles and days, and some of them a new look.
 function guestOfToday(character) {
   const { id, rank, look } = character;
@@ -17,7 +21,7 @@ function guestOfToday(character) {
   const isRare = id in QUESTIONS || GUESTS_WITH_PATIENCE.includes(id); // or somebody who knows the answers would be rich too soon
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
-  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, comesToCourt: COMES_TO_COURT.has(id), visits, brother };
+  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
 }
 
 function guestOf(character) {

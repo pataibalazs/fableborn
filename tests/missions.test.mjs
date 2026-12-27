@@ -42,7 +42,7 @@ test('every deal goes on until the king ends it, and brings and costs the same o
   });
 });
 
-test('the boulder bar brings 20 to 30 gold and a little happiness every evening, and the save knows how the next one will go', async () => {
+test('the boulder bar brings 12 to 18 gold and a little happiness every evening, and the save knows how the next one will go', async () => {
   const page = await openPage();
   const { effects } = page.audience;
   page.audience.begin(requestOf('adam-wondra'), 1);
@@ -53,7 +53,7 @@ test('the boulder bar brings 20 to 30 gold and a little happiness every evening,
   const played = playEvenings(audience);
   assert.equal(played.length, LONG);
   assert.equal(played[0].gold, ahead[0].gold);
-  assert.ok(played.every(({ gold, happiness }) => gold >= 20 && gold <= 30 && happiness === 1));
+  assert.ok(played.every(({ gold, happiness }) => gold >= 12 && gold <= 18 && happiness === 1));
   assert.ok(new Set(played.map(({ gold }) => gold)).size > 1, 'not every evening is the same');
 });
 
@@ -73,7 +73,7 @@ test('a deal of an older kingdom that would have ended goes on, with the same nu
   const deals = plain(audience.effects.running);
   assert.ok(deals.every(({ isOpen, left }) => isOpen && Object.keys(left).length === 0));
   assert.deepEqual(deals.map(({ lived }) => lived), [2, 9, 9, 9]);
-  assert.deepEqual(deals.map(({ cost }) => cost), [{ gold: 30 }, { gold: 25, happiness: -3 }, { gold: -10, happiness: 2 }, undefined]);
+  assert.deepEqual(deals.map(({ cost }) => cost), [{ gold: 30 }, { gold: 15, happiness: -3 }, { gold: -10, happiness: 2 }, undefined]);
   assert.deepEqual([deals[1].isQuiet, deals[2].isStopping, deals[3].nights, deals[3].ahead.length], [true, true, undefined, 1]);
   assert.ok(deals.every(({ soFar, atOnce }) => soFar.gold === 60 && atOnce.happiness === -8));
   assert.equal('evenings' in plain(audience.effects.arrived).at(-1), false);

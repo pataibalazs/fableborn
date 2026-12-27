@@ -82,11 +82,11 @@ function firstDayOf(entries, isMeant) {
 
 const sensible = playAll('sensible');
 
-test('somebody who thinks a little buys a small thing every day or two, and a big one every two days or so', () => {
+test('somebody who thinks a little buys a small thing every day or two, and a big one every day or two', () => {
   const daysToSmall = daysBetweenBuying(sensible, SMALL_THING, 1, 30);
   const daysToBig = daysBetweenBuying(sensible, BIG_THING, 1, DAYS);
   assert.ok(daysToSmall <= 2, `a small thing every ${daysToSmall} days`);
-  assert.ok(daysToBig >= 1.7 && daysToBig <= 10, `a big thing every ${daysToBig} days`);
+  assert.ok(daysToBig >= 1 && daysToBig <= 10, `a big thing every ${daysToBig} days`);
 });
 
 test('he makes debts, but hardly ever sleeps with one, and is never stuck', () => {

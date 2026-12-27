@@ -29,11 +29,13 @@ function pricesOf(guest) {
   return mostOfVisits(guest, ({ gold = 0 }, luck, mostPrice) => Math.max(0, -gold, mostPrice));
 }
 
-function mostOfVisits({ kind, visits }, read) {
+// Whoever says something else after a no can be heard on any visit when he gets his yes.
+function mostOfVisits({ kind, visits, movesOn }, read) {
   const gains = visits.map(({ change, mostLuck, mostPrice }) => read(change ?? {}, mostLuck ?? {}, mostPrice ?? 0));
   const [first, ...later] = gains;
   const best = Math.max(0, ...later);
   const again = later.length > 0 ? best : first;
+  if (movesOn) return { visits: [], again: Math.max(...gains) };
   const isGamble = kind === 'gamble'; // its second visit is the good ending or the bad one
   return isGamble ? { visits: [first, best], again: best } : { visits: gains, again };
 }
@@ -50,7 +52,7 @@ function readGuests(game) {
     const gold = gainsOf(guest, 'gold');
     const people = gainsOf(guest, 'people');
     const price = pricesOf(guest);
-    const amounts = [...gold.visits, ...people.visits, ...price.visits];
+    const amounts = [gold, people, price].flatMap(({ visits, again }) => [...visits, again]);
     if (amounts.some((amount) => amount > 0)) entries.push([id, { gold, people, price }]);
   });
   entries.push(...readEnvoys(game));
@@ -62,7 +64,10 @@ function readEnvoys(game) {
   const envoys = readOrNull(game, 'ENVOYS') ?? [];
   return envoys.map(({ id, change }) => {
     const visitor = { visits: [{ change }] };
-    return [id, { gold: gainsOf(visitor, 'gold'), people: gainsOf(visitor, 'people'), price: pricesOf(visitor) }];
+    const mostFactor = readOrNull(game, 'MOST_TOWN_FACTOR') ?? 1;
+    const price = pricesOf(visitor);
+    const pricesInTown = { visits: price.visits.map((gold) => Math.ceil(gold * mostFactor)), again: Math.ceil(price.again * mostFactor) };
+    return [id, { gold: gainsOf(visitor, 'gold'), people: gainsOf(visitor, 'people'), price: pricesInTown }];
   });
 }
 

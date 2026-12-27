@@ -43,7 +43,7 @@ class DayPlanner {
 
   // "lastBefore" is the last planned day before the last one, for a day that is planned again.
   static newHistory() {
-    return { visitsDone: 0, nextDay: 1, lastPlanned: NEVER_SEEN, lastBefore: NEVER_SEEN, isFinished: false, ending: 1 };
+    return { visitsDone: 0, refused: 0, nextDay: 1, lastPlanned: NEVER_SEEN, lastBefore: NEVER_SEEN, isFinished: false, ending: 1 };
   }
 
   // Whether somebody belongs to the guests of today and has not left for ever.
@@ -53,20 +53,22 @@ class DayPlanner {
   }
 
   visitIndexOf(id) {
-    const { visitsDone, ending } = this.history.get(id);
+    const { visitsDone, refused = 0, ending } = this.history.get(id); // older kingdoms have not counted the refusals
     const { kind, visits } = this.settingsOf(id);
     if (kind === 'gamble' && visitsDone > 0) return Math.min(ending, visits.length - 1);
     if (kind === 'same') return Math.min(visitsDone, visits.length - 1);
-    if (visitsDone < visits.length) return visitsDone;
+    const timesHeard = visitsDone + refused;
+    if (timesHeard < visits.length) return timesHeard;
     const laterVisits = visits.length - 1;
-    return laterVisits > 0 ? 1 + ((visitsDone - 1) % laterVisits) : 0;
+    return laterVisits > 0 ? 1 + ((timesHeard - 1) % laterVisits) : 0;
   }
 
   record(id, day, accepted) {
     const past = this.history.get(id);
-    const { days } = this.settingsOf(id);
+    const { days, movesOn } = this.settingsOf(id);
     if (!accepted) {
       past.nextDay = day + DAYS_AFTER_NO;
+      if (movesOn) past.refused = (past.refused ?? 0) + 1; // nobody has to hear the same words again
       return;
     }
     past.visitsDone += 1;
@@ -116,8 +118,8 @@ class DayPlanner {
 
   bringsFirstGold(id) {
     const { visits } = this.settingsOf(id);
-    const [{ change, isIll, mission }] = visits;
-    if (isIll || mission) return false; // a new kingdom should not begin with an illness, nor with a deal that makes the people sad
+    const [{ change, isIll, mission, questions }] = visits;
+    if (isIll || mission || questions) return false; // a new kingdom should not begin with an illness, a deal that makes the people sad, or a riddle
     const gold = change?.gold ?? 0;
     return this.mayCome(id) && gold >= FIRST_GOLD.least && gold <= FIRST_GOLD.most;
   }

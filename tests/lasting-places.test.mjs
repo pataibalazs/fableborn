@@ -17,13 +17,18 @@ async function meetOnFirstDay(id, accepted) {
 
 const SOME_GUESTS = ['paloma-daub', 'odo-bigpumpkin', 'chancellor-quillby', 'chestnut', 'fungilina'];
 
-test('after a no a guest asks again with the same words', async () => {
-  for (const id of SOME_GUESTS) {
+test('after a no a guest comes back with his next words, or with the same when he offers a deal or tells a story', async () => {
+  const askAgain = ['shady-sid', 'telon-pusk', 'nanette-slick', 'bridget-again'];
+  const ids = [...new Set([...SOME_GUESTS, ...askAgain])];
+  for (const id of ids) {
     const { page, request } = await meetOnFirstDay(id, false);
     const { lastPlanned, nextDay } = page.audience.guestBook.planner.history.get(id);
     assert.equal(lastPlanned, 1, `${id} is not away for ever`);
     assert.equal(nextDay, 9);
-    assert.equal(page.audience.guestBook.requestOf(id).words, request.words);
+    const { visits, movesOn } = page.audience.guestBook.guests.get(id);
+    assert.equal(movesOn, !askAgain.includes(id), id);
+    const expected = movesOn ? visits[1].words : request.words;
+    assert.equal(page.audience.guestBook.requestOf(id).words, expected, id);
   }
 });
 

@@ -82,6 +82,7 @@ class PanelKingdom {
     const { visits, days } = this.guests.get(id);
     const before = past.visitsDone;
     past.visitsDone = count;
+    past.refused = 0; // or he would come with another visit than the chosen one
     past.isFinished = this.planner.isStoryTold(id, count);
     this.setNextDay(past, count > before, days);
     visits.forEach((visit, i) => {

@@ -4,7 +4,7 @@
 const LANGUAGE_KEY = 'king-game-language';
 const LANGUAGES = [{ id: 'en', name: 'English' }, { id: 'es', name: 'Español' }, { id: 'hu', name: 'Magyar' }, { id: 'de', name: 'Deutsch' }];
 // numbers and dates: how the browser writes them; units: 1e12, 1e9, 1e6 and 1e3 behind a short amount
-const language = { id: 'en', numbers: 'en-US', dates: 'en-GB', units: ['T', 'B', 'M', 'K'], comma: '.', words: new Map(), templates: [], known: new Map() };
+const language = { id: 'en', numbers: 'en-US', dates: 'en-GB', units: ['T', 'B', 'M', 'K'], comma: '.', words: new Map(), templates: [], known: new Map(), variants: new Map() };
 
 function savedLanguage() {
   try {
@@ -66,9 +66,22 @@ function filledTranslation({ english, names, shape }, text) {
   });
 }
 
+// A known sentence that somebody says a little differently, with another number for example. change(text, translate) makes the new
+// one out of the old one, in English and in every other language. Returns the new sentence in English.
+function sayDifferently(english, change) {
+  const inEnglish = change(english, (text) => text);
+  const variant = () => {
+    const usual = translated(english);
+    return change(usual, translated);
+  };
+  language.variants.set(inEnglish, variant);
+  return inEnglish;
+}
+
 function findTranslation(text) {
-  const { words, templates } = language;
+  const { words, templates, variants } = language;
   if (words.has(text)) return words.get(text);
+  if (variants.has(text)) return variants.get(text)();
   const template = templates.find(({ shape }) => shape.test(text));
   return template ? filledTranslation(template, text) : null;
 }

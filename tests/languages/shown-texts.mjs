@@ -81,7 +81,7 @@ function textsOfTheRealm() {
   const visitors = constant('REALM_VISITORS').filter(({ id }) => !id.startsWith('stop-'));
   const visits = visitors.flatMap(({ name, visits: usual, forcedVisits = [] }) => [name, ...[...usual, ...forcedVisits].flatMap(textsOfVisit)]);
   const rowsOfEvening = run('[...ROWS_OF_REALM.values()]').map(({ name }) => name);
-  return [...visits, ...rowsOfEvening, ...allTexts(constant('REALM_WORDS'))];
+  return [...visits, ...rowsOfEvening, ...allTexts(constant('REALM_WORDS')), ...allTexts(constant('PRICE_NOTES'))];
 }
 
 // ---- the rooms and windows

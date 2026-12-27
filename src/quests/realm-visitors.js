@@ -47,8 +47,8 @@ function angryRequest(request, day, amounts) {
   return { ...request, ...said, change, changeIfRefused };
 }
 
-// The request as it is asked now. All the others are ready already.
-function readyRequest(request, day, amounts, taxDays) {
+// The request as it is asked now, before anybody has looked at the size of the town. All the others are ready already.
+function requestOfNow(request, day, amounts, taxDays) {
   if (request.id === TAX_COLLECTOR) return taxRequest(request, day, amounts, taxDays);
   if (request.id === ANGRY_VILLAGERS) return angryRequest(request, day, amounts);
   if (isAboutMission(request)) return missionRequest(request, amounts);
@@ -57,6 +57,12 @@ function readyRequest(request, day, amounts, taxDays) {
   if (request.eats) return hungryRequest(request, amounts);
   if (request.isLuckyAtOnce) return withLuckAtOnce(request, day);
   return request;
+}
+
+function readyRequest(request, day, amounts, taxDays) {
+  const asked = requestOfNow(request, day, amounts, taxDays);
+  const isOwnPrice = request.id === TAX_COLLECTOR || request.id === ANGRY_VILLAGERS;
+  return isOwnPrice ? asked : withTownPrices(asked, amounts, day);
 }
 
 // ---- why the king cannot say yes

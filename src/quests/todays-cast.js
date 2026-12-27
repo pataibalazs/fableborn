@@ -167,7 +167,7 @@ Nobody here is real, Your Majesty. Not even me. But I know a trick that makes go
 I looked at everybody in this hall, Your Majesty. Nobody is real! But I can make gold for you from nothing. People will not like it. Shall I? | See? Now I go and tell the baker that he is not real. | Fine. I walk to the right now. We all do. | g10 h-1 / h1
 Seven people come to you every day, Your Majesty. Never eight. Nobody here is real! But I know a trick that makes gold from nothing. Shall I do it? | It worked! I told the people in the queue. Now they are sad. | Then I wait outside. There is no outside, by the way. | g10 h-1 / h1
 # the-dark-one | The Dark One | special |  | funny | 12 | now
-国王，你怕黑吗？ | 给你。 | …… | g200 h0
+国王，你怕黑吗？ | 给你。 | …… | g100 h0
 # don-banana | Don Banana | special |  | trade | 6 | now
 I am Don Banana, the boss of all bananas. A big box of bananas costs a few coins. Do not ask if I know them! Do you buy it? | A pleasure. Eat them before they get brown. | My lawyers will write to you. They are bananas, too. | g-40 b20 h2
 I am Don Banana, Your Majesty. Two big boxes of bananas cost a full purse. Everybody can eat, and nobody will talk about pears. Do you buy them? | Breakfast: banana. Dinner: banana. You get used to it. | Watch out when you stand up. There is a peel on the floor. | g-60 b30 h2
@@ -326,7 +326,7 @@ const LUCK = {
 const TAKES_ALL = {
   guest: 'griselda-the-witch',
   most: 300,
-  tooRich: { words: 'Wow, bro, you have SO much gold! I can only carry 300 gold. Give it to me, and tonight it will be much more. Okay?' },
+  tooRich: { words: 'Wow, bro, you have SO much gold! I can only carry 300 gold. Tonight you have ten times more, or nothing. Are you in?' },
   poor: { words: 'Bro, you have no gold? A king needs gold! It just looks better. I give you a bit of mine, for free. Do you want it?', thanks: 'Now we are both businessmen, bro.', sorry: 'You are poor, but proud. I like that, bro.', change: { gold: 10 } },
 };
 
@@ -335,10 +335,10 @@ const TAKES_ALL = {
 // itself; only an invention does.
 const OPEN_END = 999; // evenings
 const MISSIONS = {
-  'telon-pusk': { title: 'Data center', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20, happiness: -3 }, { gold: 25, happiness: -3 }, { gold: 30, happiness: -3 }] },
+  'telon-pusk': { title: 'Data center', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 10, happiness: -3 }, { gold: 12, happiness: -3 }, { gold: 15, happiness: -3 }] },
   'shady-sid': { title: 'Night market', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 25 }, { gold: 30 }, { gold: 35 }] },
   'professor-oops': { title: 'An invention', evenings: 10, isInvention: true },
-  'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20, happiness: 1 }, { gold: 20, happiness: 1 }], mostGold: 30 },
+  'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 12, happiness: 1 }, { gold: 12, happiness: 1 }], mostGold: 18 },
   'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
   'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
   'sven-sweatson': { title: 'Sauna', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 15, happiness: 3 }, { gold: 15, happiness: 3 }] },
@@ -349,6 +349,48 @@ const MISSIONS = {
 
 // What the owner of a mission says on every evening of it.
 const EVENING_LINES_OF_MISSIONS = {
+  'telon-pusk': [
+    'The boxes learned one new word today. They drank a well for it.',
+    'I asked the boxes how to be happy. They are still thinking.',
+    'The boxes are hot tonight. I fried an egg on one of them.',
+    'One box said hello to me! I have never been so proud.',
+  ],
+  'shady-sid': [
+    'I sold a lot tonight. Nobody has seen anything.',
+    'Somebody sold me my own hat tonight. It was a good price.',
+    'A guard came to the market. He bought a lamp and left.',
+    'It was so dark that a man bought his own horse. Good business.',
+  ],
+  'adam-wondra': [
+    'A full wall and a full bar. Nobody fell on anybody.',
+    'A granny was the fastest on the wall today. She had her shopping with her.',
+    'One man is still up on the wall. We sent him his soup on a rope.',
+    'The baker climbed to the top! Now he does not dare to come down.',
+  ],
+  'barnaby-bugg': [
+    'The people love the beetles. The beetles love their supper.',
+    'Horst won a race today. He was the only one who ran.',
+    'A child asked if the beetles sleep. All four thousand of them said no.',
+    'We counted the beetles again. There are more than this morning.',
+  ],
+  'zark-muckerberg': [
+    'Every house is in the network. Nobody goes out any more.',
+    'Two neighbours wrote to each other all day. They share a wall.',
+    'Everybody looked at a picture of soup today. The real soup got cold.',
+    'A man has nine hundred friends now. He ate his supper alone.',
+  ],
+  'sven-sweatson': [
+    'They sat there for three hours. Nobody wanted to be the first to go.',
+    'Uncle Olaf fell asleep in the heat. He is a little smaller now.',
+    'Two men who were angry sweated together. Now they are friends.',
+    'It was so hot that the soap ran away. Everybody laughed.',
+  ],
+  'baron-bubbles': [
+    'They stayed in the water until their fingers looked like raisins.',
+    'The whole town smells of roses now. The dogs are confused.',
+    'There was so much foam that we lost the mayor. We found him again.',
+    'Somebody sang in the water. Then everybody sang. The duck, too.',
+  ],
   'doctor-downside': [
     'Three houses are floating now, Your Majesty! That costs a few coins.',
     'The cat is floating now, and she likes it! The machine needs oil.',
@@ -367,10 +409,10 @@ const EVENING_EVENTS = {
       'My neighbours saw my new half and ran away. Without shoes! Here is the r-rent.',
     ],
   },
-  // The people have gone with the yes. All of them together bring more from visit to visit, but each of them less: 12 gold at first
-  // and 8 at last, because the town grows. It is always less than Giga Chadwick takes for a new one.
+  // The people have gone with the yes. All of them together bring more from visit to visit, but each of them less: 8 gold at first
+  // and 5 at last, because the town grows. It is always less than Giga Chadwick takes for a new one.
   'madame-dusa': {
-    title: 'People of gold', changes: [{ gold: 60 }, { gold: 110 }, { gold: 150 }, { gold: 225 }, { gold: 320 }],
+    title: 'People of gold', changes: [{ gold: 40 }, { gold: 75 }, { gold: 100 }, { gold: 150 }, { gold: 215 }],
     lines: [
       'All five are gold! The last one was just scratching his head.',
       'Ten people, and all of them gold! One still wanted to ask something.',
@@ -523,7 +565,7 @@ function mostLuckOf(id, visit) {
   const luck = LUCK[id];
   if (!luck) return {};
   if (luck.outcomes) return {};
-  if (luck.pays) return questReward(luck, visit);
+  if (luck.pays) return questReward({ pays: luck.pays * MOST_TOWN_FACTOR }, visit); // the prize grows with the price
   if (luck.times) return { gold: luck.times * TAKES_ALL.most };
   return { gold: luck.good.most ?? luck.good.change.gold ?? 0 };
 }
@@ -563,7 +605,7 @@ function mostPriceOf(id, visit) {
   if (id in SELLERS) return atOnce * SELLERS[id].most;
   const outcomes = LUCK[id]?.outcomes ?? [];
   const worstOutcome = Math.max(0, ...outcomes.map(({ change }) => -(change.gold ?? 0)));
-  if (!(id in MISSIONS)) return atOnce + worstOutcome;
+  if (!(id in MISSIONS)) return atOnce * MOST_TOWN_FACTOR + worstOutcome;
   const { isInvention, isOpen } = MISSIONS[id];
   const evenings = isOpen ? EVENINGS_THAT_COUNT : MISSIONS[id].evenings;
   const worstEvenings = isInvention ? INVENTIONS.bad.map(({ everyEvening }) => everyEvening) : [visit.mission.everyEvening];
