@@ -9,6 +9,8 @@ const LATE_RULES = {
   takesPlaceOf: 'trade',
   mostOfPurse: 0.5, // no trap ever takes more than this share of the gold
 };
+// Stories with "isForEverybody" do not wait for a rich king. They have days of their own, so they never keep a trap away.
+const GUEST_STORY_RULES = { firstDay: 8, daysBetween: 4, chance: 0.5 };
 const LATE_GIFT = 'late-'; // before the id of a story: its rows in the evening, and its name in the ranking
 const COMES_FIRST = 'first:'; // before the id of a visitor who has to be the first one of the day
 const NEVER_ENDED = 0; // a day
@@ -70,6 +72,7 @@ class LateStories {
     this.ended = {}; // story id -> the day on which it was over
     this.begun = {}; // story id -> how often it has begun, for the ranking
     this.lastBegin = null; // a day
+    this.lastGuestBegin = null; // the same for a story that is for everybody
     this.lastId = '';
     this.expected = {}; // visitor id -> story id, until he has got his answer
     this.waiting = []; // names of visitors who found no place yet
@@ -154,11 +157,18 @@ class LateStories {
     this.waiting = [...ids, ...this.waiting];
   }
 
-  // The one that was over longest ago, and never the same as the last time. Returns the story, or undefined.
+  // One for a rich king comes first. When there is none, one for everybody can begin. Returns the story, or undefined.
   beginOne(day, amounts) {
-    if (!this.mayBegin(day, amounts)) return undefined;
+    const forRichKing = this.mayBegin(day, amounts) ? this.beginOneOf(false, day, amounts) : undefined;
+    if (forRichKing) return forRichKing;
+    return this.mayBeginForEverybody(day) ? this.beginOneOf(true, day, amounts) : undefined;
+  }
+
+  // The one that was over longest ago, and never the same as the last time.
+  beginOneOf(isForEverybody, day, amounts) {
     const waiting = [...LATE_STORIES.values()].filter(({ beginsByItself }) => !beginsByItself);
-    const ready = waiting.filter((story) => this.isReady(story, day, amounts));
+    const possible = waiting.filter((story) => Boolean(story.isForEverybody) === isForEverybody);
+    const ready = possible.filter((story) => this.isReady(story, day, amounts));
     if (ready.length === 0) return undefined;
     const endOf = ({ id }) => this.ended[id] ?? NEVER_ENDED;
     const ends = ready.map(endOf);
@@ -172,7 +182,8 @@ class LateStories {
 
   begin(story, day, amounts) {
     this.start(story, day, amounts);
-    this.lastBegin = day;
+    if (story.isForEverybody) this.lastGuestBegin = day;
+    else this.lastBegin = day;
     this.lastId = story.id;
   }
 
@@ -187,6 +198,12 @@ class LateStories {
     const stories = [...LATE_STORIES.values()].filter(({ beginsByItself }) => beginsByItself);
     const ready = stories.filter((story) => this.isReady(story, day, amounts));
     ready.forEach((story) => this.start(story, day, amounts));
+  }
+
+  mayBeginForEverybody(day) {
+    const { firstDay, daysBetween, chance } = GUEST_STORY_RULES;
+    const isRested = this.lastGuestBegin === null || day - this.lastGuestBegin >= daysBetween;
+    return day >= firstDay && isRested && Math.random() < chance;
   }
 
   mayBegin(day, { gold }) {
@@ -298,19 +315,22 @@ class LateStories {
     this.ended = Object.fromEntries(endedDays);
     this.running = Object.fromEntries(running);
     if (this.lastBegin !== null) this.lastBegin += difference;
+    if (this.lastGuestBegin !== null) this.lastGuestBegin += difference;
   }
 
   pack() {
-    const { running, ended, begun, lastBegin, lastId, expected, waiting, first } = this;
+    const { running, ended, begun, lastBegin, lastGuestBegin, lastId, expected, waiting, first } = this;
     const known = { running, ended, begun, lastId, expected, waiting, first };
-    return lastBegin === null ? known : { ...known, lastBegin };
+    if (lastBegin !== null) known.lastBegin = lastBegin;
+    if (lastGuestBegin !== null) known.lastGuestBegin = lastGuestBegin;
+    return known;
   }
 
   // Older kingdoms have none. A story that is not in the game any more is quietly over.
-  unpack({ running = {}, ended = {}, begun = {}, lastBegin = null, lastId = '', expected = {}, waiting = [], first = [] } = {}) {
+  unpack({ running = {}, ended = {}, begun = {}, lastBegin = null, lastGuestBegin = null, lastId = '', expected = {}, waiting = [], first = [] } = {}) {
     const known = Object.entries(running).filter(([id]) => LATE_STORIES.has(id));
     Object.assign(this, {
-      running: Object.fromEntries(known), ended: { ...ended }, begun: { ...begun }, lastBegin, lastId,
+      running: Object.fromEntries(known), ended: { ...ended }, begun: { ...begun }, lastBegin, lastGuestBegin, lastId,
       expected: { ...expected }, waiting: [...waiting], first: [...first],
     });
   }
