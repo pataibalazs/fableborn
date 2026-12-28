@@ -7,7 +7,7 @@ const STATUES = {
     story: 'statue-fine', name: 'Marian Marble', voice: { voice: 'robin', tone: 1 },
     title: 'The beautiful statue', leastGold: 1000, // so many must be there before she comes
     price: { share: 0.5, least: 500 }, everyEvening: { happiness: 3 },
-    words: 'I make statues like this one, Your Majesty! A big one of you costs {price} gold, and your people are happy about it every evening. But unhappy people pull statues down. Shall I make it?',
+    words: 'I make statues like this one, Your Majesty! A big one of you costs {price} gold and makes your people happy every evening. But unhappy people pull statues down. Shall I make it?',
     thanks: 'Thank you. It will still stand when we are all gone.', sorry: 'Then I make a statue of another king.',
     stop: {
       words: 'Your statue has to go, Your Majesty? People come from other countries to see it, and your town is proud of it. May it stay?',

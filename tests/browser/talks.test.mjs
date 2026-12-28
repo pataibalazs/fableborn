@@ -30,7 +30,7 @@ test('whoever stands behind joins in under his own name', options, async () => {
   const goOn = () => tab.run('game.goOn(); wholeBubble(); step(1)');
   assert.equal(await nameNow(), 'Lord Ferdinand the Grand');
   await goOn();
-  assert.equal(await nameNow(), 'Archie Tect');
+  assert.equal(await nameNow(), 'Trina Angle');
   assert.equal(await isShown(tab, '#accept'), false);
   await goOn();
   assert.equal(await nameNow(), 'Lord Ferdinand the Grand');

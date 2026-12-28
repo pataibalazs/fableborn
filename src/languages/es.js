@@ -1599,7 +1599,7 @@ learnLanguage({
     'That makes {sum}. You win, Your Majesty! Here is your gold.': 'Suman {sum}. ¡Gana usted, majestad! Aquí tiene su oro.',
     'That makes {sum}. This time I win! Thank you for the game.': 'Suman {sum}. ¡Esta vez gano yo! Gracias por jugar.',
     'A pity! My dice were already warm.': '¡Qué pena! Mis dados ya estaban calientes.',
-    'Archie Tect': 'Arqui Tecto',
+    'Trina Angle': 'Esther Cuadra',
     'The Thief': 'El ladrón',
     'The door of your treasury is old and weak, Your Majesty, and a thief walks around it every night! For {gold} gold and {wood} wood I build a strong one. Shall I?': 'La puerta de su tesorería es vieja y débil, majestad, ¡y un ladrón la ronda todas las noches! Por {gold} de oro y {wood} de madera construyo una fuerte. ¿La hago?',
     'Your treasury still has its old door, Your Majesty, and the thief is still out there! A strong door costs {gold} gold and {wood} wood. Shall I build it now?': 'Su tesorería sigue con la puerta vieja, majestad, ¡y el ladrón sigue ahí fuera! Una puerta fuerte cuesta {gold} de oro y {wood} de madera. ¿La construyo ahora?',
@@ -1707,7 +1707,7 @@ learnLanguage({
     'You did not help after the fire. Everybody heard about it, and many people left.': 'Usted no ayudó después del incendio. Todos se enteraron y mucha gente se fue.',
     'Marian Marble': 'Marina Mármol',
     'The beautiful statue': 'La estatua hermosa',
-    'I make statues like this one, Your Majesty! A big one of you costs {price} gold, and your people are happy about it every evening. But unhappy people pull statues down. Shall I make it?': '¡Hago estatuas como esta, Majestad! Una grande de usted cuesta {price} de oro, y su pueblo se alegra con ella cada noche. Pero un pueblo infeliz derriba las estatuas. ¿La hago?',
+    'I make statues like this one, Your Majesty! A big one of you costs {price} gold and makes your people happy every evening. But unhappy people pull statues down. Shall I make it?': '¡Hago estatuas como esta, Majestad! Una grande de usted cuesta {price} de oro, y su pueblo se alegra con ella cada noche. Pero un pueblo infeliz derriba las estatuas. ¿La hago?',
     'Thank you. It will still stand when we are all gone.': 'Gracias. Seguirá en pie cuando ya no estemos.',
     'Then I make a statue of another king.': 'Entonces haré una estatua de otro rey.',
     'Your statue has to go, Your Majesty? People come from other countries to see it, and your town is proud of it. May it stay?': '¿Su estatua tiene que irse, Majestad? Viene gente de otros países a verla, y su ciudad está orgullosa de ella. ¿Puede quedarse?',
@@ -2062,7 +2062,7 @@ learnLanguage({
     'A thousand gold? Ha! Then I dance twice as fast!': '¿Mil de oro? ¡Ja! ¡Entonces bailo el doble de rápido!',
     // ---- end of the ideas for the third button
     // ---- conversations, see quests/talks.js
-    'This lord borrowed my string, Your Majesty. He measured your throne with it!': 'Este señor me pidió prestada la cuerda, majestad. ¡Midió su trono con ella!',
+    'This lord borrowed my ruler, Your Majesty. He measured your throne with it!': 'Este señor me pidió prestada la regla, majestad. ¡Midió su trono con ella!',
     'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?': 'Solo me gustan las sillas bonitas, Majestad. Usted recibe {gold} de oro ahora, y yo un tercio de sus impuestos durante veinte noches. ¿De acuerdo?',
     'You paid for my last dress, Your Majesty! Help me again, and the baker sends you bread. Tonight I marry the fisherman. I need {price} gold for flowers. Yes?': '¡Usted pagó mi último vestido, Majestad! Ayúdeme otra vez y el panadero le manda pan. Esta noche me caso con el pescador. Necesito {price} de oro para flores. ¿Sí?',
     'Last time you gave me nothing, Your Majesty, so I danced in my old dress. Everybody laughed! Tonight I marry the fisherman. Flowers cost {price} gold. Yes?': 'La última vez no me dio nada, Majestad, y bailé con mi vestido viejo. ¡Todos se rieron! Esta noche me caso con el pescador. Las flores cuestan {price} de oro. ¿Sí?',

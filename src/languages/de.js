@@ -1599,7 +1599,7 @@ learnLanguage({
     'That makes {sum}. You win, Your Majesty! Here is your gold.': 'Das macht {sum}. Ihr gewinnt, Majestät! Hier ist Euer Gold.',
     'That makes {sum}. This time I win! Thank you for the game.': 'Das macht {sum}. Diesmal gewinne ich! Danke für das Spiel.',
     'A pity! My dice were already warm.': 'Schade! Meine Würfel waren schon warm.',
-    'Archie Tect': 'Archi Tekt',
+    'Trina Angle': 'Linda Lineal',
     'The Thief': 'Der Dieb',
     'The door of your treasury is old and weak, Your Majesty, and a thief walks around it every night! For {gold} gold and {wood} wood I build a strong one. Shall I?': 'Die Tür Eurer Schatzkammer ist alt und schwach, Majestät, und jede Nacht schleicht ein Dieb darum! Für {gold} Gold und {wood} Holz baue ich eine starke. Soll ich?',
     'Your treasury still has its old door, Your Majesty, and the thief is still out there! A strong door costs {gold} gold and {wood} wood. Shall I build it now?': 'Eure Schatzkammer hat noch immer die alte Tür, Majestät, und der Dieb ist noch da draußen! Eine starke Tür kostet {gold} Gold und {wood} Holz. Soll ich sie jetzt bauen?',
@@ -1707,7 +1707,7 @@ learnLanguage({
     'You did not help after the fire. Everybody heard about it, and many people left.': 'Ihr habt nach dem Feuer nicht geholfen. Alle haben davon gehört, und viele sind fortgezogen.',
     'Marian Marble': 'Marie Marmor',
     'The beautiful statue': 'Die schöne Statue',
-    'I make statues like this one, Your Majesty! A big one of you costs {price} gold, and your people are happy about it every evening. But unhappy people pull statues down. Shall I make it?': 'Solche Statuen mache ich, Majestät! Eine große von Euch kostet {price} Gold, und Euer Volk freut sich jeden Abend daran. Aber ein unglückliches Volk wirft Statuen um. Soll ich?',
+    'I make statues like this one, Your Majesty! A big one of you costs {price} gold and makes your people happy every evening. But unhappy people pull statues down. Shall I make it?': 'Solche Statuen mache ich, Majestät! Eine große von Euch kostet {price} Gold, und Euer Volk freut sich jeden Abend daran. Aber ein unglückliches Volk wirft Statuen um. Soll ich?',
     'Thank you. It will still stand when we are all gone.': 'Danke. Sie steht noch, wenn wir alle nicht mehr da sind.',
     'Then I make a statue of another king.': 'Dann mache ich eine Statue von einem anderen König.',
     'Your statue has to go, Your Majesty? People come from other countries to see it, and your town is proud of it. May it stay?': 'Eure Statue muss weg, Majestät? Leute kommen aus anderen Ländern, um sie zu sehen, und Eure Stadt ist stolz auf sie. Darf sie bleiben?',
@@ -2062,7 +2062,7 @@ learnLanguage({
     'A thousand gold? Ha! Then I dance twice as fast!': 'Tausend Gold? Ha! Dann tanze ich doppelt so schnell!',
     // ---- end of the ideas for the third button
     // ---- conversations, see quests/talks.js
-    'This lord borrowed my string, Your Majesty. He measured your throne with it!': 'Dieser Herr hat sich meine Schnur geliehen, Majestät. Er hat damit Euren Thron gemessen!',
+    'This lord borrowed my ruler, Your Majesty. He measured your throne with it!': 'Dieser Herr hat sich mein Lineal geliehen, Majestät. Er hat damit Euren Thron gemessen!',
     'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?': 'Ich mag nur schöne Stühle, Majestät. Ihr bekommt jetzt {gold} Gold, und ich bekomme zwanzig Abende lang ein Drittel Eurer Steuern. Sind wir uns einig?',
     'You paid for my last dress, Your Majesty! Help me again, and the baker sends you bread. Tonight I marry the fisherman. I need {price} gold for flowers. Yes?': 'Ihr habt mein letztes Kleid bezahlt, Majestät! Helft mir wieder, und der Bäcker schickt Euch Brot. Heute heirate ich den Fischer. Ich brauche {price} Gold für Blumen. Ja?',
     'Last time you gave me nothing, Your Majesty, so I danced in my old dress. Everybody laughed! Tonight I marry the fisherman. Flowers cost {price} gold. Yes?': 'Letztes Mal habt Ihr mir nichts gegeben, Majestät, und ich tanzte im alten Kleid. Alle lachten! Heute heirate ich den Fischer. Blumen kosten {price} Gold. Ja?',

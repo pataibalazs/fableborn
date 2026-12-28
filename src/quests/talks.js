@@ -8,7 +8,7 @@ const FROM_QUEUE = 'next'; // who says a bubble: the guest himself (''), or the 
 // ---- queue: { bubbles: [{ by, words }] } between a guest and the one behind him, or null.
 // The architect has seen what this guest really wants.
 const ARCHITECT_TALK = {
-  warning: 'This lord borrowed my string, Your Majesty. He measured your throne with it!',
+  warning: 'This lord borrowed my ruler, Your Majesty. He measured your throne with it!',
   answer: 'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?',
 };
 

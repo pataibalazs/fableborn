@@ -1599,7 +1599,7 @@ learnLanguage({
     'That makes {sum}. You win, Your Majesty! Here is your gold.': 'Az összesen {sum}. Nyertél, felség! Itt az aranyad.',
     'That makes {sum}. This time I win! Thank you for the game.': 'Az összesen {sum}. Most én nyertem! Köszönöm a játékot.',
     'A pity! My dice were already warm.': 'Kár! Pedig már bemelegedtek a kockáim.',
-    'Archie Tect': 'Terv Elek',
+    'Trina Angle': 'Vonal Zoé',
     'The Thief': 'A tolvaj',
     'The door of your treasury is old and weak, Your Majesty, and a thief walks around it every night! For {gold} gold and {wood} wood I build a strong one. Shall I?': 'A kincstárad ajtaja régi és gyenge, felség, és minden éjjel egy tolvaj ólálkodik körülötte! {gold} aranyból és {wood} fából építek egy erőset. Megépítsem?',
     'Your treasury still has its old door, Your Majesty, and the thief is still out there! A strong door costs {gold} gold and {wood} wood. Shall I build it now?': 'A kincstárad ajtaja még mindig a régi, felség, és a tolvaj is itt ólálkodik még! Egy erős ajtóhoz {gold} arany és {wood} fa kell. Megépítsem most?',
@@ -1707,7 +1707,7 @@ learnLanguage({
     'You did not help after the fire. Everybody heard about it, and many people left.': 'Nem segítettél a tűz után. Ennek híre ment, és sokan elköltöztek.',
     'Marian Marble': 'Márvány Mari',
     'The beautiful statue': 'A gyönyörű szobor',
-    'I make statues like this one, Your Majesty! A big one of you costs {price} gold, and your people are happy about it every evening. But unhappy people pull statues down. Shall I make it?': 'Ilyen szobrokat csinálok, felség! Egy nagy szobor rólad {price} aranyba kerül, és a néped minden este örül neki. De a boldogtalan nép ledönti a szobrokat. Megcsináljam?',
+    'I make statues like this one, Your Majesty! A big one of you costs {price} gold and makes your people happy every evening. But unhappy people pull statues down. Shall I make it?': 'Ilyen szobrokat csinálok, felség! Egy nagy szobor rólad {price} aranyba kerül, és a néped minden este örül neki. De a boldogtalan nép ledönti a szobrokat. Megcsináljam?',
     'Thank you. It will still stand when we are all gone.': 'Köszönöm. Akkor is állni fog, amikor mi már nem leszünk.',
     'Then I make a statue of another king.': 'Akkor egy másik királyról csinálok szobrot.',
     'Your statue has to go, Your Majesty? People come from other countries to see it, and your town is proud of it. May it stay?': 'Mennie kell a szobrodnak, felség? Más országokból is jönnek, hogy lássák, és a városod büszke rá. Maradhat?',
@@ -2062,7 +2062,7 @@ learnLanguage({
     'A thousand gold? Ha! Then I dance twice as fast!': 'Ezer arany? Ha! Akkor kétszer olyan gyorsan táncolok!',
     // ---- end of the ideas for the third button
     // ---- conversations, see quests/talks.js
-    'This lord borrowed my string, Your Majesty. He measured your throne with it!': 'Ez a nagyúr kölcsönkérte a mérőzsinóromat, felség. A trónodat méregette vele!',
+    'This lord borrowed my ruler, Your Majesty. He measured your throne with it!': 'Ez a nagyúr kölcsönkérte a vonalzómat, felség. A trónodat méregette vele!',
     'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?': 'Csak szeretem a szép székeket, felség. Most kapsz {gold} aranyat, én pedig húsz estén át az adód harmadát. Megegyeztünk?',
     'You paid for my last dress, Your Majesty! Help me again, and the baker sends you bread. Tonight I marry the fisherman. I need {price} gold for flowers. Yes?': 'Te fizetted a múltkori ruhámat, felség! Ha most is segítesz, a pék kenyeret küld neked. Ma este a halászhoz megyek hozzá. Kell {price} arany virágra. Megkapom?',
     'Last time you gave me nothing, Your Majesty, so I danced in my old dress. Everybody laughed! Tonight I marry the fisherman. Flowers cost {price} gold. Yes?': 'Múltkor nem adtál semmit, felség, így a régi ruhámban táncoltam. Mindenki nevetett! Ma este a halászhoz megyek hozzá. A virág {price} arany. Most segítesz?',
