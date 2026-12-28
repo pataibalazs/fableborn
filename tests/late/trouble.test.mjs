@@ -1,7 +1,8 @@
 // How a running deal ends without the king: by an accident, or because he gives away what it needs.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { openPage } from '../open-page.mjs';
+import { gameFile } from '../load-game.mjs';
 import { TestKingdom, loadRules } from '../realm/kingdom.mjs';
 
 const RICH = { gold: 2000, bread: 200, wood: 200, people: 200, happiness: 60 };
@@ -38,16 +39,15 @@ function playUntil(kingdom, isDone, answer, most = 60) {
   return null;
 }
 
-test('every deal that runs until the king ends it can have an accident, with a drawing for each end', async () => {
-  const page = await openPage();
-  const run = (code) => page.run(code);
+test('every deal that runs until the king ends it can have an accident, with a drawing for each end', () => {
+  const run = loadRules(1);
+  const drawings = readFileSync(gameFile('src/deals/trouble-pictures.js'), 'utf8'); // they need a canvas, so only their names count here
+  const isDrawn = (name) => drawings.includes(`LATE_PICTURES['${name}'] =`);
   const missions = Object.entries(run('MISSIONS'));
-  const statues = Object.keys(run('LATE_VISITORS')).filter((id) => id.startsWith('sculptor-'));
-  const open = missions.filter(([id, { isOpen }]) => isOpen && !id.startsWith('sculptor-') && !statues.includes(id)).map(([id]) => id);
+  const open = missions.filter(([id, { isOpen }]) => isOpen && !id.startsWith('sculptor-')).map(([id]) => id);
   assert.deepEqual([...ALL_WITH_ACCIDENT].sort(), plain(open).sort());
-  const pictures = run('LATE_PICTURES');
-  ALL_WITH_ACCIDENT.forEach((id) => assert.equal(typeof pictures[`accident-${id}`], 'function', id));
-  ALL_WITH_GUEST.forEach((id) => assert.equal(typeof pictures[`trouble-${id}`], 'function', id));
+  ALL_WITH_ACCIDENT.forEach((id) => assert.ok(isDrawn(`accident-${id}`), id));
+  ALL_WITH_GUEST.forEach((id) => assert.ok(isDrawn(`trouble-${id}`), id));
 });
 
 test('an accident never happens in the first five evenings, and then the deal is gone without an angry visit', () => {
