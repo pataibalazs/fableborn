@@ -516,7 +516,7 @@ class Game {
   // and so has an outcome with a picture of its own, see deals/outcome-pictures.js.
   cardsOfLuck() {
     const { arrived } = this.audience.effects;
-    const known = arrived.filter(({ id, line, isDeal }) => line && !isDeal && this.audience.personOf(id));
+    const known = arrived.filter(({ id, line, isDeal, isLate }) => line && !isDeal && !isLate && this.audience.personOf(id));
     return known.map(({ id, change, line, outcome }) => {
       const { name, look } = this.audience.personOf(id);
       const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
