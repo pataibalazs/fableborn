@@ -166,19 +166,32 @@ test('the king can flirt with Lumber Jill: no deal, but everybody smiles, and no
   assertNoProblems(tab);
 });
 
-test('four right answers bring a fifth of the gold from the Dark One and are one decision, a wrong one ends it', options, async () => {
+test('two right guesses bring a fifth of the gold from the Dark One and are one decision, a wrong one ends it, with keys and buttons', options, async () => {
   const tab = await page.open();
   await tab.run(`goTo('asking'); setStock({ gold: 1000, happiness: 50 }); ${bring('the-dark-one')}`);
   const now = () => tab.run('({ gold: stockBar.amounts().gold, happiness: stockBar.amounts().happiness, decisions: game.decisions, state: game.state })');
   const before = await now();
-  await tab.run('game.answer(false); game.answer(false); game.answer(false)');
+  const buttons = () => tab.run("[...document.querySelectorAll('.answers .answer')].filter((button) => button.offsetWidth > 0).map((button) => button.querySelector('.face').textContent.trim())");
+  const [firstAnswers, secondAnswers] = await tab.run('game.queue.first.request.questions.answers');
+  assert.deepEqual(await buttons(), firstAnswers);
+  await tab.run('game.answer(true); game.answer(false); audience.riddle.right.splice(0, 2, 1, 2)'); // a yes or a no is no answer to him
   assert.deepEqual(await now(), before);
-  assert.match(await tab.run("document.querySelector('.words').textContent"), /金子/);
-  await tab.run('game.answer(true)');
+  const press = (key) => tab.run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true }))`);
+  await pause(1100); // the buttons need a calm moment
+  await press('d');
+  assert.deepEqual(await now(), before);
+  await press('b');
+  assert.deepEqual(await now(), before);
+  assert.deepEqual(await buttons(), secondAnswers);
+  assert.match(await tab.run("document.querySelector('.words').textContent"), /last question/);
+  await press('3');
+  assert.deepEqual(await now(), before, 'too soon after the first one');
+  await pause(1100);
+  await press('3');
   assert.deepEqual(await now(), { ...before, gold: before.gold + 200, decisions: before.decisions + 1, state: 'reacting' });
   await tab.run(bring('the-dark-one'));
   const again = await now();
-  await tab.run('game.answer(false); game.answer(true)');
+  await tab.run('game.guess((audience.riddle.right[0] + 1) % 3)');
   const wrong = await now();
   assert.deepEqual([wrong.gold, wrong.happiness, wrong.decisions, wrong.state], [again.gold, again.happiness, again.decisions + 1, 'reacting']);
   assertNoProblems(tab);

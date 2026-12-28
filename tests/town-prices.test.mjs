@@ -80,7 +80,7 @@ for (const [name, id] of Object.entries(LANGUAGES)) {
     const visits = everybody.flatMap((guest) => guest.visits.map((visit) => ({ ...visit, id: guest.id })));
     const envoys = game('ENVOYS').map((envoy) => game('realmRequest')(envoy));
     TOWNS.forEach((people) => [...visits, ...envoys].forEach((visit) => {
-      if (visit.questions || visit.takesAll || visit.isLuckyAtOnce || visit.sells) return;
+      if (visit.givesShare || visit.takesAll || visit.isLuckyAtOnce || visit.sells) return;
       const request = ready(visit, LATE, townOf(people));
       const price = -(request.change.gold ?? 0);
       const said = request.bubbles.map((bubble) => translated(bubble)).join(' ');

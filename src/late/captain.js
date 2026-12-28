@@ -15,7 +15,7 @@ const CAPTAIN = {
 const CAPTAIN_WORDS = {
   name: 'The Captain',
   visit: {
-    words: 'Robbers are in the hills, Your Majesty! In two days they are here, and they want your gold. // I need twenty people on the walls for five days. They cannot work, and not all of them will come home. Do I get them?',
+    words: 'Robbers are in the hills, Your Majesty! In two days they are here, and they want your gold. // I need twenty people for five days. They cannot work, and some will not come home. Do I get them?',
     thanks: 'Good. Tonight we stand on the walls.',
     sorry: 'Then lock your gold away, Your Majesty.',
   },

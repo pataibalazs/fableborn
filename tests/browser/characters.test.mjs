@@ -26,7 +26,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const guests = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ name }) => name)');
   const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
   assert.ok(announced.includes('Rick'));
-  assert.equal(guests.length + announced.length, 56);
+  assert.equal(guests.length + announced.length, 57);
   assert.deepEqual([...shown].sort(), [...guests, 'Bill Overdue', 'The Angry Villagers', ...announced].sort());
   const soon = await tab.run("[...document.querySelectorAll('[data-kinds=\"soon\"]')].map((card) => [card.querySelector('h3').textContent, card.querySelectorAll('ol').length])");
   assert.deepEqual(soon, announced.map((name) => [name, 0])); // they are only announced
@@ -37,8 +37,9 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const everything = words.join('\n');
   const visits = await tab.run('[...TODAYS_CAST.values()].filter(({ id }) => !COMING_SOON.has(id)).flatMap(({ visits }) => visits)');
   const usual = visits.filter(({ takesAll }) => !takesAll);
-  const later = usual.flatMap(({ sells, questions }) => [sells?.ask, ...(questions?.asks ?? [])]).filter(Boolean);
-  assert.equal(later.length, 8);
+  const riddles = await tab.run('[...RIDDLES.first, ...RIDDLES.second].map(({ ask }) => ask)');
+  const later = [...usual.map(({ sells }) => sells?.ask).filter(Boolean), ...riddles];
+  assert.equal(later.length, 5 + riddles.length);
   later.forEach((text) => assert.ok(everything.includes(text), text));
   usual.forEach((visit) => [visit.words, visit.thanks, visit.sorry, visit.wisdom ?? ''].forEach((text) => assert.ok(everything.includes(text), text)));
   assert.equal(await tab.run("document.querySelectorAll('#characters .picture canvas').length"), shown.length + 15); // Big Gourdon has seven harvests, and Al Liance comes alone or with one of nine people

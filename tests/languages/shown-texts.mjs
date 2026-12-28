@@ -40,8 +40,8 @@ const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(i
 // Every speech bubble is shown alone, so each has a translation of its own.
 const bubblesOf = run('bubblesOf');
 
-function textsOfVisit({ words, bubbles, again, thanks, sorry, news, wisdom, sells, flirt, questions }) {
-  return [...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, flirt?.reply, ...allTexts(plain(news)), ...(questions?.asks ?? [])];
+function textsOfVisit({ words, bubbles, again, thanks, sorry, news, wisdom, sells, flirt }) {
+  return [...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, flirt?.reply, ...allTexts(plain(news))];
 }
 
 function textsOfGuests() {
@@ -72,6 +72,18 @@ function textsOfDeals() {
   return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...cutOffs, ...allTexts(constant('SECRETARY_WORDS'))];
 }
 
+// The riddles of the Dark One, the miner who comes for help, and what only the real beast says.
+const RIDDLES = constant('RIDDLES');
+const riddles = [...RIDDLES.first, ...RIDDLES.second];
+
+function textsOfDilemmas() {
+  const { thanks, sorry } = constant('REAL_BEAST');
+  const asked = riddles.flatMap(({ ask, answers }) => [ask, ...answers]);
+  const { buried, closed, ...lines } = constant('RESCUE_WORDS');
+  const visits = [buried, closed].flatMap(textsOfVisit);
+  return [thanks, sorry, ...asked, ...visits, ...Object.values(lines)];
+}
+
 export function linesOfTheDiplomat() {
   const announced = constant('ENVOYS').map((envoy) => envoy.announced);
   const picture = constant('DEAL_PICTURES')['al-liance'].words;
@@ -100,7 +112,9 @@ export function shownBubbles() {
   const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits]));
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
   const usual = [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
-  return [...usual, ...wordsOfStories.flatMap(lateBubblesIn)];
+  const { buried, closed } = constant('RESCUE_WORDS');
+  const asks = riddles.map(({ ask }) => ask);
+  return [...usual, ...asks, ...bubblesOf(buried), ...bubblesOf(closed), ...wordsOfStories.flatMap(lateBubblesIn)];
 }
 
 function textsOfTheRealm() {
@@ -164,7 +178,7 @@ function withoutValues(text) {
 // { "where": [texts] }, every text once and with a number in the place of its values
 export function shownTexts() {
   const places = {
-    guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), realm: textsOfTheRealm(), late: textsOfLateStories(), rooms: textsOfRooms(),
+    guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), dilemmas: textsOfDilemmas(), realm: textsOfTheRealm(), late: textsOfLateStories(), rooms: textsOfRooms(),
     code: [...CODE_WITH_TEXTS, ...CODE_OF_PAGES].flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
   };
   const seen = new Set();

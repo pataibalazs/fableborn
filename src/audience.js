@@ -341,6 +341,7 @@ class Audience {
     }
     this.guestBook.requests = this.guestBook.requests.filter((request) => request !== guest);
     if (isOfTheRealm(guest)) return guest;
+    this.guestBook.chooseBeast(guest.id, this.people);
     const latestRequest = this.guestBook.requestOf(guest.id); // he may have been here since he was planned
     return this.introduce(latestRequest);
   }
