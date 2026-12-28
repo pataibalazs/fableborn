@@ -6,7 +6,7 @@ const ABOUT_CHARACTERS = {
   'barnaby-bugg': 'Has a museum with four thousand beetles. Your people love it, but you pay for the food of the beetles.',
   'sven-sweatson': 'Builds a sauna that makes people happy and brings a bit of gold every evening. It needs so much power that no data center and no network can run beside it.',
   'baron-bubbles': 'Opens a warm bath that your people love, and it brings a few coins every evening. No data center and no network can run beside it.',
-  'cole-digwell': 'Opens a gold mine and brings you gold every evening. Now and then it falls in: then he needs gold and wood, and until you pay it brings nothing.',
+  'cole-digwell': 'Opens a gold mine and brings you gold and wood every evening. Now and then it falls in: then he needs gold and wood, and until you pay it brings nothing.',
   'zark-muckerberg': 'Has two networks where everybody looks at the others. He pays you every evening, but your people get sadder.',
   'granny-purl': 'She tries to break a silly world record every time. One time in ten she wins, and you get the prize.',
   'bridget-again': 'Gets married every time you see her, and you pay for it. The party in the evening makes the people happy.',

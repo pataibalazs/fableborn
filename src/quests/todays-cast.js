@@ -202,8 +202,8 @@ I want to build my bar with the climbing wall again, Your Majesty. The new wall 
 I have FOUR THOUSAND beetles, Your Majesty. A museum for them costs 80 gold and 30 wood. People will love it! But you pay for the beetles' food every evening. Yes? | We open at nine. Watch the floor. It moves. | Then they all come home with me again. All of them. | g-80 w-30 h0
 Horst, my best beetle, misses the museum, Your Majesty. For 80 gold and 30 wood I build it again. You pay for the beetles' food every evening, and people will love it. Yes? | Horst says thank you. Did you hear the click? | I will tell him. Please do not look him in the eyes. | g-80 w-30 h0
 # cole-digwell | Cole Digwell | special |  | trade | 9 | now
-There is gold in the hill behind your castle, Your Majesty! A mine costs 150 gold and 60 wood, and then I bring you gold every evening. But a mine can fall in. Shall we dig? | Good! We go in tonight. I bring you gold every evening. | Then the gold stays in the hill, Your Majesty. | g-150 w-60 h0
-There is still a lot of gold in the hill, Your Majesty! A new mine costs 150 gold and 60 wood, and then I bring you gold every evening. It can fall in, too. Shall we dig? | Good! We go in tonight, and we are careful. | Then we leave the gold where it is, Your Majesty. | g-150 w-60 h0
+There is gold in the hill behind your castle, Your Majesty! A mine costs 150 gold and 60 wood. Then I bring you gold and wood every evening. But it can fall in. Shall we dig? | Good! We go in tonight. I bring you gold and wood every evening. | Then the gold stays in the hill, Your Majesty. | g-150 w-60 h0
+There is still a lot of gold in the hill, Your Majesty! A new mine costs 150 gold and 60 wood. Then I bring you gold and wood every evening. It can fall in, too. Shall we dig? | Good! We go in tonight, and we are careful. | Then we leave the gold where it is, Your Majesty. | g-150 w-60 h0
 # zark-muckerberg | Zark Muckerberg | special |  | trade | 9 | now
 I want to build a network for your people, Your Majesty. Everybody can see what the others eat. Some will be jealous and sad, but I pay you every evening. May I? | Great. Now nobody talks to anybody any more. | Then I tell the other villages *bad things about your people*. | h0 / h1
 My network misses your people, Your Majesty. Shall we start it again? They will see big castles and cry in their small huts, but I pay you every evening. Yes? | Perfect. Now they only look at my network. | A pity. Then the other villages hear bad things about you again. | h0 / h1
@@ -384,7 +384,7 @@ const MISSIONS = {
   'professor-oops': { title: 'An invention', evenings: 10, isInvention: true },
   'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 12, happiness: 1 }, { gold: 12, happiness: 1 }], mostGold: 18 },
   'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
-  'cole-digwell': { title: 'Gold mine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20 }, { gold: 20 }], mostGold: 30 }, // it can fall in, see mine.js
+  'cole-digwell': { title: 'Gold mine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20, wood: 5 }, { gold: 20, wood: 5 }], mostGold: 30 }, // it can fall in, see mine.js
   'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
   'sven-sweatson': { title: 'Sauna', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 15, happiness: 3 }, { gold: 15, happiness: 3 }] },
   'baron-bubbles': { title: 'Town bath', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 5, happiness: 6 }, { gold: 5, happiness: 6 }] },
@@ -422,7 +422,7 @@ const EVENING_LINES_OF_MISSIONS = {
     'We dug all day, and we found gold. Here is your part.',
     'It was a good day in the mine. Everybody came out again.',
     'Today we went deeper into the hill. There is more gold there.',
-    'The wood holds the roof well. Here is the gold of today.',
+    'We cut more trees than the roof needs. The rest of the wood is yours.',
   ],
   'zark-muckerberg': [
     'Every house is in the network now. People talk less to each other.',
