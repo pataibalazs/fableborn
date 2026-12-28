@@ -1,7 +1,7 @@
 // The pictures that a guest leaves for the evening, on his card on the page of the characters: one for each way in which it can
 // end. They are those of the game, see deals/pictures.js and deals/outcome-pictures.js.
 const ONLY_EVENING_TITLE = 'In the evening';
-const MINE_TITLES = { bad: 'When the mine falls in', good: 'After the repair' };
+const MINE_TITLES = { bad: 'When the mine falls in', good: 'After the repair', lost: 'When nobody helps' };
 
 // When luck was good and when it was bad: { good, bad }
 function titlesOfLuck({ share, onDays }) {

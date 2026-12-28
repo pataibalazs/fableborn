@@ -344,6 +344,12 @@ class RunningEffects {
     return asking.map(({ id }) => ({ id: `${RESCUE_VISIT}${id}` }));
   }
 
+  // After the explosion of Doc Tremor.
+  shakeMine() {
+    const mine = this.missionOf(MINE.guest);
+    if (mine) mine.isShaken = true;
+  }
+
   settleRescue(accepted) {
     const mine = this.missionOf(MINE.guest);
     if (mine?.isCollapsed) settleMine(mine, accepted);
@@ -417,7 +423,7 @@ class RunningEffects {
     const withPresents = presents.reduce((before, gift) => this.receive(before, gift), amounts);
     const resting = this.running.filter(isResting);
     const open = this.running.filter((effect) => !isResting(effect));
-    const badEvenings = open.filter(fallsIn).map(mineOnBadEvening);
+    const badEvenings = open.filter((effect) => fallsIn(effect, withPresents)).map(mineOnBadEvening);
     const fallen = badEvenings.map(({ next }) => next);
     const isFallen = ({ id }) => fallen.some((mine) => mine.id === id);
     const working = open.filter((effect) => !(effect.isMission && isFallen(effect)));
@@ -439,11 +445,13 @@ class RunningEffects {
     const goingOn = nextOnes.filter(isStillRunning);
     const stillResting = resting.map((effect) => {
       const standsStill = effect.isCollapsed && !effect.isStopping;
-      return standsStill ? mineStandingStill(effect) : afterRest(effect);
+      return standsStill ? mineStandingStill(effect) : { next: afterRest(effect) };
     });
-    this.running = [...goingOn.map(withSafeEvenings), ...fallen, ...stillResting];
+    const restingOnes = stillResting.map(({ next }) => next);
+    const partsOfRest = stillResting.flatMap(({ part }) => (part ? [part] : []));
+    this.running = [...goingOn.map(withSafeEvenings), ...fallen, ...restingOnes];
     const usualParts = parts.filter((part, index) => !isSilentEvening(today[index]));
-    const told = [...usualParts, ...badEvenings.map(({ part }) => part)];
+    const told = [...usualParts, ...badEvenings.map(({ part }) => part), ...partsOfRest];
     return told.reduce((before, gift) => this.receive(before, gift), withPresents);
   }
 

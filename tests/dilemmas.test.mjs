@@ -182,7 +182,7 @@ test('the mine brings gold every evening and never falls in during the first wee
   const setup = kingdomWithMine();
   const { safe, card } = fallIn(setup);
   safe.forEach(({ change, outcome }) => {
-    assert.ok(change.gold >= 20 && change.gold <= 30);
+    assert.ok(change.gold >= 25 && change.gold <= 35 && change.wood === 5);
     assert.equal(outcome, undefined);
   });
   assert.deepEqual([card.outcome, plain(card.change)], ['bad', {}]);
@@ -209,42 +209,61 @@ test('the miner comes on the next day as the last one, and with a yes the mine w
   assert.ok(kingdom.run('fits')(plain(kingdom.audience.effects.pack()), kingdom.run('EFFECTS_EXAMPLE')), 'it can be saved');
   const { request, before, after } = answerRescuer(true);
   assertFits(request, MINER);
-  assert.deepEqual([after.gold - before.gold, after.wood - before.wood, after.people - before.people], [-100, -80, 0]);
+  const fifth = Math.floor(before.gold / 50) * 10;
+  assert.ok(fifth >= 400);
+  assert.deepEqual([after.gold - before.gold, after.wood - before.wood, after.people - before.people], [-fifth, -80, 0]);
   const card = evening(ALWAYS);
   assert.deepEqual([card.outcome, card.line], ['good', 'All eight are out, and the mine is open again.']);
-  assert.ok(card.change.gold >= 20);
+  assert.ok(card.change.gold >= 25);
   assert.equal(mine().reopened, undefined);
   assert.equal(evening(ALWAYS).outcome, undefined, 'safe for some evenings again');
 });
 
-test('with a no the eight are lost and the mine stands still until the king pays, and the miner asks again some days later', () => {
+test('after a no the eight stay inside: the town gets sadder, and the miner asks again every day until they are lost on the third evening', () => {
   const setup = kingdomWithMine();
   fallIn(setup);
   const { kingdom, rescuer, answerRescuer, evening, mine } = setup;
-  const { before, after } = answerRescuer(false);
-  assert.deepEqual([after.people - before.people, after.happiness - before.happiness], [-8, -12]);
+  const asked = [];
   const cards = [1, 2, 3].map(() => {
-    const card = evening(ALWAYS);
-    assert.equal(rescuer(), undefined);
-    return card;
+    const { request, before, after } = answerRescuer(false);
+    asked.push(request.words);
+    assert.deepEqual(plain(after), plain(before), 'nothing happens before the evening');
+    assert.ok(kingdom.run('fits')(plain(kingdom.audience.effects.pack()), kingdom.run('EFFECTS_EXAMPLE')), 'it can be saved');
+    return evening(ALWAYS);
   });
-  assert.deepEqual(cards, [undefined, undefined, undefined], 'nothing comes');
-  evening(ALWAYS);
-  assert.ok(rescuer(), 'on the fourth day after the no');
+  assert.equal(new Set(asked).size, 3, 'he says something else every day');
+  assert.deepEqual(cards.map(({ change }) => plain(change)), [{ happiness: -5 }, { happiness: -5 }, { people: -8, happiness: -10 }]);
+  assert.deepEqual(cards.map(({ isQuiet, outcome }) => [isQuiet, outcome]), [[true, undefined], [true, undefined], [undefined, 'lost']]);
+  assert.equal(rescuer(), undefined);
+  [1, 2, 3, 4].forEach(() => assert.equal(evening(ALWAYS), undefined, 'nothing comes'));
+  assert.ok(rescuer(), 'some days later he asks for the mine');
   const again = answerRescuer(false);
-  assert.doesNotMatch(again.request.words, /people/i);
-  assert.deepEqual(plain(again.after), plain(again.before), 'nobody else is hurt');
+  assert.doesNotMatch(again.request.words, /people|eight/i);
   assert.equal(mine().isCollapsed, true);
   for (let day = 0; day < 4; day += 1) evening(ALWAYS);
-  answerRescuer(true);
+  const opened = answerRescuer(true);
+  assert.deepEqual([opened.after.gold - opened.before.gold, opened.after.wood - opened.before.wood], [-150, -60]);
   assert.equal(evening().line, 'The way is free, and the mine is open again.');
-  assert.ok(kingdom.amounts.gold > 0);
+});
+
+test('the miner wants a fifth of the gold but at least 400, and the mine only falls in when the king could help', () => {
+  const run = loadRules();
+  const price = (gold) => plain(run('priceOfRescue')({ gold }));
+  assert.deepEqual([price(900), price(2000), price(4000)], [{ gold: 400, wood: 80 }, { gold: 400, wood: 80 }, { gold: 800, wood: 80 }]);
+  const setup = kingdomWithMine();
+  for (let day = 0; day < 7; day += 1) setup.evening(ALWAYS);
+  setup.kingdom.amounts = { ...START, gold: 700 };
+  assert.equal(setup.evening(ALWAYS).outcome, undefined);
+  setup.kingdom.amounts = { ...START };
+  assert.equal(setup.evening(ALWAYS).outcome, 'bad');
 });
 
 test('whoever has too little wood for the mine meets somebody who sells wood on the same day, before the miner', () => {
-  const setup = kingdomWithMine({ ...START, wood: 70 });
+  const setup = kingdomWithMine();
   fallIn(setup);
   const { kingdom } = setup;
+  kingdom.amounts = { ...kingdom.amounts, wood: 20 }; // he has built something, and he has not helped yet
+  setup.evening();
   assert.ok(kingdom.amounts.wood < 60);
   const sellers = kingdom.queue.filter(({ sells }) => sells?.good === 'wood');
   assert.equal(sellers.length, 1);
@@ -268,6 +287,25 @@ test('the days have seven decisions with a mine that falls in again and again, a
     if (day % 2 === 1) kingdom.reopen(); // also when the miner is on his way
   }
   assert.ok(rescues >= 1, `${rescues}`);
+});
+
+test('Doc Tremor pays for his explosion, and the mine falls in on the same evening for sure', () => {
+  const setup = kingdomWithMine();
+  const { kingdom, evening, mine } = setup;
+  const blast = kingdom.run('LATE_STORIES').get('blast');
+  const { effects } = kingdom.audience;
+  assert.equal(blast.isReady({ amounts: START, effects }), true);
+  assert.equal(blast.isReady({ amounts: { ...START, gold: 500 }, effects }), false, 'the king could not help');
+  assert.equal(blast.requestOf({}).change.gold, 300);
+  blast.answer({ accepted: false, effects });
+  assert.equal(evening(NEVER).outcome, undefined);
+  blast.answer({ accepted: true, effects });
+  assert.ok(kingdom.run('fits')(plain(effects.pack()), kingdom.run('EFFECTS_EXAMPLE')), 'it can be saved');
+  const card = evening(NEVER);
+  assert.equal(card.outcome, 'bad');
+  assert.match(card.line, /explosion/);
+  assert.equal(mine().isShaken, undefined);
+  assert.equal(blast.isReady({ amounts: START, effects }), false);
 });
 
 // ---- the captain

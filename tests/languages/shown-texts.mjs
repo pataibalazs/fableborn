@@ -81,7 +81,7 @@ function textsOfDilemmas() {
   const askedByTheBeast = constant(`TODAYS_CAST.get('${guest}').visits.map((visit) => asRealBeast(visit).words)`);
   const asked = riddles.flatMap(({ ask, answers }) => [ask, ...answers]);
   const { buried, closed, ...lines } = constant('RESCUE_WORDS');
-  const visits = [buried, closed].flatMap(textsOfVisit);
+  const visits = [...buried, closed].flatMap(textsOfVisit);
   return [thanks, sorry, ...askedByTheBeast, ...asked, ...visits, ...Object.values(lines)];
 }
 
@@ -123,7 +123,7 @@ export function shownBubbles() {
   const usual = [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
   const { buried, closed } = constant('RESCUE_WORDS');
   const asks = riddles.map(({ ask }) => ask);
-  return [...usual, ...asks, ...bubblesOf(buried), ...bubblesOf(closed), ...wordsOfStories.flatMap(lateBubblesIn)];
+  return [...usual, ...asks, ...[...buried, closed].flatMap(bubblesOf), ...wordsOfStories.flatMap(lateBubblesIn)];
 }
 
 function textsOfTheRealm() {

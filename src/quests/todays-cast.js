@@ -384,7 +384,7 @@ const MISSIONS = {
   'professor-oops': { title: 'An invention', evenings: 10, isInvention: true },
   'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 12, happiness: 1 }, { gold: 12, happiness: 1 }], mostGold: 18 },
   'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
-  'cole-digwell': { title: 'Gold mine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20, wood: 5 }, { gold: 20, wood: 5 }], mostGold: 30 }, // it can fall in, see mine.js
+  'cole-digwell': { title: 'Gold mine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 25, wood: 5 }, { gold: 25, wood: 5 }], mostGold: 35 }, // it can fall in, see mine.js
   'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
   'sven-sweatson': { title: 'Sauna', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 15, happiness: 3 }, { gold: 15, happiness: 3 }] },
   'baron-bubbles': { title: 'Town bath', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 5, happiness: 6 }, { gold: 5, happiness: 6 }] },

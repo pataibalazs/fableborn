@@ -377,7 +377,8 @@ test('every picture of an outcome belongs to one that can happen, can be drawn, 
     const onlyOne = [ILLNESS[id] ? 'ill' : 'yes'];
     const withoutLuck = id === DIPLOMAT ? looks : onlyOne;
     const hasLuck = LUCK[id] !== undefined || id === MINE.guest; // the mine can fall in, and it can open again
-    const possible = hasLuck ? Object.keys(outcomes) : withoutLuck;
+    const ofTheMine = id === MINE.guest ? ['lost'] : []; // nobody helped
+    const possible = hasLuck ? [...Object.keys(outcomes), ...ofTheMine] : withoutLuck;
     return Object.keys(drawings).map((outcome) => {
       const drawing = dealPicture({ id, look, title: id, outcome }).toDataURL();
       return { name: id + ' ' + outcome, isPossible: possible.includes(outcome), drawing };

@@ -1,13 +1,8 @@
-// The evenings of the gold mine and of the captain on the walls: how it went, good or bad. See cast/dilemma-looks.js.
-const MINE_PICTURES = {};
+// The usual evening of the gold mine, and the evenings of the captain on the walls. See cast/dilemma-looks.js.
 {
   const P = PALETTE;
   const { width, height, ground } = DEAL_PICTURE;
   const GLAD = { isSmiling: true };
-  const GLAD_TO_THE_LEFT = { isFlipped: true, isSmiling: true };
-  const SAD_TO_THE_LEFT = { isFlipped: true, isTired: true };
-  const CLEAR = { sky: P.blue[3], low: P.blue[4] };
-  const DUSTY = { sky: P.stone[1], low: P.stone[2] };
   const CLOUDY = { sky: P.stone[2], low: P.stone[3] };
 
   const drawDay = (layer, { sky, low }) => {
@@ -36,30 +31,6 @@ const MINE_PICTURES = {};
       part.rect(39, 22, 3, 25, P.wood[3]);
       part.rect(12, 20, 32, 3, P.wood[4]);
     });
-  };
-  const FALLEN_STONES = [[19, 27, 10], [28, 26, 9], [16, 37, 10], [33, 38, 9], [25, 34, 11]];
-  const drawFallenStones = (layer) => {
-    FALLEN_STONES.forEach(([x, y, size]) => layer.outlined((part) => {
-      part.rect(x, y, size, size, P.stone[3]);
-      part.rect(x, y, size, 2, P.stone[4]);
-      part.rect(x + size - 2, y, 2, size, P.stone[2]);
-    }));
-  };
-  const minerNumber = (index) => ({ ...townsman(index), id: `dilemma-miner-${index}`, skirt: false, hat: 'minerLamp', face: FACES.soot });
-
-  const drawOpenMine = (layer) => {
-    drawDay(layer, CLEAR);
-    drawHill(layer);
-    putFigure(layer, minerNumber(0), 28, ground, GLAD);
-    putFigure(layer, minerNumber(2), 60, ground, GLAD);
-    putFigure(layer, townsman(1), 78, ground, GLAD_TO_THE_LEFT);
-  };
-  const drawFallenMine = (layer) => {
-    drawDay(layer, DUSTY);
-    drawHill(layer);
-    drawFallenStones(layer);
-    putFigure(layer, townsman(0), 62, ground, SAD_TO_THE_LEFT);
-    putFigure(layer, townsman(1), 78, ground, SAD_TO_THE_LEFT);
   };
   const drawMineAtWork = (layer, { look }) => {
     drawEveningOutside(layer);
@@ -102,7 +73,4 @@ const MINE_PICTURES = {};
     putFigure(layer, LATE_LOOKS.thief, 78);
     [[62, 43], [68, 42]].forEach(([x, y]) => drawPictureCoin(layer, x, y));
   };
-
-  MINE_PICTURES.good = drawOpenMine;
-  MINE_PICTURES.bad = drawFallenMine;
 }

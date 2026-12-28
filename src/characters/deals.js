@@ -71,7 +71,7 @@ function dealRows(guest) {
   const rows = [
     ['At once', changesWithOr(atOnceOfDeal(guest))],
     eveningRow(guest),
-    ['For the repair', guest.id === MINE.guest ? chipsOf(MINE.repair) : []],
+    ['For the repair', guest.id === MINE.guest ? chipsOf({ gold: -MINE.rescue.least, wood: -MINE.rescue.wood }) : []],
     ['Ended by the king', chipsOf(stopped)],
     ['Signed again', chipsOf(goesOn)],
   ];
