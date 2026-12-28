@@ -212,7 +212,7 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // ---- the sides of a die
+  // ---- the player: a jester with two dice on his cap
   const PIPS = {
     1: [[2, 2]],
     2: [[1, 1], [3, 3]],
@@ -228,6 +228,27 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     dots(brush, pips, value === 1 ? P.red[2] : OUTLINE);
   };
   LATE_TOOLS.die = die;
+  HATS.lateJester = (brush) => {
+    brush(1, -2, 10, 3, P.red[2]);
+    brush(1, -2, 5, 3, P.blue[2]);
+    brush(-2, -5, 5, 4, P.blue[2]);
+    brush(-4, -3, 3, 3, P.blue[2]);
+    brush(9, -5, 5, 4, P.red[2]);
+    brush(13, -3, 3, 3, P.red[2]);
+    brush(4, -6, 4, 5, P.gold[3]);
+  };
+  LATE_LOOKS.dice = {
+    hair: 'brown', top: 'blue', legs: 'red', hat: 'lateJester',
+    front: (brush) => {
+      brush(6, 10, 4, 8, P.red[2]);
+      brush(9, 11, 1, 7, P.red[1]); // the shade on the side away from the light
+      brush(6, 16, 4, 1, P.brown[0]); // his belt goes all the way round
+      brush(6, 17, 4, 1, P.red[1]);
+      brush(2, 10, 8, 1, P.gold[3]);
+      die(brush, -7, 0, 3);
+      die(brush, 14, 0, 4);
+    },
+  };
 
   // ---- who makes gold: his robe has patches
   const flask = (brush) => {
