@@ -103,6 +103,7 @@ test('before the yes the bubble says that such a deal brings its goods every day
 });
 
 test('nobody says the same on two evenings in a row', () => {
+  run('MINE.chance = 0'); // a mine that has fallen in says something else
   const linesOfDeals = plain(run('EVENING_LINES_OF_MISSIONS'));
   const talkers = Object.keys(linesOfDeals).filter((id) => linesOfDeals[id].length > 1 && MISSIONS[id]?.isOpen);
   assert.ok(talkers.length >= 5, talkers.join());

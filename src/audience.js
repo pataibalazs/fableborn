@@ -241,7 +241,8 @@ class Audience {
 
   withPlacesFor(visitors, requests, day) {
     const { planner, guests } = this.guestBook;
-    const isHelping = (request) => goodsInNeed(this.amounts).some((good) => bringsHelp(request, good));
+    const inNeed = this.goodsNeededFor(requests);
+    const isHelping = (request) => inNeed.some((good) => bringsHelp(request, good));
     const newHelpers = visitors.filter(({ isHelp }) => isHelp);
     const helpingIds = [...requests.filter(isHelping), ...newHelpers].map(({ id }) => id);
     const invitedIds = visitors.filter(({ isInvited }) => isInvited).map(({ id }) => id);

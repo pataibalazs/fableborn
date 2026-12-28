@@ -44,7 +44,8 @@ test('every deal that runs until the king ends it can have an accident, with a d
   const drawings = readFileSync(gameFile('src/deals/trouble-pictures.js'), 'utf8'); // they need a canvas, so only their names count here
   const isDrawn = (name) => drawings.includes(`LATE_PICTURES['${name}'] =`);
   const missions = Object.entries(run('MISSIONS'));
-  const open = missions.filter(([id, { isOpen }]) => isOpen && !id.startsWith('sculptor-')).map(([id]) => id);
+  const endsInItsOwnWay = (id) => id.startsWith('sculptor-') || id === 'cole-digwell'; // the statues are toppled, and the mine falls in
+  const open = missions.filter(([id, { isOpen }]) => isOpen && !endsInItsOwnWay(id)).map(([id]) => id);
   assert.deepEqual([...ALL_WITH_ACCIDENT].sort(), plain(open).sort());
   ALL_WITH_ACCIDENT.forEach((id) => assert.ok(isDrawn(`accident-${id}`), id));
   ALL_WITH_GUEST.forEach((id) => assert.ok(isDrawn(`trouble-${id}`), id));
