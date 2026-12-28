@@ -103,6 +103,7 @@ addLateStory({
   isQuest: true,
   restDays: 30,
   words: { ...BLOCKER_WORDS, offers: KNIGHT_OFFERS },
+  most: { price: 300 }, // of a king in debt, who pays the least price for every fight
 
   // Somebody must want to come in, or nobody would notice him.
   isReady({ amounts }) {

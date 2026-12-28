@@ -88,6 +88,7 @@ addLateStory({
   restDays: 30,
   face: EXTERMINATOR,
   words: ROACH_WORDS,
+  most: { price: 200 }, // whoever has little gold pays little, so nobody falls deeper into debt by it
 
   // Never when there is so little bread that the people would go hungry at once.
   isReady({ amounts }) {

@@ -58,7 +58,7 @@ function addStatue(id, { story, name, voice, title, leastGold, isSecond = false,
     restDays: STATUE_RULES.restDays,
     face: id,
     words: { title, words, thanks, sorry, stop, evenings, fall },
-    most: { price: -price.gold },
+    most: { price: -price.gold, goldEveryEvening: everyEvening.gold },
 
     isReady({ amounts, effects, facts }) {
       const hasNone = effects.missionOf(id) === undefined;
