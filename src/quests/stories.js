@@ -252,7 +252,7 @@ Grrumble! (He gives the best hugs in the forest. They last an hour, with honey. 
 # bumbles | series | 5 | odd | rarely
 Bzzz? (Somebody told the bumblebee that he cannot fly. Now he is sad. He brought you honey. Will you tell him that he can?) | BZZZ! (He flies into the wall, happily.) | (He walks home. It takes a while.) | b5
 # goldie-the-wish-fish | gamble | 7 | odd | rarely
-Blub! I am a fish, and I make wishes come true. But I hear badly. The last king wanted a flower and got a long nose. Do you want a wish? | Done! The postman is bringing it now. | Blub. That was a clever answer. | g200
+Blub! I am a fish, and I make wishes come true. But I hear badly. The last king wanted a flower and got a long nose. Do you want a wish? | Done! The postman is bringing it now. | Blub. That was a clever answer. | g80
 Blub! I am a wish fish, but I heard your wish wrong. Now forty geese are here! They like you, but they eat a cartload of bread. May they stay? | They already like you. Run. | Blub. Then I send them back by post. | b-20
 # azura-of-the-woods | changer | 6 | odd | sometimes |  | animals
 The tree gave you a seed, small king. May I plant it under your window? The gardener asks for little. | In a hundred years, look out. | Then the wind shall choose a place. | g-20 | flower | keepsake

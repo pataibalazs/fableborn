@@ -500,7 +500,7 @@ test('a kingdom that nobody has seen before must be possible as well', () => {
   const kingdom = player.save();
   const edits = [
     (copy) => { copy.stock.gold += 1e6; },
-    (copy) => { copy.stock.people += 500; },
+    (copy) => { copy.stock.people += 700; },
     (copy) => { copy.day = 900; },
     (copy) => { copy.day = 100; copy.stock.people += 600; },
     (copy) => { copy.day = 1; },

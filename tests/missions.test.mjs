@@ -74,7 +74,7 @@ test('a deal of an older kingdom that would have ended goes on, with the same nu
   const deals = plain(audience.effects.running);
   assert.ok(deals.every(({ isOpen, left }) => isOpen && Object.keys(left).length === 0));
   assert.deepEqual(deals.map(({ lived }) => lived), [2, 9, 9, 9]);
-  assert.deepEqual(deals.map(({ cost }) => cost), [{ gold: 30 }, { gold: 15, happiness: -3 }, { gold: -10, happiness: 2 }, undefined]);
+  assert.deepEqual(deals.map(({ cost }) => cost), [{ gold: 30, happiness: -2 }, { gold: 15, happiness: -3 }, { gold: -10, happiness: 2 }, undefined]);
   assert.deepEqual([deals[1].isQuiet, deals[2].isStopping, deals[3].nights, deals[3].ahead.length], [true, true, undefined, 1]);
   assert.ok(deals.every(({ soFar, atOnce }) => soFar.gold === 60 && atOnce.happiness === -8));
   assert.equal('evenings' in plain(audience.effects.arrived).at(-1), false);

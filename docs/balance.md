@@ -55,10 +55,11 @@ and bread are often scarce, so small costs count here too, and the number is hig
 the unrest ends after 3 days in the middle, the slowest of all needed 7. Everybody is calm after 5 days in the middle, the slowest needed 8.
 The debt is paid on the first day, because the tax collector comes at once.
 
-**The tax and the growth of the evening.** After the last answer the people pay 50 gold, whatever happens. Then the town grows by a
-share of its people: 10% up to 100 people, 5% from 1000 on, and a straight line between them. The happiness is the factor: 2 at 100, 1 at
+**The tax and the growth of the evening.** After the last answer the people pay 50 gold, below a happiness of 50 less and less, and at 0
+nothing. Then the town grows by a share of its people: 10% up to 100 people, 5% at 1000, 3% from 3000 on, and straight lines between them. The happiness is the factor: 2 at 100, 1 at
 50, 0 at 20, on straight lines between them. The result is rounded up, so at least one person comes above 20. Below 20 people leave: 1% just
-below it, 3% at 15, 9% at 10, 18% at 5 and 30% at 0, also rounded up; the last 5 stay. The people in the middle of 200 kingdoms, hall only:
+below it, 3% at 15, 9% at 10, 18% at 5 and 30% at 0, also rounded up; the last 5 stay. The people in the middle of 200 kingdoms, hall
+only, measured on December 27, 2026, when it was still 5% from 1000 people on:
 
 | | day 10 | day 30 | day 60 | day 100 | gold on day 100 | happiness on day 100 |
 |---|---|---|---|---|---|---|
@@ -67,7 +68,7 @@ below it, 3% at 15, 9% at 10, 18% at 5 and 30% at 0, also rounded up; the last 5
 | Always yes | 49 (20) | 341 (35) | 1978 (72) | 10896 (106) | 589 (47) | 70 (66) |
 | Always no | 5 (5) | 5 (5) | 5 (5) | 5 (5) | 5150 (150) | 0 (0) |
 
-From about 1000 people on they double every ten days. Nothing is ever more than 1,000,000,000,000 (`STOCK_MOST`), otherwise a very old
+From 3000 people on a town doubles every 23 days at a happiness of 50, and every 12 days at 100. Nothing is ever more than 1,000,000,000,000 (`STOCK_MOST`), otherwise a very old
 kingdom could not be saved any more.
 
 What other numbers would do (sensible, the middle of 200 kingdoms):
@@ -108,10 +109,30 @@ on 10% of days 31-60, on 9% of days 61-100 and on 7% of days 101-150, when he ha
   bring wood. A sensible king gets and spends about 200 wood a month, before it was 90, and 1.6 times a month he has too little for something.
 - **Help in need.** When bread or wood is below 0 in the morning, somebody who brings at least 10 of it or sells it comes on that day, instead
   of a trade guest (`helpersFor()` in `src/audience.js`). Only the tax collector can still send him away, when nobody else is left.
+- **The late game costs something** (December 28, 2026). All numbers are in the table below.
+  - *The tribute* (`src/quests/tribute.js`): whoever has once had 1000 gold or 500 people is visited by the envoy of the Great Kingdom. After a
+    yes 5% of the gold goes there every evening, at least 50, but never the tax of the same evening and never into a debt. After a no its
+    soldiers take 25% of the gold (at least 100) and 8 happiness, and he asks again after 7 days, if there are 200 gold or more.
+  - *Ragnar and Attila* always ask for 150 to 200 gold, however large the town is, and say that people are in danger. A no still kills a tenth
+    of the people and costs happiness.
+  - *The tax* falls with the happiness below 50. *Angry villagers* take 10% of the gold after a no, at least 50.
+  - *Sellers* of bread and of new people bring as many times more as they ask for. *Grumbold* never asks for more bread than there is (at
+    least 15). *Shady Sid* costs 2 happiness every evening. The *wish fish* brings 80 gold instead of 200. Joy that costs 40 gold or more
+    counts fully (before 80), also for happy people.
+  - *The growth* falls from 5% to 3% between 1000 and 3000 people. The ranking still allows the old 5%, because a kingdom may have grown like that.
 - The Dark One gives a fifth of the king's gold for four right answers, but at least 100. The ranking counts this in `giftOfPurse()`.
 - Kingdoms of the older scale are converted once when they are opened: happiness / people * 50. The mark in the save is `happinessScale`.
 - The king begins with 150 gold: one big thing on the first days, but not a huge one. A 500 thing needs 300 gold in hand, but the dearest
   of today's guests asks for 250, since Telon Pusk pays the king.
+
+The late game before and after these changes, the middle of 100 kingdoms (`thrifty` saves whatever he can, `careless` says yes to all he can pay):
+
+| | gold on day 30 / 60 / 100, before | after | people on day 30 / 60 / 100, before | after |
+|---|---|---|---|---|
+| Thrifty | 4476 / 8503 / 18393 | 2427 / 1917 / 2004 | 271 / 1759 / 12222 | 260 / 1962 / 7568 |
+| Sensible | 177 / 128 / 129 | 144 / 101 / 100 | 426 / 1435 / 3964 | 447 / 2003 / 6076 |
+| Careless | 253 / 207 / 159 | 215 / 131 / 103 | 238 / 986 / 1335 | 242 / 1175 / 2625 |
+| Random | 261 / 191 / 190 | 248 / 100 / 82 | 241 / 680 / 1029 | 258 / 714 / 1269 |
 
 **Amounts for new visits** (`check-roles.js` checks them): a villager 10-30 gold, 3-10 bread or wood, 1-4 people; a funny guest costs or
 brings 10-40, a few big madnesses 100-500; trade 40-200, a few up to 300, and 5-30 bread or wood; lasting 20-100 or 150-500. Gold is

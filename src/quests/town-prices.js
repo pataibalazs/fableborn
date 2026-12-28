@@ -1,5 +1,6 @@
-// The larger the town, the more its guests ask for: gold, bread and wood. The first days are the same for everybody. A deal and
-// whatever is sold by the piece cost the same everywhere, and nobody asks for more who pays for what he takes.
+// The larger the town, the more its guests ask for: gold, bread and wood. Whoever takes more gold for bread or for new people also
+// brings more of them. The first days are the same for everybody. A deal, whatever is sold by the piece and the gold of the attackers
+// cost the same everywhere, and nobody asks for more who pays for what he takes.
 const TOWN_PRICES = {
   firstDay: 11, // before it nothing costs more
   steps: [{ above: 900, factor: 2.5 }, { above: 330, factor: 2 }, { above: 120, factor: 1.5 }, { above: 50, factor: 1.25 }], // of people
@@ -7,11 +8,13 @@ const TOWN_PRICES = {
 };
 const MOST_TOWN_FACTOR = TOWN_PRICES.steps[0].factor;
 const PRICED_GOODS = ['gold', 'bread', 'wood'];
+const GOODS_THAT_GROW = ['bread', 'people'];
 // The most that still sounds like "some bread" or "a sack of bread". Gold is always "a few coins" until a guest says the number, and
 // wood always has one.
 const PRICE_SIZES = { gold: [], bread: [9, 19], wood: [] };
 const EXACT_PRICE_FROM = 50; // gold
-const PRICE_NOTES = { exact: '(Bigger town, bigger prices: {count} gold.)', higher: '(Bigger town, bigger prices!)' };
+const PRICE_NOTES = { exact: '(Bigger town, bigger prices: {count} gold.)', higher: '(Bigger town, bigger prices!)', everything: '(That is all your bread.)' };
+const LEAST_BREAD_FOR_HUNGRY = 15;
 
 function townFactor({ people }, day) {
   const { firstDay, steps } = TOWN_PRICES;
@@ -30,9 +33,10 @@ function priceInTown(good, price, factor) {
 const takenGoods = (change) => PRICED_GOODS.filter((good) => (change[good] ?? 0) < 0);
 const sizeOfPrice = (good, price) => PRICE_SIZES[good].filter((most) => price > most).length;
 
-function growsWithTown({ change = {}, mission, sells, takesAll }) {
+function growsWithTown({ change = {}, mission, sells, takesAll, eats }) {
   const isTrade = (change.gold ?? 0) > 0;
-  const isSpecial = Boolean(mission || sells || takesAll);
+  const isAttackForGold = Boolean(eats) && (change.gold ?? 0) < 0;
+  const isSpecial = Boolean(mission || sells || takesAll || isAttackForGold);
   return !isTrade && !isSpecial && takenGoods(change).length > 0;
 }
 
@@ -41,7 +45,15 @@ function changeInTown(change, factor) {
     const price = priceInTown(good, -change[good], factor);
     return [good, -price];
   });
-  return { ...change, ...Object.fromEntries(prices) };
+  return { ...change, ...Object.fromEntries(prices), ...goodsForMore(change, factor) };
+}
+
+// What the king gets for his gold, so that a dearer town still makes a fair trade.
+function goodsForMore(change, factor) {
+  const isSold = (change.gold ?? 0) < 0;
+  const goods = isSold ? GOODS_THAT_GROW.filter((good) => (change[good] ?? 0) > 0) : [];
+  const larger = goods.map((good) => [good, Math.round(change[good] * factor)]);
+  return Object.fromEntries(larger);
 }
 
 // Whoever needs wood builds something, and he says how much of both, also when it is little gold.
@@ -98,4 +110,20 @@ function withTownPrices(request, amounts, day) {
   const bubbles = bubblesInTown(usual, request.change, change);
   const words = bubbles.join(' ');
   return { ...request, change, bubbles, words };
+}
+
+// Whoever eats bread never asks for more than there is in the store, but he is not content with crumbs. "asked" is what he says in a
+// small town.
+function withBreadInStore(priced, asked, { bread }) {
+  const wanted = -(priced.change.bread ?? 0);
+  const possible = Math.max(LEAST_BREAD_FOR_HUNGRY, bread);
+  if (wanted <= possible) return priced;
+  const change = { ...priced.change, bread: -possible };
+  const isEverything = possible === bread;
+  if (!isEverything) return { ...asked, change };
+  const usual = bubblesOf(asked);
+  const last = usual.length - 1;
+  const lastWithNote = withNote(usual[last], PRICE_NOTES.everything);
+  const bubbles = usual.with(last, lastWithNote);
+  return { ...asked, change, bubbles, words: bubbles.join(' ') };
 }

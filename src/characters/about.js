@@ -46,7 +46,7 @@ const ABOUT_CHARACTERS = {
   'professor-oops': 'A tired genius who builds something for you, and only the evening shows what it is. Six of ten inventions help you for ten evenings, the others do the opposite.',
   'glitchy-glenn': 'A man who sometimes falls apart. He pays well to live here, but that evening everybody screams.',
   mawrice: 'A friendly mountain who simply asks for three of your people. Say no, and he howls until nobody can sleep.',
-  'ragnar-lothbrok': 'A viking who wants more gold every time. If you do not pay, he kills one in ten of your people.',
+  'ragnar-lothbrok': 'A viking who wants your gold. If you do not pay, he kills one in ten of your people.',
   'attila-the-hungry': 'A rider with a bow who wants gold. Say no, and he kills one in ten of your people.',
   monky: 'Comes when your people are unhappy and stops the fights with his stick. Then the angry people stay at home for five days.',
   'al-liance': 'He has a friend in every country. Pay him once, and every fourth day he brings you one of them with an offer.',

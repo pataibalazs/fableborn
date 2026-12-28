@@ -21,10 +21,10 @@ const HAPPINESS_RULES = {
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
 
 // A guest who takes so much gold for joy always gives all of it, also to people who are happy already.
-const GOLD_FOR_FULL_JOY = 80;
+const GOLD_FOR_FULL_JOY = 40;
 
-// At the end of every day the people pay their tax: always the same, however happy they are. Only a very small town cannot pay
-// all of it.
+// At the end of every day the people pay their tax. Only a very small town cannot pay all of it. Below the average of the happiness
+// they pay less and less, and at 0 nothing.
 const EVENING_TAX = 50; // gold
 const TAX_PER_PERSON = 2; // and never more than this
 
@@ -34,9 +34,10 @@ const PEOPLE_PER_LOAF = 20;
 const MOST_LOAVES = 15;
 
 // Every evening the town grows by a share of its people, times a factor of the happiness, and always rounded up. Between two
-// points there is a straight line, and outside of them it stays the same.
+// points there is a straight line, and outside of them it stays the same. Up to 1000 people the town grows fast through all its
+// stages; a city grows more slowly, but it still gets more new people every evening than it had before.
 const GROWTH = {
-  shares: [{ people: 100, share: 0.1 }, { people: 1000, share: 0.05 }],
+  shares: [{ people: 100, share: 0.1 }, { people: 1000, share: 0.05 }, { people: 3000, share: 0.03 }],
   factors: [{ happiness: 20, factor: 0 }, { happiness: 50, factor: 1 }, { happiness: 100, factor: 2 }],
 };
 
@@ -53,7 +54,7 @@ const DEBT_RULES = {
 const UNREST_RULES = {
   calming: 6, // the happiness after a yes to the angry villagers
   anger: 4, // what a no costs ...
-  plunder: 50, // ... and the gold that they take then, but never more than there is
+  plunder: { share: 0.1, least: 50 }, // ... and the gold that they take then, but never more than there is
   restDays: 3, // they come at most every third day
   // What they ask for in gold: more, the more people there are, but never more than he has in his purse.
   prices: [{ below: 30, gold: 150 }, { below: 60, gold: 200 }, { below: Infinity, gold: 250 }],
@@ -89,6 +90,7 @@ const TAXES = 'taxes';
 const SUPPER = 'supper';
 const NEWCOMERS = 'newcomers';
 const LEAVERS = 'leavers';
+const TRIBUTE = 'tribute'; // see quests/tribute.js
 
 function stepFor(total, { share, least }) {
   const step = Math.round(total * share);
@@ -218,9 +220,11 @@ function countOfLeaving(amounts) {
 }
 
 // The tax of this evening. An empty town pays nothing.
-function taxOf({ people }) {
+function taxOf({ people, happiness }) {
   const mostPossible = people * TAX_PER_PERSON;
-  return Math.min(EVENING_TAX, mostPossible);
+  const usual = Math.min(EVENING_TAX, mostPossible);
+  const willingness = Math.min(1, happiness / HAPPINESS_RULES.average);
+  return Math.round(usual * willingness);
 }
 
 // How much bread the people eat this evening. A handful of them hardly eats anything.
@@ -318,7 +322,8 @@ function calmingFor(pays, amounts) {
   const { calming, anger, plunder } = UNREST_RULES;
   const isAboutGold = pays === 'gold';
   const price = isAboutGold ? { gold: -priceOfCalm(amounts) } : {};
-  const taken = isAboutGold ? { gold: -Math.min(plunder, amounts.gold) } : {};
+  const wanted = Math.max(plunder.least, Math.round(amounts.gold * plunder.share));
+  const taken = isAboutGold ? { gold: -Math.min(wanted, amounts.gold) } : {};
   return { change: { ...price, happiness: calming }, changeIfRefused: { ...taken, happiness: -anger } };
 }
 
