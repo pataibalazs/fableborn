@@ -50,6 +50,16 @@ function withThird(request, luck = Math.random()) {
   return { ...request, sorry: thanks, changeIfRefused: change, isThird: true, moodOfThird: mood, eveningOfThird: evening, diceOfThird: dice };
 }
 
+// The answers to the third button are often longer than a thank you, so they stay longer. Returns the seconds on top of the usual ones.
+const SHORT_ANSWER = 40; // letters that can be read in the usual time
+const SECONDS_PER_LETTER = 0.05;
+
+function moreTimeToRead({ isThird, sorry }) {
+  if (!isThird) return 0;
+  const moreLetters = Math.max(0, sorry.length - SHORT_ANSWER);
+  return moreLetters * SECONDS_PER_LETTER;
+}
+
 // The dice that roll after this answer, or undefined.
 function diceOfAnswer(request, accepted) {
   if (accepted) return request.dice;

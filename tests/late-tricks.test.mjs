@@ -134,6 +134,8 @@ test('the king can flirt with the architect: she tells him off, goes without a d
   assert.match(first.sorry, /not for compliments/);
   assert.equal(run('moodOfAnswer')(first, false), 'sad');
   assert.deepEqual(plain(first.changeIfRefused), {});
+  assert.ok(run('moreTimeToRead')(first) > 2, 'there is time to read it');
+  assert.equal(run('moreTimeToRead')({ sorry: first.sorry }), 0);
   const after = plain(story.answer({ request: first, accepted: false, day: 1, own }));
   assert.equal(after.hasDoor, undefined);
   const comesAgain = (day) => plain(story.visitorsOf({ day, amounts: RICH, own: after })).length > 0;

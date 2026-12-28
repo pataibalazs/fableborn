@@ -361,7 +361,7 @@ class Game {
     this.showDay();
     const isThrowing = diceOfAnswer(request, accepted) !== undefined;
     const throwSeconds = isThrowing ? REACTION_DELAY + DICE_SECONDS : 0;
-    this.reactionLeft = REACTION_SECONDS + throwSeconds;
+    this.reactionLeft = REACTION_SECONDS + throwSeconds + moreTimeToRead(request);
     this.wisdomLeft = accepted ? request.wisdom ?? null : null;
     this.riddleLeft = accepted ? request.riddle ?? null : null;
     const isFriendly = moodOfAnswer(request, accepted) === 'happy';
