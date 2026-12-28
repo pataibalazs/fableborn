@@ -1,4 +1,4 @@
-// The six tricks for a rich king: Max Iznop, Sam Straw, the two maps, the dice, the thief and Al Kemist.
+// The five tricks for a rich king: Max Iznop, the two maps, the dice, the thief and Al Kemist.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, alwaysYes, loadRules } from './realm/kingdom.mjs';
@@ -65,20 +65,6 @@ test('whoever says no to the large sum keeps the profit and hears about the othe
 test('he waits for a richer king before he asks for the large sum', () => {
   const poor = storyOf('macs').visitorsOf({ day: 9, amounts: { gold: 600 }, own: { step: 2, comesDay: 5 } });
   assert.deepEqual(plain(poor), []);
-});
-
-test('Sam Straw comes back when he has left something, and never when he only gives his word', () => {
-  [0, 1, 2].forEach((visit) => {
-    const honest = playStory('loan', alwaysYes, { own: { isHonest: true, visit, comesDay: 1 } });
-    assert.equal(honest.gold, RICH.gold + 150);
-    assert.match(honest.visits[0].request.words, /horse|\bring\b|key/);
-    assert.equal(honest.cards[0].day, 5);
-    assert.equal(honest.own, null);
-    const other = playStory('loan', alwaysYes, { own: { isHonest: false, visit, comesDay: 1 } });
-    assert.equal(other.gold, RICH.gold - 400);
-    assert.doesNotMatch(other.visits[0].request.words, /horse|\bring\b|key/);
-    assert.equal(other.own.isGone, true);
-  });
 });
 
 const TREASURE = (place, rhyme = 0) => ({ place, rhyme: storyOf('treasure').words.rhymes[place][rhyme], isRhymeKnown: false, bought: [] });
@@ -205,7 +191,7 @@ function nextRichDay(king, decide) {
 }
 
 test('every trick begins, is saved every night, and leaves seven decisions a day', () => {
-  ['macs', 'loan', 'treasure', 'dice', 'thief', 'alchemist'].forEach((id) => {
+  ['macs', 'treasure', 'dice', 'thief', 'alchemist'].forEach((id) => {
     const king = kingdomWith(id);
     const visitors = new Set();
     const cards = [];
@@ -215,7 +201,7 @@ test('every trick begins, is saved every night, and leaves seven decisions a day
       seen.filter(({ request }) => request.id.startsWith('late-')).forEach(({ request }) => visitors.add(request.id));
       cards.push(...king.audience.effects.arrived.filter(({ isLate, line }) => isLate && line));
     }
-    const known = { macs: 1, loan: 1, treasure: 3, dice: 1, thief: 1, alchemist: 1 };
+    const known = { macs: 1, treasure: 3, dice: 1, thief: 1, alchemist: 1 };
     assert.equal(visitors.size, known[id], id);
     if (id !== 'dice') assert.ok(cards.length > 0, id);
     cards.forEach((gift) => assert.ok(king.audience.personOfGift(gift).name, id));

@@ -174,18 +174,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // ---- the merchant who borrows, one hand on his heart
-  LATE_LOOKS.loan = {
-    hair: 'brown', top: 'brown', legs: 'green', hat: 'lateFlatStraw', raised: 'right',
-    face: (brush) => brush(4, 7, 6, 1, P.brown[1]),
-    front: (brush) => {
-      brush(4, 10, 4, 7, P.plaster[3]);
-      brush(8, 12, 3, 3, P.brown[2]);
-      brush(5, 13, 4, 2, T.light[3]);
-      brush(2, 17, 8, 1, P.gold[2]);
-    },
-  };
-
   // ---- cockroaches
   const ROACH = [
     '..........a..a',

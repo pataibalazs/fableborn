@@ -145,26 +145,6 @@ const LATE_PICTURES = {};
     putFigure(layer, KING, 76, ground, SAD_TO_THE_LEFT);
   };
 
-  // ==== the merchant who borrows
-  LATE_PICTURES['loan-good'] = (layer) => {
-    drawDay(layer);
-    drawRoad(layer);
-    putFigure(layer, LATE_LOOKS.loan, 22, ground, GLAD);
-    drawCoins(layer, 38, 4);
-    putFigure(layer, KING, 78, ground, GLAD_TO_THE_LEFT);
-  };
-  LATE_PICTURES['loan-bad'] = (layer) => {
-    drawEveningOutside(layer);
-    drawPictureMoon(layer, 82, 11, 5);
-    drawRoad(layer);
-    putFigure(layer, KING, 20, ground, { isTired: true });
-    layer.outlined((part) => { // the road he left by
-      part.rect(60, 22, 2, 25, P.wood[2]);
-      part.rect(54, 23, 18, 7, P.wood[3]);
-      part.rect(72, 25, 2, 3, P.wood[3]);
-    });
-  };
-
   // ==== the workers who want more gold
   const drawWorkshop = (layer, isOpen) => layer.outlined((part) => {
     part.rect(8, 12, 34, ground - 12, P.wood[2]);
