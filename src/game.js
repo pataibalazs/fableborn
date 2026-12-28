@@ -901,8 +901,9 @@ class Game {
     };
     this.king.y = seatLayers.kingY;
     stampSeat(seatLayers.behind);
-    this.king.draw(stamp, levels);
-    if (lit > 0) painter.faded(lit, () => this.king.draw(stamp, levels, true));
+    const { gold } = this.stock.amounts();
+    this.king.draw(stamp, levels, false, gold);
+    if (lit > 0) painter.faded(lit, () => this.king.draw(stamp, levels, true, gold));
     stampSeat(seatLayers.front);
   }
 }
