@@ -14,7 +14,7 @@ const THIEF_WORDS = {
   words: {
     first: 'The door of your treasury is old and weak, Your Majesty, and a thief walks around it every night! For {gold} gold and {wood} wood I build a strong one. Shall I?',
     later: 'Your treasury still has its old door, Your Majesty, and the thief is still out there! A strong door costs {gold} gold and {wood} wood. Shall I build it now?',
-    afterFlirt: 'Today we only talk about the door, Your Majesty! The thief is still out there. A strong one costs {gold} gold and {wood} wood. Shall I build it?',
+    afterFlirt: 'Today we only talk about the door, Your Majesty! The thief is still out there. A strong door costs {gold} gold and {wood} wood. Shall I build it?',
   },
   flirt: { first: 'I came to work, Your Majesty, not for compliments! A king should look after his treasury, not my braid. Goodbye!', again: 'AGAIN? I have measured it twice, Your Majesty: your chances are exactly zero. Goodbye!' },
   thanks: 'Good! Nobody gets through this door.',

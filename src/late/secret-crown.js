@@ -74,12 +74,12 @@ const CROWN_PEOPLE = {
     thanks: 'Coming! They are still warm.', sorry: 'Then I eat apple bread until spring.',
     change: { gold: -20, bread: 15 },
     takes: { good: 'gold', share: 0.5, least: 300 },
-    damage: 'A secret group is at work in your town. They count it again and again, but a lot of gold is missing.',
-    again: 'The secret group was at work again. They count it again and again, but a lot of gold is missing.',
+    damage: 'A secret group is at work in your town. They count the gold again and again, but a lot of it is missing.',
+    again: 'The secret group was at work again. They count the gold again and again, but a lot of it is missing.',
   },
   'crown-signs': {
     name: 'Sally Signpost', voice: { voice: 'robin', tone: 2 },
-    words: 'Three people have walked past our gate twice, Your Majesty. They want to live here and cannot find the way in! With 6 logs I make signs. All right? _FTS!_',
+    words: 'Three people have walked past our gate twice, Your Majesty. They want to live here and cannot find the way in! Give me 6 logs, and I will make signs. All right? _FTS!_',
     thanks: 'Thank you! I will paint nice big arrows.', sorry: 'Then I will stand on the road and wave.',
     change: { wood: -6, people: 3 },
     takes: { good: 'bread', share: 0.7, least: 70 },
@@ -88,12 +88,12 @@ const CROWN_PEOPLE = {
   },
   'crown-news': {
     name: 'Reed Aloud', voice: { voice: 'ben', tone: -4 },
-    words: 'Yesterday I told people SIX times that a hen ran away, Your Majesty! With a few coins for paper I hang the news on the gate. May I? _FTS!_',
+    words: 'Yesterday I told people SIX times that a hen ran away, Your Majesty! Give me a few coins for paper, and I will hang the news on the gate. May I? _FTS!_',
     thanks: 'Thank you! The hen comes first.', sorry: 'Then I will tell it a seventh time.',
     change: { gold: -10, happiness: 4 },
     takes: { good: 'people', share: 0.25, least: 30 },
-    damage: 'A secret group is at work in your town. In some houses nobody lives any more tonight.',
-    again: 'The secret group was at work again. In some houses nobody lives any more tonight.',
+    damage: 'A secret group is at work in your town. Tonight some houses are empty. Nobody lives there any more.',
+    again: 'The secret group was at work again. Tonight some houses are empty. Nobody lives there any more.',
   },
 };
 
