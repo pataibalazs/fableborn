@@ -26,8 +26,13 @@ const isDifference = (change) => isObject(change) && Object.entries(change).ever
 const isGain = (change) => isDifference(change) && Object.values(change).every((amount) => amount > 0);
 const isOutcome = (outcome) => typeof outcome === 'string' || Number.isInteger(outcome); // see drawLuck()
 const EFFECTS_EXAMPLE = {
-  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isQuiet: maybe(false), outcome: maybe(isOutcome) }],
+  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe('') }],
   heard: maybe(listed(wholeFrom(0))),
+};
+// The traps and quests of a rich king, see late/late-stories.js. What a story remembers is its own matter.
+const LATE_EXAMPLE = {
+  running: listed(isObject), ended: listed(Number.isInteger), begun: listed(wholeFrom(1)), lastBegin: maybe(Number.isInteger), lastId: '',
+  expected: listed(''), waiting: [''], first: [''],
 };
 const countOfGuests = wholeFrom(0, 999);
 const isMix = (mix) => fits(mix, { villager: countOfGuests, funny: countOfGuests, trade: countOfGuests, lasting: countOfGuests }) || fits(mix, { plain: countOfGuests, odd: countOfGuests }); // the second one is older
@@ -47,6 +52,7 @@ const SAVE_EXAMPLE = {
   },
   paid: { kitchen: 0, forest: 0, inn: 0 },
   effects: maybe(EFFECTS_EXAMPLE), // older kingdoms have none
+  late: maybe(LATE_EXAMPLE), // and no traps
   magic: maybe({ effect: '' }), // only while the picture is strange
   taxDays: maybe([wholeFrom(1)]), // older kingdoms do not have these two
   angryDay: maybe(wholeFrom(0)),
@@ -162,12 +168,13 @@ function packWaiting(request) {
   return { id };
 }
 
-function packAudience({ guestBook, storybook, effects, magic, day, place, taxDays, angryDay }, queue) {
+function packAudience({ guestBook, storybook, effects, late, magic, day, place, taxDays, angryDay }, queue) {
   const { planner, requests, guestCounts, plannedDay, morningGifts } = guestBook;
   return {
     queue: queue.map(packWaiting),
     stories: packStories(storybook),
     effects: effects.pack(),
+    late: late.pack(),
     ...(magic && { magic }),
     taxDays, angryDay,
     guests: {
@@ -196,16 +203,18 @@ const VISITS_ABOUT_DEALS = /^(stop|revenge|plea)-/;
 const guestOfOldVisit = ({ id = '' }) => id.replace(VISITS_ABOUT_DEALS, '');
 const isAboutOldDeal = ({ id = '' }) => VISITS_ABOUT_DEALS.test(id) && !isKnownDeal({ id: guestOfOldVisit({ id }) });
 
-function unpackAudience(audience, { queue, stories, guests, effects, magic = null, taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
+function unpackAudience(audience, { queue, stories, guests, effects, late, magic = null, taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
   const { guestBook, storybook } = audience;
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
+  audience.late.unpack(late);
   Object.assign(audience, { magic, taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);
   if (wasCollectorHere) audience.collectorDay = day;
   const requestOf = (request) => {
     if (isVillager(request)) return request;
+    if (audience.late.isForgotten(request)) return undefined; // somebody else comes
     if (isOfTheRealm(request) && !isAboutOldDeal(request)) return realmRequest(request);
     const guestId = guestOfOldVisit(request);
     return guestBook.guests.has(guestId) ? audience.introduce(guestBook.requestOf(guestId)) : known.get(request.id);
