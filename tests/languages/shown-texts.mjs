@@ -77,11 +77,12 @@ const RIDDLES = constant('RIDDLES');
 const riddles = [...RIDDLES.first, ...RIDDLES.second];
 
 function textsOfDilemmas() {
-  const { thanks, sorry } = constant('REAL_BEAST');
+  const { guest, thanks, sorry } = constant('REAL_BEAST');
+  const askedByTheBeast = constant(`TODAYS_CAST.get('${guest}').visits.map((visit) => asRealBeast(visit).words)`);
   const asked = riddles.flatMap(({ ask, answers }) => [ask, ...answers]);
   const { buried, closed, ...lines } = constant('RESCUE_WORDS');
   const visits = [buried, closed].flatMap(textsOfVisit);
-  return [thanks, sorry, ...asked, ...visits, ...Object.values(lines)];
+  return [thanks, sorry, ...askedByTheBeast, ...asked, ...visits, ...Object.values(lines)];
 }
 
 export function linesOfTheDiplomat() {

@@ -1,5 +1,6 @@
 // The guests with a hard choice: the riddles of the Dark One, the real beast, the mine that falls in, and the captain on the walls.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { assertFits } from './bubbles.mjs';
 import { TestKingdom, loadRules } from './realm/kingdom.mjs';
@@ -98,7 +99,7 @@ test('after two refusals the real beast comes once with the same words and anoth
   const [waiting] = kingdom.queue;
   const { visits, look } = guestBook.guests.get(BEAST);
   assert.equal(waiting.carries, 'real', 'also after closing the page');
-  assert.equal(waiting.words, visits[2].words, 'he says what the children would have said');
+  assert.equal(`${waiting.words} (Ow, my foot!)`, visits[2].words, 'he says what the children would have said, without their whisper');
   assert.notEqual(waiting.look, look);
   const { before, after } = answerFirst(kingdom, false);
   assert.equal(after.people, before.people - before.people * 0.2);
@@ -110,6 +111,23 @@ function refuseAgain(kingdom) {
   bring(kingdom, BEAST);
   return answerFirst(kingdom, false).request;
 }
+
+test('the children always whisper, and the real beast never does, in all four languages', () => {
+  const run = loadRules();
+  const visits = run("new GuestBook().guests.get('horrible-beast').visits");
+  visits.forEach((visit) => {
+    const real = run('asRealBeast')(visit);
+    const said = [real.words, ...(real.bubbles ?? []), real.thanks, real.sorry].join(' ');
+    [visit.words, visit.thanks, visit.sorry].forEach((text) => assert.match(text, /\(.+\)/));
+    assert.doesNotMatch(said, /[()]/);
+    ['es', 'hu', 'de'].forEach((language) => {
+      const file = readFileSync(new URL(`../src/languages/${language}.js`, import.meta.url), 'utf8');
+      const line = file.split('\n').find((text) => text.startsWith(`    '${real.words}'`));
+      assert.ok(line, `${language}: ${real.words}`);
+      assert.doesNotMatch(line, /[()]/);
+    });
+  });
+});
 
 test('nobody is eaten when the real beast is paid, a small village or a poor king never meets it, and the last people always stay', () => {
   const run = loadRules();

@@ -1,5 +1,6 @@
 // The Horrible Beast is two children behind a painted board. Whoever has sent them away twice meets the real one once: it says the
-// same, and it looks the same, only that there is no wood around it. It really eats people when it gets no gold.
+// same, but nobody whispers behind it, and it looks the same, only that there is no wood around it. It really eats people when it gets
+// no gold.
 const REAL_BEAST = {
   guest: 'horrible-beast',
   comesAfter: 2, // refusals
@@ -22,8 +23,14 @@ function isTimeForRealBeast(past, { people = 0, gold = 0 }, price) {
   return beast === undefined && refused >= comesAfter && people >= leastPeople && gold >= price;
 }
 
+// The children always whisper something at the end, in brackets.
+const WHISPER = / \([^()]*\)$/;
+const withoutWhisper = (words) => words.replace(WHISPER, '');
+
 // The visit of the children, said by the real one.
 function asRealBeast(visit) {
   const { carries, eats, sadness, thanks, sorry } = REAL_BEAST;
-  return { ...visit, carries, eats, thanks, sorry, changeIfRefused: { ...sadness } };
+  const words = withoutWhisper(visit.words);
+  const said = visit.bubbles ? { words, bubbles: visit.bubbles.map(withoutWhisper) } : { words };
+  return { ...visit, ...said, carries, eats, thanks, sorry, changeIfRefused: { ...sadness } };
 }
