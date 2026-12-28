@@ -1,9 +1,8 @@
 // The room of the deals, behind the button at the foot of the hall. Every deal that runs has a paper on the board: with whom,
 // since when, how often it brings something and how much, and a red button that ends it with a second tap, see quests/missions.js. The papers
-// scroll, the secretary below them always stays in sight.
+// scroll, the secretary below them always stays in sight, see board.js.
 Object.assign(BACKGROUND, { deals: { 'music-night': 0.2, hall: 0.12 } }); // what can be heard there, see sound.js
 
-const DEAL_SCROLL_STEP = 120; // pixels for one arrow key
 const EVERY_EVENING = 'every evening';
 const EVERY_FOURTH_EVENING = 'every fourth evening'; // see ENVOY_RULES
 const SOMEBODY_COMES = 'somebody comes with an offer';
@@ -84,42 +83,23 @@ function dealLines(deal, today) {
   return lines;
 }
 
-class DealsPlace extends Place {
+class DealsPlace extends BoardPlace {
   constructor(tools) {
-    super('deals', tools);
-    this.board = this.add('div', 'deal-board');
-    this.board.tabIndex = 0;
-    this.board.setAttribute('role', 'region');
-    this.board.setAttribute('aria-label', translated('The board with the deals'));
-    this.list = document.createElement('ul');
-    this.list.className = 'deal-list';
-    this.empty = document.createElement('p');
-    this.empty.className = 'deal-paper deal-empty';
-    this.empty.textContent = translated(NO_DEALS);
-    this.board.append(this.list, this.empty);
-    this.words = this.add('p', 'secretary-words');
-    this.words.setAttribute('aria-live', 'polite');
+    super('deals', tools, { label: 'The board with the deals', nothing: NO_DEALS });
     this.asked = null; // the button that waits for its second tap
-    this.pictures = null; // drawn when the king comes for the first time
   }
 
   get deals() {
     return this.game.audience.effects.missions;
   }
 
-  enter() {
-    this.pictures ??= { room: drawDealRoom(), awake: drawSecretary(false), blinking: drawSecretary(true) };
-    this.time = 0;
-    this.board.scrollTop = 0;
-    this.write();
-    const count = countOfWorkingDeals(this.deals);
-    this.words.textContent = translated(secretaryWords(count));
+  papers() {
+    return this.deals.map((deal) => this.paperOf(deal));
   }
 
-  write() {
-    const papers = this.deals.map((deal) => this.paperOf(deal));
-    this.list.replaceChildren(...papers);
-    this.empty.hidden = papers.length > 0;
+  greeting() {
+    const count = countOfWorkingDeals(this.deals);
+    return secretaryWords(count);
   }
 
   paperOf(deal) {
@@ -127,23 +107,10 @@ class DealsPlace extends Place {
     const { name, look } = this.game.audience.personOf(id);
     const { title } = deal.title && !isSecret ? deal : MISSIONS[id];
     const paper = document.createElement('li');
-    const head = document.createElement('header');
-    const heading = document.createElement('h3');
-    const owner = document.createElement('p');
-    const names = document.createElement('div');
-    const table = document.createElement('dl');
+    const head = paperHead({ id, look }, title, `with ${name}`);
+    const lines = dealLines(deal, this.game.day);
+    const table = paperTable(lines);
     paper.className = isStopping ? 'deal-paper is-ended' : 'deal-paper';
-    heading.textContent = translated(title);
-    owner.textContent = translated(`with ${name}`);
-    names.append(heading, owner);
-    head.append(dealBust({ id, look }), names);
-    dealLines(deal, this.game.day).forEach(([label, parts]) => {
-      const term = document.createElement('dt');
-      const value = document.createElement('dd');
-      term.textContent = translated(label);
-      value.append(...translatedParts(parts));
-      table.append(term, value);
-    });
     paper.append(head, table, this.endButton(deal, title));
     return paper;
   }
@@ -200,36 +167,11 @@ class DealsPlace extends Place {
     this.words.textContent = translated(SECRETARY_WORDS.ended(name));
     this.board.focus({ preventScroll: true });
   }
-
-  hold(key, isPressed) {
-    if (!isPressed || document.activeElement === this.board) return; // then the browser scrolls by itself
-    if (key === 'ArrowDown') this.board.scrollBy({ top: DEAL_SCROLL_STEP });
-    if (key === 'ArrowUp') this.board.scrollBy({ top: -DEAL_SCROLL_STEP });
-  }
-
-  draw() {
-    const { room, awake, blinking } = this.pictures;
-    const isBlinking = this.time % SECRETARY.blinkEvery > SECRETARY.blinkEvery - SECRETARY.blinkSeconds;
-    this.painter.stamp(room, 0, -CEILING_HEIGHT);
-    this.painter.stamp(isBlinking ? blinking : awake, 0, -CEILING_HEIGHT);
-  }
 }
 
-// The button at the foot of the hall, with the number of deals that run.
-class DealsButton {
-  constructor(button, places) {
-    Object.assign(this, { button, places });
-    this.shownCount = null;
-    this.button.innerHTML = `${pictureOf(drawIcon('deals'))}<span>${translated('Deals')}</span>`;
-    this.button.addEventListener('click', () => places.go('deals'));
-  }
-
-  showCount() {
-    const { missions } = this.places.game.audience.effects;
-    const count = countOfWorkingDeals(missions);
-    if (count === this.shownCount) return;
-    this.shownCount = count;
-    this.button.dataset.count = count > 0 ? count : '';
-    this.button.setAttribute('aria-label', count > 0 ? translated(`Deals, ${count} running`) : translated('Deals'));
-  }
-}
+const createDealsButton = (button, places) => new BoardButton(button, places, {
+  place: 'deals',
+  label: 'Deals',
+  countNow: () => countOfWorkingDeals(places.game.audience.effects.missions),
+  labelFor: (count) => `Deals, ${count} running`,
+});

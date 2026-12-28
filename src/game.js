@@ -534,7 +534,7 @@ class Game {
       const { id, change, line, title, picture } = gift;
       const { name, look } = this.audience.personOfGift(gift);
       const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
-      const hasDrawing = latePicture(picture) !== undefined;
+      const hasDrawing = lateDrawing(picture) !== undefined;
       return hasDrawing ? { ...card, deal: { id, look, title, picture, isOnce: true } } : card;
     });
   }
