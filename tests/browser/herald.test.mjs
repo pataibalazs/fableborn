@@ -30,7 +30,7 @@ test('he comes alone before the first guest, one key sends him away, and the day
     await tab.picture(`${process.env.PICTURES}/herald.png`);
   }
   await tab.run('step(8); 0');
-  await pause(300); // until the button of the evening has lost the focus
+  await tab.until("document.activeElement.closest('button') === null"); // the button of the evening loses the focus a moment later
   await pressKey(tab, ' ', 'Space', ' ');
   await tab.until("game.state !== 'announcing'");
   await tab.run("goTo('asking')");
