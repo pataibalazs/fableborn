@@ -100,7 +100,7 @@ test('roaches: the paper has the numbers of now and of tonight', () => {
   nextDay(king, RICH);
   const [paper] = plain(king.audience.late.papers(king.day, king.amounts));
   assert.deepEqual(paper.rows.map(([, value]) => value), ['90', '3', '5', 'today']);
-  assert.deepEqual(paper.bar, { value: 90, of: 400 });
+  assert.deepEqual(paper.bar, { label: 'Roaches now', value: 90, of: 400 });
   king.reopen();
   assert.deepEqual(plain(king.audience.late.papers(king.day, king.amounts))[0], paper, 'also after closing the page');
 });

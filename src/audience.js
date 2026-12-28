@@ -169,7 +169,9 @@ class Audience {
     const { late, amounts } = this;
     const ids = late.prepare(day, amounts);
     const visitors = ids.map((id) => this.lateVisitorNamed(id)).filter(Boolean);
-    const coming = this.withPlacesFor(visitors, requests, day);
+    const withVisitors = this.withPlacesFor(visitors, requests, day);
+    const attackers = this.attackersFor(day); // one of the visitors may have taken his place, as in makeRoomFor()
+    const coming = this.withPlacesFor(attackers, withVisitors, day);
     const isComing = (visitorId) => coming.some(({ id }) => id === visitorId);
     const withoutPlace = visitors.filter(({ id }) => !isComing(id));
     late.comeLater(withoutPlace.map(({ id }) => id));
