@@ -202,7 +202,7 @@ body {
 .heard-note[hidden] { display: none; }
 .dice { display: flex; justify-content: center; gap: calc(3 * var(--p)); }
 .dice[hidden] { display: none; }
-.dice svg { display: block; width: calc(9 * var(--p)); height: calc(9 * var(--p)); shape-rendering: crispEdges; }
+.dice svg { display: block; width: calc(13 * var(--p)); height: calc(13 * var(--p)); shape-rendering: crispEdges; }
 .dice.is-rolling .die { animation: die-turn .5s steps(8) infinite, die-hop .16s steps(2) infinite alternate; }
 .dice.is-rolling .die + .die { animation-delay: -.2s, .08s; }
 @keyframes die-hop { to { translate: 0 calc(-2 * var(--p)); } }
