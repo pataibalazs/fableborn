@@ -266,12 +266,12 @@ class Game {
     this.onConflict({ newcomer, rivals: rivals.map(({ id }) => id) }, signAnyway);
   }
 
-  // Only some guests have this third button, see FLIRTS. The deal is off, but nobody goes away sad.
-  flirt() {
+  // Only some guests have this third button, see quests/third-answer.js. The deal is off, but something else happens.
+  answerThird() {
     if (this.state !== 'asking' || this.bubble.hasMore) return;
     const { first } = this.queue;
-    if (!first.request.flirt) return;
-    first.request = withFlirt(first.request);
+    if (!first.request.third || this.bubble.isCounting) return;
+    first.request = withThird(first.request);
     this.decide(false);
   }
 
@@ -323,12 +323,12 @@ class Game {
     this.state = 'reacting';
     this.decisions += 1;
     this.showDay();
-    const isThrowing = accepted && request.dice !== undefined;
+    const isThrowing = diceOfAnswer(request, accepted) !== undefined;
     const throwSeconds = isThrowing ? REACTION_DELAY + DICE_SECONDS : 0;
     this.reactionLeft = REACTION_SECONDS + throwSeconds;
     this.wisdomLeft = accepted ? request.wisdom ?? null : null;
     this.riddleLeft = accepted ? request.riddle ?? null : null;
-    const isFriendly = accepted || Boolean(request.isFlirt);
+    const isFriendly = accepted || Boolean(request.isThird);
     sound.answer(isFriendly);
     if (isFriendly) this.king.nod();
     else this.king.shakeHead();
@@ -339,13 +339,14 @@ class Game {
     const differences = this.stock.apply(now);
     this.bubble.reply(accepted, REACTION_DELAY, promise, guess);
     const showWhatCame = () => {
-      visitor.react(accepted || request.isFlirt ? 'happy' : 'sad');
+      visitor.react(moodOfAnswer(request, accepted));
       this.goods.carry(differences, visitor.hands);
     };
     if (isThrowing) Object.assign(this, { afterThrow: showWhatCame, throwLeft: throwSeconds });
     else showWhatCame();
     this.audience.effects.begin(request.id, later);
     if (accepted) this.audience.begin(request, this.day);
+    if (request.isThird) this.audience.beginThird(request);
     this.audience.beginMagic(request, accepted);
     this.audience.record(request, this.day, accepted, this.decisions);
     this.onAnswer(request, accepted);

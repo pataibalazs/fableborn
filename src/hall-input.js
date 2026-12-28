@@ -1,5 +1,5 @@
 // What the player does in the hall: the two answers, the next bubble of somebody who has more to say, the news and the way to the next day, their keys, and a tap that skips waiting.
-const ANSWER_KEYS = { a: 'accept', d: 'refuse', f: 'flirt' };
+const ANSWER_KEYS = { a: 'accept', d: 'refuse', [THIRD_KEY]: 'third' };
 const GUESS_KEYS = ['a1', 'b2', 'c3']; // while somebody asks a riddle: both keys of each button
 // The buttons need a calm moment before a press: what comes sooner is the rest of a double click, or a tap to go on.
 const SECONDS_BETWEEN_PRESSES = 0.4;
@@ -18,7 +18,7 @@ class HallInput {
     this.continueButton = stage.querySelector('#continue'); // only there while somebody has more to say
     this.acceptButton = stage.querySelector('#accept');
     this.refuseButton = stage.querySelector('#refuse');
-    this.flirtButton = stage.querySelector('#flirt'); // only there for some guests
+    this.thirdButton = stage.querySelector('#third'); // only there for some guests, see quests/third-answer.js
     this.guessButtons = [...stage.querySelectorAll('.guess')]; // only there while somebody asks a riddle
     this.nextDayButton = stage.querySelector('#next-day');
     this.nextNewsButton = stage.querySelector('#next-news');
@@ -35,7 +35,7 @@ class HallInput {
     this.continueButton.addEventListener('click', () => this.goOn());
     this.acceptButton.addEventListener('click', () => this.answer(true));
     this.refuseButton.addEventListener('click', () => this.answer(false));
-    this.flirtButton.addEventListener('click', () => this.flirt());
+    this.thirdButton.addEventListener('click', () => this.answerThird());
     this.guessButtons.forEach((button, index) => button.addEventListener('click', () => this.guess(index)));
     this.nextDayButton.addEventListener('click', () => this.goToSleep());
     this.nextNewsButton.addEventListener('click', () => this.readOn());
@@ -72,8 +72,8 @@ class HallInput {
     if (this.canAnswer) this.game.answer(accepted);
   }
 
-  flirt() {
-    if (this.canAnswer) this.game.flirt();
+  answerThird() {
+    if (this.canAnswer) this.game.answerThird();
   }
 
   guess(index) {
@@ -159,7 +159,7 @@ class HallInput {
     const guessButton = this.guessButtons[guess];
     if (guessButton && !guessButton.hidden) return guessButton;
     const name = ANSWER_KEYS[key];
-    return { accept: this.acceptButton, refuse: this.refuseButton, flirt: this.flirtButton }[name];
+    return { accept: this.acceptButton, refuse: this.refuseButton, third: this.thirdButton }[name];
   }
 
   // Space and Enter: the next bubble, or the button of the evening. A button with the focus hears the key itself.

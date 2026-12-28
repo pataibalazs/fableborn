@@ -16,7 +16,7 @@ const NEIGHBOUR_WORDS = {
   thanks: 'Ha! Listen tonight, and you will hear our drums!',
   sorry: 'What a pity. My party goes on without you.',
   title: 'The bet with King Hops',
-  goal: 'Whose people are happier after five evenings? The winner gets 500 gold.',
+  goal: 'Whose people are happier after five evenings? The winner gets {prize} gold.',
   rows: { own: 'Your people', his: 'His people', left: 'Evenings left', tonight: 'His plan for tonight' },
   bars: { own: 'You', his: 'King Hops' },
   parties: ['A dance with a hundred drums', 'Free beer for everybody', 'Fireworks', 'A pig race with prizes', 'The largest cake in the land'],
@@ -40,8 +40,16 @@ function rivalAfterParty({ rival, hasQuarrel }) {
   return clamp(rival + step, least, most);
 }
 
+// With the third button the king has doubled it, see third-ideas.js.
+const prizeOfBet = ({ prize = NEIGHBOUR_RULES.prize }) => prize;
+
+function answerToBet({ request, accepted, own }) {
+  if (request.isThird) return { ...own, isOn: true, prize: NEIGHBOUR_RULES.prize * THIRD_RULES.bet.times };
+  return accepted ? { ...own, isOn: true } : null;
+}
+
 function endOfBet(own, amounts) {
-  const { prize } = NEIGHBOUR_RULES;
+  const prize = prizeOfBet(own);
   const isWon = amounts.happiness >= own.rival;
   const gold = isWon ? prize : -takenFromPurse(amounts, prize);
   const { title, won, lost } = NEIGHBOUR_WORDS;
@@ -72,7 +80,7 @@ addLateStory({
     return { words, thanks, sorry };
   },
 
-  answer: ({ accepted, own }) => (accepted ? { ...own, isOn: true } : null),
+  answer: answerToBet,
 
   // Also when the king ends the deal with him and does not sign again.
   hears({ request, accepted, own }) {
@@ -100,7 +108,7 @@ addLateStory({
     const party = parties[NEIGHBOUR_RULES.evenings - own.evenings];
     const tonight = own.hasQuarrel ? quarrel : party;
     return {
-      title, goal,
+      title, goal: filled(goal, { prize: prizeOfBet(own) }),
       rows: [[rows.own, amounts.happiness], [rows.his, own.rival], [rows.left, own.evenings], [rows.tonight, tonight]],
       bar: { value: amounts.happiness, of: HAPPINESS_RULES.most, rival: own.rival, label: bars.own, rivalLabel: bars.his },
     };

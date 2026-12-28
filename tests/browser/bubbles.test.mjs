@@ -36,19 +36,19 @@ async function openWith(bubbles, wishes = {}, size = SIZES.wide) {
   return tab;
 }
 
-test('Continue stands alone until the last bubble, and A, D and F do nothing before it', options, async () => {
+test('Continue stands alone until the last bubble, and A, D and S do nothing before it', options, async () => {
   const tab = await openWith(THREE, { id: 'lumber-jill' });
   await tab.run('tick(6)');
   for (const words of THREE.slice(0, 2)) {
     await pause(ONE_MOMENT);
     for (const key of ['a', 'd']) await tab.press(key);
-    await pressKey(tab, 'f', 'KeyF', 'f');
-    await tab.run('game.answer(true); game.answer(false); game.flirt()');
+    await pressKey(tab, 's', 'KeyS', 's');
+    await tab.run('game.answer(true); game.answer(false); game.answerThird()');
     assert.deepEqual(await seen(tab), { state: 'asking', decisions: 0, words, isWhole: true, buttons: ['continue'] });
     await tab.click('#continue');
     await letGoOn(tab, 6);
   }
-  assert.deepEqual(await seen(tab), { state: 'asking', decisions: 0, words: THREE[2], isWhole: true, buttons: ['accept', 'flirt', 'refuse'] });
+  assert.deepEqual(await seen(tab), { state: 'asking', decisions: 0, words: THREE[2], isWhole: true, buttons: ['accept', 'third', 'refuse'] });
   await tab.press('a');
   assert.deepEqual(await tab.run('[game.state, game.decisions, stockBar.amounts().gold]'), ['reacting', 1, 90]);
   await tab.run('tick(1)');

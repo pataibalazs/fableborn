@@ -500,20 +500,6 @@ const SELLERS = {
   crumbs: { good: 'bread', price: 2, most: 30, inLargeTown: { above: 300, most: 100, ask: 'How many loaves? A hundred fit into my new oven.' }, asks: ['How many loaves? Thirty is all the oven can take.', 'How many? Say a number. I love numbers. They are round.'] },
 };
 
-// With them the king has a third button: he can flirt. It is a no with other words, one answer for each visit.
-const FLIRTS = {
-  'lumber-jill': {
-    change: { happiness: 1 }, // the whole court has heard it
-    replies: [
-      'That is sweet, Your Majesty. But I only work with wood.',
-      'I still only love wood, Your Majesty. You have no leaves.',
-      'You are nice, Your Majesty. But you are not a tree. Sorry.',
-      'That was nice, Your Majesty. My axe heard it, too.',
-      'You make me smile, Your Majesty. But I must go back to my trees.',
-    ],
-  },
-};
-
 // What somebody carries, one name for each visit, when it is not always the same: Big Gourdon has only one harvest at a time.
 // The look with such a thing is TODAYS_LOOKS["<guest id> <name>"]; without a name it is the usual look.
 const CARRIES = {
@@ -683,7 +669,7 @@ function addTodaysExtras(id, visit, index) {
     const { asks, ...seller } = SELLERS[id];
     visit.sells = { ...seller, ask: asks[index] };
   }
-  if (id in FLIRTS) visit.flirt = { reply: FLIRTS[id].replies[index], change: FLIRTS[id].change };
+  if (id in FLIRTS) visit.third = flirtWith(id, index);
   if (id in CARRIES) visit.carries = CARRIES[id][index];
   if (id === RIDDLES.guest) { // until he stands before the king it is only one of his questions
     const [{ ask }] = RIDDLES.first;
@@ -831,12 +817,6 @@ function withPieces(request, count) {
   const { good, price } = request.sells;
   const change = { ...request.change, gold: -price * count, [good]: count };
   return { ...request, change };
-}
-
-// The king has flirted instead of an answer.
-function withFlirt(request) {
-  const { reply, change } = request.flirt;
-  return { ...request, sorry: reply, changeIfRefused: change, isFlirt: true };
 }
 
 // Whether a yes to this request brings a good load of bread or of wood, for a king who has less than nothing.

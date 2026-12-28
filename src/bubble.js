@@ -32,7 +32,7 @@ class SpeechBubble {
     this.continueButton = root.querySelector('.continue');
     this.acceptButton = root.querySelector('.accept');
     this.refuseButton = root.querySelector('.refuse');
-    this.flirtButton = root.querySelector('.flirt');
+    this.thirdButton = root.querySelector('.third');
     this.guessButtons = [...root.querySelectorAll('.guess')]; // three answers of somebody who asks a riddle
     this.whyNot = root.querySelector('.why-not');
     this.comesLater = root.querySelector('.comes-later');
@@ -81,14 +81,15 @@ class SpeechBubble {
     this.root.classList.add('is-open');
   }
 
-  // Long words need a wider and so a flatter bubble, and so does a reason below them. It stays wide until the guest goes.
+  // Long words need a wider and so a flatter bubble, and so do a reason below them and a third button. It stays wide until the guest goes.
   widen(whyNot) {
     const raise = Number(this.root.style.getPropertyValue('--raise'));
     const mostLetters = raise >= TALL ? LONGEST_WORDS_OF_TALL : LONGEST_USUAL_WORDS;
     const lengths = this.bubbles.map((english) => translated(english).length);
     const hasLongWords = Math.max(...lengths) > mostLetters;
     const hasReason = whyNot !== '';
-    if (hasLongWords || hasReason) this.root.classList.add('is-long');
+    const hasThreeAnswers = this.visitor.request.third !== undefined;
+    if (hasLongWords || hasReason || hasThreeAnswers) this.root.classList.add('is-long');
   }
 
   // For somebody tall the bubble goes up, see game.js. A long one goes only as far as there is room below the buttons at the top.
@@ -121,13 +122,14 @@ class SpeechBubble {
   // The answers come with the last bubble.
   showButtons() {
     const { hasMore } = this;
-    const { flirt, questions } = this.visitor.request;
+    const { third, questions } = this.visitor.request;
     const hasYesAndNo = !hasMore && !questions;
     const hasGuesses = !hasMore && questions !== undefined;
     this.continueButton.hidden = !hasMore;
     this.acceptButton.hidden = !hasYesAndNo;
     this.refuseButton.hidden = !hasYesAndNo;
-    this.flirtButton.hidden = !hasYesAndNo || !flirt;
+    this.thirdButton.hidden = !hasYesAndNo || !third;
+    if (third) this.thirdButton.querySelector('.face').textContent = translated(third.label);
     this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
     if (questions) this.nameGuesses(questions.answers[questions.done]);
     if (hasMore) this.whyNot.hidden = true;
@@ -177,6 +179,7 @@ class SpeechBubble {
       this.makeRoomFor([]);
       this.say(sells.ask, 'ask', 0);
       this.counter.open(sells, most);
+      this.thirdButton.hidden = true; // he has said yes, now it is only about the number
     });
     this.counter.takeFocus();
   }
@@ -226,8 +229,8 @@ class SpeechBubble {
     const { request } = this.visitor;
     const yesOrNo = accepted ? this.acceptButton : this.refuseButton;
     const answerButton = guess === null ? yesOrNo : this.guessButtons[guess];
-    const chosen = request.isFlirt ? this.flirtButton : answerButton;
-    const mood = accepted || request.isFlirt ? 'happy' : 'sad';
+    const chosen = request.isThird ? this.thirdButton : answerButton;
+    const mood = moodOfAnswer(request, accepted);
     this.visitor.isTalking = false;
     this.answers.classList.add('is-given');
     chosen.classList.add('is-chosen');
@@ -240,8 +243,8 @@ class SpeechBubble {
       this.say(accepted ? request.thanks : request.sorry, mood, 0);
       if (promise) this.showPromise(promise);
     });
-    const { dice } = request;
-    const isThrowing = accepted && dice !== undefined;
+    const dice = diceOfAnswer(request, accepted);
+    const isThrowing = dice !== undefined;
     this.waitLeft = delay;
     this.whatIsNext = isThrowing ? () => this.throwDice(dice, sayLastWords) : sayLastWords;
   }

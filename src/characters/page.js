@@ -204,8 +204,16 @@ function riddleLines() {
   return [first, second, right];
 }
 
+// The third button with its key, and what the guest says to it.
+function thirdLines(request, role) {
+  const { label, thanks } = request.third;
+  const button = `${translated(label)} (${THIRD_KEY.toUpperCase()}):`;
+  const pressed = withThird(request);
+  return [sayingLine(button, thanks), effectLine(pressed, false, role)];
+}
+
 function requestItem(request, role) {
-  const { id, thanks, sorry, wisdom, sells, flirt } = request;
+  const { id, thanks, sorry, wisdom, sells, third } = request;
   const isRiddle = id === RIDDLES.guest;
   const item = document.createElement('li');
   const asked = document.createElement('p');
@@ -218,7 +226,7 @@ function requestItem(request, role) {
   if (wisdom) item.append(sayingLine('And then:', wisdom));
   item.append(effectLine(request, true, role));
   if (sorry) item.append(sayingLine(isRiddle ? 'One wrong:' : 'No:', sorry), effectLine(request, false, role));
-  if (flirt) item.append(sayingLine('Flirt:', flirt.reply), effectLine(withFlirt(request), false, role));
+  if (third) item.append(...thirdLines(request, role));
   return item;
 }
 
