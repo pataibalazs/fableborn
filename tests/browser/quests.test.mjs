@@ -5,7 +5,7 @@ import { SIZES, assertNoProblems, options, pressKey, reopen, useBrowser } from '
 
 const page = useBrowser();
 const LANGUAGES = ['en', 'hu', 'es', 'de'];
-const BET = '{ beginDay: 1, evenings: 3, rival: 86, isOn: true, wasZarkHere: true, hasQuarrel: true }';
+const BET = '{ beginDay: 1, evenings: 3, rival: 86, isOn: true }';
 const WINTER = '{ beginDay: 1, coldDay: 4, evenings: 5, missing: 0, isKnown: true, isPrepared: true }';
 const beginQuest = (tab, id, own) => tab.run(`goTo('asking'); audience.late.running['${id}'] = ${own}; places.update(1 / 20); 0`);
 const openRoom = async (tab) => {

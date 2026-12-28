@@ -128,7 +128,7 @@ test('always yes leads into debt within days and brings the tax collector at onc
   firstTaxes.forEach((day, i) => assert.ok(day <= firstDebts[i] + 1, `kingdom ${i + 1}: debt on day ${firstDebts[i]}, tax collector on day ${day}`));
   const no = playAll('no');
   const firstUnrests = no.map(({ evenings }) => firstDayOf(evenings, ({ mood }) => mood === 'unrest'));
-  const isLate = firstUnrests.every((day) => day >= 10 && day <= DAYS);
+  const isLate = firstUnrests.every((day) => day >= 7 && day <= DAYS); // the false news of Zark can come early, see late/false-news.js
   assert.ok(isLate, `unrest on days ${firstUnrests}`);
 });
 

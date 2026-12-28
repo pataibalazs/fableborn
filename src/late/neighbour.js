@@ -1,16 +1,13 @@
 // The quest of the bet: the king of the next village says that his people will be happier than ours after five days. His number
-// goes up and down between 80 and 90. What helps are guests who make people happy, and whoever sends Zark Muckerberg away: he
-// then goes to the other village, and his false news make the people there quarrel.
+// goes up and down between 80 and 90. What helps are guests who make people happy.
 const NEIGHBOUR_RULES = {
   prize: 500, // gold, but a king who loses never pays more than half of what he has
   evenings: 5,
   begins: { least: 84, most: 86 }, // the happiness of the other village
-  parties: { least: 80, most: 90 }, // it stays between these as long as nobody quarrels there
+  parties: { least: 80, most: 90 }, // it always stays between these
   step: { least: -4, most: 4 }, // from one evening to the next one
-  quarrel: { least: 4, most: 6 }, // so much is lost there every evening after the false news
 };
 const NEIGHBOUR = 'neighbour';
-const NETWORK_OWNER = 'zark-muckerberg';
 
 const NEIGHBOUR_WORDS = {
   words: 'Nobody is as happy as my people in the next village! I give a huge party every night. I bet 500 gold: in five days my people are happier than yours. Do you dare?',
@@ -20,8 +17,6 @@ const NEIGHBOUR_WORDS = {
   goal: 'Whose people are happier after five evenings? The winner gets {prize} gold.',
   rows: { own: 'Your people', his: 'His people', left: 'Evenings left' },
   bars: { own: 'You', his: 'King Hops' },
-  newsTitle: 'False news',
-  news: 'Zark now spreads false news in the next village. The people there quarrel.',
   won: 'Your people are happier. King Hops lost the bet and pays you.',
   lost: 'The people of King Hops are happier. You lost the bet and pay him.',
 };
@@ -32,8 +27,7 @@ function wholeBetween({ least, most }) {
 }
 
 // The happiness of the other village after this evening.
-function rivalAfterParty({ rival, hasQuarrel }) {
-  if (hasQuarrel) return rival - wholeBetween(NEIGHBOUR_RULES.quarrel);
+function rivalAfterParty({ rival }) {
   const { least, most } = NEIGHBOUR_RULES.parties;
   const step = wholeBetween(NEIGHBOUR_RULES.step);
   return clamp(rival + step, least, most);
@@ -68,10 +62,9 @@ addLateStory({
 
   begin: ({ day }) => ({ beginDay: day, evenings: NEIGHBOUR_RULES.evenings, rival: wholeBetween(NEIGHBOUR_RULES.begins), isOn: false }),
 
-  // Zark comes on every day until he has got an answer.
   visitorsOf({ day, own }) {
-    if (!own.isOn) return day === own.beginDay ? [NEIGHBOUR] : [];
-    return own.wasZarkHere ? [] : [NETWORK_OWNER];
+    const asksToday = !own.isOn && day === own.beginDay;
+    return asksToday ? [NEIGHBOUR] : [];
   },
 
   requestOf() {
@@ -81,24 +74,11 @@ addLateStory({
 
   answer: answerToBet,
 
-  // Also when the king ends the deal with him and does not sign again.
-  hears({ request, accepted, own }) {
-    const isAboutNetwork = [NETWORK_OWNER, `${STOP_VISIT}${NETWORK_OWNER}`].includes(request.id);
-    if (!own.isOn || !isAboutNetwork) return own;
-    const goesToNeighbour = !accepted && !own.hasQuarrel;
-    const known = { ...own, wasZarkHere: true };
-    return goesToNeighbour ? { ...known, hasQuarrel: true, isNews: true } : known;
-  },
-
   evening({ amounts, own }) {
     if (!own.isOn) return null;
-    const { isNews, ...known } = own;
     const evenings = own.evenings - 1;
-    const next = { ...known, evenings, rival: rivalAfterParty(own) };
-    if (evenings === 0) return endOfBet(next, amounts);
-    if (!isNews) return { own: next };
-    const { news, newsTitle } = NEIGHBOUR_WORDS;
-    return { own: next, title: newsTitle, line: news, look: NETWORK_OWNER };
+    const next = { ...own, evenings, rival: rivalAfterParty(own) };
+    return evenings === 0 ? endOfBet(next, amounts) : { own: next };
   },
 
   quest({ amounts, own }) {

@@ -294,18 +294,6 @@ const LATE_PICTURES = {};
     putFigure(layer, townsman(0, { item: 'sack' }), 66, ground, SAD_TO_THE_LEFT);
     putFigure(layer, townsman(1), 84, ground, SAD_TO_THE_LEFT);
   };
-  LATE_PICTURES['blocker-lost'] = (layer) => { // the knight has lost, only his helmet is still there
-    drawDay(layer, CLOUDY);
-    drawRoad(layer);
-    putFigure(layer, LATE_LOOKS.blocker, 30, ground, GLAD);
-    layer.outlined((part) => {
-      ellipse(gridAt(part, 0, 0), 74, 41, 6, 5, P.white);
-      part.rect(76, 40, 6, 2, OUTLINE);
-      part.rect(67, 45, 14, 2, P.stone[3]);
-      part.rect(66, 34, 5, 4, P.red[3]);
-    });
-    layer.outlined((part) => part.line(54, 46, 64, 42, P.stone[4]));
-  };
   LATE_PICTURES['blocker-good'] = (layer) => {
     drawDay(layer);
     drawRoad(layer);

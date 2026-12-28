@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { TestKingdom, alwaysNo, loadRules, sensibleKing } from './realm/kingdom.mjs';
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const ZARK = 'zark-muckerberg';
 const TOWN = { gold: 1500, bread: 60, wood: 60, people: 200, happiness: 70 };
 
 // A kingdom on the morning of the day on which this quest begins, after some quiet weeks without deals.
@@ -50,15 +49,14 @@ test('King Hops asks for the bet, a no ends it, and a yes gives a paper with bot
   assert.ok(bar.rival >= 80 && bar.rival <= 90, String(bar.rival));
 });
 
-test('without false news the other village stays between 80 and 90, and the king who loses pays, but never more than half of his gold', () => {
+test('the other village stays between 80 and 90, and the king who loses pays, but never more than half of his gold', () => {
   const king = withQuest('neighbour');
-  king.playDay((request) => request.id === 'neighbour' || request.id === ZARK);
+  king.playDay(({ id }) => id === 'neighbour');
   for (let evening = 2; evening <= 5; evening += 1) {
     nextDay(king, { gold: 800, happiness: 60 });
     const { rival } = own(king, 'neighbour');
     assert.ok(rival >= 80 && rival <= 90, String(rival));
-    king.playDay(({ id }) => id === ZARK);
-    king.audience.effects.stop(ZARK);
+    king.playDay(alwaysNo);
   }
   const card = cardOf(king, 'neighbour');
   assert.equal(own(king, 'neighbour'), null);
@@ -67,25 +65,13 @@ test('without false news the other village stays between 80 and 90, and the king
   assert.equal(card.picture, 'neighbour-bad');
 });
 
-test('Zark comes on the second day; whoever refuses him hears of the false news, and people with 85 win', () => {
-  for (const seed of [1, 2, 3, 4, 5, 6]) {
-    const king = withQuest('neighbour', { seed });
-    king.playDay(({ id }) => id === 'neighbour');
-    nextDay(king);
-    const seen = king.playDay(alwaysNo);
-    assert.ok(seen.some(({ request }) => request.id === ZARK), `seed ${seed}`);
-    assert.match(cardOf(king, 'neighbour').line, /false news/);
-    for (let evening = 3; evening <= 5; evening += 1) {
-      nextDay(king);
-      const again = king.playDay(alwaysNo);
-      assert.ok(!again.some(({ request }) => request.id === ZARK), 'only once');
-    }
-    assert.ok(cardOf(king, 'neighbour'), `seed ${seed}`);
-  }
-  const { evening } = loadRules(1)("LATE_STORIES.get('neighbour')");
-  const lastEvening = { evenings: 1, rival: 80, isOn: true, hasQuarrel: true };
-  assert.equal(evening({ amounts: { ...TOWN, happiness: 85 }, own: lastEvening }).change.gold, 500);
+test('people with more happiness than his win the bet, and Zark has nothing to do with it', () => {
+  const run = loadRules(1);
+  const { evening, visitorsOf } = run("LATE_STORIES.get('neighbour')");
+  const lastEvening = { evenings: 1, rival: 80, isOn: true };
+  assert.equal(evening({ amounts: { ...TOWN, happiness: 95 }, own: lastEvening }).change.gold, 500);
   assert.equal(evening({ amounts: { ...TOWN, happiness: 60 }, own: lastEvening }).change.gold, -500);
+  assert.deepEqual(plain(visitorsOf({ day: 26, own: { beginDay: 25, isOn: true } })), []);
 });
 
 test('the winter is announced three days before, and whoever sends for them finds the baker and the woodcutter', () => {

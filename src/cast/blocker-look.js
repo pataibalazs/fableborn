@@ -63,7 +63,7 @@
     brush(1, 0, 1, 8, skin[2]);
     brush(10, 1, 1, 7, skin[2]);
     brush(2, 8, 8, 1, skin[2]);
-    if (pose.eyesClosed) dots(brush, [[5, 5], [9, 5]], skin[1]);
+    if (pose.eyesClosed) [4, 8].forEach((x) => brush(x, 5, 3, 1, OUTLINE)); // only when he is dead
     else [5, 9].forEach((x) => brush(x, 4, 1, 2, OUTLINE));
     brush(3, 2, 3, 1, brow);
     brush(5, 3, 1, 1, brow);
@@ -117,11 +117,31 @@
     roundedSlab(brush, -3, 4, 18, 14, P.dirt);
     belt(brush, -2, 16, 16);
   };
-  LATE_LOOKS.blocker = lookOf('late-blocker', [
-    raisedLayer(clubOnBack),
+  const man = [
     (brush) => legs(brush, { top: 13 }),
     raisedLayer(upperBody),
     headAt(0, PULLED_UP - 5, baldRedbeard(T.tan, WIDE_BEARD)),
     ...crossedArms(T.tan, T.tan).map(raisedLayer),
-  ]);
+  ];
+  const manWithoutClub = lookOf('late-blocker-without-club', man);
+  LATE_LOOKS.blocker = lookOf('late-blocker', [raisedLayer(clubOnBack), ...man]);
+
+  // The very same man lies on his back with closed eyes: his drawing is turned by a quarter. "middle" is the middle of his body, and
+  // his head is on the right, or with isFlipped on the left.
+  LATE_TOOLS.putLyingBlocker = (layer, middle, floor, { isFlipped = false } = {}) => {
+    const parts = personSprite(manWithoutClub, { ...STANDING, eyesClosed: true }, false, 1);
+    const { context } = layer;
+    const heightOfMan = 33;
+    const halfOfHim = Math.round(heightOfMan / 2);
+    const lowestArm = 12; // from the middle of his feet to the outer side of an arm
+    context.save();
+    context.translate(middle, floor - lowestArm);
+    if (isFlipped) context.scale(-1, 1);
+    context.rotate(Math.PI / 2);
+    context.imageSmoothingEnabled = false;
+    [parts.legs, parts.body, parts.head].forEach(({ canvas }) => {
+      context.drawImage(canvas, -SPRITE.footX, halfOfHim - SPRITE.footY);
+    });
+    context.restore();
+  };
 }

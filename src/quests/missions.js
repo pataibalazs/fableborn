@@ -31,7 +31,7 @@ const MISSION_WORDS = {
   },
   'zark-muckerberg': {
     voice: { voice: 'ben', tone: 1 },
-    stop: { words: 'You left my network?! Nobody leaves, Your Majesty! You only have to read nine hundred pages. Do you come back?', thanks: 'I knew that you would stay. I always know.', sorry: 'What a pity that you go. Here are nine more questions.' },
+    stop: { words: 'You left my network?! Nobody leaves, Your Majesty! You only have to read nine hundred pages. Do you come back?', thanks: 'I knew that you would stay. I always know.', sorry: 'Then all the villages hear bad things about your people!' },
   },
   'sven-sweatson': {
     voice: { voice: 'bear', tone: 2 },
@@ -57,7 +57,7 @@ const POWER_SIDES = [['telon-pusk', 'zark-muckerberg'], ['sven-sweatson', 'baron
 const POWER_VISIT = 'power-';
 const POWER_WORDS = {
   'telon-pusk': { words: 'You took my power, Your Majesty! My boxes were just thinking about the whole universe. And now? Dark! Only because some people want to sit around and be warm! // Sign here, and my data center hums again, and I pay you every evening. Then the others will be cold. Will you sign?', thanks: 'Ha! It hums again! Tell them to buy a sweater.', sorry: 'Then I go to the moon. Nobody is warm there!' },
-  'zark-muckerberg': { words: 'You switched off my network, Your Majesty! The pictures were gone, and people had to talk to each other! Only because somebody wants to be warm! // Sign here, and everybody can look at everybody again. I pay you every evening, and the others will be cold. Will you sign?', thanks: 'Good. I missed them. I still saw them, of course.', sorry: 'Then I write them letters. To everybody. Every day.' },
+  'zark-muckerberg': { words: 'You switched off my network, Your Majesty! The pictures were gone, and people had to talk to each other! Only because somebody wants to be warm! // Sign here, and everybody can look at everybody again. I pay you every evening, and the others will be cold. Will you sign?', thanks: 'Good. I missed them. I still saw them, of course.', sorry: 'Then I write letters to all the villages. Nothing good about your people!' },
   'sven-sweatson': { words: 'It is COLD in my sauna, Your Majesty! Eleven people sit there in their towels, and I can hear their teeth. You gave our power to boxes with wires! // Sign here, and I make it hot again, and I pay you every evening. Then the boxes stay dark. Will you sign?', thanks: 'Good! Uncle Olaf is thawing already.', sorry: 'Then I sweat alone. I am so angry, it works.' },
   'baron-bubbles': { words: 'My bath is ICE, Your Majesty! The duck is stuck in it! You gave our power to boxes with wires! // Sign here, and the water gets warm again, and everybody is happy. Then the boxes stay dark. Will you sign?', thanks: 'The duck is free! It says thank you.', sorry: 'Then we skate on it. The duck goes first.' },
 };
