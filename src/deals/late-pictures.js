@@ -1,5 +1,5 @@
-// The evenings of a rich king: how the traps and the quests of src/late/ go on and end. LATE_PICTURES[name] = draw(layer), and
-// LATE_PICTURES[name](layer) draws one, see dealPicture() in pictures.js. The people have the looks of cast/late-looks.js.
+// The evenings of a rich king: how the traps and the quests of src/late/ go on and end. LATE_PICTURES[name] = draw(layer).
+// The people have the looks of cast/late-looks.js.
 const LATE_PICTURES = {};
 {
   const P = PALETTE;
