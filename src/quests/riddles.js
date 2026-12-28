@@ -6,7 +6,7 @@ const RIDDLES = {
   guest: 'the-dark-one',
   first: [
     { ask: '嘘…… Guess right two times, king, and gold is yours. Three doors stand in the dark. Which one do you open?', answers: ['Left', 'Middle', 'Right'] },
-    { ask: '嘘…… Guess right two times, king, and gold is yours. Three candles burn, and one of them is mine. Which one is it?', answers: ['Red', 'White', 'Blue'] },
+    { ask: '嘘…… Guess right two times, king, and gold is yours. Three candles burn, and *one of them is mine*. Which one is it?', answers: ['Red', 'White', 'Blue'] },
     { ask: '嘘…… Guess right two times, king, and gold is yours. Three ravens sit on the wall, and one of them can speak. Which one?', answers: ['First', 'Second', 'Third'] },
     { ask: '嘘…… Guess right two times, king, and gold is yours. A coin lies under one of three cups. Which cup do you lift?', answers: ['Left', 'Middle', 'Right'] },
   ],

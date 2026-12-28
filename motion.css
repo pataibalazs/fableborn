@@ -35,6 +35,7 @@
 @keyframes pop-in { from { transform: scale(.7); opacity: 0; } }
 .word { white-space: nowrap; }
 .letter { position: relative; top: .3em; opacity: 0; }
+.letter.is-red { color: #b5152e; } /* very few words, see RED_SIGN in language.js */
 .letter.is-said { top: 0; opacity: 1; transition: top .16s var(--soft), opacity .1s; }
 
 /* ---- buttons go down when they are pressed */

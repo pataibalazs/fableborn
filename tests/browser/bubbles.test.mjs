@@ -264,3 +264,25 @@ test('the page of the characters shows all bubbles after each other, each in its
   })()`);
   assert.equal(asked, 'Eins. Zwei?');
 });
+
+test('what stands between two red signs is red, nobody sees the signs, and it is read aloud without them', options, async () => {
+  const tab = await openWith(['The box hums. *It will always hum.* Do you mind?']);
+  await tab.run('tick(6)');
+  const { words, red, usual, aloud } = await tab.run(`(() => {
+    const letters = [...document.querySelectorAll('.bubble .words .letter')];
+    const redOnes = letters.filter((letter) => letter.classList.contains('is-red'));
+    const [first] = letters;
+    return {
+      words: document.querySelector('.bubble .words').textContent.trim(),
+      red: { text: redOnes.map((letter) => letter.textContent).join(''), color: getComputedStyle(redOnes[0]).color },
+      usual: getComputedStyle(first).color,
+      aloud: document.getElementById('announcer').textContent,
+    };
+  })()`);
+  assert.equal(words, 'The box hums. It will always hum. Do you mind?');
+  assert.equal(red.text, 'Itwillalwayshum.');
+  assert.equal(red.color, 'rgb(181, 21, 46)');
+  assert.notEqual(usual, red.color);
+  assert.match(aloud, /It will always hum\. Do you mind/);
+  assertNoProblems(tab);
+});

@@ -117,12 +117,21 @@ function findTranslation(text) {
 
 const isTranslated = (text) => findTranslation(text) !== null;
 
+// ---- very few words are red in the speech bubble, because something about them is not right. In the texts they stand between two
+// of these signs, "Then *our soldiers come*.", and only bubble.js ever asks for the text with them.
+const RED_SIGN = '*';
+const withoutRedSigns = (text) => (typeof text === 'string' ? text.replaceAll(RED_SIGN, '') : text);
+const translatedWithRedSigns = (text) => findTranslation(text) ?? text;
+
 // The text as the player reads it. It is always given in English, with its values already in it.
 function translated(text) {
-  if (language.words.size === 0) return text;
   const { known } = language;
-  if (!known.has(text)) known.set(text, findTranslation(text) ?? text); // some texts are asked for in every frame
-  return known.get(text);
+  if (known.has(text)) return known.get(text); // some texts are asked for in every frame
+  const isEnglish = language.words.size === 0;
+  const found = isEnglish ? text : translatedWithRedSigns(text);
+  const shown = withoutRedSigns(found);
+  known.set(text, shown);
+  return shown;
 }
 
 // For lines that are made of texts and of small pictures.

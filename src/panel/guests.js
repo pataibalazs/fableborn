@@ -15,7 +15,8 @@ class PanelGuests {
     const next = panelElement('p', 'panel-next');
     const when = isTomorrow ? 'First tomorrow: ' : 'Next in the hall: ';
     const field = panelElement('input', 'panel-field panel-search');
-    next.append(when, panelElement('b', '', `${name}: `), `\u201c${words}\u201d`);
+    const said = withoutRedSigns(words);
+    next.append(when, panelElement('b', '', `${name}: `), `\u201c${said}\u201d`);
     next.setAttribute('role', 'status');
     this.list = panelElement('div', 'panel-guests');
     field.type = 'search';
@@ -70,12 +71,13 @@ class PanelGuests {
   buildVisit({ id, name, visits }, index, isExpected) {
     const { kingdom } = this.panel;
     const { words } = visits[index];
+    const said = withoutRedSigns(words);
     const reason = kingdom.whyNotNext(id, index);
     const call = () => this.panel.change(() => kingdom.callNext(id, index), `${name} comes next.`);
     const button = panelButton(`visit-${id}-${index}`, '', call, 'panel-visit');
     const title = isExpected ? `Visit ${index + 1}, to be heard next` : `Visit ${index + 1}`;
     button.disabled = reason !== '';
-    button.append(panelElement('b', 'panel-name', title), panelElement('span', 'panel-note', words), panelElement('span', 'panel-note is-problem', reason));
+    button.append(panelElement('b', 'panel-name', title), panelElement('span', 'panel-note', said), panelElement('span', 'panel-note is-problem', reason));
     return button;
   }
 
