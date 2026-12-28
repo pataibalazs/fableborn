@@ -20,6 +20,7 @@ class Audience {
     this.riddle = null; // what the Dark One asks today, until he has got his answer, see quests/riddles.js
     this.collectorDay = 0; // the last day on which the tax collector stood before the king
     this.taxDays = []; // the last days on which he has collected something
+    this.lastAnswers = {}; // what the king said last time to those who remember it, see quests/talks.js
     this.angryDay = NO_EVENING; // the last day on which the angry villagers stood there
     this.people = undefined; // how many there are, as the last guest or the evening has seen it
     this.amounts = {}; // everything that the king had at that moment
@@ -513,6 +514,7 @@ class Audience {
     if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
     if (isTributeEnvoy(request)) Object.assign(this.tribute, { askedDay: day, isPaying: accepted });
     if (request.id === RIDDLES.guest) this.riddle = null;
+    rememberAnswer(this, request, accepted);
     this.late.record(request, { day, accepted, amounts: this.amounts });
     this.storybook.record(request, accepted);
   }

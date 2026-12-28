@@ -287,6 +287,11 @@ class Queue {
     return this.visitors[0];
   }
 
+  // Who stands behind him, or undefined when nobody else comes today.
+  get second() {
+    return this.guestsLeft > 1 ? this.visitors[1] : undefined;
+  }
+
   addVisitor() {
     const present = this.everyone().map(({ request }) => request.name);
     const request = this.audience.next(present);

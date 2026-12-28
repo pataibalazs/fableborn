@@ -107,6 +107,12 @@ function textsOfLateStories() {
   return [...names, ...texts.flatMap((text) => [...bubblesOf({ words: text })])];
 }
 
+// The conversations with some guests, see quests/talks.js.
+function textsOfTalks() {
+  const tables = plain(run('[LOAN_TALK, MACS_TALK, SID_TALK, EVENFALL_TALK, ALLIANCE_TALK, BROTHERS_TALK, WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
+  return tables.flatMap(allTexts);
+}
+
 // Only what is said before an answer.
 export function shownBubbles() {
   const { tooRich, poor } = constant('TAKES_ALL');
@@ -179,7 +185,7 @@ function withoutValues(text) {
 // { "where": [texts] }, every text once and with a number in the place of its values
 export function shownTexts() {
   const places = {
-    guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), dilemmas: textsOfDilemmas(), realm: textsOfTheRealm(), late: textsOfLateStories(), rooms: textsOfRooms(),
+    guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), dilemmas: textsOfDilemmas(), realm: textsOfTheRealm(), late: textsOfLateStories(), talks: textsOfTalks(), rooms: textsOfRooms(),
     code: [...CODE_WITH_TEXTS, ...CODE_OF_PAGES].flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
   };
   const seen = new Set();
