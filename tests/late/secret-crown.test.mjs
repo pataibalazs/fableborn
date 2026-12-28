@@ -55,12 +55,14 @@ test('they come one by one, each of them once, and never right after another tra
   assert.equal(people.length, 9);
 });
 
-test('all of them only give something, so everybody says yes, and the evening always takes much more', () => {
+test('what all of them offer is so good that everybody says yes, and the evening always takes much more', () => {
   const { run, story, people } = groupWith(0);
   const lost = people.map((visitorId) => {
     const atOnce = Object.values(plain(story.requestOf({ visitorId }).change));
-    assert.ok(atOnce.length === 1 && atOnce[0] >= 10, `${visitorId} gives a present and wants nothing`);
-    assert.ok(atOnce[0] <= 120, 'no more than other guests give now and then');
+    const gains = atOnce.filter((amount) => amount > 0);
+    const costs = atOnce.filter((amount) => amount < 0);
+    assert.ok(gains.length === 1 && gains[0] >= 10 && gains[0] <= 120, `${visitorId} brings much, but no more than other guests now and then`);
+    assert.ok(costs.every((amount) => amount >= -10), `${visitorId} costs next to nothing`);
     const own = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
     const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
     const { name } = run('realmVisitorsById').get(visitorId);

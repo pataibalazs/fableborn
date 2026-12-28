@@ -1,5 +1,5 @@
-// A secret group works against the king. Its people come one by one, and each of them only gives something and wants nothing for it, so
-// everybody says yes. Other guests give presents, too, so nobody notices them. Whoever of them gets a yes does terrible damage in the evening. The card of the evening says what has happened, but
+// A secret group works against the king. Its people come one by one, and what each of them offers is so good
+// that everybody says yes. Some want a few coins or tell of a small flaw, as other guests do, so nobody notices them. Whoever of them gets a yes does terrible damage in the evening. The card of the evening says what has happened, but
 // never how or through whom, and its picture is always the same, see deals/crown-pictures.js. On the next morning the herald warns
 // the king: some of them wear a sign, the others talk strangely, but he does not say more. When nothing happens, he says nothing.
 // The sign is a small scarf with three points, see cast/crown-looks.js. After a no nothing happens.
@@ -11,23 +11,23 @@ const CROWN_RULES = {
   step: 5, // everything is taken in round numbers
 };
 
-// "change" is the present that a yes brings at once. "takes" is a share of what the king has, but at least so much.
+// "change" is the good offer that a yes brings at once. "takes" is a share of what the king has, but at least so much.
 // "happiness" is lost as it stands. The evening only tells what has happened, not how, so the king has to find out himself who it
 // was.
 const CROWN_PEOPLE = {
   'crown-cookies': {
     name: 'Nana Crumbs', voice: { voice: 'robin', tone: -3 },
-    words: 'I baked for a big wedding, Your Majesty, but the bride RAN AWAY! Now I have 40 loaves left over, and I do not want any money for them. May I bring them in?',
+    words: 'I baked for a big wedding, Your Majesty, but the bride RAN AWAY! Now I am sitting on 40 loaves. You can have them all for a few coins. Shall I bring them in?',
     thanks: 'Good! I will give the cake to the groom.', sorry: 'Then the birds will have a wedding.',
-    change: { bread: 40 },
+    change: { gold: -10, bread: 40 },
     takes: { good: 'people', share: 0.15, least: 20 }, happiness: -15,
     damage: 'A secret group is at work in your town. Some people suddenly got food poisoning.',
     again: 'The secret group was at work again. Some people suddenly got food poisoning.',
   },
   'crown-broom': {
     name: 'Toby Sweep', voice: { voice: 'ben', tone: 1 },
-    words: 'I swept behind the old oven, Your Majesty, for the first time in ten years. There were 90 gold! My mother says that they belong to the king. Will you take them?',
-    thanks: 'Good! Tomorrow I sweep under the bed.', sorry: 'Then I will tell my mother.',
+    words: 'A rich lady wants to buy my old broom for 180 gold, Your Majesty! She thinks that it can FLY. You get half of it. May I sell it?',
+    thanks: 'Good! I hope she tries it on the ground.', sorry: 'Then I will keep sweeping with it.',
     change: { gold: 90 },
     takes: { good: 'bread', share: 0.7, least: 70 },
     damage: 'A secret group is at work in your town. This morning there was enough bread, and now there is hardly any.',
@@ -36,7 +36,7 @@ const CROWN_PEOPLE = {
   'crown-candles': {
     name: 'Wendy Wick', voice: { voice: 'robin', tone: 1 },
     words: 'The storm threw a big tree against my door, Your Majesty. I had to climb out of the WINDOW! If your people take it away, all 40 logs are yours. All right?',
-    thanks: 'Thank you! I had missed my door.', sorry: 'Then I will buy a longer ladder.',
+    thanks: 'Thank you! I missed my door.', sorry: 'Then I will buy a longer ladder.',
     change: { wood: 40 },
     takes: { good: 'wood', share: 0.7, least: 100 },
     damage: 'A secret group is at work in your town. Where the big pile of wood was, there is only an empty place.',
@@ -44,25 +44,25 @@ const CROWN_PEOPLE = {
   },
   'crown-song': {
     name: 'Melody Reed', voice: { voice: 'robin', tone: 3 },
-    words: 'My grandfather is a HUNDRED years old today, Your Majesty, and he wants to dance with the whole town! He has already paid for everything. May we use the square?',
+    words: 'My grandfather is a HUNDRED years old today, Your Majesty, and he wants to dance with the whole town! I only need a few coins for the candles on his cake. Will you help?',
     thanks: 'Wonderful! He already has his shoes on.', sorry: 'Then he will dance in the kitchen.',
-    change: { happiness: 10 },
+    change: { gold: -10, happiness: 10 },
     happiness: -30,
     damage: 'A secret group is at work in your town. People whisper behind your back, and fall silent when you look.',
     again: 'The secret group was at work again. People whisper behind your back, and fall silent when you look.',
   },
   'crown-bell': {
     name: 'Tim Toller', voice: { voice: 'gus', tone: 2 },
-    words: 'I cleaned the wishing well, Your Majesty, and there were 110 gold at the bottom! I had only wished for a dry pair of socks. It is your well. Do you want the gold?',
+    words: 'I cleaned the wishing well, Your Majesty, and there was 110 gold at the bottom! People will grumble a little, because those were their wishes. Do you want the gold?',
     thanks: 'Good! It was heavy, and it was wet.', sorry: 'Then I will throw it back in.',
-    change: { gold: 110 },
+    change: { gold: 110, happiness: -2 },
     happiness: -25,
     damage: 'A secret group is at work in your town. Everybody is angry, and nobody knows why.',
     again: 'The secret group was at work again. Everybody is angry, and nobody knows why.',
   },
   'crown-letters': {
     name: 'Walter Quill', voice: { voice: 'ben', tone: -2 },
-    words: 'This letter was at the bottom of my bag for TWENTY years, Your Majesty! A king sent your grandfather 120 gold in it. It is a bit late. Will you take it?',
+    words: 'This letter was at the bottom of my bag for TWENTY years, Your Majesty! A king sent your grandfather 120 gold in it. Please do not be angry. Will you take it?',
     thanks: 'Good! There was an old sandwich, too.', sorry: 'Then I will put it back in my bag.',
     change: { gold: 120 },
     takes: { good: 'gold', share: 0.5, least: 300 },
@@ -81,9 +81,9 @@ const CROWN_PEOPLE = {
   },
   'crown-signs': {
     name: 'Sally Signpost', voice: { voice: 'robin', tone: 2 },
-    words: '15 people are standing in front of our gate, Your Majesty. They want to live here, and each of them has brought his own BED! May I show them the way in? _FTS!_',
-    thanks: 'Good! The beds go through the big gate.', sorry: 'Then they must carry the beds home.',
-    change: { people: 15 },
+    words: '15 people are standing in front of our gate, Your Majesty, and they want to live here. They work hard, but one of them plays the trumpet at NIGHT. May they come in? _FTS!_',
+    thanks: 'Good! I will hide the trumpet.', sorry: 'Then he will play outside the gate.',
+    change: { people: 15, happiness: -2 },
     takes: { good: 'bread', share: 0.7, least: 70 },
     damage: 'A secret group is at work in your town. The bread carts did not come home tonight.',
     again: 'The secret group was at work again. The bread carts did not come home tonight.',
