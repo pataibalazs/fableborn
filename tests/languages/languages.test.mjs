@@ -218,3 +218,34 @@ test('every word of the page Tell the king has a translation', () => {
     assert.deepEqual(wanted.filter((text) => !isTranslated(text)), [], id);
   });
 });
+
+// ---- the few red words, see RED_SIGN in language.js
+const RED_PIECE = /\*[^*]+\*/g;
+const MOST_RED_SENTENCES = 8; // of the whole game: red only frightens somebody while it is rare
+const redPiecesOf = (text) => text.match(RED_PIECE) ?? [];
+const signsIn = (text) => text.split('*').length - 1;
+
+test('red is rare: at most one piece in a sentence and a few in the whole game, and no other place knows the sign', () => {
+  const marked = [...new Set(everything)].filter((text) => signsIn(text) > 0);
+  assert.ok(marked.length > 0 && marked.length <= MOST_RED_SENTENCES, String(marked.length));
+  marked.forEach((text) => {
+    assert.equal(signsIn(text), 2, text);
+    assert.equal(redPiecesOf(text).length, 1, text);
+    assert.doesNotMatch(redPiecesOf(text)[0], /\d/, `no price is red: ${text}`);
+  });
+});
+
+test('a translation has a red piece exactly when its sentence has one', () => {
+  IDS.forEach((id) => {
+    const different = pageIn(id).entries().filter(([english, translation]) => signsIn(english) !== signsIn(translation) || redPiecesOf(english).length !== redPiecesOf(translation).length);
+    assert.deepEqual(different, [], id);
+  });
+});
+
+test('nobody ever reads the red sign, in no language', () => {
+  ['en', ...IDS].forEach((id) => {
+    const page = pageIn(id);
+    const seen = everything.map(page.translated).filter((text) => signsIn(text) > 0);
+    assert.deepEqual(seen, [], id);
+  });
+});

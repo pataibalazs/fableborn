@@ -9,7 +9,7 @@ const REAL_BEAST = {
   eats: { share: 0.2, least: 2 },
   sadness: { happiness: -5 }, // in a small town, see sadnessOfAttack()
   thanks: 'GOOD. Then nobody gets eaten today.',
-  sorry: 'You thought that I was made of wood? Now I am going to eat!',
+  sorry: 'You thought that I was made of wood? Now *I am going to eat*!',
   restDays: 12, // before the children dare to come again
 };
 

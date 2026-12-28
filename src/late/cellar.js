@@ -22,7 +22,7 @@ const CELLAR_WORDS = {
       thanks: 'I bring the bread down at once, Your Majesty.', sorry: 'Then I lock the door and hold my breath.',
     },
     {
-      words: 'There is a bud on it, Your Majesty, as large as a cart, and something knocks inside! Two more evenings, and it opens. Shall we feed it until then?',
+      words: 'There is a bud on it, Your Majesty, as large as a cart, and *something knocks inside*! Two more evenings, and it opens. Shall we feed it until then?',
       thanks: 'I will sit beside it all night, Your Majesty.', sorry: 'So near the end! It will not like that, Your Majesty.',
     },
   ],

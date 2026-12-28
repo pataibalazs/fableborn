@@ -317,7 +317,8 @@ class SpeechBubble {
     this.lettersPerSecond = clamp(wantedSpeed, SLOWEST_LETTERS, FASTEST_LETTERS);
     this.letterCount = 0;
     this.wholeSeconds = 0;
-    this.placeLetters(words);
+    const wordsWithRed = translatedWithRedSigns(english);
+    this.placeLetters(wordsWithRed);
     const inOneLine = words.replace(LINE_END, ' ');
     this.announcer.textContent = `${translated(name)}: ${inOneLine}`;
     this.waitLeft = delay;
@@ -332,18 +333,28 @@ class SpeechBubble {
   }
 
   // One element for each word and in it one for each letter, with a space behind every word. The sign between the
-  // lines of a rhyme begins a new one.
+  // lines of a rhyme begins a new one, and what stands between two red signs is red.
   spelled(words) {
+    let isRed = false;
+    const spelledLetter = (letter) => {
+      const element = document.createElement('span');
+      element.className = 'letter';
+      element.classList.toggle('is-red', isRed);
+      element.textContent = letter;
+      return element;
+    };
     const wordElements = words.split(' ').map((word) => {
       if (word === LINE_END.trim()) return document.createElement('br');
       const element = document.createElement('span');
       element.className = 'word';
-      element.append(...[...word].map((letter) => {
-        const letterElement = document.createElement('span');
-        letterElement.className = 'letter';
-        letterElement.textContent = letter;
-        return letterElement;
-      }));
+      [...word].forEach((letter) => {
+        if (letter === RED_SIGN) {
+          isRed = !isRed;
+          return;
+        }
+        const letterElement = spelledLetter(letter);
+        element.append(letterElement);
+      });
       return element;
     });
     return wordElements.flatMap((element) => [element, ' ']);

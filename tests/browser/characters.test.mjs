@@ -40,8 +40,11 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const riddles = await tab.run('[RIDDLES.first[0], RIDDLES.second[0]].map(({ ask }) => ask)');
   const later = [...usual.map(({ sells }) => sells?.ask).filter(Boolean), ...riddles];
   assert.equal(later.length, 4 + riddles.length);
-  later.forEach((text) => assert.ok(everything.includes(text), text));
-  usual.forEach((visit) => [visit.words, visit.thanks, visit.sorry, visit.wisdom ?? ''].forEach((text) => assert.ok(everything.includes(text), text)));
+  const withoutSigns = (text) => text.replaceAll('*', ''); // the red signs are never shown, see RED_SIGN in language.js
+  const said = usual.flatMap(({ words: asked, thanks, sorry, wisdom = '' }) => [asked, thanks, sorry, wisdom]);
+  const readable = [...later, ...said].map(withoutSigns);
+  readable.forEach((text) => assert.ok(everything.includes(text), text));
+  assert.ok(!everything.includes('*'));
   assert.equal(await tab.run("document.querySelectorAll('#characters .picture canvas').length"), shown.length + 15); // Big Gourdon has seven harvests, and Al Liance comes alone or with one of nine people
   assert.equal(await tab.run("document.querySelectorAll('input, textarea, select').length"), 0); // the only buttons narrow the list
   assert.deepEqual(tab.problems, []);

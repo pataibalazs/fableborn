@@ -16,7 +16,7 @@ const createTribute = () => ({ isNoticed: false, isPaying: false, askedDay: NEVE
 // The first thing he says, and what he says whenever he comes again.
 const TRIBUTE_VISITS = [
   {
-    words: 'The Great Kingdom wants its share. You are rich now, so you pay us, too: every evening 5 of every 100 gold, and at least 50. If not, our soldiers come. Do you pay?',
+    words: 'The Great Kingdom wants its share. You are rich now, so you pay us, too: every evening 5 of every 100 gold, and at least 50. If not, *our soldiers come*. Do you pay?',
     thanks: 'A wise answer. Our soldiers leave your town alone.', sorry: 'Then our soldiers come today and take more.',
   },
   {

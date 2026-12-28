@@ -9,7 +9,7 @@ const MOST_SEEN = {
 };
 // Three new visits each. They stand at the end of the list, because a saved kingdom counts the visits it has heard.
 const FIRST_NEW_ONE = {
-  'midnight-mittens': 'on a chimney', bumbles: 'A big bee', 'dozy-dave': 'snail race', 'just-norman': 'the same cloud', fungilina: 'under the rainbow', 'doc-tremor': 'as big as hens',
+  'midnight-mittens': 'on a chimney', bumbles: 'A big bee', 'dozy-dave': 'snail race', 'just-norman': 'the SAME cloud', fungilina: 'under the rainbow', 'doc-tremor': 'as big as hens',
   'sir-osbert-rustwick': 'squeak a song', 'queen-mimi-the-small': 'hens wants to be a knight',
 };
 const LONGEST = { bubble: 168, answer: 60 };
