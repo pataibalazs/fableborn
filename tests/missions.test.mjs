@@ -9,7 +9,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const { guests } = run('new GuestBook()');
 const MISSIONS = plain(run('MISSIONS'));
 const START = { gold: 1000, bread: 50, wood: 50, people: 100, happiness: 50 };
-// The sculptors are in no guest book: their stories ask for them, see src/late/statues.js.
+// The sculptor is in no guest book: her story asks for her, see src/late/statues.js.
 const statueOf = (id) => run('[...LATE_STORIES.values()]').find(({ face }) => face === id);
 const visitsOf = (id) => guests.get(id)?.visits ?? [statueOf(id).requestOf({ visitorId: id })];
 const requestOf = (id, visit = 0) => ({ ...visitsOf(id)[visit], id });

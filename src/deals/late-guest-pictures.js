@@ -299,7 +299,7 @@
   };
   LATE_PICTURES['seen-cup-2'] = (layer) => {
     drawDay(layer, CLOUDY);
-    putFigure(layer, withFreeHands('seen-cup'), 74, ground);
+    putFigure(layer, withFreeHands('seen-cup-false'), 74, ground);
     [[22, 0, 30], [26, 2, 34], [20, 3, 24]].forEach(([x, y, wide]) => layer.rect(x, ground - 3 + y, wide, 2, P.black[1])); // the grass is black
     layer.outlined((part) => { // the cup lies there
       part.rect(27, 36, 9, 8, P.gold[3]);

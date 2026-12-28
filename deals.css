@@ -51,7 +51,7 @@
 
 /* a quest has the whole width: who it is about at the left, the numbers at the right */
 .place-quests .deal-list { grid-template-columns: minmax(0, 1fr); }
-.quest-paper { flex-direction: row; align-items: center; gap: 2em; width: 100%; max-width: 84em; margin: .6em auto 0; padding: 1.8em 2em 1.6em; }
+.quest-paper { flex-direction: row; align-items: center; gap: 2em; width: 100%; padding: 1.8em 2em 1.6em; }
 .quest-paper header { flex: 1 1 46%; }
 .quest-paper .deal-bust { width: 11em; }
 .quest-paper h3 { font-size: 2.6em; }
@@ -63,6 +63,11 @@
 .quest-bar i { display: block; height: calc(3 * var(--p)); background: #ecdcc6; box-shadow: 0 0 0 calc(.6 * var(--p)) #b99c88; }
 .quest-bar b { display: block; height: 100%; background: #63b56a; }
 .quest-bar.is-rival b { background: #e9573e; }
+
+/* the red cloth of QUEST_CLOTH in src/late/quest-room.js; one paper hangs in its middle */
+.place-quests .deal-board { left: calc(22 * var(--p)); top: calc(21 * var(--p)); width: calc(164 * var(--p)); height: calc(54 * var(--p)); scrollbar-gutter: stable both-edges; scrollbar-color: #ffd76a #8f2f45; }
+.place-quests .deal-list { align-content: center; box-sizing: border-box; min-height: 100%; padding-bottom: 1em; }
+.quest-paper.quest-paper { box-sizing: border-box; max-width: 94%; margin: 0 auto; }
 
 .secretary-words {
   position: absolute; left: calc(114 * var(--p)); top: calc(80 * var(--p)); width: calc(60 * var(--p)); margin: 0; padding: .7em .9em .6em; font-size: 1.75em; line-height: 1.2; font-weight: 700;
@@ -86,6 +91,8 @@
   :is([data-place='deals'], [data-place='quests']) .toast { left: calc(19vw + 50vw); }
   /* the board of the picture is too small for a finger, so the papers hang below it */
   .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: calc(36dvh - 2.5em); background: #e5aa56; }
+  .place-quests .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: calc(36dvh - 2.5em); background: #a53a50; }
+  .place-quests .deal-list { align-content: start; }
   .deal-list { grid-template-columns: minmax(0, 1fr); }
   .deal-bust { width: 14em; }
   .deal-paper h3 { font-size: 3.4em; }

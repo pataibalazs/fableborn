@@ -9,17 +9,6 @@ const QUEST_GREETINGS = {
   some: 'This is how it stands today, Your Majesty.',
 };
 
-const QUESTS_ICON = [
-  '..q.........', '..qRRRRRRR..', '..qRRRRRRRR.', '..qRRccRRRRR', '..qRccccRRR.', '..qRRccRRR..', '..qRRRRRRRR.', '..qrrrrrrrrr',
-  '..q.........', '..q.........', '..q.........', '.UUU........',
-];
-ICONS.quests = {
-  size: [15, 14],
-  draw(layer) {
-    layer.outlined((part) => part.map(QUESTS_ICON, TROPHY_INKS, 1, 1));
-  },
-};
-
 // One line of the paper that is as full as the number says: { label, value, of, isRival }. Without a label the line is wider.
 function questBar({ label, value, of, isRival = false }) {
   const row = document.createElement('div');
@@ -50,6 +39,10 @@ function questBars({ value, of, rival, label, rivalLabel }) {
 class QuestsPlace extends BoardPlace {
   constructor(tools) {
     super('quests', tools, { label: QUESTS_LABEL, nothing: NO_QUESTS });
+  }
+
+  drawRoom() {
+    return drawQuestRoom();
   }
 
   get quests() {

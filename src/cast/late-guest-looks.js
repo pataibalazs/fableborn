@@ -59,6 +59,11 @@
       [2, 5, 8].forEach((x) => brush(x, -3, 2, 2, P.gold[3]));
       brush(5, -1, 2, 1, P.blue[3]);
     },
+    guestCrownOfTwo: (brush) => {
+      brush(2, -1, 8, 1, P.gold[2]);
+      [2, 8].forEach((x) => brush(x, -3, 2, 2, P.gold[3]));
+      brush(5, -1, 2, 1, P.blue[3]);
+    },
     guestForester: (brush) => {
       brush(-2, 0, 15, 2, P.green[1]);
       brush(1, -3, 9, 3, P.green[2]);
@@ -295,8 +300,10 @@
     },
   };
 
-  LATE_LOOKS['seen-cup'] = {
-    hair: 'white', style: 'long', top: 'blue', legs: 'blue', skirt: true, hat: 'guestSmallCrown', raised: 'right',
+  // Two ladies with a golden cup, and only two small things tell them apart: the stone on the cup of the real envoy is red and
+  // her crown has three points. The stone of the false one is green, and her crown has two points.
+  const ladyWithCup = ({ hat, stone }) => ({
+    hair: 'white', style: 'long', top: 'blue', legs: 'blue', skirt: true, hat, raised: 'right',
     front: (brush) => {
       brush(1, 9, 10, 2, P.white[4]);
       brush(5, 11, 1, 12, P.white[4]);
@@ -307,9 +314,11 @@
       brush(18, 11, 3, 3, P.gold[2]);
       brush(16, 14, 7, 1, P.gold[3]);
       brush(16, 4, 7, 1, P.purple[2]);
-      brush(19, 7, 2, 2, P.red[3]);
+      brush(19, 7, 2, 2, stone);
     },
-  };
+  });
+  LATE_LOOKS['seen-cup'] = ladyWithCup({ hat: 'guestSmallCrown', stone: P.red[3] });
+  LATE_LOOKS['seen-cup-false'] = ladyWithCup({ hat: 'guestCrownOfTwo', stone: P.green[2] });
 
   LATE_LOOKS['seen-oak'] = {
     hair: 'brown', beard: 'brown', top: 'green', legs: 'brown', hat: 'guestForester', raised: 'right',
