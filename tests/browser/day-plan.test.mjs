@@ -53,6 +53,7 @@ async function openGame() {
 // Answers until the evening and goes to bed; returns the guests of the day.
 const playDay = (tab) => tab.run(`(() => {
   const seen = [];
+  LATE_RULES.chance = 0; // a king with so much gold would get a trap or a quest, whose visitor takes the place of a planned guest
   const { day } = game;
   for (let i = 0; i < 40000 && game.day === day; i += 1) {
     if (game.state === 'asking') {

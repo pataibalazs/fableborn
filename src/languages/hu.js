@@ -1593,7 +1593,6 @@ learnLanguage({
     'No quest today, Your Majesty.': 'Ma nincs küldetés, felség.',
     'This is how it stands today, Your Majesty.': 'Így állunk ma, felség.',
     'You': 'Te',
-    'Your rival': 'Az ellenfeled',
     'King Hops': 'Komló király',
     'I am King Hops from the next village! I give a huge party every night. I bet 500 gold: in five days my people are happier than yours. Do you dare?': 'Komló király vagyok a szomszéd faluból! Minden este óriási bulit csapok. Fogadjunk 500 aranyban, hogy öt nap múlva az én népem boldogabb, mint a tiéd! Mered?',
     'Ha! Listen tonight, and you will hear our drums!': 'Ha! Figyelj este, idáig hallod majd a dobjainkat!',
