@@ -108,7 +108,13 @@ test('roaches: the paper has the bread of until now and of tonight', () => {
 
 // ---- the closed road
 const FIGHTERS = ['sir-osbert-rustwick', 'sir-cedric-clatterby', 'sir-evenfall', 'sir-oddbright', 'monky'];
-const fightersIn = (visits) => visits.map(({ request }) => request.id.replace('fight-', ''));
+// The secret group can come on any day after the 20th, and it has nothing to do with the road.
+const isOfCrown = ({ request }) => request.id.startsWith('crown-');
+
+function fightersIn(visits) {
+  const others = visits.filter((visit) => !isOfCrown(visit));
+  return others.map(({ request }) => request.id.replace('fight-', ''));
+}
 
 test('road: the herald tells it on the first morning and on no other one', () => {
   const king = kingdomWith('blocker');

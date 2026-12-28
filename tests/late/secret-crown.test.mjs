@@ -25,7 +25,7 @@ test('the herald warns on the morning after damage, and he does not say what the
   const warning = story.announces({ own: morning });
   assert.match(warning, /secret group[^]*secret sign[^]*talk strangely/);
   assert.doesNotMatch(warning, /crown|scarf|FT[KS]/);
-  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
+  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH, audience: RESTED })), []);
   const { own: later } = story.evening({ own: morning, amounts: RICH });
   assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
 });
@@ -37,7 +37,7 @@ test('after more damage he warns again, also when it was the last of them', () =
   const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
   assert.match(line, /^The secret group was at work again\. Everybody is angry, /);
   assert.match(story.announces({ own: morning }), /struck again/);
-  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
+  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH, audience: RESTED })), []);
   assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');
 });
 
@@ -46,8 +46,8 @@ test('they come one by one, each of them once, and never right after another tra
   let own = { left: people, strikes: 0 };
   const seen = [];
   while (own) {
-    assert.deepEqual(plain(story.visitorsOf({ day: 9, own, audience: TOO_SOON })), []);
-    const [visitorId] = story.visitorsOf({ day: 9, own, audience: RESTED });
+    assert.deepEqual(plain(story.visitorsOf({ day: 9, own, amounts: RICH, audience: TOO_SOON })), []);
+    const [visitorId] = story.visitorsOf({ day: 9, own, amounts: RICH, audience: RESTED });
     seen.push(visitorId);
     own = story.answer({ visitorId, accepted: false, own });
   }
@@ -55,12 +55,12 @@ test('they come one by one, each of them once, and never right after another tra
   assert.equal(people.length, 9);
 });
 
-test('all of them ask for something small like everybody else, and whoever says yes always loses something in the evening', () => {
+test('all of them only give something, so everybody says yes, and the evening always takes much more', () => {
   const { run, story, people } = groupWith(0);
   const lost = people.map((visitorId) => {
     const atOnce = Object.values(plain(story.requestOf({ visitorId }).change));
-    assert.ok(atOnce.some((amount) => amount < 0) && atOnce.some((amount) => amount > 0), 'a usual small trade');
-    assert.ok(atOnce.every((amount) => Math.abs(amount) <= 20), visitorId);
+    assert.ok(atOnce.length === 1 && atOnce[0] >= 10, `${visitorId} gives a present and wants nothing`);
+    assert.ok(atOnce[0] <= 120, 'no more than other guests give now and then');
     const own = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
     const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
     const { name } = run('realmVisitorsById').get(visitorId);
@@ -73,6 +73,19 @@ test('all of them ask for something small like everybody else, and whoever says 
   });
   assert.deepEqual(lost, [{ people: -20, happiness: -15 }, { bread: -140 }, { wood: -100 }, { happiness: -30 }, { happiness: -25 }, { gold: -1000 },
     { gold: -1000 }, { bread: -140 }, { people: -30 }]);
+});
+
+test('they come to a king with more than 600 gold, and after the 20th day to everybody', () => {
+  const { story, people } = groupWith(0);
+  const own = { left: people, strikes: 0 };
+  const isTime = (day, gold) => {
+    const amounts = { ...RICH, gold };
+    const isReady = story.isReady({ day, amounts });
+    const comes = plain(story.visitorsOf({ day, own, amounts, audience: RESTED })).length === 1;
+    assert.equal(isReady, comes);
+    return comes;
+  };
+  assert.deepEqual([isTime(5, 600), isTime(5, 601), isTime(20, 50), isTime(21, 50)], [false, true, false, true]);
 });
 
 test('a poor king never loses more than he has, and at most half of his gold', () => {
