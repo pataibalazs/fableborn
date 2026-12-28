@@ -77,6 +77,16 @@ const isSilentEvening = (effect) => isFriendship(effect) && !isNewsEvening((effe
 
 // The part of this evening: whole numbers, the larger ones first, and all of them together are what was left.
 function partOfEvening(effect) {
+  const part = partBeforeWage(effect);
+  return withoutWage(part, effect);
+}
+
+// The owner of a deal can keep more of the gold for himself, see late/strike.js.
+function withoutWage(change, { wage = 0 }) {
+  return wage > 0 ? sumOfChanges(change, { gold: -wage }) : change;
+}
+
+function partBeforeWage(effect) {
   const { left, evenings, cost = {}, ahead } = effect;
   if (ahead) return ahead[0];
   const parts = Object.entries(left).map(([key, amount]) => [key, Math.ceil(amount / evenings)]);
@@ -85,7 +95,7 @@ function partOfEvening(effect) {
 
 function afterEvening(effect) {
   const { left, evenings } = effect;
-  const part = partOfEvening(effect);
+  const part = partBeforeWage(effect);
   const rest = Object.entries(left).map(([key, amount]) => [key, amount - (part[key] ?? 0)]);
   const stillLeft = rest.filter(([, amount]) => amount > 0);
   const next = { ...effect, left: Object.fromEntries(stillLeft), evenings: evenings - 1 };
@@ -238,11 +248,21 @@ function withoutCountdown(gift) {
   return others;
 }
 
+// A deal rests when the king has ended it, and during a strike. Then it brings nothing and costs nothing.
+const isResting = ({ isStopping, strike = 0 }) => isStopping === true || strike > 0;
+
+function afterRest(effect) {
+  const { strike, ...others } = effect;
+  if (strike === undefined) return effect;
+  const evenings = strike - 1;
+  return evenings > 0 ? { ...others, strike: evenings } : others;
+}
+
 // Everything that is still to come. It is saved with the kingdom, together with the day whose evening has been paid, so
 // nothing comes twice when the page is opened again in the evening.
 class RunningEffects {
   constructor() {
-    this.running = []; // { id, left, evenings }, "line" and "outcome" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" is the next evening when they are not all the same, "keepsCalm" while the angry villagers stay at home, "isMourning" while nobody comes from the family of a dead knight, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
+    this.running = []; // { id, left, evenings }, "line" and "outcome" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" is the next evening when they are not all the same, "keepsCalm" while the angry villagers stay at home, "isMourning" while nobody comes from the family of a dead knight, "strike" for how many evenings a mission still rests, "wage" the gold that its owner keeps for himself on every evening, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
     this.paidOn = NO_EVENING;
     this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; { isDeal, title, isQuiet } of a mission, and "outcome" of what could end in several ways
     this.heard = {}; // how often each envoy has been here, see envoys.js; the ranking counts what they brought
@@ -257,6 +277,8 @@ class RunningEffects {
     const friendship = this.missionOf(DIPLOMAT);
     const isComing = friendship !== undefined && !friendship.isStopping && isNewsEvening(friendship.lived);
     if (!isComing) return [];
+    const hasAnnounced = this.arrived.some(({ isDeal, id }) => isDeal && id === DIPLOMAT); // not during a strike
+    if (!hasAnnounced) return [];
     const { id } = nextEnvoy(this.heard);
     return [{ id }];
   }
@@ -277,6 +299,20 @@ class RunningEffects {
   askToStop(id) {
     const mission = this.missionOf(id);
     if (mission) mission.isStopping = true;
+  }
+
+  get workingMissions() {
+    return this.missions.filter((mission) => !isResting(mission));
+  }
+
+  // All deals of today stand still for so many evenings, see late/strike.js. Whoever signs one later is not part of it.
+  beginStrike(evenings) {
+    this.workingMissions.forEach((mission) => { mission.strike = evenings; });
+  }
+
+  raiseWage(id, gold) {
+    const mission = this.missionOf(id);
+    if (mission) mission.wage = (mission.wage ?? 0) + gold;
   }
 
   // Which deals would have to stop when this one starts, see POWER_SIDES.
@@ -332,7 +368,7 @@ class RunningEffects {
 
   // How much bread guests bring this evening, or take: they may still save the supper.
   get breadTonight() {
-    const working = this.running.filter(({ isStopping }) => !isStopping);
+    const working = this.running.filter((effect) => !isResting(effect));
     const loaves = working.map((effect) => partOfEvening(effect).bread ?? 0);
     return loaves.reduce((sum, count) => sum + count, 0);
   }
@@ -344,8 +380,8 @@ class RunningEffects {
     this.paidOn = day;
     this.arrived = [];
     const withPresents = presents.reduce((before, gift) => this.receive(before, gift), amounts);
-    const resting = this.running.filter(({ isStopping }) => isStopping); // they bring nothing and cost nothing
-    const working = this.running.filter(({ isStopping }) => !isStopping);
+    const resting = this.running.filter(isResting);
+    const working = this.running.filter((effect) => !isResting(effect));
     const today = working.map((effect) => withIllness(effect, withPresents));
     const parts = today.map((effect) => {
       const next = afterEvening(effect);
@@ -362,7 +398,7 @@ class RunningEffects {
       return effect.isMission ? { ...next, soFar: sumOfChanges(effect.soFar ?? {}, change) } : next;
     });
     const goingOn = nextOnes.filter(isStillRunning);
-    this.running = [...goingOn, ...resting];
+    this.running = [...goingOn, ...resting.map(afterRest)];
     const told = parts.filter((part, index) => !isSilentEvening(today[index]));
     return told.reduce((before, gift) => this.receive(before, gift), withPresents);
   }
