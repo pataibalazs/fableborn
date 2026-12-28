@@ -296,48 +296,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // ---- who blocks the road: a giant in fur behind his own barrier, with a club in his fist
-  const barrier = (brush) => {
-    [18, 26].forEach((x) => {
-      brush(x, 13, 3, 11, P.wood[3]);
-      brush(x + 2, 13, 1, 11, P.wood[2]);
-    });
-    brush(14, 15, 15, 4, P.white[3]);
-    [17, 23].forEach((x) => brush(x, 15, 3, 4, P.red[2]));
-  };
-  const club = (brush) => {
-    brush(14, 3, 2, 11, P.wood[2]); // the handle
-    brush(13, -1, 4, 4, P.wood[2]);
-    brush(12, -10, 6, 9, P.wood[2]);
-    brush(12, -10, 2, 11, P.wood[3]);
-    brush(13, -11, 4, 1, P.wood[3]);
-    dots(brush, [[11, -8], [18, -7], [11, -4], [18, -3], [15, -6], [16, -9]], P.stone[4]);
-  };
-  const fistAroundClub = (brush) => {
-    brush(10, 9, 3, 4, P.dirt[2]);
-    brush(10, 9, 3, 1, P.dirt[3]);
-    brush(12, 9, 5, 3, T.tan[3]);
-    brush(13, 10, 4, 1, T.tan[1]); // between two fingers
-  };
-  const furVest = (brush) => {
-    brush(1, 10, 11, 8, P.dirt[2]);
-    brush(1, 10, 3, 8, P.dirt[3]);
-    [2, 5, 8, 11].forEach((x) => brush(x, 18, 1, 1, P.dirt[2]));
-    brush(0, 9, 13, 2, P.plaster[3]);
-    dots(brush, [[2, 10], [6, 10], [10, 10]], P.plaster[1]);
-  };
-  LATE_LOOKS.blocker = {
-    bust: WIDE_BUST,
-    build: 'round', skin: 'tan', hair: 'orange', style: 'bald', beard: 'orange', top: 'dirt', legs: 'black', raised: 'right',
-    face: (brush) => { brush(4, 3, 2, 1, P.orange[1]); brush(8, 3, 2, 1, P.orange[1]); },
-    front: (brush) => {
-      furVest(brush);
-      barrier(brush);
-      club(brush);
-      fistAroundClub(brush);
-    },
-  };
-
   // ---- the player: a jester with two dice on his cap, and a cup to shake them in
   const PIPS = {
     1: [[2, 2]],

@@ -45,17 +45,18 @@ test('King Hops asks for the bet, a no ends it, and a yes gives a paper with bot
   const king = withQuest('neighbour');
   king.playDay(({ id }) => id === 'neighbour');
   const { rows, bar } = paperOf(king);
-  assert.deepEqual(rows.map(([label]) => label), ['Your people', 'His people', 'Evenings left', 'His plan for tonight']);
+  assert.deepEqual(rows.map(([label]) => label), ['Your people', 'His people', 'Evenings left']);
   assert.equal(rows[2][1], 4);
-  assert.ok(bar.rival > 90, String(bar.rival));
+  assert.ok(bar.rival >= 80 && bar.rival <= 90, String(bar.rival));
 });
 
-test('without false news the other village stays above 90, and the king who loses pays, but never more than half of his gold', () => {
+test('without false news the other village stays between 80 and 90, and the king who loses pays, but never more than half of his gold', () => {
   const king = withQuest('neighbour');
   king.playDay((request) => request.id === 'neighbour' || request.id === ZARK);
   for (let evening = 2; evening <= 5; evening += 1) {
     nextDay(king, { gold: 800, happiness: 60 });
-    assert.ok(own(king, 'neighbour').rival > 90);
+    const { rival } = own(king, 'neighbour');
+    assert.ok(rival >= 80 && rival <= 90, String(rival));
     king.playDay(({ id }) => id === ZARK);
     king.audience.effects.stop(ZARK);
   }
@@ -74,7 +75,6 @@ test('Zark comes on the second day; whoever refuses him hears of the false news,
     const seen = king.playDay(alwaysNo);
     assert.ok(seen.some(({ request }) => request.id === ZARK), `seed ${seed}`);
     assert.match(cardOf(king, 'neighbour').line, /false news/);
-    assert.equal(paperOf(king).rows[3][1], 'A party, but everybody quarrels');
     for (let evening = 3; evening <= 5; evening += 1) {
       nextDay(king);
       const again = king.playDay(alwaysNo);

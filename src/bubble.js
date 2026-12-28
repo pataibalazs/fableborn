@@ -126,17 +126,18 @@ class SpeechBubble {
   // The answers come with the last bubble.
   showButtons() {
     const { hasMore } = this;
-    const { third, questions } = this.visitor.request;
-    const hasYesAndNo = !hasMore && !questions;
+    const { third, questions, isAnnouncement = false } = this.visitor.request; // to an announcement there is no answer
+    const hasContinue = hasMore || isAnnouncement;
+    const hasYesAndNo = !hasContinue && !questions;
     const hasGuesses = !hasMore && questions !== undefined;
-    this.continueButton.hidden = !hasMore;
+    this.continueButton.hidden = !hasContinue;
     this.acceptButton.hidden = !hasYesAndNo;
     this.refuseButton.hidden = !hasYesAndNo;
     this.thirdButton.hidden = !hasYesAndNo || !third;
     if (third) this.thirdButton.querySelector('.face').textContent = translated(third.label);
     this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
     if (questions) this.nameGuesses(questions.answers[questions.done]);
-    if (hasMore) this.whyNot.hidden = true;
+    if (hasContinue) this.whyNot.hidden = true;
   }
 
   // The next bubble of the same person.

@@ -80,12 +80,16 @@ class HallInput {
     if (this.canAnswer) this.game.guess(index);
   }
 
+  get isSomebodySpeaking() {
+    return this.game.state === 'asking' || this.game.state === 'announcing';
+  }
+
   // First the sentence stands there whole, and only then the next one comes. So a double click never skips a sentence.
   goOn() {
     const { game } = this;
     const { bubble } = game;
     if (bubble.isRiddle && !this.isTooSoon) game.hurry();
-    if (game.state !== 'asking') return;
+    if (!this.isSomebodySpeaking) return;
     if (!bubble.isWhole) game.finishTalk();
     else if (bubble.wholeSeconds >= SECONDS_BETWEEN_PRESSES) game.goOn();
   }
@@ -122,7 +126,7 @@ class HallInput {
     const isDoubleClick = this.game.state === 'reacting' && this.game.stateTime < SECONDS_BETWEEN_PRESSES;
     if (isElsewhere || isDoubleClick || !this.isInHall) return;
     if (this.game.state === 'news') this.readOn();
-    else if (this.game.state === 'asking') this.goOn();
+    else if (this.isSomebodySpeaking) this.goOn();
     else this.hurry();
   }
 
@@ -168,7 +172,7 @@ class HallInput {
     const { state } = this.game;
     const isForButton = event.target.closest?.('button, a');
     const button = { news: this.nextNewsButton, summary: this.nextDayButton }[state];
-    const isAsking = state === 'asking' || this.game.bubble.isRiddle;
+    const isAsking = this.isSomebodySpeaking || this.game.bubble.isRiddle;
     if (isForButton || (!button && !isAsking)) return;
     event.preventDefault();
     if (isAsking) this.goOn();
@@ -181,7 +185,7 @@ class HallInput {
 
   // When a window was open, the focus went back to the button that had opened it, and Space would open it again.
   focusAfterWindow() {
-    const isMoreToSay = this.game.state === 'asking' && this.game.bubble.hasMore;
+    const isMoreToSay = this.game.state === 'announcing' || (this.game.state === 'asking' && this.game.bubble.hasMore);
     if (isMoreToSay) this.continueButton.focus({ preventScroll: true });
     else this.focusEvening();
   }

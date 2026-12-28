@@ -369,12 +369,17 @@ class Queue {
   sendFirstAway() {
     const visitor = this.visitors.shift();
     this.guestsLeft -= 1;
+    this.walkOut(visitor);
+    this.addVisitor();
+    this.stepForward();
+  }
+
+  // From the place before the king around everybody and out to the right.
+  walkOut(visitor) {
     const speed = visitor.reaction === 'sad' ? SAD_EXIT_SPEED : EXIT_SPEED;
     const end = { x: Math.max(EXIT_X, VIEW.width + figureOf(visitor.look).back + 1), y: EXIT_Y };
     visitor.walk([...EXIT_PATH, end], { speed, onArrive: () => this.removeLeaving(visitor) });
     this.leaving.push(visitor);
-    this.addVisitor();
-    this.stepForward();
   }
 
   // Everybody walks faster on the way that is still ahead, and nobody waits before the first step.

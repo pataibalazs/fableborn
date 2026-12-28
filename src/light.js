@@ -120,11 +120,12 @@ class HallLight {
   }
 
   update(delta) {
-    const { state, queue } = this.game;
+    const { state, queue, announcement } = this.game;
+    const inFront = announcement?.herald ?? queue.first;
     const step = delta * LIGHT_SPEED;
-    if (this.strength === 0) this.speaker = queue.first;
-    const isTalk = state === 'asking' || state === 'reacting';
-    const isOn = isTalk && this.speaker === queue.first;
+    if (this.strength === 0) this.speaker = inFront;
+    const isTalk = ['announcing', 'asking', 'reacting'].includes(state);
+    const isOn = isTalk && this.speaker === inFront;
     const isDay = !NIGHT_STATES.includes(state);
     this.strength = clamp(this.strength + (isOn ? step : -step), 0, 1);
     this.kingStrength = clamp(this.kingStrength + (isDay ? step : -step), 0, 1);

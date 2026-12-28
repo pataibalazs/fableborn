@@ -1,11 +1,12 @@
-// The quest of the bet: the king of the next village says that his people will be happier than ours after five days. He gives a huge
-// party every evening, so his number is above 90. What helps are guests who make people happy, and whoever sends Zark Muckerberg
-// away: he then goes to the other village, and his false news make the people there quarrel.
+// The quest of the bet: the king of the next village says that his people will be happier than ours after five days. His number
+// goes up and down between 80 and 90. What helps are guests who make people happy, and whoever sends Zark Muckerberg away: he
+// then goes to the other village, and his false news make the people there quarrel.
 const NEIGHBOUR_RULES = {
   prize: 500, // gold, but a king who loses never pays more than half of what he has
   evenings: 5,
-  begins: { least: 92, most: 95 }, // the happiness of the other village
-  parties: { least: 91, most: 97 }, // it stays between these as long as nobody quarrels there
+  begins: { least: 84, most: 86 }, // the happiness of the other village
+  parties: { least: 80, most: 90 }, // it stays between these as long as nobody quarrels there
+  step: { least: -4, most: 4 }, // from one evening to the next one
   quarrel: { least: 4, most: 6 }, // so much is lost there every evening after the false news
 };
 const NEIGHBOUR = 'neighbour';
@@ -17,10 +18,8 @@ const NEIGHBOUR_WORDS = {
   sorry: 'What a pity. My party goes on without you.',
   title: 'The bet with King Hops',
   goal: 'Whose people are happier after five evenings? The winner gets {prize} gold.',
-  rows: { own: 'Your people', his: 'His people', left: 'Evenings left', tonight: 'His plan for tonight' },
+  rows: { own: 'Your people', his: 'His people', left: 'Evenings left' },
   bars: { own: 'You', his: 'King Hops' },
-  parties: ['A dance with a hundred drums', 'Free beer for everybody', 'Fireworks', 'A pig race with prizes', 'The largest cake in the land'],
-  quarrel: 'A party, but everybody quarrels',
   newsTitle: 'False news',
   news: 'Zark now spreads false news in the next village. The people there quarrel.',
   won: 'Your people are happier. King Hops lost the bet and pays you.',
@@ -36,7 +35,7 @@ function wholeBetween({ least, most }) {
 function rivalAfterParty({ rival, hasQuarrel }) {
   if (hasQuarrel) return rival - wholeBetween(NEIGHBOUR_RULES.quarrel);
   const { least, most } = NEIGHBOUR_RULES.parties;
-  const step = wholeBetween({ least: -1, most: 1 });
+  const step = wholeBetween(NEIGHBOUR_RULES.step);
   return clamp(rival + step, least, most);
 }
 
@@ -65,7 +64,7 @@ addLateStory({
   most: { gold: NEIGHBOUR_RULES.prize, price: NEIGHBOUR_RULES.prize },
   words: NEIGHBOUR_WORDS,
 
-  isReady: ({ amounts }) => moodOf(amounts) === 'calm',
+  isReady: () => true, // in good and in bad times
 
   begin: ({ day }) => ({ beginDay: day, evenings: NEIGHBOUR_RULES.evenings, rival: wholeBetween(NEIGHBOUR_RULES.begins), isOn: false }),
 
@@ -104,12 +103,10 @@ addLateStory({
 
   quest({ amounts, own }) {
     if (!own.isOn) return null;
-    const { title, goal, rows, bars, parties, quarrel } = NEIGHBOUR_WORDS;
-    const party = parties[NEIGHBOUR_RULES.evenings - own.evenings];
-    const tonight = own.hasQuarrel ? quarrel : party;
+    const { title, goal, rows, bars } = NEIGHBOUR_WORDS;
     return {
       title, goal: filled(goal, { prize: prizeOfBet(own) }),
-      rows: [[rows.own, amounts.happiness], [rows.his, own.rival], [rows.left, own.evenings], [rows.tonight, tonight]],
+      rows: [[rows.own, amounts.happiness], [rows.his, own.rival], [rows.left, own.evenings]],
       bar: { value: amounts.happiness, of: HAPPINESS_RULES.most, rival: own.rival, label: bars.own, rivalLabel: bars.his },
     };
   },

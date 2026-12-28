@@ -10,6 +10,7 @@ function panelLimitsOf(key) {
   return { least, most };
 }
 
+const BEFORE_GUESTS = ['waiting', 'entering', 'announcing']; // the day has begun, but nobody of the queue is in the hall yet
 const LAST_BEFORE_ANY_DAY = NEVER_SEEN + 1; // for somebody who has been here, however far the days move back
 
 class PanelKingdom {
@@ -164,7 +165,7 @@ class PanelKingdom {
   // ---- the day. All that is planned moves along with it, so all breaks between two visits stay as they were.
   get isEvening() {
     const { state } = this.game;
-    const isHallEmpty = state === 'waiting' || state === 'evening';
+    const isHallEmpty = BEFORE_GUESTS.includes(state) || state === 'evening';
     return isHallEmpty || NIGHT_STATES.includes(state);
   }
 
@@ -196,7 +197,7 @@ class PanelKingdom {
 
   dayOfPlace(index) {
     const { queue, state, day } = this.game;
-    const isBeforeOpening = state === 'waiting' || state === 'morning';
+    const isBeforeOpening = BEFORE_GUESTS.includes(state) || state === 'morning';
     const isToday = index < queue.guestsLeft || isBeforeOpening;
     return isToday ? day : day + 1;
   }

@@ -13,7 +13,7 @@ const MAY_SAY_HIS_NAME = [
 // beast, the barefoot prince, and the king of the ants.
 const MAY_SAY_WHAT_HE_IS = ['I am a bit ill', 'ROAR! I am', 'I am your brother', 'Bend down, other king'];
 // Usual words that are a part of somebody's name in one of the languages, like the cellar of Pankraz Keller.
-const USUAL_WORDS = ['Solo', 'Csak', 'Der', 'Oma', 'Topf', 'Krabbe', 'Keller', 'Netz', 'Wasser', 'Laterne'];
+const USUAL_WORDS = ['Solo', 'Csak', 'Der', 'Oma', 'Topf', 'Krabbe', 'Keller', 'Netz', 'Wasser', 'Laterne', 'Páros', 'Páratlan'];
 
 const run = loadGame({ last: 'src/ranking.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], before: 'var BACKGROUND = {};' });
 const plain = (value) => JSON.parse(JSON.stringify(value ?? null));

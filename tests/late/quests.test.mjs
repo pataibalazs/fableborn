@@ -107,45 +107,104 @@ test('roaches: the paper has the numbers of now and of tonight', () => {
 });
 
 // ---- the closed road
-test('road: nobody new comes while he stands there, every day one knight offers to fight, and they take turns', () => {
+const FIGHTERS = ['sir-osbert-rustwick', 'sir-cedric-clatterby', 'sir-evenfall', 'sir-oddbright', 'monky'];
+const fightersIn = (visits) => visits.map(({ request }) => request.id.replace('fight-', ''));
+
+test('road: the herald tells it on the first morning and on no other one', () => {
   const king = kingdomWith('blocker');
-  king.run('Math.random = () => 0.9'); // every knight loses
-  playDay(king, () => true);
-  const visitors = [];
-  for (let day = 0; day < 4; day += 1) {
+  assert.match(king.audience.late.announcement, /huge man stands on the road/);
+  playDay(king, () => false);
+  assert.equal(king.audience.late.announcement, undefined);
+});
+
+test('road: nobody new comes while he stands there, one or two fighters offer themselves every day, and everybody gets his turn', () => {
+  const counts = [];
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const king = kingdomWith('blocker', { seed });
+    king.run('FIGHTER_IDS.forEach((id) => { Object.assign(FIGHTERS_OF_ROAD[id], { winShare: 0, winsOn: undefined }); })'); // everybody loses
+    playDay(king, () => true); // here the day was planned before the story began
     nextDay(king, RICH);
-    const [fight, ...others] = playDay(king, () => true);
-    assert.equal(others.length, 0);
-    visitors.push(fight.request.id);
-    assert.equal(fight.request.change.gold, -150);
-    assert.equal(hasNewcomers(king), false);
-    assert.equal(giftOf(king, 'blocker').picture, 'blocker-lost');
+    const seen = [];
+    for (let day = 0; day < 9; day += 1) {
+      const fights = fightersIn(playDay(king, () => true));
+      seen.push(...fights);
+      counts.push(fights.length);
+      assert.equal(hasNewcomers(king), false);
+      assert.equal(giftOf(king, 'blocker').picture, 'blocker-lost');
+      nextDay(king, RICH);
+    }
+    assert.deepEqual([...new Set(seen)].sort(), [...FIGHTERS].sort());
+    const own = ownOf(king, 'blocker');
+    assert.equal(own.tried, seen.length);
+    assert.equal(own.days, 10);
+    assert.ok(own.missed > 9, String(own.missed));
   }
-  assert.deepEqual(visitors, ['fight-sir-evenfall', 'fight-sir-oddbright', 'fight-sir-evenfall', 'fight-sir-oddbright']);
-  const own = ownOf(king, 'blocker');
-  assert.equal(own.tried, 4);
-  assert.equal(own.days, 5);
-  assert.ok(own.missed > 5, String(own.missed));
+  assert.ok(counts.every((count) => count === 1 || count === 2), String(counts));
+  const daysWithTwo = counts.filter((count) => count === 2).length;
+  assert.ok(daysWithTwo > 5 && daysWithTwo < 28, `${daysWithTwo} of ${counts.length}`);
+});
+
+test('road: whoever is refused lets the others try first, and nobody has to pay', () => {
+  const king = kingdomWith('blocker');
+  playDay(king, () => true); // here the day was planned before the story began
+  nextDay(king, RICH);
+  const first = fightersIn(playDay(king, () => false));
+  nextDay(king, RICH);
+  const second = fightersIn(playDay(king, () => false));
+  assert.equal(new Set([...first, ...second]).size, first.length + second.length);
+  assert.equal(ownOf(king, 'blocker').tried, 0);
+});
+
+test('road: his fighters come before the visitors of every other story', () => {
+  const king = kingdomWith('blocker');
+  playDay(king, () => false);
+  const { late } = king.audience;
+  late.running.dice = { round: 0, offer: { from: 8, times: 2.5 }, faces: [5, 4], comesDay: king.day + 1 };
+  late.running.blocker.coming = 2;
+  const [first, others] = late.groupsOf(king.day + 1, RICH);
+  assert.equal(first.length, 1);
+  const [coming] = late.shareOut([...first, ['late-dice'], ...others]);
+  assert.deepEqual(plain(coming), plain(first[0]));
 });
 
 test('road: after a victory it is free on the same evening, and new people come at once', () => {
   const king = kingdomWith('blocker');
-  playDay(king, () => true);
+  king.run('FIGHTER_IDS.forEach((id) => { Object.assign(FIGHTERS_OF_ROAD[id], { winShare: 1, winsOn: undefined }); })');
+  playDay(king, () => true); // here the day was planned before the story began
   nextDay(king, RICH);
-  king.run('Math.random = () => 0.1');
   playDay(king, () => true);
   assert.equal(ownOf(king, 'blocker'), null);
   assert.equal(giftOf(king, 'blocker').picture, 'blocker-good');
   assert.equal(hasNewcomers(king), true);
 });
 
-test('road: every second fight is won', () => {
+test('road: every fighter wins as often as he says, and nobody wants more than half of a small purse', () => {
   const run = loadRules(3);
   const story = run('LATE_STORIES').get('blocker');
+  const fighters = plain(run('FIGHTERS_OF_ROAD'));
   const own = plain(story.begin({}));
-  const fights = Array.from({ length: 2000 }, () => story.answer({ visitorId: 'fight-sir-evenfall', accepted: true, own }).fight.isWon);
-  const share = fights.filter(Boolean).length / fights.length;
-  assert.ok(share > 0.46 && share < 0.54, String(share));
+  const audience = { guestBook: { nameOf: (id) => id } };
+  const priceFor = (id, gold) => -story.requestOf({ visitorId: `fight-${id}`, amounts: { gold }, own, audience }).change.gold;
+  const shareOn = (id, day) => {
+    const fights = Array.from({ length: 2000 }, () => story.answer({ visitorId: `fight-${id}`, accepted: true, own, day }).fights[0]);
+    return fights.filter(Boolean).length / fights.length;
+  };
+  const words = { 2: 'two', 3: 'three', 6: 'six' };
+  assert.deepEqual(Object.keys(fighters), FIGHTERS);
+  Object.entries(fighters).forEach(([id, { winShare, winsOn, price, words: [exact, cheap] }]) => {
+    if (winsOn) {
+      const [goodDay, badDay] = winsOn === 'even' ? [8, 9] : [9, 8];
+      const otherKind = winsOn === 'even' ? 'odd' : 'even';
+      assert.deepEqual([shareOn(id, goodDay), shareOn(id, badDay)], [1, 0], id);
+      assert.match(exact, new RegExp(`On ${winsOn} days I always win, on ${otherKind} days never\\.`));
+    } else {
+      assert.ok(Math.abs(shareOn(id, 8) - winShare) < 0.05, id);
+      assert.match(exact, new RegExp(`I win ${words[Math.round(winShare * 10)]}\\.`));
+    }
+    assert.match(cheap, /better than/);
+    assert.equal(priceFor(id, 5000), price);
+    assert.ok(priceFor(id, 400) <= 200);
+  });
 });
 
 test('road: nobody comes to the king who brings people, no knight has time for a dragon, and a friend from far away says it', () => {
@@ -160,15 +219,14 @@ test('road: nobody comes to the king who brings people, no knight has time for a
   assert.match(asked.words, /road is closed/);
 });
 
-test('road: while one family mourns the other knight comes every day, and the name counts the brothers', () => {
+test('road: nobody comes whose family mourns, and the name counts the brothers', () => {
   const king = kingdomWith('blocker');
-  king.run('Math.random = () => 0.9');
+  king.run('Math.random = () => 0.95');
   king.audience.settleKnight('sir-evenfall', true);
   playDay(king, () => true);
   for (let day = 0; day < 3; day += 1) {
     nextDay(king, RICH);
-    const [fight] = playDay(king, () => true);
-    assert.equal(fight.request.id, 'fight-sir-oddbright');
+    assert.ok(!fightersIn(playDay(king, () => true)).includes('sir-evenfall'));
   }
   const story = king.run('LATE_STORIES').get('blocker');
   const own = ownOf(king, 'blocker');

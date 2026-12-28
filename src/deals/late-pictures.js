@@ -151,48 +151,6 @@ const LATE_PICTURES = {};
     dropCoins(layer, [[16, 42], [25, 42], [42, 43], [51, 42]]);
   };
 
-  // ==== the king of the next kingdom: his parties, and who was happier in the end
-  const drawGarland = (layer) => {
-    const colors = [P.red[3], P.gold[3], P.green[3], P.blue[3], P.purple[3]];
-    layer.line(0, 4, 48, 9, P.wood[1]);
-    layer.line(48, 9, 96, 4, P.wood[1]);
-    for (let i = 0; i < 12; i += 1) {
-      const x = 3 + i * 8;
-      const y = 10 - Math.round(Math.abs(x - 46) / 9);
-      const color = colors[i % colors.length];
-      layer.rect(x, y, 5, 1, color);
-      layer.rect(x + 1, y + 1, 3, 2, color);
-      layer.rect(x + 2, y + 3, 1, 1, color);
-    }
-  };
-  const drawBarrel = (layer, x) => layer.outlined((part) => {
-    part.rect(x, 33, 13, 14, P.wood[3]);
-    part.rect(x - 1, 36, 15, 8, P.wood[3]);
-    [x + 3, x + 8].forEach((left) => part.rect(left, 33, 1, 14, P.wood[2]));
-    [35, 43].forEach((y) => part.rect(x - 1, y, 15, 2, P.stone[2]));
-    part.rect(x + 5, 39, 3, 2, P.gold[3]);
-  });
-  LATE_PICTURES['neighbour-party'] = (layer) => {
-    drawEveningRoom(layer);
-    drawGarland(layer);
-    drawBarrel(layer, 4);
-    putFigure(layer, LATE_LOOKS.neighbour, 34, ground, GLAD);
-    [60, 73, 86].forEach((x, index) => putFigure(layer, withArmsUp({ ...townsman(index), legs: 'brown', id: `late-dancer-${index}` }), x));
-  };
-  LATE_PICTURES['neighbour-good'] = (layer) => {
-    drawEveningRoom(layer);
-    putFigure(layer, KING, 22, ground, GLAD);
-    drawCoins(layer, 36, 4);
-    putFigure(layer, LATE_LOOKS.neighbour, 76, ground, SAD_TO_THE_LEFT);
-  };
-  LATE_PICTURES['neighbour-bad'] = (layer) => {
-    drawEveningRoom(layer);
-    drawGarland(layer);
-    putFigure(layer, KING, 16, ground, { isTired: true });
-    putFigure(layer, LATE_LOOKS.neighbour, 44, ground, GLAD);
-    drawCoins(layer, 66, 4);
-  };
-
   // ==== the fire
   LATE_PICTURES['fire-good'] = (layer) => {
     drawDay(layer);

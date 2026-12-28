@@ -66,11 +66,13 @@ class Game {
     this.town = new Town(this.townPeopleOf(morning));
     this.town.onRise = (building, stands) => sound.building(stands);
     const isNewDay = decisions === 0;
-    const areDoorsClosed = isNewDay && audience.isExpectingPlan;
+    const isHeraldComing = audience.late.announcement !== undefined;
+    const areDoorsClosed = isNewDay && (audience.isExpectingPlan || isHeraldComing);
     const guestsLeft = areDoorsClosed ? 0 : audience.countOf(day) - decisions;
     this.queue = new Queue(audience, guestsLeft);
     this.queue.onFirstReady = () => this.greetFirst();
-    this.state = 'arriving'; // waiting | arriving | asking | reacting | evening | news | summary | night | morning
+    this.announcement = null; // the herald with important news, see announcement.js
+    this.state = 'arriving'; // waiting | entering | announcing | arriving | asking | reacting | evening | news | summary | night | morning
     this.timedState = this.state;
     this.timedSeconds = 0;
     this.reactionLeft = 0;
@@ -199,6 +201,39 @@ class Game {
     if (this.state === 'arriving') this.startAsking();
   }
 
+  // The bubble goes up for somebody tall.
+  raiseBubbleOver({ look }) {
+    const { root } = this.bubble;
+    const raise = Math.max(0, figureOf(look).height - UNDER_BUBBLE);
+    root.style.setProperty('--raise', raise); // see motion.css
+    root.classList.toggle('is-high', raise >= VERY_TALL);
+  }
+
+  // Before the first guest of the day: the herald walks in and speaks.
+  startAnnouncement(words) {
+    this.announcement = new Announcement(this.queue, words);
+    this.state = 'entering';
+    this.announcement.enter(() => {
+      const { herald } = this.announcement;
+      this.state = 'announcing';
+      this.raiseBubbleOver(herald);
+      this.bubble.ask(herald, '');
+    });
+  }
+
+  // The king has read it: the herald goes, and the usual day begins.
+  endAnnouncement() {
+    this.bubble.close();
+    this.announcement.leave();
+    this.announcement = null;
+    this.letGuestsIn();
+  }
+
+  letGuestsIn() {
+    this.state = 'arriving';
+    this.queue.beginDay(this.decisionsWanted);
+  }
+
   startAsking() {
     const { first, second } = this.queue;
     const amounts = this.stock.amounts();
@@ -206,9 +241,7 @@ class Game {
     first.request = withTalk(ready, { audience: this.audience, amounts, next: second?.request ?? null });
     this.questionsDone = first.request.questions?.done ?? 0;
     this.state = 'asking';
-    const raise = Math.max(0, figureOf(first.look).height - UNDER_BUBBLE);
-    this.bubble.root.style.setProperty('--raise', raise); // see motion.css
-    this.bubble.root.classList.toggle('is-high', raise >= VERY_TALL);
+    this.raiseBubbleOver(first);
     this.bubble.ask(first, this.choice.whyNot, second);
     this.shownChoice = null;
     this.showChoice();
@@ -227,6 +260,7 @@ class Game {
   // The guest has more to say: his next bubble. After it the buttons need a calm moment again, see hall-input.js.
   goOn() {
     const { bubble } = this;
+    if (this.state === 'announcing') this.endAnnouncement();
     if (this.state !== 'asking' || !bubble.hasMore) return;
     bubble.resized(() => {
       bubble.goOn();
@@ -456,14 +490,15 @@ class Game {
     const isStillSaid = bubble.isRiddle && !bubble.isWhole;
     if (isStillSaid) this.finishTalk();
     else if (this.state === 'reacting') this.goOnAfterAnswer();
-    if (this.state === 'arriving') this.queue.hurry(HURRY);
+    if (this.state === 'arriving' || this.state === 'entering') this.queue.hurry(HURRY);
   }
 
   // The whole sentence stands there. The voice goes on.
   finishTalk() {
     const { state, bubble } = this;
     const longEnough = 60;
-    if (state === 'asking' && bubble.whatIsNext) bubble.update(longEnough);
+    const isSpeaking = state === 'asking' || state === 'announcing';
+    if (isSpeaking && bubble.whatIsNext) bubble.update(longEnough);
     if (!bubble.whatIsNext) bubble.update(longEnough);
   }
 
@@ -770,8 +805,9 @@ class Game {
     }
     this.inviteLate();
     this.tellMorning();
-    this.state = 'arriving';
-    this.queue.beginDay(this.decisionsWanted);
+    const { announcement } = this.audience.late;
+    if (announcement) this.startAnnouncement(announcement);
+    else this.letGuestsIn();
   }
 
   // Why the people are less happy than in the evening.

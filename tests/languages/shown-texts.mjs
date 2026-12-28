@@ -105,7 +105,8 @@ function textsOfLateStories() {
   const names = plain(run('[...LATE_VISITORS].map((id) => realmVisitorsById.get(id).name)'));
   const texts = wordsOfStories.flatMap(allTexts);
   const ideas = allTexts(constant('THIRD_WORDS')); // nobody sees them before they are picked, but they are ready
-  return [...names, ...texts.flatMap((text) => [...bubblesOf({ words: text })]), ...ideas];
+  const herald = run('HERALD.name');
+  return [herald, ...names, ...texts.flatMap((text) => [...bubblesOf({ words: text })]), ...ideas];
 }
 
 // The conversations with some guests, see quests/talks.js.

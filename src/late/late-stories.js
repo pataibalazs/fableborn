@@ -113,8 +113,9 @@ class LateStories {
   prepare(day, amounts) {
     this.beginThoseByThemselves(day, amounts);
     const stillWaiting = this.waiting.filter((name) => this.isStillWanted(name));
-    const groups = this.stories.map((story) => this.askWhoComes(story, day, amounts)).filter((names) => names.length > 0);
-    const [coming, later] = this.shareOut([...stillWaiting.map((name) => [name]), ...groups]);
+    const [firstGroups, otherGroups] = this.groupsOf(day, amounts);
+    const waitingGroups = stillWaiting.map((name) => [name]);
+    const [coming, later] = this.shareOut([...firstGroups, ...waitingGroups, ...otherGroups]);
     const hasRoom = coming.length < LATE_RULES.visitorsADay;
     const begun = hasRoom ? this.beginOne(day, amounts) : undefined;
     const fromNewStory = begun ? this.askWhoComes(begun, day, amounts) : [];
@@ -123,6 +124,16 @@ class LateStories {
     const firstOnes = everybody.filter((name) => name.startsWith(COMES_FIRST));
     this.first = firstOnes.map(visitorNamed);
     return everybody.map(visitorNamed);
+  }
+
+  // Who wants to come, as one group for each story: [those of a story that comes before everything else, all the others]
+  groupsOf(day, amounts) {
+    const asked = this.stories.map((story) => ({ story, names: this.askWhoComes(story, day, amounts) }));
+    const wanted = asked.filter(({ names }) => names.length > 0);
+    const isFirst = ({ story }) => Boolean(story.comesFirst);
+    const first = wanted.filter(isFirst);
+    const others = wanted.filter((group) => !isFirst(group));
+    return [first, others].map((groups) => groups.map(({ names }) => names));
   }
 
   // Those of one story come together. Returns [who comes tomorrow, who comes later].
@@ -219,6 +230,13 @@ class LateStories {
     const wasHere = id in this.ended;
     const isRested = !wasHere || day - this.ended[id] >= restDays;
     return isRested && story.isReady({ ...this.world, day, amounts });
+  }
+
+  // What the herald has to say on this morning, or undefined.
+  get announcement() {
+    const { stories } = this;
+    const said = stories.map((story) => story.announces?.({ ...this.world, own: this.running[story.id] }));
+    return said.find((words) => words !== undefined);
   }
 
   // ---- before the king

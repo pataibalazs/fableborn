@@ -40,11 +40,11 @@ class Audience {
     return hasDeal || this.asksForTooMany(id) || this.isStoppedOnRoad(id);
   }
 
-  // While somebody blocks the road, nobody comes who brings people, and the knights fight there, see late/blocker.js.
+  // While somebody blocks the road, nobody comes who brings people, and whoever can fight only thinks of him, see late/blocker.js.
   isStoppedOnRoad(id) {
     if (!this.late.isRoadBlocked) return false;
     const { people = 0 } = this.nextChangeOf(id);
-    return people > 0 || isKnightOfRoad(id);
+    return people > 0 || isFighterOfRoad(id);
   }
 
   nextChangeOf(id) {

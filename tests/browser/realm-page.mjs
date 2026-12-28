@@ -18,6 +18,7 @@ const HELP = `
   var goTo = (...states) => {
     for (let i = 0; i < 4000 && !states.includes(game.state); i += 1) {
       if (game.state === 'news') game.skipNews(); // the cards wait for the player
+      if (game.state === 'announcing') game.goOn(); // and so does the herald
       places.update(1 / 20);
     }
     if (!states.includes(game.state)) throw new Error('waited in vain for ' + states + ' in ' + game.state);

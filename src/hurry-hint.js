@@ -1,7 +1,7 @@
 // On the second day the player reads once that a click on the floor saves time, in the first wait after an answer.
 // Whoever has clicked there already knows it, and never sees the hint.
 const HURRY_HINT = { day: 2, key: 'king-game-hurry-known' };
-const WAITING_STATES = ['arriving', 'reacting'];
+const WAITING_STATES = ['entering', 'arriving', 'reacting'];
 
 class HurryHint {
   constructor(element, game) {

@@ -252,6 +252,7 @@ const HELP = `
   var goTo = (state) => {
     for (let i = 0; i < 4000 && game.state !== state; i += 1) {
       if (game.state === 'news') game.skipNews(); // the cards of the evening
+      if (game.state === 'announcing') game.goOn(); // the herald of the morning
       places.update(1 / 20);
     }
     return game.state;

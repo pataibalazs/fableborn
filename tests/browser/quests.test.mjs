@@ -38,7 +38,7 @@ test('the paper of the bet shows both numbers, cannot be ended, and Escape leads
   await beginQuest(tab, 'neighbour', BET);
   await openRoom(tab);
   const text = await tab.run("document.querySelector('.quest-paper').innerText");
-  assert.match(text, /The bet with King Hops[^]*Your people[^]*\d+[^]*His people[^]*86[^]*Evenings left[^]*3[^]*everybody quarrels/);
+  assert.match(text, /The bet with King Hops[^]*Your people[^]*\d+[^]*His people[^]*86[^]*Evenings left[^]*3/);
   assert.equal(await tab.run("document.querySelectorAll('.quest-paper button').length"), 0);
   assert.equal(await tab.run("document.querySelectorAll('.quest-bar').length"), 2);
   await pressKey(tab, 'Escape', 'Escape');

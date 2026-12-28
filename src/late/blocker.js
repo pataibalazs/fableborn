@@ -1,58 +1,83 @@
 // A quest: somebody stands on the road to the town and lets nobody in. As long as he is there nobody new comes: not in the evening,
-// and no guest who brings people. Every day one of the two knights offers to beat him, and he wins every second time. Whoever
-// loses comes home hurt, and on the next day the other one tries it.
-const BLOCKER_RULES = { price: 150, mostOfPurse: 0.5, leastPrice: 20, winShare: 0.5, joy: 6, cardEvery: 3 };
-const KNIGHT_VISIT = 'fight-';
+// and no guest who brings people. Everybody who can fight now has only this in mind: every day one or two of them offer to beat him. The
+// better one of them fights, the more gold he wants. Whoever loses comes home hurt and lets all the others try first. On the first
+// morning the herald tells the king about it.
+const BLOCKER_RULES = { chanceOfSecond: 0.3, mostOfPurse: 0.5, leastPrice: 20, joy: 6, cardEvery: 3 };
+const FIGHT_VISIT = 'fight-';
 
 const BLOCKER_WORDS = {
   name: 'Ulric Standstill',
   title: 'The road is closed',
-  goal: 'A knight beats him, and the road is free again.',
-  begins: 'A huge man stands on the road and lets nobody into your town.',
+  goal: 'A fighter beats him, and the road is free again.',
+  begins: 'Trouble, Your Majesty! A huge man stands on the road and lets nobody into your town. Somebody has to beat him!',
   stays: 'He is still standing on the road. Nobody new came to your town.',
-  lost: 'The knight lost the fight and came home hurt. The road is still closed.',
+  lost: 'The man on the road won. Your fighter came home hurt, but not everybody was so lucky.',
   free: 'The road is free',
-  won: 'The knight won! The road is free, and new people can come again.',
+  won: 'Your fighter won! The road is free, and new people can come again.',
   note: '(The road is closed: today nobody can come into your town.)',
-  rows: { days: 'Days without new people', missed: 'People who had to turn back', tried: 'Knights who tried it', chance: 'Chance of a knight' },
+  rows: { days: 'Days without new people', missed: 'People who had to turn back', tried: 'Fighters who tried it' },
 };
 
-// What the knights say: the first time, and when somebody has lost already. The second sentence of each is for a king who has hardly
+// The king's own fighters, how often they win, and what they want for it. Each of them thinks he is the best one. Two of them win
+// always or never: that depends on the number of the day. The second sentence of each is for a king who has hardly
 // anything.
-const KNIGHT_OFFERS = {
+const FIGHTERS_OF_ROAD = {
+  'sir-osbert-rustwick': {
+    winShare: 0.2, price: 150,
+    words: [
+      'A huge man blocks your road, Your Majesty! For {price} gold I fight him. Out of ten fights I win two. I am old, but still much better than that young Steele! Shall I go?',
+      'A huge man blocks your road, Your Majesty! For a small purse I fight him. Out of ten fights I win two. I am old, but still much better than that young Steele! Shall I go?',
+    ],
+    thanks: 'Then I go. My knees squeak, so he will hear me coming.', sorry: 'Maybe you are right. Then the road stays closed.',
+  },
+  'sir-cedric-clatterby': {
+    winShare: 0.3, price: 200,
+    words: [
+      'A huge man blocks your road, Your Majesty! For {price} gold I fight him. Out of ten fights I win three. I am much better than rusty old Osbert! Shall I go?',
+      'A huge man blocks your road, Your Majesty! For a small purse I fight him. Out of ten fights I win three. I am much better than rusty old Osbert! Shall I go?',
+    ],
+    thanks: 'Good. My sword is sharp, and I am ready.', sorry: 'Then he stays there, and nobody comes in.',
+  },
   'sir-evenfall': {
-    words: {
-      first: [
-        'A huge man blocks the road, Your Majesty. While he stands there, nobody new can come. For {price} gold I fight him. Maybe I win, maybe I lose. Shall I go?',
-        'A huge man blocks the road, Your Majesty. While he stands there, nobody new can come. For a small purse I fight him. Maybe I win, maybe I lose. Shall I go?',
-      ],
-      again: [
-        'He is still on the road, Your Majesty, and people have to turn back. For {price} gold I fight him today. He is strong, so I may lose. Shall I go?',
-        'He is still on the road, Your Majesty, and people have to turn back. For a small purse I fight him today. He is strong, so I may lose. Shall I go?',
-      ],
-    },
-    thanks: 'Then I ride. In the evening you will know how it went.', sorry: 'Then he stays there, and nobody comes in.',
+    winShare: 0.5, winsOn: 'even', price: 300,
+    words: [
+      'A huge man blocks your road, Your Majesty! For {price} gold I fight him today. On even days I always win, on odd days never. I am much better than Sir Oddbright! Shall I go?',
+      'A huge man blocks your road, Your Majesty! For a small purse I fight him today. On even days I always win, on odd days never. I am much better than Sir Oddbright! Shall I go?',
+    ],
+    thanks: 'Then I ride. In the evening you will know how it went.', sorry: 'Then your road belongs to him for one more day.',
   },
   'sir-oddbright': {
-    words: {
-      first: [
-        'Your Majesty, a huge man blocks the road and lets nobody into your town! For {price} gold I fight him. I win every second time. May I try?',
-        'Your Majesty, a huge man blocks the road and lets nobody into your town! For a small purse I fight him. I win every second time. May I try?',
-      ],
-      again: [
-        'I want to fight the man on the road, Your Majesty! For {price} gold I try it today. I may lose, but somebody has to do it. May I?',
-        'I want to fight the man on the road, Your Majesty! For a small purse I try it today. I may lose, but somebody has to do it. May I?',
-      ],
-    },
+    winShare: 0.5, winsOn: 'odd', price: 300,
+    words: [
+      'A huge man blocks your road, Your Majesty! For {price} gold I fight him today. On odd days I always win, on even days never. I am much better than Sir Evenfall! Shall I go?',
+      'A huge man blocks your road, Your Majesty! For a small purse I fight him today. On odd days I always win, on even days never. I am much better than Sir Evenfall! Shall I go?',
+    ],
     thanks: 'Hurrah! I ride at once. Look out for me in the evening!', sorry: 'Then the road stays closed. What a pity!',
   },
+  monky: {
+    winShare: 0.6, price: 350,
+    words: [
+      'A huge man blocks your road, Your Majesty! For {price} gold I fight him with my stick. Out of ten fights I win six. I am better than all your knights! Shall I go?',
+      'A huge man blocks your road, Your Majesty! For a small purse I fight him with my stick. Out of ten fights I win six. I am better than all your knights! Shall I go?',
+    ],
+    thanks: 'My stick and I will be quick.', sorry: 'Then people keep turning back. That is sad.',
+  },
 };
-const KNIGHTS_OF_ROAD = Object.keys(KNIGHT_OFFERS);
+const FIGHTER_IDS = Object.keys(FIGHTERS_OF_ROAD);
+const HIGHEST_FIGHT_PRICE = Math.max(...FIGHTER_IDS.map((id) => FIGHTERS_OF_ROAD[id].price));
 
-const knightOfVisit = (visitorId) => visitorId.replace(KNIGHT_VISIT, '');
+// 0 is never, 1 is always.
+function winShareOn(day, fighterId) {
+  const { winShare, winsOn } = FIGHTERS_OF_ROAD[fighterId];
+  if (!winsOn) return winShare;
+  const kindOfDay = day % 2 === 0 ? 'even' : 'odd';
+  return kindOfDay === winsOn ? 1 : 0;
+}
 
-// The knights fight on the road and have no time for a dragon.
-const isKnightOfRoad = (id) => KNIGHTS_OF_ROAD.includes(id);
+const fighterOfVisit = (visitorId) => visitorId.replace(FIGHT_VISIT, '');
+
+// They have no time for a dragon, a tribute or anything else.
+const isFighterOfRoad = (id) => FIGHTER_IDS.includes(id);
 
 // Al Liance's friends come all the same. Whoever would bring people says that they cannot come in.
 function withoutNewPeople(request) {
@@ -66,45 +91,52 @@ function withoutNewPeople(request) {
   return { ...request, change: others, bubbles, words };
 }
 
-// Not the one who has just lost, and nobody whose family mourns, unless there is no other.
-function nextKnight(lastKnight, effects) {
-  const rested = KNIGHTS_OF_ROAD.filter((id) => id !== lastKnight);
-  const free = rested.filter((id) => !effects.isMourning(id));
-  const alive = KNIGHTS_OF_ROAD.filter((id) => !effects.isMourning(id));
-  return free[0] ?? alive[0] ?? rested[0];
+function shuffledFighters() {
+  const drawn = FIGHTER_IDS.map((id) => ({ id, place: Math.random() }));
+  drawn.sort((one, other) => one.place - other.place);
+  return drawn.map(({ id }) => id);
 }
 
-function priceOfFight({ gold }) {
-  const { price, mostOfPurse, leastPrice } = BLOCKER_RULES;
-  const possible = Math.floor((gold * mostOfPurse) / 10) * 10;
-  const wanted = Math.min(price, possible);
+const fightersOfNextDay = () => (Math.random() < BLOCKER_RULES.chanceOfSecond ? 2 : 1);
+
+// The next ones in the row, but nobody whose family mourns.
+function fightersOfToday({ order, coming }, effects) {
+  const ready = order.filter((id) => !effects.isMourning(id));
+  return ready.slice(0, coming);
+}
+
+// The best one costs half of the purse at most, and all the others are cheaper in the same measure.
+function priceOfFight({ gold }, fighterId) {
+  const { mostOfPurse, leastPrice } = BLOCKER_RULES;
+  const { price } = FIGHTERS_OF_ROAD[fighterId];
+  const affordable = (gold * mostOfPurse) / HIGHEST_FIGHT_PRICE;
+  const measure = Math.min(1, affordable);
+  const wanted = Math.floor((price * measure) / 10) * 10;
   return Math.max(leastPrice, wanted);
 }
 
-function offerOfKnight({ first, again }, tried, price) {
-  const [exact, cheap] = tried > 0 ? again : first;
-  return price < EXACT_PRICE_FROM ? cheap : filled(exact, { price });
-}
-
 // How the evening looks: after a fight always, otherwise only now and then.
-function cardOfRoad({ days, fight }) {
-  const { begins, stays, lost } = BLOCKER_WORDS;
-  if (fight) return { line: lost, picture: 'blocker-lost' };
-  if (days === 0) return { line: begins, picture: 'blocker-bad' };
-  return days % BLOCKER_RULES.cardEvery === 0 ? { line: stays, picture: 'blocker-bad' } : {};
+function cardOfRoad({ days, fights }) {
+  const { stays, lost } = BLOCKER_WORDS;
+  if (fights.length > 0) return { line: lost, picture: 'blocker-lost' };
+  const isTime = days > 0 && days % BLOCKER_RULES.cardEvery === 0;
+  return isTime ? { line: stays, picture: 'blocker-bad' } : {};
 }
 
-KNIGHTS_OF_ROAD.forEach((id) => {
+const isRoadWon = ({ fights }) => fights.includes(true);
+
+FIGHTER_IDS.forEach((id) => {
   const { name, rank } = TODAYS_CAST.get(id);
-  addLateVisitor(`${KNIGHT_VISIT}${id}`, { name, rank, voice: CAST_VOICES[id], look: TODAYS_LOOKS[id] });
+  addLateVisitor(`${FIGHT_VISIT}${id}`, { name, rank, voice: CAST_VOICES[id], look: TODAYS_LOOKS[id] });
 });
 
 addLateStory({
   id: 'blocker',
   isQuest: true,
+  comesFirst: true, // his visitors before those of all the other stories
   restDays: 30,
-  words: { ...BLOCKER_WORDS, offers: KNIGHT_OFFERS },
-  most: { price: 300 }, // of a king in debt, who pays the least price for every fight
+  words: { ...BLOCKER_WORDS, offers: FIGHTERS_OF_ROAD },
+  most: { price: HIGHEST_FIGHT_PRICE },
 
   // Somebody must want to come in, or nobody would notice him.
   isReady({ amounts }) {
@@ -112,44 +144,50 @@ addLateStory({
   },
 
   begin() {
-    return { days: 0, missed: 0, tried: 0, lastKnight: '', fight: null };
+    return { days: 0, missed: 0, tried: 0, order: shuffledFighters(), coming: fightersOfNextDay(), fights: [] };
   },
 
   // Whether nobody can come into the town now. After a victory the road is free on the same evening.
   blocksRoad({ own }) {
-    return own.fight?.isWon !== true;
+    return !isRoadWon(own);
+  },
+
+  // What the herald says on the first morning.
+  announces({ own }) {
+    return own.days === 0 ? BLOCKER_WORDS.begins : undefined;
   },
 
   visitorsOf({ own, effects }) {
-    if (own.days === 0) return []; // nobody has seen him yet
-    const id = nextKnight(own.lastKnight, effects);
-    return [`${KNIGHT_VISIT}${id}`];
+    const ids = fightersOfToday(own, effects);
+    return ids.map((id) => `${FIGHT_VISIT}${id}`);
   },
 
-  requestOf({ visitorId, amounts, own, audience }) {
-    const id = knightOfVisit(visitorId);
-    const offer = KNIGHT_OFFERS[id];
-    const price = priceOfFight(amounts);
-    const words = offerOfKnight(offer.words, own.tried, price);
+  requestOf({ visitorId, amounts, audience }) {
+    const id = fighterOfVisit(visitorId);
+    const { words: [exact, cheap], thanks, sorry } = FIGHTERS_OF_ROAD[id];
+    const price = priceOfFight(amounts, id);
+    const words = price < EXACT_PRICE_FROM ? cheap : filled(exact, { price });
     const name = audience.guestBook.nameOf(id);
-    return { name, words, thanks: offer.thanks, sorry: offer.sorry, change: { gold: -price }, changeIfRefused: {} };
+    return { name, words, thanks, sorry, change: { gold: -price }, changeIfRefused: {} };
   },
 
   // How the fight goes is decided with the yes, so nobody can try it again by closing the page.
-  answer({ visitorId, accepted, own }) {
-    if (!accepted) return own;
-    const isWon = Math.random() < BLOCKER_RULES.winShare;
-    return { ...own, tried: own.tried + 1, lastKnight: knightOfVisit(visitorId), fight: { isWon } };
+  answer({ visitorId, accepted, own, day }) {
+    const id = fighterOfVisit(visitorId);
+    const others = own.order.filter((other) => other !== id);
+    const known = { ...own, order: [...others, id] }; // after a no as well, so everybody gets his turn
+    if (!accepted) return known;
+    const isWon = Math.random() < winShareOn(day, id);
+    return { ...known, tried: own.tried + 1, fights: [...own.fights, isWon] };
   },
 
   evening({ own, effects }) {
     const { title, free, won } = BLOCKER_WORDS;
     const look = 'blocker';
-    const isFree = own.fight?.isWon === true;
-    if (isFree) return { own: null, change: { happiness: BLOCKER_RULES.joy }, title: free, look, line: won, picture: 'blocker-good' };
+    if (isRoadWon(own)) return { own: null, change: { happiness: BLOCKER_RULES.joy }, title: free, look, line: won, picture: 'blocker-good' };
     const card = cardOfRoad(own);
     const missed = own.missed + effects.turnedAway;
-    const next = { ...own, days: own.days + 1, missed, fight: null };
+    const next = { ...own, days: own.days + 1, missed, coming: fightersOfNextDay(), fights: [] };
     return { own: next, change: {}, title, look, ...card };
   },
 
@@ -160,7 +198,6 @@ addLateStory({
       [labels.days, String(days)],
       [labels.missed, String(missed)],
       [labels.tried, String(tried)],
-      [labels.chance, `${BLOCKER_RULES.winShare * 100}%`],
     ];
     return { title: BLOCKER_WORDS.title, goal: BLOCKER_WORDS.goal, rows };
   },
