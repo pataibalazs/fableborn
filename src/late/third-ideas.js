@@ -163,8 +163,7 @@ function doubleBet({ amounts }) {
 function turnDiceAround({ amounts, own }) {
   const { offer, faces } = own;
   const { label, won, lost } = THIRD_WORDS.dice;
-  const stake = stakeOfDice(own);
-  const prize = stake * offer.times;
+  const { prize, stake } = moneyOfDice(own, amounts);
   const canPay = takenFromPurse(amounts, prize) === prize;
   if (!canPay) return null;
   const sum = sumOfDice(faces);

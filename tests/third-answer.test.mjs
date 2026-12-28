@@ -71,8 +71,8 @@ test('a poor king is not offered what he could not pay', () => {
 
 test('with the dice turned around the king wins the stake when the player would have won', () => {
   const third = thirdOf('late-dice', RICH); // five is less than eight
-  assert.deepEqual([third.change, third.dice], [{ gold: 200 }, { faces: [2, 3] }]);
-  assert.match(third.thanks, /5\..*200 gold/);
+  assert.deepEqual([third.change, third.dice], [{ gold: 300 }, { faces: [2, 3] }]);
+  assert.match(third.thanks, /5\..*300 gold/);
 });
 
 test('the doubled bet pays a thousand gold, and the usual one still five hundred', () => {

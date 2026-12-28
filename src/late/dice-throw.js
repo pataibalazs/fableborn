@@ -24,6 +24,7 @@ class DiceThrow {
   constructor(element) {
     this.element = element;
     this.faces = null; // the thrown ones
+    this.dice = [];
     this.time = 0;
     this.shownStep = -1;
   }
@@ -33,7 +34,16 @@ class DiceThrow {
     this.time = 0;
     this.shownStep = -1;
     this.element.hidden = false;
+    this.dice = faces.map(() => this.newDie());
+    this.element.replaceChildren(...this.dice);
     this.update(0);
+  }
+
+  // Every die stays the same element while it rolls, so it turns without a jump.
+  newDie() {
+    const die = document.createElement('span');
+    die.className = 'die';
+    return die;
   }
 
   close() {
@@ -55,7 +65,6 @@ class DiceThrow {
     if (step === this.shownStep) return;
     this.shownStep = step;
     const sides = isRolling ? this.sidesOfRoll(step) : this.faces;
-    const drawings = sides.map(dieDrawing);
-    this.element.innerHTML = drawings.join('');
+    this.dice.forEach((die, index) => { die.innerHTML = dieDrawing(sides[index]); });
   }
 }

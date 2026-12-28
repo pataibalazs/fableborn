@@ -1,4 +1,4 @@
-// The seven tricks for a rich king: Max Zipon, Sam Straw, the two maps, the dice, the thief, the bridge and Al Kemist.
+// The six tricks for a rich king: Max Zipon, Sam Straw, the two maps, the dice, the thief and Al Kemist.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, alwaysYes, loadRules } from './realm/kingdom.mjs';
@@ -151,15 +151,16 @@ test('the dice are fair: every sum comes as often as it should', () => {
   CHANCES.forEach((chance, sum) => assert.ok(Math.abs(counts[sum] - chance * 1000) < 260, `${sum}: ${counts[sum]}`));
 });
 
-test('the dice pay what was said, and after a win he comes for more, three days at most', () => {
+test('the dice pay a tenth of the gold, and after a win he comes again, three days at most', () => {
+  const amounts = { ...RICH, gold: 2500 };
   const offer = { from: 8, times: 2.5 };
   const winning = { round: 0, offer, faces: [4, 4], comesDay: 1 };
   const story = storyOf('dice');
-  const request = story.requestOf({ own: winning });
+  const request = story.requestOf({ own: winning, amounts });
   assert.match(request.words, /8 or more, you get 250 gold. If they make less, you pay me 100/);
   assert.equal(request.change.gold + request.luckChange.gold, 250);
   assert.match(request.thanks, /8/);
-  const lost = story.requestOf({ own: { ...winning, faces: [3, 4] } });
+  const lost = story.requestOf({ own: { ...winning, faces: [3, 4] }, amounts });
   assert.equal(lost.luckChange, undefined);
   assert.equal(lost.change.gold, -100);
   const next = story.answer({ accepted: true, day: 1, own: winning });
@@ -181,29 +182,6 @@ test('the strong door keeps the thief out for ever, and without it a fifth of th
   assert.equal(open.cards[0].line, `A thief took ${RICH.gold / 5} gold in the night. The treasury has no strong door.`);
   const poor = playStory('thief', alwaysNo, { days: 60, amounts: { ...RICH, gold: 700 } });
   assert.equal(poor.gold, 700, 'he only comes to a rich king');
-});
-
-test('the bridge costs five days, says its whole price at once, and pays it back in two weeks', () => {
-  const { visits, cards } = playStory('bridge', alwaysYes, { days: 5 });
-  assert.equal(visits.length, 5);
-  const [question] = visits;
-  assert.match(question.request.words, /600 gold and 125 wood in all/);
-  assert.equal(cards[0].day, 5);
-  const costs = -visits.reduce((sum, { request }) => sum + request.change.gold, 0);
-  assert.equal(costs, 600);
-  const later = playStory('bridge', alwaysYes, { days: 5 + 14 });
-  assert.ok(later.gold >= RICH.gold, 'the gold is back');
-  assert.equal(later.people, RICH.people + 10);
-  assert.match(later.cards.at(-1).line, /630 gold and 10 new people/);
-});
-
-test('a bridge that is given up falls down, and a no at the start costs nothing', () => {
-  let days = 0;
-  const half = playStory('bridge', () => { days += 1; return days < 3; });
-  assert.equal(half.gold, RICH.gold - 240);
-  assert.deepEqual(half.cards.map(({ picture }) => picture), ['bridge-bad']);
-  const never = playStory('bridge', alwaysNo);
-  assert.deepEqual([never.gold, never.cards.length, never.own], [RICH.gold, 0, null]);
 });
 
 test('Al Kemist only makes smoke, and he comes for a lot of wood', () => {
@@ -234,7 +212,7 @@ function nextRichDay(king, decide) {
 }
 
 test('every trick begins, is saved every night, and leaves seven decisions a day', () => {
-  ['macs', 'loan', 'treasure', 'dice', 'thief', 'bridge', 'alchemist'].forEach((id) => {
+  ['macs', 'loan', 'treasure', 'dice', 'thief', 'alchemist'].forEach((id) => {
     const king = kingdomWith(id);
     const visitors = new Set();
     const cards = [];
@@ -244,7 +222,7 @@ test('every trick begins, is saved every night, and leaves seven decisions a day
       seen.filter(({ request }) => request.id.startsWith('late-')).forEach(({ request }) => visitors.add(request.id));
       cards.push(...king.audience.effects.arrived.filter(({ isLate, line }) => isLate && line));
     }
-    const known = { macs: 1, loan: 1, treasure: 3, dice: 1, thief: 1, bridge: 1, alchemist: 1 };
+    const known = { macs: 1, loan: 1, treasure: 3, dice: 1, thief: 1, alchemist: 1 };
     assert.equal(visitors.size, known[id], id);
     if (id !== 'dice') assert.ok(cards.length > 0, id);
     cards.forEach((gift) => assert.ok(king.audience.personOfGift(gift).name, id));

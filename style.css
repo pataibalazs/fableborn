@@ -202,10 +202,11 @@ body {
 .heard-note[hidden] { display: none; }
 .dice { display: flex; justify-content: center; gap: calc(3 * var(--p)); }
 .dice[hidden] { display: none; }
-.dice svg { width: calc(9 * var(--p)); height: calc(9 * var(--p)); shape-rendering: crispEdges; }
-.dice.is-rolling svg { animation: die-hop .18s steps(2) infinite alternate; }
-.dice.is-rolling svg + svg { animation-delay: .09s; }
+.dice svg { display: block; width: calc(9 * var(--p)); height: calc(9 * var(--p)); shape-rendering: crispEdges; }
+.dice.is-rolling .die { animation: die-turn .5s steps(8) infinite, die-hop .16s steps(2) infinite alternate; }
+.dice.is-rolling .die + .die { animation-delay: -.2s, .08s; }
 @keyframes die-hop { to { translate: 0 calc(-2 * var(--p)); } }
+@keyframes die-turn { to { rotate: 360deg; } }
 .die-edge { fill: #381a2a; } .die-side { fill: #fff6de; } .die-shade { fill: #e2c9a6; } .die-pip { fill: #a3213a; }
 
 .comes-later { display: flex; align-items: center; gap: .35em; font-size: 1.7em; line-height: 1.2; font-weight: 700; opacity: .72; }

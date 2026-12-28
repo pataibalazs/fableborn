@@ -51,12 +51,8 @@ const STRIKERS = {
     words: 'My machine has to float higher, Your Majesty, and that needs more oil. I want a little more gold every evening. If not, all your deals stop for three evenings. Yes?',
     thanks: 'Up it goes! You will hear from me from above.', sorry: 'Then everything comes down now, and everybody goes home.',
   },
-  'sculptor-ugly': {
-    words: 'I wash your statue every day, Your Majesty, and birds sit on it every night. I want more of the gold. If not, all your deals stand still for three evenings. Yes?',
-    thanks: 'Good. I start with the nose. That takes until noon.', sorry: 'Then I cover the statue. Some people will be glad.',
-  },
   'sculptor-fine': {
-    words: 'White marble has to be polished every day, Your Majesty, and my hands hurt. I want more of the gold. If not, all your deals rest for three evenings. Do you agree?',
+    words: 'Your statue has to be polished every day, Your Majesty, and my hands hurt. I want more of the gold. If not, all your deals rest for three evenings. Do you agree?',
     thanks: 'Thank you. It will shine as on the first day.', sorry: 'Then I put a cloth over it, and we all go home.',
   },
   'cole-digwell': {

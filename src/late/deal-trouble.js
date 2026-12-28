@@ -40,7 +40,7 @@ const TROUBLE_GUESTS = {
   },
   'sven-sweatson': {
     name: 'Hector Keel', voice: { voice: 'bear', tone: -1 }, look: 'ship',
-    words: 'I am building a ship, Your Majesty. I pay you a heavy purse for the whole birch forest. The man with the hot stove will not like it, because he gets his logs there. Agreed?',
+    words: 'I am building a ship, Your Majesty, and I need a lot of wood. I pay you a heavy purse if I may cut down the whole forest beside the sauna. Agreed?',
     thanks: 'Good! The first trees fall this afternoon.', sorry: 'Then I sail to another king. He has trees, too.',
     change: { gold: 220 }, changeIfRefused: {},
     over: 'The birch forest is gone. The sauna has no logs for the fire and is closed.',
