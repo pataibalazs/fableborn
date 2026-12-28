@@ -25,6 +25,10 @@
 .bubble.is-open .answer { animation: pop-in .3s .2s var(--spring) backwards; }
 .bubble.is-open .answer + .answer { animation-delay: .27s; }
 .bubble.is-open .continue + .answer { animation-delay: .2s; }
+/* somebody in the queue joins in: the same bubble, but its tail is over the next one, who stands 41 squares further back */
+.bubble.is-from-queue .tail { left: calc(54 * var(--p)); }
+.bubble.is-long.is-from-queue .tail { left: calc(85 * var(--p)); }
+@media (max-aspect-ratio: 1/1) { .bubble.is-from-queue.is-from-queue.is-from-queue .tail { left: 50em; } } /* the queue is outside the picture there, so it points to the edge */
 @keyframes name-in { from { transform: translate(-50%, 60%) scale(.6); opacity: 0; } }
 @keyframes pop-in { from { transform: scale(.7); opacity: 0; } }
 .word { white-space: nowrap; }

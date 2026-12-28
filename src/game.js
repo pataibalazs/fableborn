@@ -200,14 +200,16 @@ class Game {
   }
 
   startAsking() {
-    const { first } = this.queue;
-    first.request = this.audience.readyRequest(first.request, this.day, this.stock.amounts());
+    const { first, second } = this.queue;
+    const amounts = this.stock.amounts();
+    const ready = this.audience.readyRequest(first.request, this.day, amounts);
+    first.request = withTalk(ready, { audience: this.audience, amounts, next: second?.request ?? null });
     this.questionsDone = first.request.questions?.done ?? 0;
     this.state = 'asking';
     const raise = Math.max(0, figureOf(first.look).height - UNDER_BUBBLE);
     this.bubble.root.style.setProperty('--raise', raise); // see motion.css
     this.bubble.root.classList.toggle('is-high', raise >= VERY_TALL);
-    this.bubble.ask(first, this.choice.whyNot);
+    this.bubble.ask(first, this.choice.whyNot, second);
     this.shownChoice = null;
     this.showChoice();
   }
@@ -273,6 +275,22 @@ class Game {
     if (!first.request.flirt) return;
     first.request = withFlirt(first.request);
     this.decide(false);
+  }
+
+  // One of the two short questions that the king may ask some guests, see quests/talks.js. It is no decision: he still says yes or no
+  // after the reply. The buttons need a calm moment again.
+  askBack(index) {
+    if (this.state !== 'asking' || this.bubble.hasMore) return;
+    const { first } = this.queue;
+    const { talk } = first.request;
+    if (!talk) return;
+    const { reply, offer = talk.offer } = talk.questions[index];
+    first.request = afterQuestion(first.request, index);
+    this.timedSeconds = 0;
+    this.shownChoice = null;
+    sound.play('button', { volume: 0.3 });
+    this.bubble.hearReply(reply, offer);
+    this.showChoice();
   }
 
   // One of the three answers to a riddle, see quests/riddles.js. All questions together are one decision: with a wrong guess it is over
