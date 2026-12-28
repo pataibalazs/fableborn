@@ -73,9 +73,11 @@ const ATTACK_RULES = {
   takesPlaceOf: 'trade',
 };
 
-// Whoever wakes up with less than no bread or wood finds somebody in the queue on that day who brings or sells it.
+// Whoever wakes up with little wood, or with less bread than the next suppers need, finds somebody in the queue on that day who
+// brings or sells it. It has to be before nothing is left: wood never falls below nothing, so nobody would ever come.
 const HELP_RULES = {
-  goods: ['bread', 'wood'],
+  suppers: 2, // so much bread is little
+  wood: 15, // and less wood than this
   least: 10, // pieces; fewer are no help
   takesPlaceOf: 'trade',
 };
@@ -134,8 +136,12 @@ function missingGoodFor(change = {}, amounts) {
   });
 }
 
-// The goods of which there is less than nothing, and which somebody has to bring.
-const goodsInNeed = (amounts) => HELP_RULES.goods.filter((good) => amounts[good] < 0);
+// The goods that are nearly gone, and which somebody has to bring.
+function goodsInNeed(amounts) {
+  const breadForSuppers = loavesFor(amounts) * HELP_RULES.suppers;
+  const least = { bread: breadForSuppers, wood: HELP_RULES.wood };
+  return Object.keys(least).filter((good) => amounts[good] < least[good]);
+}
 
 // ---- happiness
 function happinessOfYes(role, { happiness }, ownStep) {

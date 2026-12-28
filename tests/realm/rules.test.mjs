@@ -578,7 +578,7 @@ test('on a new date the guests of this date come, and the two others still come 
   assert.equal(ids.length, 7);
   assert.equal(ids[0], 'tax-collector');
   assert.ok(ids.includes('angry-villagers'));
-  assert.equal(ids.filter((id) => PLANS[TUESDAY].includes(id)).length, 5);
+  assert.ok(ids.filter((id) => PLANS[TUESDAY].includes(id)).length >= 4); // one of them can make room for somebody with wood
   const next = tomorrow.playDay().map(({ id }) => id);
   assert.equal(next.length, 7, 'and the day after has its seven, too');
   assert.ok(!next.includes('tax-collector'));

@@ -419,10 +419,33 @@ class Game {
   // If nobody can come any more, it is simply over.
   stopMission(guestId) {
     const { effects } = this.audience;
+    if (effects.missionOf(guestId)?.isCollapsed) {
+      this.closeFallenMine(guestId);
+      return;
+    }
     effects.askToStop(guestId);
     if (guestId === DIPLOMAT) this.audience.sendEnvoysHome();
     const isComing = this.callNext(STOP_VISIT, guestId);
     if (!isComing) effects.stop(guestId);
+  }
+
+  // Whoever is still inside is lost at once. When nobody is there any more, the deal is simply over.
+  closeFallenMine(guestId) {
+    const { effects } = this.audience;
+    const isMinerComing = this.queue.visitors.some(({ request }) => isRescue(request));
+    const loss = effects.closeMineOnPeople(isMinerComing);
+    if (!loss) {
+      effects.stop(guestId);
+      return;
+    }
+    const differences = this.stock.apply(loss);
+    this.stock.showChanges(differences);
+  }
+
+  // He asks for help at this moment, so the king answers him and closes nothing behind his back.
+  get isMinerHere() {
+    const isSomebodyHere = ['asking', 'reacting'].includes(this.state);
+    return isSomebodyHere && isRescue(this.queue.first.request);
   }
 
   // Somebody comes about a mission: as the next one, instead of the guest who would have been next. Tells whether that works.

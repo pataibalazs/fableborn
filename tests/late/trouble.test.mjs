@@ -12,6 +12,7 @@ const ALL_WITH_GUEST = plain(Object.keys(loadRules(1)('TROUBLE_GUESTS')));
 
 function kingdomWithDeals(deals, { seed = 1, chance = 0, guestChance = 0, amounts = {} } = {}) {
   const run = loadRules(seed);
+  run('WAITING_STORIES').clear(); // the test is about parts that wait for a later version
   run('LATE_RULES.richFrom = Infinity');
   run(`TROUBLE_RULES.chance = ${chance}; TROUBLE_RULES.guestChance = ${guestChance}`);
   const kingdom = new TestKingdom({ seed, day: 1, amounts: { ...RICH, ...amounts }, run });
@@ -41,6 +42,7 @@ function playUntil(kingdom, isDone, answer, most = 60) {
 
 test('every deal that runs until the king ends it can have an accident, with a drawing for each end', () => {
   const run = loadRules(1);
+  run('WAITING_STORIES').clear(); // the test is about parts that wait for a later version
   const drawings = readFileSync(gameFile('src/deals/trouble-pictures.js'), 'utf8'); // they need a canvas, so only their names count here
   const isDrawn = (name) => drawings.includes(`LATE_PICTURES['${name}'] =`);
   const missions = Object.entries(run('MISSIONS'));
@@ -106,6 +108,7 @@ test('the birds bring their bread in the evening, when the museum is closed', ()
 
 test('whoever had a deal before asks for it again', () => {
   const run = loadRules(1);
+  run('WAITING_STORIES').clear(); // the test is about parts that wait for a later version
   const cast = run('TODAYS_CAST');
   ALL_WITH_ACCIDENT.forEach((id) => {
     const later = cast.get(id).visits.slice(1);

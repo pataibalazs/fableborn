@@ -85,6 +85,7 @@ test('a damaged riddle is no kingdom', () => {
 // ---- the beast
 test('after two refusals the real beast comes once with the same words and another look, and a no costs a fifth of the people', () => {
   const kingdom = new TestKingdom({ amounts: START });
+  kingdom.run('REAL_BEAST').isWaiting = false; // he waits for a later version
   const { guestBook } = kingdom.audience;
   const refuse = () => {
     bring(kingdom, BEAST);
@@ -131,6 +132,8 @@ test('the children always whisper, and the real beast never does, in all four la
 
 test('nobody is eaten when the real beast is paid, a small village or a poor king never meets it, and the last people always stay', () => {
   const run = loadRules();
+  assert.equal(run('isTimeForRealBeast')({ refused: 5 }, START, 250), false, 'he waits for a later version');
+  run('REAL_BEAST').isWaiting = false;
   const paid = new TestKingdom({ amounts: START });
   paid.audience.guestBook.planner.history.get(BEAST).refused = 2;
   bring(paid, BEAST);
@@ -347,4 +350,16 @@ test('without the captain the robbers come two days later and take a fifth of th
     return gold - after.gold;
   };
   assert.deepEqual([800, 2000, 9000].map(stolenFrom), [160, 400, 500]);
+});
+
+test('a king who closes the mine while people are inside loses them at once, and only then', () => {
+  const setup = kingdomWithMine();
+  const { kingdom, mine } = setup;
+  const { effects } = kingdom.audience;
+  assert.equal(effects.closeMineOnPeople(false), null, 'nobody is buried');
+  fallIn(setup);
+  assert.deepEqual(plain(effects.closeMineOnPeople(true)), { people: -8, happiness: -10 });
+  assert.deepEqual([mine().isBuried, mine().isAsking, mine().isCollapsed], [undefined, true, true]);
+  assert.equal(effects.closeMineOnPeople(true), null, 'not a second time');
+  assert.equal(setup.evening(ALWAYS), undefined, 'the evening does not punish him again');
 });

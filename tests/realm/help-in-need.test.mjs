@@ -1,4 +1,4 @@
-// Whoever wakes up with less than no bread or wood finds somebody in the queue on that day who brings or sells it. He takes the place
+// Whoever wakes up with little wood, or with less bread than two suppers need, finds somebody in the queue on that day who brings or sells it. He takes the place
 // of another guest, so the day keeps its seven decisions.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -52,12 +52,17 @@ test('without both there is somebody for each of them, also when the page is clo
   assertHelped(daysWith(needy, { seed: 4, isReopened: true }), ['wood', 'bread'], 'reopened');
 });
 
-test('nobody is sent to a king who has enough, or exactly nothing', () => {
+test('somebody is sent before everything is gone, and nobody to a king who has enough', () => {
   const audience = run('new Audience()');
-  audience.noteMood({ ...LITTLE, wood: 0, bread: 0 });
-  assert.equal(audience.helpersFor([], 5).length, 0);
-  audience.noteMood({ ...LITTLE, wood: -1 });
-  assert.equal(audience.helpersFor([], 5).length, 1);
+  const helpersOf = (amounts) => {
+    audience.noteMood({ ...LITTLE, ...amounts });
+    return audience.helpersFor([], 5).length;
+  };
+  assert.equal(helpersOf({ wood: 15 }), 0);
+  assert.equal(helpersOf({ wood: 14 }), 1);
+  assert.equal(helpersOf({ people: 300, bread: 30 }), 0, 'bread for two suppers of fifteen loaves');
+  assert.equal(helpersOf({ people: 300, bread: 29 }), 1);
+  assert.equal(helpersOf({ people: 10, bread: 0 }), 0, 'a handful of people eats nothing');
 });
 
 test('nobody more is sent when a planned guest brings it already', () => {

@@ -350,6 +350,17 @@ class RunningEffects {
     if (mine) mine.isShaken = true;
   }
 
+  // The king has closed the mine while people are inside. Returns what that costs him at once, or null when nobody is there.
+  // "isMinerComing": he stands in the queue of today, and he asks for the mine then.
+  closeMineOnPeople(isMinerComing) {
+    const mine = this.missionOf(MINE.guest);
+    if (!mine?.isBuried) return null;
+    const closed = mineWithoutPeople(mine);
+    if (isMinerComing) closed.isAsking = true;
+    this.running = this.running.map((effect) => (effect === mine ? closed : effect));
+    return changeWhenLost();
+  }
+
   settleRescue(accepted) {
     const mine = this.missionOf(MINE.guest);
     if (mine?.isCollapsed) settleMine(mine, accepted);

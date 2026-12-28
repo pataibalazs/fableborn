@@ -239,3 +239,27 @@ test('with the last guest of the day the owner is the first one of tomorrow', op
   assert.equal(await tab.run("finishDay(false).length"), 7);
   assertNoProblems(tab);
 });
+
+test('the mine can be closed while people are inside, and that costs them at once', options, async () => {
+  const tab = await page.open();
+  await tab.run(`goTo('asking'); setStock({ gold: 1200, wood: 100, people: 60, happiness: 50 });
+    { const [visit] = audience.guestBook.guests.get(MINE.guest).visits; audience.begin({ ...visit, id: MINE.guest }, game.day); }
+    Object.assign(audience.effects.missionOf(MINE.guest), { isCollapsed: true, isBuried: true, isAsking: true });
+    places.update(1 / 20);`);
+  await openRoom(tab);
+  assert.match((await tab.run(PAPERS))[0], /Close the mine/);
+  await tab.click('.deal-end');
+  assert.match((await tab.run(PAPERS))[0], /Eight people are inside! Close it\?/);
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/close-mine.png`);
+  assert.equal(await tab.run('stockBar.amounts().people'), 60, 'one tap closes nothing');
+  await pause(650);
+  await tab.click('.deal-end');
+  assert.deepEqual(await tab.run('[stockBar.amounts().people, stockBar.amounts().happiness]'), [52, 40]);
+  assert.match(await tab.run("document.querySelector('.secretary-words').textContent"), /did not come home/);
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/closed-mine.png`);
+  await endDeal(tab, '.deal-end');
+  assert.equal(await tab.run('audience.effects.missionOf(MINE.guest) === undefined'), true, 'then the deal can be ended as well');
+  assert.equal(await tab.run('stockBar.amounts().people'), 52);
+  await leaveRoom(tab);
+  assertNoProblems(tab);
+});

@@ -107,7 +107,7 @@ export class Page {
 
   save() {
     const { audience, day, decisions } = this;
-    const stock = { gold: 1, bread: 1, wood: 1, people: 1 };
+    const stock = { gold: 1, bread: 100, wood: 100, people: 1 };
     const levels = { sails: 0, hold: 0, chest: 0 };
     const kingdom = {
       version: this.run('SAVE_VERSION'), savedAt: 1, day, decisions, stock, morning: stock, known: [], shown: [],

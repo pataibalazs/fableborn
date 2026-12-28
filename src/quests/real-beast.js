@@ -2,6 +2,7 @@
 // same, but nobody whispers behind it, and it looks alive: heavy, on its fists, and with no wood around it. It really eats people when it gets
 // no gold.
 const REAL_BEAST = {
+  isWaiting: true, // finished, but for a later version, like WAITING_STORIES in late/late-stories.js
   guest: 'horrible-beast',
   comesAfter: 2, // refusals
   leastPeople: 30, // a small village never meets it, and neither does a king who could not pay
@@ -18,7 +19,8 @@ const isRealBeast = ({ id, carries }) => id === REAL_BEAST.guest && carries === 
 // "past" is what the planner remembers about the guest. "beast" is not there at first, then 'comes', and at last 'was here'.
 // "price" is what it would cost him today.
 function isTimeForRealBeast(past, { people = 0, gold = 0 }, price) {
-  const { comesAfter, leastPeople } = REAL_BEAST;
+  const { comesAfter, leastPeople, isWaiting } = REAL_BEAST;
+  if (isWaiting) return false;
   const { refused = 0, beast } = past;
   return beast === undefined && refused >= comesAfter && people >= leastPeople && gold >= price;
 }

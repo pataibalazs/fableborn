@@ -196,6 +196,7 @@ test('nobody loses more than he has', () => {
 // ---- in a whole kingdom
 function kingdomWith(ids, { seed = 3, amounts = USUAL, firstDay = 1 } = {}) {
   const own = loadRules(seed);
+  own('WAITING_STORIES').clear(); // the test is about parts that wait for a later version
   const others = [...own('LATE_STORIES').keys()].filter((id) => !ids.includes(id));
   others.forEach((id) => own('LATE_STORIES').delete(id));
   own('SEER_APPROVED').splice(0, Infinity, ...GUESTS);

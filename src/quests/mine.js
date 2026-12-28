@@ -1,6 +1,6 @@
 // The gold mine, a deal that can fall in. Then eight people are inside, it brings nothing, and the miner comes for help every day.
 // Every evening on which they are still inside makes the town sadder, and on the third one they are lost. After that he only asks
-// for the mine, every few days until the king pays.
+// for the mine, every few days until the king pays. A king who closes the mine while they are inside loses them at once.
 const MINE = {
   guest: MINE_GUEST,
   safeEvenings: 7, // the first evenings, on which nothing happens
@@ -87,10 +87,17 @@ function eveningInside(mine) {
     const part = { ...told, change: MINE.fear, isQuiet: true, line: RESCUE_WORDS.inside };
     return { next: { ...mine, eveningsInside: evenings }, part };
   }
-  const { isBuried, isAsking, eveningsInside, ...closed } = mine;
-  const change = { people: -MINE.inside, ...MINE.sadness };
+  const change = changeWhenLost();
   const part = { ...told, change, outcome: 'lost', line: RESCUE_WORDS.lost };
-  return { next: { ...closed, askIn: MINE.daysToAskAgain }, part };
+  return { next: mineWithoutPeople(mine), part };
+}
+
+const changeWhenLost = () => ({ people: -MINE.inside, ...MINE.sadness });
+
+// The mine when nobody is alive inside any more: closed until the king pays for a new way in.
+function mineWithoutPeople(mine) {
+  const { isBuried, isAsking, eveningsInside, ...closed } = mine;
+  return { ...closed, askIn: MINE.daysToAskAgain };
 }
 
 // While it stands still, the evenings go by until its owner asks again: { next, part }. There is only a part while people are inside.

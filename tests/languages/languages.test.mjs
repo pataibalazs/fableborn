@@ -221,7 +221,7 @@ test('every word of the page Tell the king has a translation', () => {
 
 // ---- the few red words, see RED_SIGN in language.js
 const RED_PIECE = /\*[^*]+\*/g;
-const MOST_RED_SENTENCES = 8; // of the whole game: red only frightens somebody while it is rare
+const MOST_RED_SENTENCES = 9; // of the whole game, with one that still waits (the real beast): red only frightens somebody while it is rare
 const redPiecesOf = (text) => text.match(RED_PIECE) ?? [];
 const signsIn = (text) => text.split('*').length - 1;
 

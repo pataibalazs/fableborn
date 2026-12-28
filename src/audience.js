@@ -233,7 +233,7 @@ class Audience {
     return [...firstOnes, ...others];
   }
 
-  // Whoever has less than no bread or wood in the morning finds somebody who brings it.
+  // Whoever has little bread or wood in the morning finds somebody who brings it.
   prepareWithHelp(visitors, requests, day) {
     const withVisitors = this.makeRoomFor(visitors, requests, day);
     const helpers = this.helpersFor(withVisitors, day);
@@ -293,7 +293,7 @@ class Audience {
     return [{ id, request }];
   }
 
-  // One guest for every good of which the king has less than nothing, when nobody brings it on this day anyway. A list of visitors
+  // One guest for every good that is nearly gone, when nobody brings it on this day anyway. A list of visitors
   // for withPlacesFor().
   helpersFor(requests, day) {
     const helpers = [];

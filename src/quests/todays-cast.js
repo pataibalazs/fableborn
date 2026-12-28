@@ -819,7 +819,7 @@ function withPieces(request, count) {
   return { ...request, change };
 }
 
-// Whether a yes to this request brings a good load of bread or of wood, for a king who has less than nothing.
+// Whether a yes to this request brings a good load of bread or of wood, for a king who has nearly none.
 function bringsHelp({ change = {}, sells }, good) {
   if (sells) return sells.good === good;
   const amount = change[good] ?? 0;

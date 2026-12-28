@@ -343,6 +343,12 @@ test('strike: only with more than three deals', () => {
   assert.equal(strike.isReady(more.audience.late.world), true);
 });
 
+test('strike: it rests for now, so no kingdom gets one', () => {
+  const { audience, run } = kingdomWith('fire', { deals: [...DEALS, 'al-liance'] });
+  const strike = run('LATE_STORIES').get('strike');
+  assert.equal(audience.late.isReady(strike, 50, { gold: 2000 }), false);
+});
+
 test('strike: with a yes the owner keeps more of the gold from then on', () => {
   const king = kingdomWith('strike', { deals: DEALS });
   const { dealId } = ownOf(king, 'strike');

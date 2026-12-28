@@ -12,10 +12,14 @@ const SECRETARY_WORDS = {
   one: 'One deal, Your Majesty. That is easy to remember.',
   some: (count) => `${count} deals, Your Majesty. I have read the small print. You should not.`,
   many: (count) => `${count} deals, Your Majesty! We need a larger board. Or a smaller yes.`,
+  minersLost: 'The mine is closed, Your Majesty. The eight people did not come home.',
+  mineOver: 'It is over, Your Majesty. Nobody goes into that hill again.',
   ended: (name) => `${name} knows it already, Your Majesty. I can hear the footsteps.`,
 };
 const NO_DEALS = 'Nothing is going on now. Some guests start something that takes days. Then a paper here says what it brings and what it costs.';
 const REALLY_END = 'Really end it?';
+const CLOSE_MINE = 'Close the mine'; // while people are inside
+const REALLY_CLOSE = 'Eight people are inside! Close it?';
 const STANDS_STILL = 'nothing, until you pay for the repair';
 const OWNER_IS_COMING = 'Closed. The miner is on his way to you';
 const MANY_DEALS = 5;
@@ -121,38 +125,42 @@ class DealsPlace extends BoardPlace {
     return paper;
   }
 
-  // An ended deal cannot be ended again, and nobody gets rid of the miner who is coming for help.
-  endButton({ id, isStopping, isAsking }, title) {
+  // An ended deal cannot be ended again, and nobody gets rid of the miner who is coming. But the king can close the mine while people
+  // are still inside, see closeFallenMine() in game.js.
+  endButton({ id, isStopping, isAsking, isBuried }, title) {
+    const canClose = isBuried === true && !this.game.isMinerHere;
+    const isWaiting = isAsking === true && !canClose;
     const button = document.createElement('button');
     const face = document.createElement('span');
     button.type = 'button';
     button.className = 'answer refuse deal-end';
-    button.disabled = isStopping === true || isAsking === true;
+    button.disabled = isStopping === true || isWaiting;
     button.setAttribute('aria-label', isStopping ? translated(`${title} is over`) : translated(`End the deal: ${title}`));
     face.className = 'face';
-    const usualWords = isAsking ? OWNER_IS_COMING : 'End the deal';
+    const openWords = canClose ? CLOSE_MINE : 'End the deal';
+    const usualWords = isWaiting ? OWNER_IS_COMING : openWords;
     face.textContent = isStopping ? translated('Over. An angry visit is coming') : translated(usualWords);
     button.append(face);
-    button.addEventListener('click', () => this.tapEnd(button, id));
+    button.addEventListener('click', () => this.tapEnd(button, id, canClose ? REALLY_CLOSE : REALLY_END));
     return button;
   }
 
   // The first tap only asks, so a slip ends nothing. After a while the question goes away again.
-  tapEnd(button, id) {
+  tapEnd(button, id, question) {
     const now = performance.now() / 1000;
-    if (this.asked?.button !== button) this.askBeforeEnd(button, now);
+    if (this.asked?.button !== button) this.askBeforeEnd(button, now, question);
     else if (now - this.asked.at > SECOND_TAP.from) this.end(id);
   }
 
-  askBeforeEnd(button, now) {
+  askBeforeEnd(button, now, question) {
     this.takeQuestionBack();
     const face = button.firstElementChild;
     const words = { face: face.textContent, label: button.getAttribute('aria-label') };
     const timer = setTimeout(() => this.takeQuestionBack(), SECOND_TAP.to * 1000);
     this.asked = { button, words, at: now, timer };
     button.classList.add('is-sure');
-    face.textContent = translated(REALLY_END);
-    button.setAttribute('aria-label', translated(REALLY_END));
+    face.textContent = translated(question);
+    button.setAttribute('aria-label', translated(question));
     sound.play('refuse', { volume: 0.2 });
   }
 
@@ -166,13 +174,22 @@ class DealsPlace extends BoardPlace {
     this.asked = null;
   }
 
+  // What the secretary says when this deal ends now.
+  wordsOfEnd({ id, isBuried, isCollapsed }) {
+    if (isBuried) return SECRETARY_WORDS.minersLost;
+    if (isCollapsed) return SECRETARY_WORDS.mineOver;
+    const { name } = this.game.audience.personOf(id);
+    return SECRETARY_WORDS.ended(name);
+  }
+
   end(id) {
     this.takeQuestionBack();
-    const { name } = this.game.audience.personOf(id);
+    const deal = this.game.audience.effects.missionOf(id);
+    const words = this.wordsOfEnd(deal);
     this.game.stopMission(id);
     sound.play('refuse', { volume: 0.3 });
     this.write();
-    this.words.textContent = translated(SECRETARY_WORDS.ended(name));
+    this.words.textContent = translated(words);
     this.board.focus({ preventScroll: true });
   }
 }
