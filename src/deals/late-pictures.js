@@ -78,6 +78,8 @@ const LATE_PICTURES = {};
     drawFlame(P.gold[4], size * 0.35);
   };
 
+  Object.assign(LATE_TOOLS, { townsman, drawDay, drawHouse, drawFlames, CLOUDY });
+
   // ---- things
   const drawCoins = (layer, x, count) => layer.outlined((part) => {
     for (let row = 0; row < count; row += 1) {

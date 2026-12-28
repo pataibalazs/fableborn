@@ -108,6 +108,7 @@ class LateStories {
 
   // ---- the evening before a day: who comes. Returns the ids of the visitors.
   prepare(day, amounts) {
+    this.beginThoseByThemselves(day, amounts);
     const stillWaiting = this.waiting.filter((name) => this.isStillWanted(name));
     const groups = this.stories.map((story) => this.askWhoComes(story, day, amounts)).filter((names) => names.length > 0);
     const [coming, later] = this.shareOut([...stillWaiting.map((name) => [name]), ...groups]);
@@ -156,7 +157,8 @@ class LateStories {
   // The one that was over longest ago, and never the same as the last time. Returns the story, or undefined.
   beginOne(day, amounts) {
     if (!this.mayBegin(day, amounts)) return undefined;
-    const ready = [...LATE_STORIES.values()].filter((story) => this.isReady(story, day, amounts));
+    const waiting = [...LATE_STORIES.values()].filter(({ beginsByItself }) => !beginsByItself);
+    const ready = waiting.filter((story) => this.isReady(story, day, amounts));
     if (ready.length === 0) return undefined;
     const endOf = ({ id }) => this.ended[id] ?? NEVER_ENDED;
     const ends = ready.map(endOf);
@@ -169,11 +171,22 @@ class LateStories {
   }
 
   begin(story, day, amounts) {
+    this.start(story, day, amounts);
+    this.lastBegin = day;
+    this.lastId = story.id;
+  }
+
+  start(story, day, amounts) {
     const { id } = story;
     this.running[id] = story.begin({ ...this.world, day, amounts });
     this.begun[id] = (this.begun[id] ?? 0) + 1;
-    this.lastBegin = day;
-    this.lastId = id;
+  }
+
+  // Some stories do not wait for a rich king, and they do not keep the others waiting either, see deal-trouble.js.
+  beginThoseByThemselves(day, amounts) {
+    const stories = [...LATE_STORIES.values()].filter(({ beginsByItself }) => beginsByItself);
+    const ready = stories.filter((story) => this.isReady(story, day, amounts));
+    ready.forEach((story) => this.start(story, day, amounts));
   }
 
   mayBegin(day, { gold }) {
