@@ -1,4 +1,4 @@
-// The secret group: the herald warns of it with its sign, its people come one by one, and a yes always does damage in the evening.
+// The secret group: its people come one by one, a yes always does damage in the evening, and then the herald warns the king.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, loadRules } from '../realm/kingdom.mjs';
@@ -15,20 +15,35 @@ function groupWith(luck) {
   return { run, story, people: Object.keys(plain(run('CROWN_PEOPLE'))) };
 }
 
-test('at first only the herald comes, and he does not say what the sign is', () => {
-  const { story } = groupWith(0);
-  const own = story.begin({});
-  const warning = story.announces({ own });
-  assert.match(warning, /secret group[^]*the same sign/);
+test('the herald warns on the morning after damage, and he does not say what the sign is', () => {
+  const { story, people } = groupWith(0);
+  const [visitorId] = people;
+  const begun = story.begin({});
+  assert.equal(story.announces({ own: begun }), undefined, 'nothing has happened yet');
+  const tricked = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
+  const { own: morning } = story.evening({ own: tricked, amounts: RICH });
+  const warning = story.announces({ own: morning });
+  assert.match(warning, /no accident[^]*the same sign/);
   assert.doesNotMatch(warning, /crown/);
-  assert.deepEqual(plain(story.visitorsOf({ day: 9, own, audience: RESTED })), []);
-  const { own: next } = story.evening({ own, amounts: RICH });
-  assert.equal(story.announces({ own: next }), undefined, 'he says it once');
+  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
+  const { own: later } = story.evening({ own: morning, amounts: RICH });
+  assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
+});
+
+test('after more damage he warns again, also when it was the last of them', () => {
+  const { story } = groupWith(0);
+  const visitorId = 'crown-bell';
+  const tricked = story.answer({ visitorId, accepted: true, own: { left: [visitorId], strikes: 1 } });
+  const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
+  assert.match(line, /^The secret group was at work again\. Somebody /);
+  assert.match(story.announces({ own: morning }), /struck again/);
+  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
+  assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');
 });
 
 test('they come one by one, each of them once, and never right after another trap', () => {
   const { story, people } = groupWith(0);
-  let own = { left: people };
+  let own = { left: people, strikes: 0 };
   const seen = [];
   while (own) {
     assert.deepEqual(plain(story.visitorsOf({ day: 9, own, audience: TOO_SOON })), []);
@@ -44,17 +59,17 @@ test('all of them ask for nothing, and whoever says yes always loses something i
   const { run, story, people } = groupWith(0);
   const lost = people.map((visitorId) => {
     assert.deepEqual(plain(story.requestOf({ visitorId }).change), {});
-    const own = story.answer({ visitorId, accepted: true, own: { left: people } });
+    const own = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
     const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
     const { name } = run('realmVisitorsById').get(visitorId);
     assert.equal(picture, visitorId);
-    assert.match(line, /^The secret group was at work again\. Somebody /);
+    assert.match(line, /^A secret group is at work in your town\. Somebody /);
     [title, line].forEach((text) => assert.doesNotMatch(text, new RegExp(`${name}|\\b(he|she|his|her)\\b`, 'i')));
     assert.notEqual(look, visitorId, 'nobody is told who it was');
     assert.doesNotMatch(line, /\{/);
     return plain(change);
   });
-  assert.deepEqual(lost, [{ gold: -300 }, { bread: -50 }, { wood: -30 }, { happiness: -8 }, { happiness: -6 }, { gold: -200 }]);
+  assert.deepEqual(lost, [{ gold: -1000 }, { bread: -100 }, { wood: -50 }, { happiness: -20 }, { happiness: -15 }, { gold: -600 }]);
 });
 
 test('a poor king never loses more than he has, and at most half of his gold', () => {

@@ -1,7 +1,8 @@
-// A secret group works against the king. The herald warns him: all of them wear the same sign, and nobody knows which one. After that its
-// people come one by one, quite ordinary and friendly, and offer some small kindness for nothing. Whoever wears the sign always does
-// damage in the evening after a yes. The card of the evening says what somebody did, but never who it was. After a no nothing happens, so the king only has to find
-// out what the sign is: a red crown that is upside down. It is left on a wall in every picture of the evening, see deals/crown-pictures.js.
+// A secret group works against the king. Its people come one by one, quite ordinary and friendly, and offer some small kindness for
+// nothing. Whoever of them gets a yes does terrible damage in the evening. The card of the evening says what somebody did, but never
+// who it was. On the next morning the herald warns the king: all of them are said to wear the same sign, but he does not know which
+// one. When nothing happens, he says nothing. The sign is a red crown that is upside down, and it is left on a wall in every picture
+// of the evening, see deals/crown-pictures.js. After a no nothing happens.
 const CROWN_RULES = {
   chance: 0.35, // that one of them comes on a day, when the last trap is long enough ago
   restDays: 40, // after all of them have been here
@@ -14,49 +15,56 @@ const CROWN_PEOPLE = {
     name: 'Nana Crumbs', voice: { voice: 'robin', tone: -3 },
     words: 'Your guards stand at the treasury all night, Your Majesty, and nobody thinks of them. I baked cookies for them. May I bring them some?',
     thanks: 'How kind of you! They will enjoy them.', sorry: 'What a pity. They are still warm.',
-    takes: { good: 'gold', share: 0.15, least: 100 },
-    damage: 'The secret group was at work again. Somebody put a sleeping powder into the cookies for your guards, and {lost} gold is gone.',
+    takes: { good: 'gold', share: 0.5, least: 200 },
+    damage: 'A secret group is at work in your town. Somebody put a sleeping powder into the cookies for your guards, and {lost} gold is gone.',
+    again: 'The secret group was at work again. Somebody put a sleeping powder into the cookies for your guards, and {lost} gold is gone.',
   },
   'crown-broom': {
     name: 'Toby Sweep', voice: { voice: 'ben', tone: 1 },
     words: 'Your granary is full of dust, Your Majesty. I would like to clean it tonight, and I want no money for it. May I?',
     thanks: 'Thank you! In the morning everything is clean.', sorry: 'All right. Then the dust stays.',
-    takes: { good: 'bread', share: 0.25, least: 20 },
-    damage: 'The secret group was at work again. Somebody did not clean your granary but left its door open, and mice ate {lost} loaves.',
+    takes: { good: 'bread', share: 0.5, least: 40 },
+    damage: 'A secret group is at work in your town. Somebody did not clean your granary but left its door open, and mice ate {lost} loaves.',
+    again: 'The secret group was at work again. Somebody did not clean your granary but left its door open, and mice ate {lost} loaves.',
   },
   'crown-candles': {
     name: 'Wendy Wick', voice: { voice: 'robin', tone: 1 },
     words: 'Your wood store is so dark that people fall over the logs, Your Majesty. I would like to put candles in there, as a present. May I?',
     thanks: 'Thank you! Tonight everybody can see something in there.', sorry: 'Then please be careful in the dark.',
-    takes: { good: 'wood', share: 0.3, least: 20 },
-    damage: 'The secret group was at work again. Somebody put candles right beside the logs in your wood store, and {lost} wood burned.',
+    takes: { good: 'wood', share: 0.5, least: 40 },
+    damage: 'A secret group is at work in your town. Somebody put candles right beside the logs in your wood store, and {lost} wood burned.',
+    again: 'The secret group was at work again. Somebody put candles right beside the logs in your wood store, and {lost} wood burned.',
   },
   'crown-song': {
     name: 'Melody Reed', voice: { voice: 'robin', tone: 3 },
     words: 'The children in the town are bored in the evening, Your Majesty. I would like to teach them a nice song, for nothing. May I?',
     thanks: 'Wonderful! We begin today.', sorry: 'Then they stay as quiet as they are.',
-    happiness: -8,
-    damage: 'The secret group was at work again. Somebody taught the children a song that laughs at you, and now the whole town sings it.',
+    happiness: -20,
+    damage: 'A secret group is at work in your town. Somebody taught the children a song that laughs at you, and now the whole town sings it.',
+    again: 'The secret group was at work again. Somebody taught the children a song that laughs at you, and now the whole town sings it.',
   },
   'crown-bell': {
     name: 'Tim Toller', voice: { voice: 'gus', tone: 2 },
     words: 'The big bell in the tower sounds a little wrong, Your Majesty. I can mend it today, and it costs you nothing. May I?',
     thanks: 'Good! Tonight you will hear it.', sorry: 'As you wish. Then it sounds a little wrong.',
-    happiness: -6,
-    damage: 'The secret group was at work again. Somebody did not mend the big bell but broke it. It rang all night, and nobody could sleep.',
+    happiness: -15,
+    damage: 'A secret group is at work in your town. Somebody did not mend the big bell but broke it. It rang all night, and nobody could sleep.',
+    again: 'The secret group was at work again. Somebody did not mend the big bell but broke it. It rang all night, and nobody could sleep.',
   },
   'crown-letters': {
     name: 'Walter Quill', voice: { voice: 'ben', tone: -2 },
     words: 'I walk to the neighbouring towns today, Your Majesty. I can take your letters with me, as a favour. May I?',
     thanks: 'Gladly! They will be there tonight.', sorry: 'Then I walk with empty pockets.',
-    takes: { good: 'gold', share: 0.1, least: 70 },
-    damage: 'The secret group was at work again. Somebody wrote rude words into your letters. To make peace with the neighbours you paid {lost} gold.',
+    takes: { good: 'gold', share: 0.3, least: 150 },
+    damage: 'A secret group is at work in your town. Somebody wrote rude words into your letters. To make peace with the neighbours you paid {lost} gold.',
+    again: 'The secret group was at work again. Somebody wrote rude words into your letters. To make peace with the neighbours you paid {lost} gold.',
   },
 };
 
 const UNKNOWN_FACE = 'herald'; // whoever it was is not shown
 const CROWN_WORDS = {
-  begins: 'A secret group is at work in the town, Your Majesty. Nobody knows who they are. We only know that all of them wear the same sign. *Beware of them!*',
+  warning: 'Yesterday\'s damage was no accident, Your Majesty. Such people walk among us and look quite ordinary. They say that all of them wear the same sign. *Watch out for them!*',
+  nextWarning: 'They have struck again, Your Majesty! The secret group is still among us. They say that a sign gives them away. Look at everybody closely!',
   title: 'The secret group',
 };
 
@@ -78,11 +86,12 @@ function lostToCrown({ good, share, least }, amounts) {
 }
 
 // { change, line } of the evening after a yes.
-function damageOfCrown(id, amounts) {
-  const { takes, happiness, damage } = CROWN_PEOPLE[id];
-  if (!takes) return { change: { happiness }, line: damage };
+function damageOfCrown(id, amounts, isFirst = true) {
+  const { takes, happiness, damage, again } = CROWN_PEOPLE[id];
+  const told = isFirst ? damage : again;
+  if (!takes) return { change: { happiness }, line: told };
   const lost = lostToCrown(takes, amounts);
-  return { change: { [takes.good]: -lost }, line: filled(damage, { lost }) };
+  return { change: { [takes.good]: -lost }, line: filled(told, { lost }) };
 }
 
 Object.entries(CROWN_PEOPLE).forEach(([id, { name, voice }]) => {
@@ -96,16 +105,20 @@ addLateStory({
   words: { ...CROWN_WORDS, people: CROWN_PEOPLE },
   isReady: () => true,
 
-  begin: () => ({ isNew: true, left: shuffledPeople() }),
+  // "strikes" is how often they have done damage, and "hasStruck" is true on the morning after it.
+  begin: () => ({ left: shuffledPeople(), strikes: 0 }),
 
   announces({ own }) {
-    return own.isNew ? CROWN_WORDS.begins : undefined;
+    const { hasStruck, strikes } = own;
+    if (!hasStruck) return undefined;
+    return strikes === 1 ? CROWN_WORDS.warning : CROWN_WORDS.nextWarning;
   },
 
-  // On the day of the warning nobody of them comes yet.
+  // On the day of a warning nobody of them comes.
   visitorsOf({ day, own, audience }) {
-    const [next] = own.left;
-    const mayCome = !own.isNew && audience.late.hasTrapRested(day);
+    const { left, hasStruck } = own;
+    const [next] = left;
+    const mayCome = next !== undefined && !hasStruck && audience.late.hasTrapRested(day);
     return mayCome && Math.random() < CROWN_RULES.chance ? [next] : [];
   },
 
@@ -115,16 +128,21 @@ addLateStory({
   },
 
   answer({ visitorId, accepted, own }) {
+    const { strikes } = own;
     const left = own.left.filter((id) => id !== visitorId);
-    if (accepted) return { left, tricked: visitorId };
-    return left.length > 0 ? { left } : null;
+    if (accepted) return { left, strikes, tricked: visitorId };
+    return left.length > 0 ? { left, strikes } : null;
   },
 
   evening({ own, amounts }) {
-    const { left, tricked } = own;
-    const next = left.length > 0 ? { left } : null;
-    if (!tricked) return { own: next, change: {} };
-    const { change, line } = damageOfCrown(tricked, amounts);
+    const { left, strikes, tricked } = own;
+    if (!tricked) {
+      const next = left.length > 0 ? { left, strikes } : null;
+      return { own: next, change: {} };
+    }
+    const isFirst = strikes === 0;
+    const { change, line } = damageOfCrown(tricked, amounts, isFirst);
+    const next = { left, strikes: strikes + 1, hasStruck: true };
     return { own: next, change, line, title: CROWN_WORDS.title, look: UNKNOWN_FACE, picture: tricked };
   },
 });
