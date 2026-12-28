@@ -56,7 +56,7 @@ const ABOUT_CHARACTERS = {
   'doctor-downside': 'Floats upside down. His machine is good for nothing, and it costs gold every evening until you stop it.',
   'madame-dusa': 'A lady with snakes for hair, and people she looks at turn into gold. You get the gold in the evening, but never the people.',
   'just-norman': 'He says that nobody here is real. He makes a little gold from nothing, but then he makes people sad.',
-  'the-dark-one': 'Nothing but a shadow. He asks two questions with three answers each, and only luck helps. Guess right two times, and he gives you a fifth of your gold, 300 at most.',
+  'the-dark-one': 'Nothing but a shadow who asks two questions with three answers each, and only luck helps. Guess right two times, and he gives you a fifth of your gold, 300 at most.',
   'tax-collector': 'Comes at once when you owe gold, and brings you 200 gold from your people. If he comes often in a week, they get angrier each time.',
   'angry-villagers': 'Come when the people are unhappy, at most every third day. Pay them, and it gets quiet, or they take 50 gold and stay angry.',
 };
