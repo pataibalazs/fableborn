@@ -1,8 +1,8 @@
 // A secret group works against the king. Its people come one by one, quite ordinary, and do some small kindness for nothing. Whoever
 // of them gets a yes does terrible damage in the evening. The card of the evening says what somebody did, but never who it was, and
-// its picture is always the same, see deals/crown-pictures.js. On the next morning the herald warns the king: all of them are said
-// to wear the same sign, but he does not know which one. When nothing happens, he says nothing. The sign is a small scarf with three
-// points, see cast/crown-looks.js. After a no nothing happens.
+// its picture is always the same, see deals/crown-pictures.js. On the next morning the herald warns the king: some of them wear a
+// sign, the others talk strangely, but he does not say more. When nothing happens, he says nothing. The sign is a small scarf with
+// three points, see cast/crown-looks.js. After a no nothing happens.
 const CROWN_RULES = {
   chance: 0.35, // that one of them comes on a day, when the last trap is long enough ago
   restDays: 40, // after all of them have been here
@@ -90,8 +90,8 @@ const CROWN_PEOPLE = {
 const UNKNOWN_FACE = 'herald'; // whoever it was is not shown
 const CROWN_PICTURE = 'crown-meeting'; // the same on every evening, only the words are others
 const CROWN_WORDS = {
-  warning: 'Yesterday\'s damage was no accident, Your Majesty. Such people walk among us and look quite ordinary. They say that all of them wear the same sign. *Watch out for them!*',
-  nextWarning: 'They have struck again, Your Majesty! The secret group is still among us. They say that a sign or a strange word gives them away. Look and listen closely!',
+  warning: 'Yesterday was no accident, Your Majesty! Two kinds of such people walk among us. Some wear a secret sign. The others only talk strangely: they are the greatest riddle. *Watch out!*',
+  nextWarning: 'They have struck again, Your Majesty! Remember: some of them wear a sign, and the others talk strangely. The second kind is the greatest riddle. Look and listen closely!',
   title: 'The secret group',
 };
 

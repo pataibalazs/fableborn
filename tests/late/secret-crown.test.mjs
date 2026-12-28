@@ -23,8 +23,8 @@ test('the herald warns on the morning after damage, and he does not say what the
   const tricked = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
   const { own: morning } = story.evening({ own: tricked, amounts: RICH });
   const warning = story.announces({ own: morning });
-  assert.match(warning, /no accident[^]*the same sign/);
-  assert.doesNotMatch(warning, /crown/);
+  assert.match(warning, /no accident[^]*secret sign[^]*talk strangely/);
+  assert.doesNotMatch(warning, /crown|scarf|FT[KSC]/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
   const { own: later } = story.evening({ own: morning, amounts: RICH });
   assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
