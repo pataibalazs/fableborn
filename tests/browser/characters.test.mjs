@@ -37,9 +37,9 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const everything = words.join('\n');
   const visits = await tab.run('[...TODAYS_CAST.values()].filter(({ id }) => !COMING_SOON.has(id)).flatMap(({ visits }) => visits)');
   const usual = visits.filter(({ takesAll }) => !takesAll);
-  const riddles = await tab.run('[...RIDDLES.first, ...RIDDLES.second].map(({ ask }) => ask)');
+  const riddles = await tab.run('[RIDDLES.first[0], RIDDLES.second[0]].map(({ ask }) => ask)');
   const later = [...usual.map(({ sells }) => sells?.ask).filter(Boolean), ...riddles];
-  assert.equal(later.length, 5 + riddles.length);
+  assert.equal(later.length, 4 + riddles.length);
   later.forEach((text) => assert.ok(everything.includes(text), text));
   usual.forEach((visit) => [visit.words, visit.thanks, visit.sorry, visit.wisdom ?? ''].forEach((text) => assert.ok(everything.includes(text), text)));
   assert.equal(await tab.run("document.querySelectorAll('#characters .picture canvas').length"), shown.length + 15); // Big Gourdon has seven harvests, and Al Liance comes alone or with one of nine people
@@ -69,7 +69,7 @@ test('it shows what a yes and a no change, as the game counts it', { skip }, asy
   assert.deepEqual(await badgesOf('Granny Turbo'), ['In the evening', 'With luck']);
   assert.deepEqual(await badgesOf('Fungilina'), ['Magic']);
   const about = await tab.run('Object.entries(ABOUT_CHARACTERS)');
-  assert.equal(about.length, 58);
+  assert.equal(about.length, 59);
   about.forEach(([id, text]) => assert.ok(text.split(/[.?!](?: |$)/).filter(Boolean).length <= 2, `${id}: ${text}`));
   const everything = await tab.run("[...document.querySelectorAll('.effect')].map((line) => line.textContent)");
   everything.forEach((text) => assert.doesNotMatch(text, /NaN|undefined|null|\{/));
@@ -112,7 +112,7 @@ test('the number of everybody stands at the top, and the list can be narrowed to
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
-  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick'];
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick', 'Cole Digwell'];
   const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
   assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#characters\"] b').textContent)"), comingCount + 2); // with the two of the realm
   const shown = () => tab.run("[...document.querySelectorAll('.character:not([hidden]) h3')].map((title) => title.textContent)");
@@ -189,7 +189,8 @@ test('whoever leaves something for the evening has all of its pictures on the ca
     return [card.querySelector('h3').textContent, titles];
   }).filter(([, titles]) => titles.length > 0))`);
   const expected = await tab.run(`Object.fromEntries([...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ id, name }) => {
-    const outcomes = Object.keys(OUTCOME_PICTURES[id] ?? {}).length;
+    const usual = id === MINE.guest ? 1 : 0; // most evenings of the mine are quiet
+    const outcomes = Object.keys(OUTCOME_PICTURES[id] ?? {}).length + usual;
     return [name, outcomes || (pictureOfDeal(id) ? 1 : 0)];
   }).filter(([, count]) => count > 0))`);
   const counts = Object.fromEntries(Object.entries(shown).map(([name, titles]) => [name, titles.length]));

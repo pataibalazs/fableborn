@@ -192,15 +192,16 @@ function sayingLine(label, text) {
   return line;
 }
 
-// All that the Dark One can ask, each with its three answers. Which one is right is drawn anew every time.
+// One example of what the Dark One asks in each round, with its three answers. Which one is right is drawn anew every time.
 function riddleLines() {
-  const lineOf = (label) => ({ ask, answers }) => {
+  const lineOf = (label, { ask, answers }) => {
     const names = answers.map(translated).join(' / ');
     return sayingLine(label, `${translated(ask)} (${names})`);
   };
-  const first = RIDDLES.first.map(lineOf('First:'));
-  const second = RIDDLES.second.map(lineOf('Then:'));
-  return [...first, ...second, sayingLine('Right answers:', 'chance decides, every time anew')];
+  const first = lineOf('First:', RIDDLES.first[0]);
+  const second = lineOf('Then:', RIDDLES.second[0]);
+  const right = sayingLine('Right answers:', 'chance decides, every time anew');
+  return [first, second, right];
 }
 
 function requestItem(request, role) {

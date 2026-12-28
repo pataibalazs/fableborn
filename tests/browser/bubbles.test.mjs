@@ -183,7 +183,7 @@ test('the Dark One can say more before his two questions, and a seller before he
   await tab.run('game.guess(audience.riddle.right[0])');
   assert.equal(await tab.run('game.questionsDone'), 1);
   assert.equal(await tab.run("document.querySelector('.words-room').childElementCount"), 0);
-  await tab.run('game.guess(audience.riddle.right[0])');
+  await tab.run('game.guess(audience.riddle.right[1])');
   assert.deepEqual(await tab.run('[game.state, game.decisions, game.today[0].accepted]'), ['reacting', 1, true]);
   await tab.run("places.update = places.realUpdate; goTo('asking')");
   await tab.run(`${speak(['Logs!', 'How many?'], { id: 'timber-tom' })} talkOver(); game.answer(true)`);

@@ -32,7 +32,7 @@ const ABOUT_CHARACTERS = {
   'coughing-carl': 'Is very ill and pays you well to come in. By evening one in five of your people is dead, or more.',
   'brother-gabriel': 'A kind man of God who never asks for anything. He reads a line from the Bible, and your people are happier.',
   grumbold: 'A swamp monster who is always hungry. Give him bread, or he eats one in ten of your people.',
-  'horrible-beast': 'Wants a lot of gold and threatens to eat half of the village. Most of the time it is only children behind a board. But once it is real, so look closely.',
+  'horrible-beast': 'Wants a lot of gold and threatens to eat half of the village. Most of the time it is only children behind a board, but once it is real, so look closely.',
   'timber-tom': 'Sells logs, as many as you like. You say the number, and you pay two gold for each.',
   'queen-mimi-the-small': 'Her kingdom is a back garden with two hens. She wants small things, and everybody smiles when she comes.',
   'sir-osbert-rustwick': 'An old knight with squeaky knees. He squeaks at the angry people from your window, and one time in three they calm down.',
