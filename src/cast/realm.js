@@ -7,8 +7,8 @@ const REALM_VISITORS = [
     id: 'tax-collector', name: 'Bill Overdue', rank: 'court', voice: { voice: 'ambrose', tone: 2 },
     visits: [
       {
-        words: 'You owe gold, Your Majesty! I am Bill Overdue, and I collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?',
-        again: 'You owe gold again! It is me, Bill Overdue! A tax brings you {gold} gold, but your people have just paid, so they will be angry. Shall I do it?',
+        words: 'You owe gold, Your Majesty! Let me collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?',
+        again: 'You owe gold again, so I am back! A tax brings you {gold} gold, but your people have just paid, so they will be angry. Shall I do it?',
         thanks: 'I must run fast. They throw turnips at me.', sorry: 'Your people are glad. Your purse stays empty.',
       },
       {
@@ -60,11 +60,11 @@ const REALM_VISITORS = [
     id: 'angry-villagers', name: 'The Angry Villagers', rank: 'common', voice: { voice: 'gus', tone: -2 },
     // They want gold, and the bigger the kingdom, the more. A king who has nothing left only has to listen to them.
     visits: [
-      { pays: 'gold', words: 'WE WANT MONEY! We are the angry villagers. Give us {price} gold! We wanted to say more, but the drum is too loud. Will you pay?', thanks: 'Hm. Good. We are still angry, but now we have money.', sorry: 'BOO! Play the drum louder! And we take some of your coins!' },
-      { pays: 'gold', words: 'WE ARE SO ANGRY! We are the angry villagers. We are angry every day, and that is hard work! Give us {price} gold for it. Will you pay?', thanks: 'Good. We go home now. But we still look angry.', sorry: 'Then we shout for free, and we take the coins on the table!' },
-      { pays: 'gold', words: 'OUR PITCHFORKS ARE SHARP! We are the angry villagers, and we want {price} gold. If not, we poke your most expensive things! Will you pay?', thanks: 'Fine! Then we only poke the hay.', sorry: 'Too late! We poked your purse, and gold fell out!' },
-      { pays: 'gold', words: 'WE HAD A MEETING! All the angry villagers shouted! Give us {price} gold, and we hold the next meeting far away. Will you pay?', thanks: 'Good! Next time we shout behind the wall.', sorry: 'Then we meet here! And your gold pays for our soup!' },
-      { pays: 'nothing', words: 'WE WANTED MONEY! We are the angry villagers. But you are even poorer than we are! Will you at least look sad?', thanks: 'He looks so sad! Good. Now we feel a little better.', sorry: 'Not even that! What is a king for?' },
+      { pays: 'gold', words: 'WE WANT MONEY! Give us {price} gold! We wanted to say more, but the drum is too loud. Will you pay?', thanks: 'Hm. Good. We are still angry, but now we have money.', sorry: 'BOO! Play the drum louder! And we take some of your coins!' },
+      { pays: 'gold', words: 'WE ARE SO ANGRY! We are angry every day, and that is hard work! Give us {price} gold for it. Will you pay?', thanks: 'Good. We go home now. But we still look angry.', sorry: 'Then we shout for free, and we take the coins on the table!' },
+      { pays: 'gold', words: 'OUR PITCHFORKS ARE SHARP! We want {price} gold. If not, we poke your most expensive things! Will you pay?', thanks: 'Fine! Then we only poke the hay.', sorry: 'Too late! We poked your purse, and gold fell out!' },
+      { pays: 'gold', words: 'WE HAD A MEETING! Everybody shouted! Give us {price} gold, and we hold the next meeting far away. Will you pay?', thanks: 'Good! Next time we shout behind the wall.', sorry: 'Then we meet here! And your gold pays for our soup!' },
+      { pays: 'nothing', words: 'WE WANTED MONEY! But you are even poorer than we are! Will you at least look sad?', thanks: 'He looks so sad! Good. Now we feel a little better.', sorry: 'Not even that! What is a king for?' },
     ],
   },
 ];

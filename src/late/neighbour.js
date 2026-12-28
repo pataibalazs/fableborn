@@ -12,7 +12,7 @@ const NEIGHBOUR = 'neighbour';
 const NETWORK_OWNER = 'zark-muckerberg';
 
 const NEIGHBOUR_WORDS = {
-  words: 'I am King Hops from the next village! I give a huge party every night. I bet 500 gold: in five days my people are happier than yours. Do you dare?',
+  words: 'Nobody is as happy as my people in the next village! I give a huge party every night. I bet 500 gold: in five days my people are happier than yours. Do you dare?',
   thanks: 'Ha! Listen tonight, and you will hear our drums!',
   sorry: 'What a pity. My party goes on without you.',
   title: 'The bet with King Hops',

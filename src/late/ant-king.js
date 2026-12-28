@@ -19,7 +19,7 @@ const ANT_WORDS = {
   name: 'Hugo the Enormous',
   visits: {
     peace: {
-      words: 'Bend down, other king, or you cannot hear me! I am Hugo the Enormous, and your pantry is mine now. Give me thirty loaves, and there is peace!',
+      words: 'Bend down, other king, or you cannot hear me! I am the greater king, and your pantry is mine now. Give me thirty loaves, and there is peace!',
       thanks: 'You are wise, other king. We are friends now.', sorry: 'Then it is war, other king! Mind your pantry!',
     },
     trade: {
