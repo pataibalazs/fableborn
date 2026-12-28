@@ -13,7 +13,7 @@ const MINER = 'cole-digwell';
 // Puts a guest at the front of the queue, as if he had been planned for now.
 function bring(kingdom, id) {
   const { audience } = kingdom;
-  audience.guestBook.chooseBeast(id, kingdom.amounts.people);
+  audience.guestBook.chooseBeast(id, kingdom.amounts, kingdom.day);
   const request = audience.introduce(audience.guestBook.requestOf(id));
   kingdom.queue = [request, ...kingdom.queue.filter((other) => other.id !== id).slice(0, 5)];
 }
@@ -111,7 +111,7 @@ function refuseAgain(kingdom) {
   return answerFirst(kingdom, false).request;
 }
 
-test('nobody is eaten when the real beast is paid, a small village never meets it, and the last people always stay', () => {
+test('nobody is eaten when the real beast is paid, a small village or a poor king never meets it, and the last people always stay', () => {
   const run = loadRules();
   const paid = new TestKingdom({ amounts: START });
   paid.audience.guestBook.planner.history.get(BEAST).refused = 2;
@@ -119,7 +119,8 @@ test('nobody is eaten when the real beast is paid, a small village never meets i
   const { before, after } = answerFirst(paid, true);
   assert.equal(after.people, before.people);
   assert.ok(after.gold <= before.gold - 150);
-  assert.equal(run('isTimeForRealBeast')({ refused: 5 }, 29), false);
+  const isTime = (amounts, price = 250) => run('isTimeForRealBeast')({ refused: 5 }, { ...START, ...amounts }, price);
+  assert.deepEqual([isTime({}), isTime({ people: 29 }), isTime({ gold: 200 })], [true, false, false]);
   const visit = run('asRealBeast')(run('new GuestBook()').guests.get(BEAST).visits[0]);
   const { changeIfRefused } = run('readyRequest')({ ...visit, id: BEAST }, 5, { ...START, people: 6 });
   assert.equal(changeIfRefused.people, -1);

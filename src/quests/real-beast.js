@@ -3,7 +3,7 @@
 const REAL_BEAST = {
   guest: 'horrible-beast',
   comesAfter: 2, // refusals
-  leastPeople: 30, // a small village never meets it
+  leastPeople: 30, // a small village never meets it, and neither does a king who could not pay
   carries: 'real', // the name of its look, see lookOf() in guest-book.js
   eats: { share: 0.2, least: 2 },
   sadness: { happiness: -5 }, // in a small town, see sadnessOfAttack()
@@ -15,10 +15,11 @@ const REAL_BEAST = {
 const isRealBeast = ({ id, carries }) => id === REAL_BEAST.guest && carries === REAL_BEAST.carries;
 
 // "past" is what the planner remembers about the guest. "beast" is not there at first, then 'comes', and at last 'was here'.
-function isTimeForRealBeast(past, people = 0) {
+// "price" is what it would cost him today.
+function isTimeForRealBeast(past, { people = 0, gold = 0 }, price) {
   const { comesAfter, leastPeople } = REAL_BEAST;
   const { refused = 0, beast } = past;
-  return beast === undefined && refused >= comesAfter && people >= leastPeople;
+  return beast === undefined && refused >= comesAfter && people >= leastPeople && gold >= price;
 }
 
 // The visit of the children, said by the real one.

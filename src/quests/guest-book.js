@@ -155,10 +155,11 @@ class GuestBook {
   }
 
   // Decided when he comes into the hall, so nobody changes while he waits there.
-  chooseBeast(id, people) {
+  chooseBeast(id, amounts, day) {
     if (id !== REAL_BEAST.guest) return;
     const past = this.planner.history.get(id);
-    if (isTimeForRealBeast(past, people)) past.beast = 'comes';
+    const { change } = withTownPrices(this.requestOf(id), amounts, day);
+    if (isTimeForRealBeast(past, amounts, -change.gold)) past.beast = 'comes';
   }
 
   noteBeast(request, day) {
