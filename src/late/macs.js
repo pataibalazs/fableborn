@@ -11,7 +11,7 @@ const MACS_RULES = { // "evenings": 1 is tomorrow evening
 const MACS_WORDS = {
   name: 'Max Zipon',
   visits: [
-    { words: 'I am Max Zipon, Your Majesty. I trade in salt and silk. If you lend me {takes} gold today, I bring you {brings} tomorrow evening. My father taught me to be on time.', thanks: 'Thank you, Your Majesty! Tomorrow evening I am here.', sorry: 'I understand, Your Majesty. Have a nice day!' },
+    { words: 'I want to buy salt and silk and sell it tomorrow, Your Majesty. If you lend me {takes} gold today, I bring you {brings} tomorrow evening. My father taught me to be on time.', thanks: 'Thank you, Your Majesty! Tomorrow evening I am here.', sorry: 'I understand, Your Majesty. Have a nice day!' },
     { words: 'Good morning, Your Majesty! I hope the gold arrived in good order. This time I need {takes} gold, and tomorrow evening you have {brings}. May I count on you?', thanks: 'Thank you for your trust. I will be on time.', sorry: 'Of course, Your Majesty. Thank you for your help so far!' },
     { words: 'You have always been good to me, Your Majesty! Every day more people give me their gold, so I can always pay on time. With {takes} from you I bring {brings} in two days. May I?', thanks: 'Thank you, Your Majesty! I will never forget this.', sorry: 'Of course, Your Majesty. I wish you all the best!' },
   ],

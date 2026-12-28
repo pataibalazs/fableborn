@@ -34,6 +34,7 @@ class SpeechBubble {
     this.refuseButton = root.querySelector('.refuse');
     this.thirdButton = root.querySelector('.third');
     this.guessButtons = [...root.querySelectorAll('.guess')]; // three answers of somebody who asks a riddle
+    this.kingAsks = root.querySelector('.king-asks'); // two questions of the king, for some guests
     this.whyNot = root.querySelector('.why-not');
     this.comesLater = root.querySelector('.comes-later');
     this.heardNote = root.querySelector('.heard-note');
@@ -42,6 +43,8 @@ class SpeechBubble {
     this.announcer = document.getElementById('announcer');
     window.addEventListener('resize', () => this.limitRaise());
     this.visitor = null;
+    this.next = null; // whoever stands behind the visitor and can join in
+    this.speaker = null; // which of the two is talking
     this.bubbles = []; // what the visitor says before the answer
     this.bubbleIndex = 0; // the one that can be read now
     this.letters = []; // one element for each letter
@@ -54,18 +57,17 @@ class SpeechBubble {
   }
 
   // "whyNot" is the reason that will stand below the last words, or ''.
-  ask(visitor, whyNot) {
+  ask(visitor, whyNot, next = null) {
     const { request } = visitor;
     const hasMark = sound.isMarkHeard(request.mark);
     const delay = VOICE_DELAY + (hasMark ? MARK_SECONDS : 0);
-    this.visitor = visitor;
+    Object.assign(this, { visitor, next, speaker: visitor });
     this.bubbles = bubblesOf(request);
     this.bubbleIndex = 0;
     this.makeRoomFor(this.bubbles);
     this.root.classList.remove('is-long');
     this.widen(whyNot);
-    this.name.textContent = translated(request.name);
-    this.showRank(request.rank);
+    this.showSpeaker();
     this.answers.hidden = false;
     this.showButtons();
     this.comesLater.hidden = true;
@@ -109,6 +111,17 @@ class SpeechBubble {
     root.classList.toggle('is-low', wanted - room >= LOW_OVER_A_HEAD);
   }
 
+  // The name and the tail belong to whoever says this bubble.
+  showSpeaker() {
+    const isFromQueue = this.visitor.request.speakers?.[this.bubbleIndex] === FROM_QUEUE;
+    this.speaker.isTalking = false;
+    this.speaker = isFromQueue ? this.next : this.visitor;
+    const { name, rank } = this.speaker.request;
+    this.name.textContent = translated(name);
+    this.showRank(rank);
+    this.root.classList.toggle('is-from-queue', isFromQueue);
+  }
+
   get hasMore() {
     return this.bubbleIndex < this.bubbles.length - 1;
   }
@@ -133,6 +146,27 @@ class SpeechBubble {
     this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
     if (questions) this.nameGuesses(questions.answers[questions.done]);
     if (hasMore) this.whyNot.hidden = true;
+    this.showQuestions();
+  }
+
+  // The two questions of the king stand above his answers until he has asked one of them.
+  showQuestions() {
+    const { talk } = this.visitor.request;
+    const canAsk = !this.hasMore && talk !== undefined;
+    this.kingAsks.hidden = !canAsk;
+    if (!canAsk) return;
+    const faces = this.kingAsks.querySelectorAll('.face');
+    talk.questions.forEach(({ ask }, index) => { faces[index].textContent = translated(ask); });
+  }
+
+  // What the guest says to a question of the king. The price stays there in small letters.
+  hearReply(reply, offer) {
+    this.resized(() => {
+      this.makeRoomFor([]);
+      this.showQuestions();
+      this.showNote(offer);
+      this.say(reply, 'ask', VOICE_DELAY);
+    });
   }
 
   // The next bubble of the same person.
@@ -142,6 +176,9 @@ class SpeechBubble {
     sound.endVoice();
     sound.play('button', { volume: 0.3 });
     this.showButtons();
+    this.showSpeaker();
+    const { offer } = this.visitor.request;
+    if (offer && !this.hasMore) this.showNote(offer);
     this.say(words, 'ask', VOICE_DELAY);
   }
 
@@ -236,6 +273,7 @@ class SpeechBubble {
     chosen.classList.add('is-chosen');
     const sayLastWords = () => this.resized(() => {
       this.answers.hidden = true;
+      this.kingAsks.hidden = true;
       this.showNote();
       this.counter.close();
       this.whyNot.hidden = true;
@@ -304,7 +342,8 @@ class SpeechBubble {
 
   // mood: ask | happy | sad
   say(english, mood, delay) {
-    const { name, voice, tone, volume } = this.visitor.request;
+    const { speaker } = this;
+    const { name, voice, tone, volume } = speaker.request;
     const words = translated(english);
     const seconds = sound.say(voice, mood, delay, tone, volume);
     const wantedSpeed = seconds ? words.replaceAll(' ', '').length / seconds : LETTERS_PER_SECOND;
@@ -315,7 +354,7 @@ class SpeechBubble {
     const inOneLine = words.replace(LINE_END, ' ');
     this.announcer.textContent = `${translated(name)}: ${inOneLine}`;
     this.waitLeft = delay;
-    this.whatIsNext = () => { this.visitor.isTalking = true; };
+    this.whatIsNext = () => { speaker.isTalking = true; };
   }
 
   // All letters are there from the start but invisible, so the bubble keeps its size while the words appear.
@@ -345,8 +384,8 @@ class SpeechBubble {
 
   close() {
     this.root.classList.remove('is-open');
-    this.visitor.isTalking = false;
-    this.visitor = null;
+    this.speaker.isTalking = false;
+    Object.assign(this, { visitor: null, next: null, speaker: null });
     this.bubbles = [];
     this.bubbleIndex = 0;
     this.whatIsNext = null;
@@ -380,6 +419,6 @@ class SpeechBubble {
     const before = Math.floor(this.letterCount);
     this.letterCount = Math.min(this.letters.length, this.letterCount + delta * this.lettersPerSecond);
     this.letters.slice(before, Math.floor(this.letterCount)).forEach((letter) => letter.classList.add('is-said'));
-    if (this.letterCount === this.letters.length) this.visitor.isTalking = false;
+    if (this.letterCount === this.letters.length) this.speaker.isTalking = false;
   }
 }

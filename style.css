@@ -175,6 +175,11 @@ body {
 /* three answers instead of a yes and a no, see quests/riddles.js: all alike, because only chance knows which one is right */
 .answer.guess { --edge: #4b3a78; --face: #e6e0f7; --face-shade: #c2b6e6; --letters: #33265c; }
 .answer.guess[hidden] { display: none; }
+/* what the king may ask before he decides: flatter than his answers, and as light as paper */
+.king-asks { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--p)); }
+.king-asks[hidden] { display: none; }
+.answer.king-ask { --edge: #a5793f; --face: #fdf1da; --face-shade: #ecd3a6; --letters: #5a3a1e; font-size: 1.62em; }
+.king-ask .face { height: calc(6 * var(--p)); }
 /* instead of all answers, while somebody has more to say */
 .answer.continue { --edge: #a5793f; --face: #fdf1da; --face-shade: #ecd3a6; --letters: #5a3a1e; --emblem: #a5793f; }
 .more-comes { display: inline-block; height: calc(3 * var(--p)); margin-left: .5em; vertical-align: -.04em; }

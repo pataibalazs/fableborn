@@ -1,5 +1,6 @@
 // What the player does in the hall: the two answers, the next bubble of somebody who has more to say, the news and the way to the next day, their keys, and a tap that skips waiting.
 const ANSWER_KEYS = { a: 'accept', d: 'refuse', [THIRD_KEY]: 'third' };
+const ASK_KEYS = ['1', '2']; // the king's own questions, see quests/talks.js
 const GUESS_KEYS = ['a1', 'b2', 'c3']; // while somebody asks a riddle: both keys of each button
 // The buttons need a calm moment before a press: what comes sooner is the rest of a double click, or a tap to go on.
 const SECONDS_BETWEEN_PRESSES = 0.4;
@@ -20,6 +21,7 @@ class HallInput {
     this.refuseButton = stage.querySelector('#refuse');
     this.thirdButton = stage.querySelector('#third'); // only there for some guests, see quests/third-answer.js
     this.guessButtons = [...stage.querySelectorAll('.guess')]; // only there while somebody asks a riddle
+    this.askButtons = [...stage.querySelectorAll('.king-ask')]; // only there while the king may ask something himself
     this.nextDayButton = stage.querySelector('#next-day');
     this.nextNewsButton = stage.querySelector('#next-news');
     this.skipNewsButton = stage.querySelector('#skip-news');
@@ -37,6 +39,7 @@ class HallInput {
     this.refuseButton.addEventListener('click', () => this.answer(false));
     this.thirdButton.addEventListener('click', () => this.answerThird());
     this.guessButtons.forEach((button, index) => button.addEventListener('click', () => this.guess(index)));
+    this.askButtons.forEach((button, index) => button.addEventListener('click', () => this.askBack(index)));
     this.nextDayButton.addEventListener('click', () => this.goToSleep());
     this.nextNewsButton.addEventListener('click', () => this.readOn());
     this.skipNewsButton.addEventListener('click', () => this.skipNews());
@@ -78,6 +81,10 @@ class HallInput {
 
   guess(index) {
     if (this.canAnswer) this.game.guess(index);
+  }
+
+  askBack(index) {
+    if (this.canAnswer) this.game.askBack(index);
   }
 
   // First the sentence stands there whole, and only then the next one comes. So a double click never skips a sentence.
@@ -149,7 +156,8 @@ class HallInput {
   // The same as a click on the button. The letter must not be written into the field of a seller, which opens with this very key.
   pressAnswer(event) {
     const button = this.buttonOfKey(event.key.toLowerCase());
-    if (!button || button.hidden || this.game.state !== 'asking') return;
+    const isAway = !button || button.hidden || button.parentElement.hidden;
+    if (isAway || this.game.state !== 'asking') return;
     event.preventDefault();
     button.click();
   }
@@ -158,6 +166,7 @@ class HallInput {
     const guess = GUESS_KEYS.findIndex((keys) => keys.includes(key));
     const guessButton = this.guessButtons[guess];
     if (guessButton && !guessButton.hidden) return guessButton;
+    if (ASK_KEYS.includes(key)) return this.askButtons[ASK_KEYS.indexOf(key)];
     const name = ANSWER_KEYS[key];
     return { accept: this.acceptButton, refuse: this.refuseButton, third: this.thirdButton }[name];
   }

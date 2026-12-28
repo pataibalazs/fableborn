@@ -57,6 +57,7 @@ test('every idea has a short label, all its answers, shares that make one whole,
     assert.ok(label.length <= 15, label);
     assert.ok(Math.abs(shares - 1) < 1e-9, id);
     outcomes.forEach(({ thanks, evening }) => {
+      assert.doesNotMatch(thanks, /\bI am\b/, 'his name stands above the bubble');
       assert.ok(thanks.length <= 66 && !/[{}]/.test(thanks), thanks);
       if (evening) assert.ok(evening.line.length <= 80, evening.line);
     });
