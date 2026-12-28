@@ -52,24 +52,25 @@ test('they come one by one, each of them once, and never right after another tra
     own = story.answer({ visitorId, accepted: false, own });
   }
   assert.deepEqual(seen, people);
-  assert.equal(people.length, 6);
+  assert.equal(people.length, 9);
 });
 
 test('all of them ask for nothing, and whoever says yes always loses something in the evening', () => {
   const { run, story, people } = groupWith(0);
   const lost = people.map((visitorId) => {
-    assert.deepEqual(plain(story.requestOf({ visitorId }).change), {});
+    assert.deepEqual(plain(story.requestOf({ visitorId }).change), { happiness: 2 }, 'the kindness is real');
     const own = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
     const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
     const { name } = run('realmVisitorsById').get(visitorId);
-    assert.equal(picture, visitorId);
+    assert.equal(picture, 'crown-meeting', 'the same for all of them');
     assert.match(line, /^A secret group is at work in your town\. Somebody /);
     [title, line].forEach((text) => assert.doesNotMatch(text, new RegExp(`${name}|\\b(he|she|his|her)\\b`, 'i')));
     assert.notEqual(look, visitorId, 'nobody is told who it was');
     assert.doesNotMatch(line, /\{/);
     return plain(change);
   });
-  assert.deepEqual(lost, [{ gold: -1000 }, { bread: -100 }, { wood: -50 }, { happiness: -20 }, { happiness: -15 }, { gold: -600 }]);
+  assert.deepEqual(lost, [{ gold: -1000 }, { bread: -100 }, { wood: -50 }, { happiness: -20 }, { happiness: -15 }, { gold: -600 },
+    { gold: -800 }, { bread: -100 }, { people: -15 }]);
 });
 
 test('a poor king never loses more than he has, and at most half of his gold', () => {
@@ -77,6 +78,16 @@ test('a poor king never loses more than he has, and at most half of his gold', (
   const lostOf = (id, amounts) => plain(run('damageOfCrown')(id, { ...RICH, ...amounts }).change);
   assert.deepEqual(lostOf('crown-cookies', { gold: 120 }), { gold: -60 });
   assert.deepEqual(lostOf('crown-broom', { bread: 7 }), { bread: -7 });
+});
+
+test('whoever wears no scarf says a strange word in italics, and nobody else of them does', () => {
+  const { run, people } = groupWith(0);
+  const hasScarf = (id) => run('LATE_LOOKS')[id].front !== undefined;
+  const saysSecretWord = (id) => /_FT[KSC]!?_/.test(run('CROWN_PEOPLE')[id].words);
+  assert.equal(people.filter(hasScarf).length, 6);
+  const tops = people.filter(hasScarf).map((id) => run('LATE_LOOKS')[id].top);
+  tops.forEach((top) => assert.ok(!['purple', 'brown', 'red'].includes(top), `the scarf cannot be seen on ${top}`));
+  people.forEach((id) => assert.notEqual(hasScarf(id), saysSecretWord(id), id));
 });
 
 test('everybody of the group has a look, a picture of the evening and a voice of his own', () => {

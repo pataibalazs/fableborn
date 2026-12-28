@@ -40,7 +40,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const riddles = await tab.run('[RIDDLES.first[0], RIDDLES.second[0]].map(({ ask }) => ask)');
   const later = [...usual.map(({ sells }) => sells?.ask).filter(Boolean), ...riddles];
   assert.equal(later.length, 4 + riddles.length);
-  const withoutSigns = (text) => text.replaceAll('*', ''); // the red signs are never shown, see RED_SIGN in language.js
+  const withoutSigns = (text) => text.replaceAll(/[*_]/g, ''); // the signs are never shown, see RED_SIGN and ITALIC_SIGN in language.js
   const said = usual.flatMap(({ words: asked, thanks, sorry, wisdom = '' }) => [asked, thanks, sorry, wisdom]);
   const readable = [...later, ...said].map(withoutSigns);
   readable.forEach((text) => assert.ok(everything.includes(text), text));

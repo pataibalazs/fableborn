@@ -1,70 +1,97 @@
-// A secret group works against the king. Its people come one by one, quite ordinary and friendly, and offer some small kindness for
-// nothing. Whoever of them gets a yes does terrible damage in the evening. The card of the evening says what somebody did, but never
-// who it was. On the next morning the herald warns the king: all of them are said to wear the same sign, but he does not know which
-// one. When nothing happens, he says nothing. The sign is a red crown that is upside down: their red scarf has this shape, and it is
-// left on a wall in every picture of the evening, see deals/crown-pictures.js. After a no nothing happens.
+// A secret group works against the king. Its people come one by one, quite ordinary, and do some small kindness for nothing. Whoever
+// of them gets a yes does terrible damage in the evening. The card of the evening says what somebody did, but never who it was, and
+// its picture is always the same, see deals/crown-pictures.js. On the next morning the herald warns the king: all of them are said
+// to wear the same sign, but he does not know which one. When nothing happens, he says nothing. The sign is a small scarf with three
+// points, see cast/crown-looks.js. After a no nothing happens.
 const CROWN_RULES = {
   chance: 0.35, // that one of them comes on a day, when the last trap is long enough ago
   restDays: 40, // after all of them have been here
   step: 5, // everything is taken in round numbers
+  joy: 2, // the kindness is real, so nothing seems wrong until the evening
 };
 
 // "takes" is a share of what the king has, but at least so much. "happiness" is lost as it stands.
 const CROWN_PEOPLE = {
   'crown-cookies': {
     name: 'Nana Crumbs', voice: { voice: 'robin', tone: -3 },
-    words: 'Your guards stand at the treasury all night, Your Majesty, and nobody thinks of them. I baked cookies for them. May I bring them some?',
-    thanks: 'How kind of you! They will enjoy them.', sorry: 'What a pity. They are still warm.',
+    words: 'I baked far too many cookies today, Your Majesty. May I give them to the people in your castle?',
+    thanks: 'How nice! They are still warm.', sorry: 'Then my neighbours get them.',
     takes: { good: 'gold', share: 0.5, least: 200 },
-    damage: 'A secret group is at work in your town. Somebody put a sleeping powder into the cookies for your guards, and {lost} gold is gone.',
-    again: 'The secret group was at work again. Somebody put a sleeping powder into the cookies for your guards, and {lost} gold is gone.',
+    damage: 'A secret group is at work in your town. Somebody put a sleeping powder into the cookies. While your guards slept, {lost} gold was carried away.',
+    again: 'The secret group was at work again. Somebody put a sleeping powder into the cookies. While your guards slept, {lost} gold was carried away.',
   },
   'crown-broom': {
     name: 'Toby Sweep', voice: { voice: 'ben', tone: 1 },
-    words: 'Your granary is full of dust, Your Majesty. I would like to clean it tonight, and I want no money for it. May I?',
-    thanks: 'Thank you! In the morning everything is clean.', sorry: 'All right. Then the dust stays.',
+    words: 'So many leaves have fallen into your courtyard, Your Majesty. I have time today. May I sweep them up?',
+    thanks: 'Gladly! I like the fresh air.', sorry: 'Then I leave them to the wind.',
     takes: { good: 'bread', share: 0.5, least: 40 },
-    damage: 'A secret group is at work in your town. Somebody did not clean your granary but left its door open, and mice ate {lost} loaves.',
-    again: 'The secret group was at work again. Somebody did not clean your granary but left its door open, and mice ate {lost} loaves.',
+    damage: 'A secret group is at work in your town. Somebody swept the courtyard and secretly left your granary open. Mice ate {lost} loaves.',
+    again: 'The secret group was at work again. Somebody swept the courtyard and secretly left your granary open. Mice ate {lost} loaves.',
   },
   'crown-candles': {
     name: 'Wendy Wick', voice: { voice: 'robin', tone: 1 },
-    words: 'Your wood store is so dark that people fall over the logs, Your Majesty. I would like to put candles in there, as a present. May I?',
-    thanks: 'Thank you! Tonight everybody can see something in there.', sorry: 'Then please be careful in the dark.',
+    words: 'The old people see badly in the dark, Your Majesty. I have made lanterns. May I hang them up in the streets?',
+    thanks: 'Thank you! They will be so glad.', sorry: 'Then my grandmother gets them.',
     takes: { good: 'wood', share: 0.5, least: 40 },
-    damage: 'A secret group is at work in your town. Somebody put candles right beside the logs in your wood store, and {lost} wood burned.',
-    again: 'The secret group was at work again. Somebody put candles right beside the logs in your wood store, and {lost} wood burned.',
+    damage: 'A secret group is at work in your town. Somebody secretly hung a lantern right above your wood, and {lost} wood burned.',
+    again: 'The secret group was at work again. Somebody secretly hung a lantern right above your wood, and {lost} wood burned.',
   },
   'crown-song': {
     name: 'Melody Reed', voice: { voice: 'robin', tone: 3 },
-    words: 'The children in the town are bored in the evening, Your Majesty. I would like to teach them a nice song, for nothing. May I?',
-    thanks: 'Wonderful! We begin today.', sorry: 'Then they stay as quiet as they are.',
+    words: 'I sing with the children of the town every week, Your Majesty. May we practise in your garden today?',
+    thanks: 'Wonderful! They are waiting outside already.', sorry: 'Then we sing in the meadow.',
     happiness: -20,
     damage: 'A secret group is at work in your town. Somebody taught the children a song that laughs at you, and now the whole town sings it.',
     again: 'The secret group was at work again. Somebody taught the children a song that laughs at you, and now the whole town sings it.',
   },
   'crown-bell': {
     name: 'Tim Toller', voice: { voice: 'gus', tone: 2 },
-    words: 'The big bell in the tower sounds a little wrong, Your Majesty. I can mend it today, and it costs you nothing. May I?',
-    thanks: 'Good! Tonight you will hear it.', sorry: 'As you wish. Then it sounds a little wrong.',
+    words: 'The big bell in the tower squeaks, Your Majesty. I can oil it for you. May I go up?',
+    thanks: 'Good! I have the oil with me.', sorry: 'All right. It has always squeaked.',
     happiness: -15,
-    damage: 'A secret group is at work in your town. Somebody did not mend the big bell but broke it. It rang all night, and nobody could sleep.',
-    again: 'The secret group was at work again. Somebody did not mend the big bell but broke it. It rang all night, and nobody could sleep.',
+    damage: 'A secret group is at work in your town. Somebody broke the big bell instead of oiling it. It rang all night, and nobody could sleep.',
+    again: 'The secret group was at work again. Somebody broke the big bell instead of oiling it. It rang all night, and nobody could sleep.',
   },
   'crown-letters': {
     name: 'Walter Quill', voice: { voice: 'ben', tone: -2 },
-    words: 'I walk to the neighbouring towns today, Your Majesty. I can take your letters with me, as a favour. May I?',
-    thanks: 'Gladly! They will be there tonight.', sorry: 'Then I walk with empty pockets.',
+    words: 'I am visiting my sister in the next town today, Your Majesty. Shall I take your letters along?',
+    thanks: 'Gladly! It is on my way.', sorry: 'All right. Then I only take the cake.',
     takes: { good: 'gold', share: 0.3, least: 150 },
     damage: 'A secret group is at work in your town. Somebody wrote rude words into your letters. To make peace with the neighbours you paid {lost} gold.',
     again: 'The secret group was at work again. Somebody wrote rude words into your letters. To make peace with the neighbours you paid {lost} gold.',
   },
+  // These three wear no sign. Only a strange word in what they say, written in italics, gives them away. Nobody explains it.
+  'crown-apples': {
+    name: 'Russet Rob', voice: { voice: 'gus', tone: 0 },
+    words: '_FTK_, Your Majesty! My trees are full of apples this year. May I put a big barrel of them in your courtyard for everybody?',
+    thanks: 'Enjoy them! They are very sweet.', sorry: 'Then I make juice out of them.',
+    takes: { good: 'gold', share: 0.4, least: 200 },
+    damage: 'A secret group is at work in your town. Somebody brought a barrel of apples, and under the apples a thief was hiding. In the morning {lost} gold was gone.',
+    again: 'The secret group was at work again. Somebody brought a barrel of apples, and under the apples a thief was hiding. In the morning {lost} gold was gone.',
+  },
+  'crown-signs': {
+    name: 'Sally Signpost', voice: { voice: 'robin', tone: 2 },
+    words: 'Strangers often get lost here, Your Majesty. I have painted new signposts for them. May I put them up today? _FTS!_',
+    thanks: 'Lovely! Now everybody finds the way.', sorry: 'Then they have to keep asking.',
+    takes: { good: 'bread', share: 0.5, least: 40 },
+    damage: 'A secret group is at work in your town. Somebody turned all the signposts round. Your bread carts drove to the wrong town, and {lost} loaves are gone.',
+    again: 'The secret group was at work again. Somebody turned all the signposts round. Your bread carts drove to the wrong town, and {lost} loaves are gone.',
+  },
+  'crown-news': {
+    name: 'Reed Aloud', voice: { voice: 'ben', tone: -4 },
+    words: '_FTC_, Your Majesty! Many people here cannot read. May I read the news to them in the square tonight? I like doing it.',
+    thanks: 'Very good! I will speak slowly.', sorry: 'Then I read to my grandson.',
+    takes: { good: 'people', share: 0.15, least: 15 },
+    damage: 'A secret group is at work in your town. Somebody read out in the square that the town will soon burn down. It was a lie, but {lost} people moved away.',
+    again: 'The secret group was at work again. Somebody read out in the square that the town will soon burn down. It was a lie, but {lost} people moved away.',
+  },
 };
 
 const UNKNOWN_FACE = 'herald'; // whoever it was is not shown
+const CROWN_PICTURE = 'crown-meeting'; // the same on every evening, only the words are others
 const CROWN_WORDS = {
   warning: 'Yesterday\'s damage was no accident, Your Majesty. Such people walk among us and look quite ordinary. They say that all of them wear the same sign. *Watch out for them!*',
-  nextWarning: 'They have struck again, Your Majesty! The secret group is still among us. They say that a sign gives them away. Look at everybody closely!',
+  nextWarning: 'They have struck again, Your Majesty! The secret group is still among us. They say that a sign or a strange word gives them away. Look and listen closely!',
   title: 'The secret group',
 };
 
@@ -124,7 +151,7 @@ addLateStory({
 
   requestOf({ visitorId }) {
     const { words, thanks, sorry } = CROWN_PEOPLE[visitorId];
-    return { words, thanks, sorry, change: {}, changeIfRefused: {} };
+    return { words, thanks, sorry, change: { happiness: CROWN_RULES.joy }, changeIfRefused: {} };
   },
 
   answer({ visitorId, accepted, own }) {
@@ -143,6 +170,6 @@ addLateStory({
     const isFirst = strikes === 0;
     const { change, line } = damageOfCrown(tricked, amounts, isFirst);
     const next = { left, strikes: strikes + 1, hasStruck: true };
-    return { own: next, change, line, title: CROWN_WORDS.title, look: UNKNOWN_FACE, picture: tricked };
+    return { own: next, change, line, title: CROWN_WORDS.title, look: UNKNOWN_FACE, picture: CROWN_PICTURE };
   },
 });

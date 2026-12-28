@@ -317,8 +317,8 @@ class SpeechBubble {
     this.lettersPerSecond = clamp(wantedSpeed, SLOWEST_LETTERS, FASTEST_LETTERS);
     this.letterCount = 0;
     this.wholeSeconds = 0;
-    const wordsWithRed = translatedWithRedSigns(english);
-    this.placeLetters(wordsWithRed);
+    const wordsWithSigns = translatedWithSigns(english);
+    this.placeLetters(wordsWithSigns);
     const inOneLine = words.replace(LINE_END, ' ');
     this.announcer.textContent = `${translated(name)}: ${inOneLine}`;
     this.waitLeft = delay;
@@ -333,13 +333,15 @@ class SpeechBubble {
   }
 
   // One element for each word and in it one for each letter, with a space behind every word. The sign between the
-  // lines of a rhyme begins a new one, and what stands between two red signs is red.
+  // lines of a rhyme begins a new one, and what stands between two red or two italic signs is red or in italics.
   spelled(words) {
     let isRed = false;
+    let isItalic = false;
     const spelledLetter = (letter) => {
       const element = document.createElement('span');
       element.className = 'letter';
       element.classList.toggle('is-red', isRed);
+      element.classList.toggle('is-italic', isItalic);
       element.textContent = letter;
       return element;
     };
@@ -350,6 +352,10 @@ class SpeechBubble {
       [...word].forEach((letter) => {
         if (letter === RED_SIGN) {
           isRed = !isRed;
+          return;
+        }
+        if (letter === ITALIC_SIGN) {
+          isItalic = !isItalic;
           return;
         }
         const letterElement = spelledLetter(letter);
