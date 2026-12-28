@@ -18,6 +18,8 @@
   .bubble.is-long :is(.words, .words-room) { font-size: 2.35em; line-height: 1.16; }
   .bubble.is-long .why-not { font-size: 2em; line-height: 1.15; }
   .bubble.is-long .face { height: calc(8 * var(--p)); }
+  .answers:has(.third:not([hidden])) .answer { font-size: 2.2em; } /* three words side by side, and high enough for a finger */
+  .bubble.is-long .answers:has(.third:not([hidden])) .face { height: calc(10 * var(--p)); padding-inline: .3em; }
   .bubble.is-long.is-long .tail { left: 45.8em; width: calc(7 * var(--p)); height: calc(6 * var(--p)); } /* it never goes up there */
   .bubble.is-long .name { left: 50%; }
 }

@@ -2112,7 +2112,7 @@ learnLanguage({
     'Two questions, and three answers each': 'Két kérdés, mindkettőre három válasz',
     // ---- end of the riddles, the beast, the mine and the captain
     // ---- ideas for the third button, see late/third-ideas.js
-    'Arm-wrestle!': 'Szkanderozzunk!',
+    'Arm-wrestle!': 'Szkander!',
     'By Thor, you are strong! Take this. I sail home.': 'Thorra, de erős vagy! Ezt vidd, én hajózom haza.',
     'Ha! I win! Now it costs {price} gold. Then I sail home.': 'Ha! Nyertem! Így már {price} arany. Aztán hajózom haza.',
     'Work for me!': 'Dolgozz nálam!',
