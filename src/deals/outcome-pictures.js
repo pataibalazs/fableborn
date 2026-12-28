@@ -15,6 +15,7 @@ const OUTCOME_PICTURES = {
   'bridget-again': { yes: drawBridgetCake },
   'sir-rave-of-the-crab': { yes: drawRaveNight },
   'florian-holdstill': { yes: drawIsabellaWedding },
+  'cole-digwell': MINE_PICTURES, // on all the other evenings it has the usual picture of the deal
   'al-liance': supperPictures(), // the look of the envoy who comes tomorrow
 };
 

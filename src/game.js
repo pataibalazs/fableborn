@@ -199,7 +199,7 @@ class Game {
   startAsking() {
     const { first } = this.queue;
     first.request = this.audience.readyRequest(first.request, this.day, this.stock.amounts());
-    this.questionsDone = 0;
+    this.questionsDone = first.request.questions?.done ?? 0;
     this.state = 'asking';
     const raise = Math.max(0, figureOf(first.look).height - UNDER_BUBBLE);
     this.bubble.root.style.setProperty('--raise', raise); // see motion.css
@@ -243,12 +243,12 @@ class Game {
   answer(accepted) {
     if (this.state !== 'asking' || this.bubble.hasMore) return;
     const { request } = this.queue.first;
+    if (isGuessing(request)) return; // he has three other buttons
     const { canAccept, canRefuse } = this.choice;
     const isPossible = accepted ? canAccept : canRefuse;
     const rivals = accepted ? this.audience.rivalsOf(request) : [];
     if (!isPossible) this.bubble.pointAtReason();
     else if (rivals.length > 0) this.askAboutConflict(request, rivals);
-    else if (request.questions) this.answerQuestion(accepted);
     else if (request.sells && accepted) this.buyPieces();
     else this.decide(accepted);
   }
@@ -272,20 +272,25 @@ class Game {
     this.decide(false);
   }
 
-  // Several questions in a row are one decision: with a wrong answer it is over at once, and the last right one is the yes.
-  answerQuestion(accepted) {
-    const { asks, rightAnswers } = this.queue.first.request.questions;
-    const isRight = accepted === rightAnswers[this.questionsDone];
+  // One of the three answers to a riddle, see quests/riddles.js. All questions together are one decision: with a wrong guess it is over
+  // at once, and the last right one is the yes. After each question the buttons need a calm moment again.
+  guess(index) {
+    if (this.state !== 'asking' || this.bubble.hasMore) return;
+    const { request } = this.queue.first;
+    if (!isGuessing(request)) return;
+    const { asks, answers, right } = request.questions;
+    const isRight = index === right[this.questionsDone];
     const isLast = this.questionsDone === asks.length - 1;
     if (!isRight || isLast) {
-      this.decide(isRight, accepted);
+      this.decide(isRight, index);
       return;
     }
     this.questionsDone += 1;
-    sound.answer(accepted);
-    if (accepted) this.king.nod();
-    else this.king.shakeHead();
-    this.bubble.askNext(asks[this.questionsDone]);
+    this.timedSeconds = 0;
+    this.audience.noteRightGuess();
+    sound.answer(true);
+    this.king.nod();
+    this.bubble.askNext(asks[this.questionsDone], answers[this.questionsDone]);
   }
 
   // The first yes opens the field for the number, the second one buys so many.
@@ -306,8 +311,8 @@ class Game {
     this.decide(true);
   }
 
-  // "pressed" is the button; only after a question it can be the other one than the decision.
-  decide(accepted, pressed = accepted) {
+  // "guess" is the number of the button after a riddle.
+  decide(accepted, guess = null) {
     if (this.state !== 'asking') return;
     const visitor = this.queue.first;
     const { request } = visitor;
@@ -317,7 +322,7 @@ class Game {
     this.showDay();
     this.reactionLeft = REACTION_SECONDS;
     this.wisdomLeft = accepted ? request.wisdom ?? null : null;
-    const isFriendly = pressed || Boolean(request.isFlirt);
+    const isFriendly = accepted || Boolean(request.isFlirt);
     visitor.react(accepted || request.isFlirt ? 'happy' : 'sad');
     sound.answer(isFriendly);
     if (isFriendly) this.king.nod();
@@ -327,7 +332,7 @@ class Game {
     const { now, later } = partsOfAnswer(request, accepted, change);
     const promise = accepted ? promiseOf(request, later) : null;
     const differences = this.stock.apply(now);
-    this.bubble.reply(accepted, REACTION_DELAY, promise, pressed);
+    this.bubble.reply(accepted, REACTION_DELAY, promise, guess);
     this.goods.carry(differences, visitor.hands);
     this.audience.effects.begin(request.id, later);
     if (accepted) this.audience.begin(request, this.day);
@@ -641,7 +646,7 @@ class Game {
     const tomorrow = this.day + 1;
     const becauseOfState = realmVisitorsAfter(this.stock.amounts());
     const { effects } = audience;
-    const visitors = [...becauseOfState, ...effects.angryOwnersOfTomorrow(), ...effects.envoysOfTomorrow()];
+    const visitors = [...becauseOfState, ...effects.angryOwnersOfTomorrow(), ...effects.minersOfTomorrow(), ...effects.envoysOfTomorrow()];
     const requests = queue.visitors.map(({ request }) => request);
     const guestCount = audience.countOf(tomorrow);
     const ofTomorrow = requests.slice(0, guestCount);

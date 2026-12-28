@@ -190,7 +190,7 @@ Every day at noon the same cloud comes by, Your Majesty. Nobody here is real! Bu
 I walked to the end of the world, Your Majesty. It is right behind this door! I can bring you gold from there, but people will not like that news. Shall I? | Here is the gold. I left the door open. Now it is windy. | Then I close the door. Please do not lean on it. | g10 h-1 / h1
 I counted the squares on my nose, Your Majesty. It is only one! Somebody has drawn us! I can draw gold for you, but then I tell everybody. Shall I? | Here is the gold. It has corners, too. | Then only I know it. I, and my square. | g10 h-1 / h1
 # the-dark-one | The Dark One | special |  | funny | 12 | now
-国王，你怕黑吗？ | 给你。 | …… | g100 h0
+嘘…… | 给你。 You were lucky, king. This gold is yours now. | 不对。 That was wrong. The gold stays in the dark. | g100 h0
 # don-banana | Don Banana | special |  | trade | 6 | now
 I am Don Banana, the boss of all bananas. A big box of bananas costs a few coins. Do not ask if I know them! Do you buy it? | A pleasure. Eat them before they get brown. | My lawyers will write to you. They are bananas, too. | g-40 b20 h2
 I am Don Banana, Your Majesty. Two big boxes of bananas cost 60 gold. Everybody can eat, and nobody will talk about pears. Do you buy them? | Breakfast: banana. Dinner: banana. You get used to it. | Watch out when you stand up. There is a peel on the floor. | g-60 b30 h2
@@ -201,6 +201,9 @@ I want to build my bar with the climbing wall again, Your Majesty. The new wall 
 # barnaby-bugg | Gubert | special |  | trade | 9 | now
 I have four thousand beetles, Your Majesty. A museum for them costs 80 gold and 30 wood. People will love it! But you pay for the beetles' food every evening. Yes? | We open at nine. Watch the floor. It moves. | Then they all come home with me again. All of them. | g-80 w-30 h0
 Horst, my best beetle, misses the museum, Your Majesty. For 80 gold and 30 wood I build it again. You pay for the beetles' food every evening, and people will love it. Yes? | Horst says thank you. Did you hear the click? | I will tell him. Please do not look him in the eyes. | g-80 w-30 h0
+# cole-digwell | Cole Digwell | special |  | trade | 9 | now
+There is gold in the hill behind your castle, Your Majesty! A mine costs 150 gold and 60 wood, and then I bring you gold every evening. But a mine can fall in. Shall we dig? | Good! We go in tonight. I bring you gold every evening. | Then the gold stays in the hill, Your Majesty. | g-150 w-60 h0
+There is still a lot of gold in the hill, Your Majesty! A new mine costs 150 gold and 60 wood, and then I bring you gold every evening. It can fall in, too. Shall we dig? | Good! We go in tonight, and we are careful. | Then we leave the gold where it is, Your Majesty. | g-150 w-60 h0
 # zark-muckerberg | Zark Muckerberg | special |  | trade | 9 | now
 I build a network, Your Majesty. Everybody can see what the others eat. Some will be jealous and sad, but I pay you every evening. May I? | Great. Now nobody talks to anybody any more. | I knew that you would say no. I read your diary. | h0 / h1
 In my network people see big castles, Your Majesty. Then they look at their small huts and cry. But I pay you every evening. Shall I start it? | Perfect. Now they only look at my network. | No problem. I will ask again tomorrow. And tonight. | h0 / h1
@@ -381,6 +384,7 @@ const MISSIONS = {
   'professor-oops': { title: 'An invention', evenings: 10, isInvention: true },
   'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 12, happiness: 1 }, { gold: 12, happiness: 1 }], mostGold: 18 },
   'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
+  'cole-digwell': { title: 'Gold mine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 20 }, { gold: 20 }], mostGold: 30 }, // it can fall in, see mine.js
   'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
   'sven-sweatson': { title: 'Sauna', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 15, happiness: 3 }, { gold: 15, happiness: 3 }] },
   'baron-bubbles': { title: 'Town bath', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 5, happiness: 6 }, { gold: 5, happiness: 6 }] },
@@ -413,6 +417,12 @@ const EVENING_LINES_OF_MISSIONS = {
     'The museum was full today. It does not bring gold, but it brings joy.',
     'People learned a lot about beetles today. They went home happy.',
     'We have a new beetle, and everybody wants to see it.',
+  ],
+  'cole-digwell': [
+    'We dug all day, and we found gold. Here is your part.',
+    'It was a good day in the mine. Everybody came out again.',
+    'Today we went deeper into the hill. There is more gold there.',
+    'The wood holds the roof well. Here is the gold of today.',
   ],
   'zark-muckerberg': [
     'Every house is in the network now. People talk less to each other.',
@@ -463,6 +473,8 @@ const EVENING_EVENTS = {
   },
 };
 const EVENINGS_THAT_COUNT = 30; // of a mission without an end, for the most that it can cost
+const MINE_GUEST = 'cole-digwell';
+const MOST_REPAIRS = 300; // gold in so many evenings, see mine.js
 
 // What he builds for the king. In the evening it turns out whether it is a good one ("share" says how often), and then it runs
 // for some evenings like any other mission.
@@ -508,13 +520,8 @@ const CARRIES = {
   'odo-bigpumpkin': ['', 'carrot', 'cabbage', 'small-carrot', '', 'carrot', 'small-cabbage', 'melon', '', 'small-pumpkin'],
 };
 
-// Asks several things in a row, and only the right answers bring something. All of them together are one decision.
-const QUESTIONS = {
-  'the-dark-one': { asks: ['国王，你怕黑吗？', '你看得见我的脸吗？', '你要我走吗？', '那么，你要我的金子吗？'], rightAnswers: [false, false, false, true] },
-};
-
-// What the right answers bring: a part of the gold that the king has at that moment, but never less than "least".
-const GIFT_FOR_ANSWERS = { guest: 'the-dark-one', share: 0.2, least: 100 };
+// What the right guesses of a riddle bring, see riddles.js: a part of the gold that the king has at that moment, from "least" to "most".
+const GIFT_FOR_ANSWERS = { guest: RIDDLES.guest, share: 0.2, least: 100, most: 300 };
 
 // Whoever gets nothing eats a part of the people, but never the last ones.
 const EATERS = { grumbold: { share: ATTACK_RULES.share, least: 2 }, 'ragnar-lothbrok': { share: ATTACK_RULES.share, least: 2 }, 'attila-the-hungry': { share: ATTACK_RULES.share, least: 3 } };
@@ -661,7 +668,8 @@ function mostPriceOf(id, visit) {
   const worstEvenings = isInvention ? INVENTIONS.bad.map(({ everyEvening }) => everyEvening) : [visit.mission.everyEvening];
   const perEvening = worstEvenings.map(({ gold: amount = 0 }) => amount);
   const mostPerEvening = Math.max(0, ...perEvening.map((amount) => -amount));
-  return atOnce + mostPerEvening * evenings;
+  const repairs = id === MINE_GUEST ? MOST_REPAIRS : 0;
+  return atOnce + mostPerEvening * evenings + repairs;
 }
 
 // isLucky: the evening shows it. isLuckyAtOnce: the guest says it at once.
@@ -677,8 +685,10 @@ function addTodaysExtras(id, visit, index) {
   }
   if (id in FLIRTS) visit.flirt = { reply: FLIRTS[id].replies[index], change: FLIRTS[id].change };
   if (id in CARRIES) visit.carries = CARRIES[id][index];
-  if (id in QUESTIONS) visit.questions = QUESTIONS[id];
-  if (id === GIFT_FOR_ANSWERS.guest) visit.givesShare = true;
+  if (id === RIDDLES.guest) { // until he stands before the king it is only one of his questions
+    const [{ ask }] = RIDDLES.first;
+    Object.assign(visit, spokenWords(ask), { givesShare: true });
+  }
   if (id in EATERS) visit.eats = EATERS[id];
   if (id === PEACEMAKER.guest) visit.keepsCalm = true;
   if (MISSIONS[id]?.isInvention) Object.assign(visit, { isInvention: true, mostLuck: { gold: mostGoldOfInventions() } });
@@ -856,9 +866,9 @@ function hungryRequest(request, { people }) {
 
 // How much he gives depends on what the king has in this moment.
 function giftForAnswers(request, { gold }) {
-  const { share, least } = GIFT_FOR_ANSWERS;
+  const { share, least, most } = GIFT_FOR_ANSWERS;
   const part = Math.round(gold * share);
-  const gift = Math.max(least, part); // also for a king with debts
+  const gift = Math.min(most, Math.max(least, part)); // also for a king with debts
   return { ...request, change: { ...request.change, gold: gift } };
 }
 

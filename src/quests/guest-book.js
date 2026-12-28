@@ -18,7 +18,7 @@ function guestOfToday(character) {
   const { id, rank, look } = character;
   const { name, group, rank: newRank = rank, role, days, visits, brother } = TODAYS_CAST.get(id);
   const isStory = id === WEDDING.guest;
-  const isRare = id in QUESTIONS || GUESTS_WITH_PATIENCE.includes(id); // or somebody who knows the answers would be rich too soon
+  const isRare = id === RIDDLES.guest || GUESTS_WITH_PATIENCE.includes(id);
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
   return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };

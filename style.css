@@ -167,6 +167,9 @@ body {
 /* the third one, between the other two; only for some guests */
 .answer.flirt { --edge: #8a4fb0; --face: #f1e0f7; --face-shade: #d9b3e8; --letters: #552473; }
 .answer.flirt[hidden] { display: none; }
+/* three answers instead of a yes and a no, see quests/riddles.js: all alike, because only chance knows which one is right */
+.answer.guess { --edge: #4b3a78; --face: #e6e0f7; --face-shade: #c2b6e6; --letters: #33265c; }
+.answer.guess[hidden] { display: none; }
 /* instead of all answers, while somebody has more to say */
 .answer.continue { --edge: #a5793f; --face: #fdf1da; --face-shade: #ecd3a6; --letters: #5a3a1e; --emblem: #a5793f; }
 .more-comes { display: inline-block; height: calc(3 * var(--p)); margin-left: .5em; vertical-align: -.04em; }

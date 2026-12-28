@@ -153,6 +153,7 @@ const CAST_VOICES = {
   'old-nemo': { voice: 'ambrose', tone: -3 },
   'adam-wondra': { voice: 'woody', tone: 2 },
   'barnaby-bugg': { voice: 'ambrose', tone: 4 },
+  'cole-digwell': { voice: 'gus', tone: -2 },
   'zark-muckerberg': { voice: 'ben', tone: 1 },
   'sven-sweatson': { voice: 'bear', tone: 2 },
   'baron-bubbles': { voice: 'basil', tone: 4 },

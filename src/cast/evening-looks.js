@@ -78,9 +78,9 @@
     [[-3, -15], [2, -18], [8, -18], [13, -15]].forEach(([x, y]) => { brush(x, y, 2, 5, P.white[2]); brush(x, y, 1, 4, P.white[4]); });
     warts(brush, [[-7, 0], [16, 1], [-5, 16], [14, 15]], ramp);
   };
-  const painted = (draw) => { // every square of a drawing: { "x,y": color }
+  const painted = (draw, pose = STANDING) => { // every square of a drawing: { "x,y": color }
     const squares = new Map();
-    const still = { ...STANDING };
+    const still = { ...pose };
     draw((x, y, width, height, color) => {
       for (let row = 0; row < height; row += 1) for (let column = 0; column < width; column += 1) squares.set(`${x + column},${y + row}`, color);
     }, still);
@@ -121,9 +121,10 @@
     if (!pose.eyesClosed) [2, 5].forEach((right) => brush(peeksAt + right, 8, 1, 2, OUTLINE));
     brush(peeksAt + 3, 11, 2, 1, skin[1]);
   };
+  const aboveTheBoard = (squares, up) => squares.map(([x, y, color]) => [x, y - up, color]).filter(([, y]) => y < BOARD_ENDS - 2);
   // Sawn out along the edge of the monster, with a broad rim of wood around it.
   const sawnOut = (draw, { up = 4 } = {}) => {
-    const squares = painted(draw).map(([x, y, color]) => [x, y - up, color]).filter(([, y]) => y < BOARD_ENDS - 2);
+    const squares = aboveTheBoard(painted(draw), up);
     const xs = squares.filter(([, y]) => y > BOARD_ENDS - 6).map(([x]) => x);
     const left = Math.min(...xs) - 2;
     const wide = Math.max(...xs) + 3 - left;
@@ -137,7 +138,15 @@
       CHILDREN.filter(({ peeksAt }) => peeksAt !== undefined).forEach((child) => smallHead(brush, pose, child));
     });
   };
+  // The real one looks just the same, with small feet and all. Only that there is no wood around it, and that its eye blinks.
+  const withoutBoard = (draw, { up = 4 } = {}) => figure((brush, pose) => {
+    const squares = aboveTheBoard(painted(draw, pose), up);
+    CHILDREN.forEach((child) => smallLegs(brush, pose, child));
+    squares.forEach(([x, y, color]) => brush(x, y, 1, 1, color));
+    CHILDREN.filter(({ peeksAt }) => peeksAt !== undefined).forEach((child) => smallHead(brush, pose, child));
+  });
   TODAYS_LOOKS['horrible-beast'] = sawnOut(oneEye(P.green));
+  TODAYS_LOOKS['horrible-beast real'] = withoutBoard(oneEye(P.green));
 
   // ==== people ====
   const person = ({ skin = T.light, hair = P.brown, cloth, legsOf = P.dirt, arms, clothes, onHead, beard, extra, behind, chin = 6, isBald, lashes, mouth }) => figure((brush, pose, legs) => {
@@ -308,6 +317,6 @@
     [[23, 11], [26, 12], [24, 14], [26, 16]].forEach(([x, y]) => brush(x, y, 1, 2, OUTLINE));
   }, { raised: undefined });
 
-  const NEW_ONES = ['odo-bigpumpkin carrot', 'odo-bigpumpkin cabbage', 'odo-bigpumpkin small-carrot', 'odo-bigpumpkin small-cabbage', 'odo-bigpumpkin small-pumpkin', 'odo-bigpumpkin melon', 'grumbold', 'horrible-beast', 'timber-tom', 'crumbs', 'doctor-pricey', 'glitchy-glenn', 'just-norman', 'the-dark-one'];
+  const NEW_ONES = ['odo-bigpumpkin carrot', 'odo-bigpumpkin cabbage', 'odo-bigpumpkin small-carrot', 'odo-bigpumpkin small-cabbage', 'odo-bigpumpkin small-pumpkin', 'odo-bigpumpkin melon', 'grumbold', 'horrible-beast', 'horrible-beast real', 'timber-tom', 'crumbs', 'doctor-pricey', 'glitchy-glenn', 'just-norman', 'the-dark-one'];
   NEW_ONES.forEach((id) => { TODAYS_LOOKS[id].id = `today-${id.replace(' ', '-')}`; });
 }

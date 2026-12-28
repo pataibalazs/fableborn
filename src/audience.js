@@ -16,6 +16,7 @@ class Audience {
     this.place = 0;
     this.returning = []; // those who stood in the queue when the game was closed
     this.magic = null; // { effect }: the picture is strange until the last decision of the day
+    this.riddle = null; // what the Dark One asks today, until he has got his answer, see quests/riddles.js
     this.collectorDay = 0; // the last day on which the tax collector stood before the king
     this.taxDays = []; // the last days on which he has collected something
     this.angryDay = NO_EVENING; // the last day on which the angry villagers stood there
@@ -104,7 +105,23 @@ class Audience {
     this.effects.endMourning(request.id);
     this.noteMood(amounts);
     if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);
-    return readyRequest(request, day, amounts, this.taxDays);
+    if (isRescue(request)) return rescueRequest(request, this.effects.missionOf(MINE.guest));
+    const ready = readyRequest(request, day, amounts, this.taxDays);
+    return request.id === RIDDLES.guest ? this.withRiddleOf(day, ready) : ready;
+  }
+
+  // The right answers are drawn when he stands there for the first time on this day, and they stay when the page is opened again.
+  withRiddleOf(day, request) {
+    const isKnown = this.riddle?.day === day;
+    if (!isKnown) {
+      const { visitsDone, refused = 0 } = this.guestBook.planner.history.get(request.id);
+      this.riddle = drawRiddle(visitsDone + refused, day);
+    }
+    return withRiddle(request, this.riddle);
+  }
+
+  noteRightGuess() {
+    this.riddle.done += 1;
   }
 
   // Magic stays for the rest of the day. A new one takes the place of the old one.
@@ -181,7 +198,18 @@ class Audience {
   prepareWithHelp(visitors, requests, day) {
     const withVisitors = this.makeRoomFor(visitors, requests, day);
     const helpers = this.helpersFor(withVisitors, day);
-    return this.withPlacesFor(helpers, withVisitors, day);
+    const everybody = this.withPlacesFor(helpers, withVisitors, day);
+    const rescuers = everybody.filter(isRescue); // the last ones, so the king can still buy wood before them
+    const others = everybody.filter((request) => !isRescue(request));
+    return [...others, ...rescuers];
+  }
+
+  // The miner needs so much wood that a king with too little of it could not even say yes.
+  goodsNeededFor(requests) {
+    const inNeed = goodsInNeed(this.amounts);
+    const isMinerComing = requests.some(isRescue);
+    const needsWood = isMinerComing && isWoodForMineMissing(this.amounts) && !inNeed.includes('wood');
+    return needsWood ? [...inNeed, 'wood'] : inNeed;
   }
 
   withPlacesFor(visitors, requests, day) {
@@ -227,12 +255,12 @@ class Audience {
   // for withPlacesFor().
   helpersFor(requests, day) {
     const helpers = [];
-    goodsInNeed(this.amounts).forEach((good) => {
+    this.goodsNeededFor(requests).forEach((good) => {
       const coming = [...requests, ...helpers.map(({ request }) => request)];
       const isHelpComing = coming.some((request) => bringsHelp(request, good));
       if (isHelpComing) return;
       const comingIds = coming.map(({ id }) => id);
-      const helper = this.helperWith(good, day, comingIds);
+      const helper = this.helperWith(good, day, comingIds, requests.some(isRescue));
       if (helper) helpers.push(helper);
     });
     return helpers;
@@ -240,13 +268,15 @@ class Audience {
 
   // Of those who bring it whoever was here longest ago, but first those whom the king can pay, and nobody two days in a row when
   // there is somebody else.
-  helperWith(good, day, comingIds) {
+  // For a mine it has to be somebody who sells as much of it as the king wants.
+  helperWith(good, day, comingIds, isForMine) {
     const { guestBook } = this;
     const { planner } = guestBook;
     const free = planner.members.filter((id) => planner.mayCome(id) && !comingIds.includes(id));
     const inOrder = planner.longestAgoFirst(free);
     const requests = inOrder.map((id) => guestBook.requestOf(id));
-    const helping = requests.filter((request) => bringsHelp(request, good));
+    const isEnough = (request) => !isForMine || good !== 'wood' || request.sells !== undefined;
+    const helping = requests.filter((request) => bringsHelp(request, good) && isEnough(request));
     const isPayable = (request) => {
       const { change } = withTownPrices(request, this.amounts, day);
       return missingGoodFor(change, this.amounts) === undefined;
@@ -438,10 +468,12 @@ class Audience {
   record(request, day, accepted, decisionsToday) {
     if (this.guestBook.guests.has(request.id)) this.recordGuest(request, day, accepted, decisionsToday);
     if (isAboutMission(request)) this.settleMission(request, accepted);
+    if (isRescue(request)) this.effects.settleRescue(accepted);
     if (accepted) this.cutOffRivals(request);
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
     if (request.id === TAX_COLLECTOR) this.noteCollector(day, accepted);
     if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
+    if (request.id === RIDDLES.guest) this.riddle = null;
     this.late.record(request, { day, accepted, amounts: this.amounts });
     this.storybook.record(request, accepted);
   }
@@ -457,6 +489,7 @@ class Audience {
   moveDay(difference) {
     this.effects.moveDay(difference);
     this.late.moveDay(difference);
+    if (this.riddle) this.riddle.day += difference;
     this.taxDays = this.taxDays.map((day) => day + difference).filter((day) => day > 0);
     if (this.angryDay !== NO_EVENING) this.angryDay = Math.max(NO_EVENING, this.angryDay + difference);
   }

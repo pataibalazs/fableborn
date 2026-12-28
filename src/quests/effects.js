@@ -57,7 +57,8 @@ function aheadOf({ everyEvening, mostGold }) {
 
 // What its owner says in the evening. "heard" are the envoys who have been here, "lastGifts" is what came the evening before: nobody
 // says the same again on the next evening.
-function lineOfEvening({ id, line, isMission }, heard, lastGifts) {
+function lineOfEvening({ id, line, isMission, reopened }, heard, lastGifts) {
+  if (reopened) return RESCUE_WORDS[reopened];
   const everyEvening = isMission ? EVENING_LINES_OF_MISSIONS[id] : undefined;
   if (isFriendship({ id, isMission })) return nextEnvoy(heard).announced;
   if (!everyEvening) return line;
@@ -68,6 +69,7 @@ function lineOfEvening({ id, line, isMission }, heard, lastGifts) {
 
 // How it went, for the picture of the evening: what luck has decided, or whom Al Liance brings tomorrow.
 function outcomeOfEvening(effect, heard) {
+  if (effect.reopened) return 'good'; // the mine
   return isFriendship(effect) ? nextEnvoy(heard).look : effect.outcome;
 }
 
@@ -97,11 +99,11 @@ function afterEvening(effect) {
 }
 
 // What the card of a mission has to know in the evening, see cardsOfDeals() in game.js. Nothing for all the others.
-function dealOfEvening({ isMission, title, isQuiet }) {
+function dealOfEvening({ isMission, title, isQuiet, reopened }) {
   if (!isMission) return {};
   const deal = { isDeal: true };
   if (title) deal.title = title;
-  if (isQuiet) deal.isQuiet = true;
+  if (isQuiet && !reopened) deal.isQuiet = true;
   return deal;
 }
 
@@ -298,6 +300,17 @@ class RunningEffects {
     return cutOff.map(({ id }) => ({ id: `${POWER_VISIT}${id}` }));
   }
 
+  // The miner comes for help, and on the next day again when there was no place for him.
+  minersOfTomorrow() {
+    const asking = this.missions.filter(({ isAsking, isStopping }) => isAsking && !isStopping);
+    return asking.map(({ id }) => ({ id: `${RESCUE_VISIT}${id}` }));
+  }
+
+  settleRescue(accepted) {
+    const mine = this.missionOf(MINE.guest);
+    if (mine?.isCollapsed) settleMine(mine, accepted);
+  }
+
   goOnWith(id) {
     const mission = this.missionOf(id);
     if (!mission?.isStopping) return;
@@ -332,7 +345,7 @@ class RunningEffects {
 
   // How much bread guests bring this evening, or take: they may still save the supper.
   get breadTonight() {
-    const working = this.running.filter(({ isStopping }) => !isStopping);
+    const working = this.running.filter(({ isStopping, isCollapsed }) => !isStopping && !isCollapsed);
     const loaves = working.map((effect) => partOfEvening(effect).bread ?? 0);
     return loaves.reduce((sum, count) => sum + count, 0);
   }
@@ -344,8 +357,13 @@ class RunningEffects {
     this.paidOn = day;
     this.arrived = [];
     const withPresents = presents.reduce((before, gift) => this.receive(before, gift), amounts);
-    const resting = this.running.filter(({ isStopping }) => isStopping); // they bring nothing and cost nothing
-    const working = this.running.filter(({ isStopping }) => !isStopping);
+    const isResting = ({ isStopping, isCollapsed }) => Boolean(isStopping || isCollapsed);
+    const resting = this.running.filter(isResting); // they bring nothing and cost nothing
+    const open = this.running.filter((effect) => !isResting(effect));
+    const badEvenings = open.filter(fallsIn).map(mineOnBadEvening);
+    const fallen = badEvenings.map(({ next }) => next);
+    const isFallen = ({ id }) => fallen.some((mine) => mine.id === id);
+    const working = open.filter((effect) => !(effect.isMission && isFallen(effect)));
     const today = working.map((effect) => withIllness(effect, withPresents));
     const parts = today.map((effect) => {
       const next = afterEvening(effect);
@@ -362,8 +380,10 @@ class RunningEffects {
       return effect.isMission ? { ...next, soFar: sumOfChanges(effect.soFar ?? {}, change) } : next;
     });
     const goingOn = nextOnes.filter(isStillRunning);
-    this.running = [...goingOn, ...resting];
-    const told = parts.filter((part, index) => !isSilentEvening(today[index]));
+    const stillResting = resting.map((effect) => (effect.isCollapsed && !effect.isStopping ? mineStandingStill(effect) : effect));
+    this.running = [...goingOn.map(withSafeEvenings), ...fallen, ...stillResting];
+    const usualParts = parts.filter((part, index) => !isSilentEvening(today[index]));
+    const told = [...usualParts, ...badEvenings.map(({ part }) => part)];
     return told.reduce((before, gift) => this.receive(before, gift), withPresents);
   }
 

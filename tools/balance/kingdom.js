@@ -163,7 +163,8 @@ class Kingdom {
     const evening = stock.amounts();
     const becauseOfState = game.realmVisitorsAfter(evening);
     const envoys = audience.effects?.envoysOfTomorrow?.() ?? []; // older games have none
-    const visitors = [...becauseOfState, ...envoys];
+    const miners = audience.effects?.minersOfTomorrow?.() ?? [];
+    const visitors = [...becauseOfState, ...miners, ...envoys];
     const guestCount = audience.countOf(tomorrow);
     const ofTomorrow = this.queue.slice(0, guestCount);
     const later = this.queue.slice(guestCount);
