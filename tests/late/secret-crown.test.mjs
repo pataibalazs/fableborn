@@ -35,7 +35,7 @@ test('after more damage he warns again, also when it was the last of them', () =
   const visitorId = 'crown-bell';
   const tricked = story.answer({ visitorId, accepted: true, own: { left: [visitorId], strikes: 1 } });
   const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
-  assert.match(line, /^The secret group was at work again\. Somebody /);
+  assert.match(line, /^The secret group was at work again\. The big bell /);
   assert.match(story.announces({ own: morning }), /struck again/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
   assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');
@@ -63,20 +63,20 @@ test('all of them ask for nothing, and whoever says yes always loses something i
     const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
     const { name } = run('realmVisitorsById').get(visitorId);
     assert.equal(picture, 'crown-meeting', 'the same for all of them');
-    assert.match(line, /^A secret group is at work in your town\. Somebody /);
+    assert.match(line, /^A secret group is at work in your town\. [A-Z]/);
     [title, line].forEach((text) => assert.doesNotMatch(text, new RegExp(`${name}|\\b(he|she|his|her)\\b`, 'i')));
     assert.notEqual(look, visitorId, 'nobody is told who it was');
-    assert.doesNotMatch(line, /\{/);
+    assert.doesNotMatch(line, /\{|somebody/i, 'he has to find out himself');
     return plain(change);
   });
-  assert.deepEqual(lost, [{ gold: -1000 }, { bread: -100 }, { wood: -50 }, { happiness: -20 }, { happiness: -15 }, { gold: -600 },
-    { gold: -800 }, { bread: -100 }, { people: -15 }]);
+  assert.deepEqual(lost, [{ people: -20, happiness: -15 }, { bread: -140 }, { wood: -100 }, { happiness: -30 }, { happiness: -25 }, { gold: -1000 },
+    { gold: -1000 }, { bread: -140 }, { people: -30 }]);
 });
 
 test('a poor king never loses more than he has, and at most half of his gold', () => {
   const { run } = groupWith(0);
   const lostOf = (id, amounts) => plain(run('damageOfCrown')(id, { ...RICH, ...amounts }).change);
-  assert.deepEqual(lostOf('crown-cookies', { gold: 120 }), { gold: -60 });
+  assert.deepEqual(lostOf('crown-apples', { gold: 120 }), { gold: -60 });
   assert.deepEqual(lostOf('crown-broom', { bread: 7 }), { bread: -7 });
 });
 
