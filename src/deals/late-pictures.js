@@ -4,7 +4,7 @@ const LATE_PICTURES = {};
 {
   const P = PALETTE;
   const { width, height, ground } = DEAL_PICTURE;
-  const { ellipse, cloak, roachAt, uglyKing, fineKing, die } = LATE_TOOLS;
+  const { ellipse, cloak, roachAt, fineKing, die } = LATE_TOOLS;
   const GLAD = { isSmiling: true };
   const TO_THE_LEFT = { isFlipped: true };
   const GLAD_TO_THE_LEFT = { isFlipped: true, isSmiling: true };
@@ -149,43 +149,6 @@ const LATE_PICTURES = {};
     drawTreasury(layer, false);
     putFigure(layer, LATE_LOOKS.thief, 68, ground, GLAD);
     dropCoins(layer, [[16, 42], [25, 42], [42, 43], [51, 42]]);
-  };
-
-  // ==== the bridge
-  const BRIDGE_FLOOR = 31;
-  const drawRiver = (layer) => {
-    layer.rect(18, ground - 8, 60, 13, P.blue[2]);
-    for (let i = 0; i < 6; i += 1) layer.rect(21 + i * 9, ground - 6 + (i % 3) * 3, 5, 1, P.blue[4]);
-  };
-  const drawPiers = (part, places) => places.forEach((x) => {
-    part.rect(x, BRIDGE_FLOOR, 4, 18, P.stone[3]);
-    part.rect(x + 3, BRIDGE_FLOOR, 1, 18, P.stone[2]);
-  });
-  const drawBridgeDeck = (part, x, wide) => {
-    part.rect(x, BRIDGE_FLOOR, wide, 4, P.wood[3]);
-    part.rect(x, BRIDGE_FLOOR, wide, 1, P.wood[4]);
-    for (let post = x + 1; post < x + wide; post += 8) part.rect(post, BRIDGE_FLOOR - 7, 2, 7, P.wood[2]);
-    part.rect(x, BRIDGE_FLOOR - 7, wide, 2, P.wood[3]);
-  };
-  LATE_PICTURES['bridge-good'] = (layer) => {
-    drawDay(layer);
-    drawRiver(layer);
-    layer.outlined((part) => {
-      drawPiers(part, [24, 44, 64]);
-      drawBridgeDeck(part, 10, 76);
-    });
-    [34, 52, 70].forEach((x, index) => putFigure(layer, townsman(index), x, BRIDGE_FLOOR, GLAD));
-  };
-  LATE_PICTURES['bridge-bad'] = (layer) => {
-    drawDay(layer, CLOUDY);
-    drawRiver(layer);
-    layer.outlined((part) => {
-      drawPiers(part, [24, 64]);
-      drawBridgeDeck(part, 10, 18);
-      drawBridgeDeck(part, 66, 20);
-    });
-    layer.outlined((part) => [[33, 42, 12, 3], [50, 45, 10, 3], [41, 38, 3, 9]].forEach(([x, y, wide, tall]) => part.rect(x, y, wide, tall, P.wood[3])));
-    putFigure(layer, LATE_LOOKS.bridge, 82, BRIDGE_FLOOR, SAD_TO_THE_LEFT);
   };
 
   // ==== the king of the next kingdom: his parties, and who was happier in the end
@@ -442,21 +405,12 @@ const LATE_PICTURES = {};
     putFigure(layer, KING, 74, ground, SAD_TO_THE_LEFT);
   };
 
-  // ==== the two statues
+  // ==== the statue of the king
   const drawStone = (part, x, wide) => {
     part.rect(x, 39, wide, 8, P.stone[2]);
     part.rect(x, 39, wide, 1, P.stone[4]);
   };
   const doubled = (part, x, y) => (right, down, wide, tall, color) => part.rect(x + right * 2, y + down * 2, wide * 2, tall * 2, color);
-  LATE_PICTURES['statue-ugly-good'] = (layer) => {
-    drawDay(layer);
-    layer.outlined((part) => {
-      drawStone(part, 10, 30);
-      uglyKing(doubled(part, 12, 13), 0, 0);
-    });
-    dropCoins(layer, [[43, 43], [49, 42]]); // the strangers laugh, and pay for it
-    putTownspeople(layer, [62, 75, 88], GLAD_TO_THE_LEFT);
-  };
   LATE_PICTURES['statue-fine-good'] = (layer) => {
     drawDay(layer);
     layer.outlined((part) => {
@@ -466,7 +420,7 @@ const LATE_PICTURES = {};
     });
     putTownspeople(layer, [54, 70, 86], GLAD_TO_THE_LEFT);
   };
-  const drawFallenStatue = (layer) => {
+  LATE_PICTURES['statue-fine-bad'] = (layer) => {
     drawDay(layer, CLOUDY);
     layer.outlined((part) => {
       drawStone(part, 8, 26);
@@ -483,6 +437,4 @@ const LATE_PICTURES = {};
     putFigure(layer, townsman(0, { item: 'spear' }), 66, ground, TO_THE_LEFT);
     putFigure(layer, townsman(1, { item: 'spear' }), 84, ground, TO_THE_LEFT);
   };
-  LATE_PICTURES['statue-ugly-bad'] = drawFallenStatue;
-  LATE_PICTURES['statue-fine-bad'] = drawFallenStatue;
 }

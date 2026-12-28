@@ -75,12 +75,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
       brush(2, -3, 8, 4, P.dirt[3]);
       brush(2, -1, 8, 1, P.dirt[1]);
     },
-    lateBuilder: (brush) => {
-      brush(1, -2, 10, 4, P.gold[2]);
-      brush(2, -2, 5, 2, P.gold[3]);
-      brush(-1, 2, 13, 1, P.gold[1]);
-      brush(5, -4, 2, 2, P.red[3]);
-    },
     lateKnitted: (brush) => {
       brush(1, -2, 10, 4, P.black[1]);
       brush(3, -3, 6, 1, P.black[1]);
@@ -136,23 +130,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
 
   // ---- the watchman who hears steps in the night
   LATE_LOOKS.watchman = { hair: 'brown', beard: 'brown', top: 'red', legs: 'stone', hat: 'helmet', item: 'courtLantern' };
-
-  // ---- the builder of the bridge
-  const planOfBridge = (brush) => {
-    brush(14, 7, 11, 8, P.blue[1]);
-    brush(14, 7, 11, 1, P.blue[2]);
-    brush(15, 12, 9, 1, P.white[4]);
-    [16, 22].forEach((x) => brush(x, 10, 1, 2, P.white[4]));
-    brush(17, 9, 5, 1, P.white[4]);
-  };
-  LATE_LOOKS.bridge = {
-    hair: 'brown', beard: 'brown', top: 'orange', legs: 'blue', hat: 'lateBuilder', raised: 'right',
-    front: (brush) => {
-      armOut(brush, P.orange);
-      planOfBridge(brush);
-      brush(2, 17, 8, 1, P.wood[1]);
-    },
-  };
 
   // ---- the king of the next kingdom, with a mug of beer
   const mugOfBeer = (brush, x, y) => {
@@ -423,38 +400,7 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // ---- the two sculptors. The king, says the first one: one eye here, one eye there, and a nose like a potato.
-  const UGLY_KING = [
-    '.y....y...y..',
-    '.yy..yyy.yy..',
-    '..yyyyyyyyo..',
-    '..YyyyyyyyO..',
-    'y.WWyyyyWWOyy',
-    'yyWKyyyyKWOyo',
-    'yYyyyNNNyyOyo',
-    '..YyNNNNNyO..',
-    '..YyyNNNyyO..',
-    '..YrrrrrryO..',
-    '..yyWrWryoO..',
-    '...yyyyyoo...',
-    '....yyoo.....',
-  ];
-  const uglyKing = (brush, x, y) => {
-    const colors = { y: P.gold[3], Y: P.gold[4], o: P.gold[2], O: P.gold[1], N: P.orange[3], W: P.white[4], K: OUTLINE, r: P.red[1] };
-    paint(brush, UGLY_KING, colors, x, y);
-  };
-  LATE_LOOKS['sculptor-ugly'] = {
-    hair: 'brown', top: 'white', legs: 'dirt', hat: 'beret', capColor: 'red', raised: 'right', apron: true, apronColor: 'stone', face: thinMoustache,
-    front: (brush) => {
-      brush(10, 11, 3, 3, P.white[2]);
-      brush(12, 13, 2, 2, T.light[3]);
-      brush(14, 18, 12, 6, P.stone[2]);
-      brush(14, 18, 12, 1, P.stone[4]);
-      brush(23, 19, 3, 5, P.stone[1]);
-      uglyKing(brush, 14, 5);
-    },
-  };
-
+  // ---- the sculptor
   // The whole king in gold, with his sword held high.
   const FINE_KING = [
     '..y.y.y..',
@@ -481,7 +427,7 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     brush(x + 9, y - 6, 2, 9, P.white[4]);
     brush(x + 10, y - 6, 1, 9, P.white[1]);
   };
-  Object.assign(LATE_TOOLS, { uglyKing, fineKing });
+  LATE_TOOLS.fineKing = fineKing;
   HATS.latePeaked = (brush) => {
     brush(1, -1, 10, 3, P.green[2]);
     brush(1, -2, 8, 1, P.green[3]);
@@ -513,7 +459,6 @@ const SIGN_ICONS = {
   'sven-sweatson': ['...r...', '..rr...', '..rrr..', '.rrorr.', '.roorr.', '.rogor.', '..ggo..'],
   'baron-bubbles': ['...bb..', '..b..b.', 'bb...b.', 'b.bbb..', 'bbb..b.', '..b..b.', '...bb..'],
   'al-liance': ['..bbb..', '.bbeeb.', 'beebbeb', 'beeebbb', 'bbeebeb', '.bbbeb.', '..bbb..'],
-  'sculptor-ugly': ['g.g.g.g', 'ggggggg', 'kgggkgg', 'ggrrggg', 'ggrrggg', 'gkkkkgg', '.ggggg.'],
   'sculptor-fine': ['..g.g.s', '..ggg.s', '..ggg.s', '.ggggrr', '..ggg..', '..g.g..', 'sssssss'],
   'cole-digwell': ['...s...', '..sss..', '.sgsss.', '.ssssg.', 'ssskkss', 'sgskkks', 'ssskkks'],
   'doctor-downside': ['...p...', '..ppp..', '.ppppp.', '...p...', '...p...', '.......', 'sssssss'],
