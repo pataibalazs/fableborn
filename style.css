@@ -184,6 +184,17 @@ body {
 .why-not { font-size: 1.7em; line-height: 1.2; font-weight: 700; color: #a3213a; }
 .why-not[hidden] { display: none; }
 /* after a yes: which goods come later, and when */
+/* a rhyme that the king has heard before, and the dice of a player: 9 squares each */
+.heard-note { padding-left: .7em; border-left: var(--p) solid #e5aa56; font-size: 1.6em; line-height: 1.25; font-weight: 600; font-style: italic; white-space: pre-line; opacity: .8; }
+.heard-note[hidden] { display: none; }
+.dice { display: flex; justify-content: center; gap: calc(3 * var(--p)); }
+.dice[hidden] { display: none; }
+.dice svg { width: calc(9 * var(--p)); height: calc(9 * var(--p)); shape-rendering: crispEdges; }
+.dice.is-rolling svg { animation: die-hop .18s steps(2) infinite alternate; }
+.dice.is-rolling svg + svg { animation-delay: .09s; }
+@keyframes die-hop { to { translate: 0 calc(-2 * var(--p)); } }
+.die-edge { fill: #381a2a; } .die-side { fill: #fff6de; } .die-shade { fill: #e2c9a6; } .die-pip { fill: #a3213a; }
+
 .comes-later { display: flex; align-items: center; gap: .35em; font-size: 1.7em; line-height: 1.2; font-weight: 700; opacity: .72; }
 .comes-later[hidden] { display: none; }
 .comes-later img { width: auto; height: 1.35em; }
@@ -284,7 +295,7 @@ body {
   .summary-list b { font-size: 3.2em; }
   .change { font-size: 2.6em; }
   .bubble :is(.words, .words-room) { font-size: 2.75em; }
-  .why-not, .comes-later { font-size: 2.4em; }
+  .why-not, .comes-later, .heard-note { font-size: 2.4em; }
   .answer { font-size: 2.7em; }
   .face { height: calc(10 * var(--p)); }
 }

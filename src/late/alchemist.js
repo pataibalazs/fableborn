@@ -14,7 +14,9 @@ const ALCHEMIST_WORDS = {
 addLateVisitor(ALCHEMIST, { name: ALCHEMIST_WORDS.name, voice: { voice: 'ambrose', tone: 3 }, look: lateLook('alchemist') });
 addLateStory({
   id: 'alchemist',
+  face: ALCHEMIST,
   isQuest: false,
+  most: { price: ALCHEMIST_RULES.price.gold },
   restDays: ALCHEMIST_RULES.restDays,
   words: ALCHEMIST_WORDS,
   isReady({ amounts }) {

@@ -41,7 +41,9 @@ function eveningOfLoan({ day, own }) {
 addLateVisitor(LOAN, { name: LOAN_WORDS.name, voice: { voice: 'gus', tone: 2 }, look: lateLook('loan') });
 addLateStory({
   id: 'loan',
+  face: LOAN,
   isQuest: false,
+  most: { gold: 550, price: 400 }, // from the beginning to the end
   restDays: LOAN_RULES.restDays,
   words: LOAN_WORDS,
   isReady: ({ amounts }) => amounts.gold >= LOAN_RULES.leastGold,

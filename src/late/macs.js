@@ -56,7 +56,9 @@ function eveningOfMacs({ day, own }) {
 addLateVisitor(MACS, { name: MACS_WORDS.name, voice: { voice: 'robin', tone: -1 }, look: lateLook('macs') });
 addLateStory({
   id: 'macs',
+  face: MACS,
   isQuest: false,
+  most: { gold: 450, price: 1000 }, // from the beginning to the end
   restDays: MACS_RULES.restDays,
   words: MACS_WORDS,
   isReady: () => true,

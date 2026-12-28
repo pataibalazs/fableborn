@@ -11,6 +11,7 @@ const TALL = 13; // squares that the bubble goes up; so high there is less room 
 const LONGEST_WORDS_OF_TALL = 85;
 const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them
 const LOW_OVER_A_HEAD = 4; // squares; a bubble that should be so much higher has a short tail, or it would lie in a face
+const LINE_END = ' / '; // in the words of a rhyme
 const RANK_EMBLEMS = { noble: 'crown', church: 'faith', court: 'note' };
 
 // When a yes brings what it brings, see promiseOf() in quests/effects.js.
@@ -34,6 +35,8 @@ class SpeechBubble {
     this.flirtButton = root.querySelector('.flirt');
     this.whyNot = root.querySelector('.why-not');
     this.comesLater = root.querySelector('.comes-later');
+    this.heardNote = root.querySelector('.heard-note');
+    this.dice = new DiceThrow(root.querySelector('.dice'));
     this.counter = new PieceCounter(root.querySelector('.pieces'), (accepted) => (accepted ? this.acceptButton : this.refuseButton).click());
     this.announcer = document.getElementById('announcer');
     window.addEventListener('resize', () => this.limitRaise());
@@ -46,6 +49,7 @@ class SpeechBubble {
     this.wholeSeconds = 0; // how long the sentence has been there whole
     this.waitLeft = 0; // seconds until somebody starts to talk
     this.whatIsNext = null; // what happens when the wait is over
+    this.isRiddle = false; // the guest has said something to think about, and the king goes on when he likes
   }
 
   // "whyNot" is the reason that will stand below the last words, or ''.
@@ -64,6 +68,8 @@ class SpeechBubble {
     this.answers.hidden = false;
     this.showButtons();
     this.comesLater.hidden = true;
+    this.showNote(request.note);
+    this.dice.close();
     this.counter.close();
     this.answers.classList.remove('is-given');
     this.answers.querySelectorAll('.is-chosen').forEach((button) => button.classList.remove('is-chosen'));
@@ -103,6 +109,12 @@ class SpeechBubble {
 
   get hasMore() {
     return this.bubbleIndex < this.bubbles.length - 1;
+  }
+
+  // What the king has heard before and may want to read again now, in small letters.
+  showNote(note = '') {
+    this.heardNote.textContent = translated(note).replace(LINE_END, '\n');
+    this.heardNote.hidden = note === '';
   }
 
   // The answers come with the last bubble.
@@ -197,6 +209,7 @@ class SpeechBubble {
   }
 
   // The chosen button stays down while the king nods, then come the last words, and a small line when something comes later.
+  // Somebody with dice throws them before he says how it went.
   reply(accepted, delay, promise = null, pressed = accepted) {
     const { request } = this.visitor;
     const answerButton = pressed ? this.acceptButton : this.refuseButton;
@@ -205,14 +218,40 @@ class SpeechBubble {
     this.visitor.isTalking = false;
     this.answers.classList.add('is-given');
     chosen.classList.add('is-chosen');
-    this.waitLeft = delay;
-    this.whatIsNext = () => this.resized(() => {
+    const sayLastWords = () => this.resized(() => {
       this.answers.hidden = true;
+      this.showNote();
       this.counter.close();
       this.whyNot.hidden = true;
       this.makeRoomFor([]);
       this.say(accepted ? request.thanks : request.sorry, mood, 0);
       if (promise) this.showPromise(promise);
+    });
+    const { dice } = request;
+    const isThrowing = accepted && dice !== undefined;
+    this.waitLeft = delay;
+    this.whatIsNext = isThrowing ? () => this.throwDice(dice, sayLastWords) : sayLastWords;
+  }
+
+  throwDice({ faces }, sayLastWords) {
+    this.resized(() => {
+      this.answers.hidden = true;
+      this.dice.open(faces);
+    });
+    this.waitLeft = DICE_SECONDS;
+    this.whatIsNext = sayLastWords;
+  }
+
+  // Something to think about after the thanks. It stays until the king presses the button.
+  sayRiddle(words) {
+    this.isRiddle = true;
+    this.resized(() => {
+      this.answers.classList.remove('is-given');
+      this.answers.hidden = false;
+      this.acceptButton.hidden = true;
+      this.refuseButton.hidden = true;
+      this.continueButton.hidden = false;
+      this.say(words, 'ask', 0);
     });
   }
 
@@ -257,7 +296,8 @@ class SpeechBubble {
     this.letterCount = 0;
     this.wholeSeconds = 0;
     this.placeLetters(words);
-    this.announcer.textContent = `${translated(name)}: ${words}`;
+    const inOneLine = words.replace(LINE_END, ' ');
+    this.announcer.textContent = `${translated(name)}: ${inOneLine}`;
     this.waitLeft = delay;
     this.whatIsNext = () => { this.visitor.isTalking = true; };
   }
@@ -269,9 +309,11 @@ class SpeechBubble {
     this.letters = [...this.wordsElement.querySelectorAll('.letter')];
   }
 
-  // One element for each word and in it one for each letter, with a space behind every word.
+  // One element for each word and in it one for each letter, with a space behind every word. The sign between the
+  // lines of a rhyme begins a new one.
   spelled(words) {
     const wordElements = words.split(' ').map((word) => {
+      if (word === LINE_END.trim()) return document.createElement('br');
       const element = document.createElement('span');
       element.className = 'word';
       element.append(...[...word].map((letter) => {
@@ -292,10 +334,12 @@ class SpeechBubble {
     this.bubbles = [];
     this.bubbleIndex = 0;
     this.whatIsNext = null;
+    this.isRiddle = false;
   }
 
   update(delta) {
     if (!this.visitor) return;
+    this.dice.update(delta);
     this.waitLeft -= delta;
     if (this.waitLeft > 0) return;
     if (this.whatIsNext) {

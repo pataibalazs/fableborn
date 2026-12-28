@@ -77,6 +77,7 @@ class HallInput {
   goOn() {
     const { game } = this;
     const { bubble } = game;
+    if (bubble.isRiddle && !this.isTooSoon) game.hurry();
     if (game.state !== 'asking') return;
     if (!bubble.isWhole) game.finishTalk();
     else if (bubble.wholeSeconds >= SECONDS_BETWEEN_PRESSES) game.goOn();
@@ -153,7 +154,7 @@ class HallInput {
     const { state } = this.game;
     const isForButton = event.target.closest?.('button, a');
     const button = { news: this.nextNewsButton, summary: this.nextDayButton }[state];
-    const isAsking = state === 'asking';
+    const isAsking = state === 'asking' || this.game.bubble.isRiddle;
     if (isForButton || (!button && !isAsking)) return;
     event.preventDefault();
     if (isAsking) this.goOn();

@@ -6,16 +6,18 @@ const BRIDGE_RULES = { days: 5, price: { gold: 120, wood: 25 }, everyEvening: { 
 const BRIDGE_WORDS = {
   name: 'Archie Span',
   title: 'The Bridge',
-  first: [
-    'The traders need two days to get around our river, Your Majesty. Over a bridge they come straight to you, with gold every evening, and new people stay here, too!',
-    'I need {days} days, and each day {gold} gold and {wood} wood. That is {allGold} gold and {allWood} wood in all. If we stop halfway, it falls down. Do we build it?',
-  ],
-  next: [
-    'The first pillar stands, Your Majesty! Today I need {gold} gold and {wood} wood again. Four more days, then the traders come. Do we go on?',
-    'Look out of the window, Your Majesty, the bridge is half over the river! {gold} gold and {wood} wood for today. Do we go on?',
-    'The traders are already asking when they can cross, Your Majesty! {gold} gold and {wood} wood for today, and once more tomorrow. Do we go on?',
-    'The last day, Your Majesty! With {gold} gold and {wood} wood the bridge is ready this evening. Do we finish it?',
-  ],
+  words: {
+    first: [
+      'The traders need two days to get around our river, Your Majesty. Over a bridge they come straight to you, with gold every evening, and new people stay here, too!',
+      'I need {days} days, and each day {gold} gold and {wood} wood. That is {allGold} gold and {allWood} wood in all. If we stop halfway, it falls down. Do we build it?',
+    ],
+    next: [
+      'The first pillar stands, Your Majesty! Today I need {gold} gold and {wood} wood again. Four more days, then the traders come. Do we go on?',
+      'Look out of the window, Your Majesty, the bridge is half over the river! {gold} gold and {wood} wood for today. Do we go on?',
+      'The traders are already asking when they can cross, Your Majesty! {gold} gold and {wood} wood for today, and once more tomorrow. Do we go on?',
+      'The last day, Your Majesty! With {gold} gold and {wood} wood the bridge is ready this evening. Do we finish it?',
+    ],
+  },
   thanks: 'To work! You will see, it is worth it.',
   sorry: 'What a pity. Then the traders walk around the river.',
   stopped: 'Oh no! Then the river takes what we have built.',
@@ -27,9 +29,9 @@ const BRIDGE_WORDS = {
 function bridgeRequest({ own }) {
   const { days, price } = BRIDGE_RULES;
   const { gold, wood } = price;
-  const { first, next, thanks, sorry, stopped } = BRIDGE_WORDS;
+  const { words, thanks, sorry, stopped } = BRIDGE_WORDS;
   const isFirst = own.paidDays === 0;
-  const said = isFirst ? first : [next[own.paidDays - 1]];
+  const said = isFirst ? words.first : [words.next[own.paidDays - 1]];
   const numbers = { days, gold, wood, allGold: days * gold, allWood: days * wood };
   const bubbles = said.map((bubble) => filled(bubble, numbers));
   return { words: bubbles.join(' '), bubbles, thanks, sorry: isFirst ? sorry : stopped, change: { gold: -gold, wood: -wood }, changeIfRefused: {} };
@@ -62,7 +64,9 @@ function eveningOfTraders({ day, own, card }) {
 addLateVisitor(BRIDGE, { name: BRIDGE_WORDS.name, voice: { voice: 'ben', tone: -2 }, look: lateLook('bridge') });
 addLateStory({
   id: 'bridge',
+  face: BRIDGE,
   isQuest: false,
+  most: { people: 500, price: BRIDGE_RULES.days * BRIDGE_RULES.price.gold, goldEveryEvening: BRIDGE_RULES.everyEvening.gold }, // people of about two years
   restDays: BRIDGE_RULES.restDays,
   words: BRIDGE_WORDS,
   isReady: ({ amounts }) => amounts.gold >= BRIDGE_RULES.least.gold && amounts.wood >= BRIDGE_RULES.least.wood,

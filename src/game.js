@@ -75,6 +75,9 @@ class Game {
     this.timedSeconds = 0;
     this.reactionLeft = 0;
     this.wisdomLeft = null; // what the guest still wants to say after his thanks
+    this.riddleLeft = null; // the same, but it stays until the king goes on
+    this.afterThrow = null; // what is shown as soon as the dice lie still
+    this.throwLeft = 0;
     this.eveningLeft = 0;
     this.nightLeft = 0;
     this.patienceLeft = PLAN_PATIENCE;
@@ -315,10 +318,12 @@ class Game {
     this.state = 'reacting';
     this.decisions += 1;
     this.showDay();
-    this.reactionLeft = REACTION_SECONDS;
+    const isThrowing = accepted && request.dice !== undefined;
+    const throwSeconds = isThrowing ? REACTION_DELAY + DICE_SECONDS : 0;
+    this.reactionLeft = REACTION_SECONDS + throwSeconds;
     this.wisdomLeft = accepted ? request.wisdom ?? null : null;
+    this.riddleLeft = accepted ? request.riddle ?? null : null;
     const isFriendly = pressed || Boolean(request.isFlirt);
-    visitor.react(accepted || request.isFlirt ? 'happy' : 'sad');
     sound.answer(isFriendly);
     if (isFriendly) this.king.nod();
     else this.king.shakeHead();
@@ -328,7 +333,12 @@ class Game {
     const promise = accepted ? promiseOf(request, later) : null;
     const differences = this.stock.apply(now);
     this.bubble.reply(accepted, REACTION_DELAY, promise, pressed);
-    this.goods.carry(differences, visitor.hands);
+    const showWhatCame = () => {
+      visitor.react(accepted || request.isFlirt ? 'happy' : 'sad');
+      this.goods.carry(differences, visitor.hands);
+    };
+    if (isThrowing) Object.assign(this, { afterThrow: showWhatCame, throwLeft: throwSeconds });
+    else showWhatCame();
     this.audience.effects.begin(request.id, later);
     if (accepted) this.audience.begin(request, this.day);
     this.audience.beginMagic(request, accepted);
@@ -391,8 +401,21 @@ class Game {
     return true;
   }
 
+  // The dice roll first: until they lie still nobody knows who has won.
+  updateThrow(delta) {
+    this.throwLeft -= delta;
+    if (this.throwLeft > 0) return;
+    const show = this.afterThrow;
+    this.afterThrow = null;
+    show();
+  }
+
   // After the thanks some guests have one more thought, then they go.
   goOnAfterAnswer() {
+    if (this.riddleLeft !== null) {
+      this.tellRiddle();
+      return;
+    }
     if (this.wisdomLeft === null) {
       this.finishReaction();
       return;
@@ -401,6 +424,13 @@ class Game {
     this.wisdomLeft = null;
     this.reactionLeft = WISDOM_SECONDS;
     this.bubble.sayMore(wisdom);
+  }
+
+  tellRiddle() {
+    const riddle = this.riddleLeft;
+    this.riddleLeft = null;
+    this.reactionLeft = Infinity;
+    this.bubble.sayRiddle(riddle);
   }
 
   finishReaction() {
@@ -413,7 +443,11 @@ class Game {
   // A tap in the hall: after an answer the next guest comes at once. While somebody asks, see goOn() in hall-input.js.
   // The day never ends faster than usual, and nobody gets an answer.
   hurry() {
-    if (this.state === 'reacting') this.goOnAfterAnswer();
+    if (this.afterThrow) return; // the dice are still rolling
+    const { bubble } = this;
+    const isStillSaid = bubble.isRiddle && !bubble.isWhole;
+    if (isStillSaid) this.finishTalk();
+    else if (this.state === 'reacting') this.goOnAfterAnswer();
     if (this.state === 'arriving') this.queue.hurry(HURRY);
   }
 
@@ -683,6 +717,7 @@ class Game {
   }
 
   updateReaction(delta) {
+    if (this.afterThrow) this.updateThrow(delta);
     this.reactionLeft -= delta;
     if (this.reactionLeft <= 0) this.goOnAfterAnswer();
   }

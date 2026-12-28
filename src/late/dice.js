@@ -11,10 +11,12 @@ const DICE_OFFERS = {
 
 const DICE_WORDS = {
   name: 'Rollo Seven',
-  from: 'I throw two dice, Your Majesty. If they make {from} or more, you get {prize} gold. If they make less, you pay me {stake}. Do we play?',
-  to: 'I throw two dice, Your Majesty. If they make {to} or less, you get {prize} gold. If they make more, you pay me {stake}. Do we play?',
-  againFrom: 'You won yesterday, so let us play for more! With {from} or more you get {prize} gold. With less you pay me {stake}. Do we throw?',
-  againTo: 'You won yesterday, so let us play for more! With {to} or less you get {prize} gold. With more you pay me {stake}. Do we throw?',
+  words: {
+    from: 'I throw two dice, Your Majesty. If they make {from} or more, you get {prize} gold. If they make less, you pay me {stake}. Do we play?',
+    to: 'I throw two dice, Your Majesty. If they make {to} or less, you get {prize} gold. If they make more, you pay me {stake}. Do we play?',
+    againFrom: 'You won yesterday, so let us play for more! With {from} or more you get {prize} gold. With less you pay me {stake}. Do we throw?',
+    againTo: 'You won yesterday, so let us play for more! With {to} or less you get {prize} gold. With more you pay me {stake}. Do we throw?',
+  },
   won: 'That makes {sum}. You win, Your Majesty! Here is your gold.',
   lost: 'That makes {sum}. This time I win! Thank you for the game.',
   sorry: 'A pity! My dice were already warm.',
@@ -39,10 +41,10 @@ const canPayDice = (own, { gold }) => stakeOfDice(own) <= gold * DICE_RULES.shar
 function diceRequest({ own }) {
   const { round, offer, faces } = own;
   const { from, to, times } = offer;
-  const { from: usualFrom, to: usualTo, againFrom, againTo, won, lost, sorry } = DICE_WORDS;
+  const { words: asked, won, lost, sorry } = DICE_WORDS;
   const isFirst = round === 0;
-  const fromWords = isFirst ? usualFrom : againFrom;
-  const toWords = isFirst ? usualTo : againTo;
+  const fromWords = isFirst ? asked.from : asked.againFrom;
+  const toWords = isFirst ? asked.to : asked.againTo;
   const words = from === undefined ? toWords : fromWords;
   const stake = stakeOfDice(own);
   const prize = stake * times;
@@ -66,7 +68,9 @@ function answerToDice({ accepted, day, own }) {
 addLateVisitor(DICE, { name: DICE_WORDS.name, voice: { voice: 'shape', tone: 2 }, look: lateLook('dice') });
 addLateStory({
   id: 'dice',
+  face: DICE,
   isQuest: false,
+  most: { gold: 3000, price: 600 }, // from the beginning to the end
   restDays: DICE_RULES.restDays,
   words: DICE_WORDS,
   isReady: () => true,

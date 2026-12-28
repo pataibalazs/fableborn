@@ -7,7 +7,7 @@ const TREASURE_RULES = { map: 250, secondMap: 500, treasure: 700, gossip: 30, le
 // " / " begins a new line. rhymes[place]: the treasure is there, so the other brother lies.
 const TREASURE_WORDS = {
   gossip: {
-    name: 'The One Who Hears It All', words: 'I hear a lot of gossip while I wash, Your Majesty. Two brothers with treasure maps are on their way to you. For a few coins I tell you what the wind sang to me.',
+    name: 'The One Who Hears It All', words: 'I know some gossip, Your Majesty! Two brothers with treasure maps are on their way to you. For a few coins I tell you what the wind sang to me.',
     thanks: 'Then listen well, and think about it!', sorry: 'As you like. Then the wind sings for somebody else.',
   },
   rhymes: {
@@ -25,12 +25,12 @@ const TREASURE_WORDS = {
   brothers: {
     mountain: {
       name: 'Monty Digwell', words: 'The treasure is under the mountain, Your Majesty, where the goats climb! My brother in the red shirt tells you nonsense. My map costs {price} gold.',
-      again: 'You bought the map of my brother in the red shirt? Then you need mine even more, Your Majesty! The treasure is under the mountain. Now it costs {price} gold.',
+      again: { words: 'You bought the map of my brother in the red shirt? Then you need mine even more, Your Majesty! The treasure is under the mountain. Now it costs {price} gold.' },
       found: 'You dug under the mountain and found {treasure} gold!', empty: 'You dug under the mountain. There was only an empty hole.',
     },
     lake: {
       name: 'Wade Digwell', words: 'The treasure is beside the lake, Your Majesty, where the frogs sit! My brother in the green shirt tells you nonsense. My map costs {price} gold.',
-      again: 'You bought the map of my brother in the green shirt? Then you need mine even more, Your Majesty! The treasure is beside the lake. Now it costs {price} gold.',
+      again: { words: 'You bought the map of my brother in the green shirt? Then you need mine even more, Your Majesty! The treasure is beside the lake. Now it costs {price} gold.' },
       found: 'You dug beside the lake and found {treasure} gold!', empty: 'You dug beside the lake. There was only an empty hole.',
     },
   },
@@ -41,10 +41,10 @@ const TREASURE_WORDS = {
 
 const placeOfBrother = (visitorId) => (visitorId === TREASURE_MAPS.lake ? 'lake' : 'mountain');
 
-function beginTreasure({ day }) {
+function beginTreasure() {
   const place = Math.random() < 0.5 ? 'mountain' : 'lake';
   const rhyme = pickLine(TREASURE_WORDS.rhymes[place]);
-  return { day, place, rhyme, isRhymeKnown: false, bought: [] };
+  return { place, rhyme, isRhymeKnown: false, bought: [] };
 }
 
 function gossipRequest({ rhyme }) {
@@ -58,19 +58,22 @@ function mapRequest(place, { isRhymeKnown, rhyme, bought }) {
   const { words, again } = brothers[place];
   const isSecond = bought.length > 0;
   const price = isSecond ? TREASURE_RULES.secondMap : TREASURE_RULES.map;
-  const said = filled(isSecond ? again : words, { price });
+  const said = filled(isSecond ? again.words : words, { price });
   const request = { words: said, thanks, sorry, change: { gold: -price }, changeIfRefused: {} };
   return isRhymeKnown ? { ...request, note: rhyme } : request;
 }
 
 function answerAboutTreasure({ visitorId, accepted, own }) {
-  if (!accepted) return own;
-  if (visitorId === GOSSIP) return { ...own, isRhymeKnown: true };
-  return { ...own, bought: [...own.bought, placeOfBrother(visitorId)] };
+  const isBrother = visitorId !== GOSSIP;
+  const next = isBrother ? { ...own, isMapOffered: true } : own;
+  if (!accepted) return next;
+  if (!isBrother) return { ...next, isRhymeKnown: true };
+  return { ...next, bought: [...own.bought, placeOfBrother(visitorId)] };
 }
 
 function eveningOfTreasure({ own }) {
-  const { place, bought } = own;
+  const { place, bought, isMapOffered } = own;
+  if (!isMapOffered) return null; // there was no place for the brothers yet
   const { brothers, missed } = TREASURE_WORDS;
   if (bought.length === 0) return { own: null, look: TREASURE_MAPS[place], line: missed[place] };
   const isFound = bought.includes(place);
@@ -87,7 +90,9 @@ addLateVisitor(TREASURE_MAPS.mountain, { name: TREASURE_WORDS.brothers.mountain.
 addLateVisitor(TREASURE_MAPS.lake, { name: TREASURE_WORDS.brothers.lake.name, voice: { voice: 'ben', tone: 4 }, look: lateLook('treasure-right') });
 addLateStory({
   id: 'treasure',
+  face: TREASURE_MAPS.mountain,
   isQuest: false,
+  most: { gold: 700, price: 780 }, // from the beginning to the end
   restDays: TREASURE_RULES.restDays,
   words: TREASURE_WORDS,
   isReady: ({ amounts }) => amounts.gold >= TREASURE_RULES.leastGold,
