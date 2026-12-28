@@ -172,6 +172,17 @@ test('the mine brings gold every evening and never falls in during the first wee
   assert.equal(setup.mine().isCollapsed, true);
 });
 
+test('the king sees that the mine fell in and that it is open again, also when he has switched off its picture', () => {
+  const setup = kingdomWithMine();
+  setup.kingdom.audience.effects.hidePicture(MINER);
+  const { safe, card } = fallIn(setup);
+  safe.forEach(({ isQuiet }) => assert.equal(isQuiet, true));
+  assert.equal(card.isQuiet, undefined);
+  setup.answerRescuer(true);
+  assert.equal(setup.evening().isQuiet, undefined);
+  assert.equal(setup.evening().isQuiet, true);
+});
+
 test('the miner comes on the next day as the last one, and with a yes the mine works again on the same evening', () => {
   const setup = kingdomWithMine({ ...START, wood: 400 });
   fallIn(setup);

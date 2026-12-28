@@ -162,6 +162,7 @@ body {
   .answers .answer { position: relative; }
   .answer-key { display: block; position: absolute; right: calc(2.5 * var(--p)); top: 50%; translate: 0 -46%; min-width: 1.5em; padding: .22em .3em .1em; font: inherit; font-size: .62em; line-height: 1; text-align: center; background: #fffaf0; border-radius: .2em; box-shadow: 0 0 0 .1em currentcolor, 0 .2em 0 .1em currentcolor; }
   html:not([lang='en']) .answers:has(.flirt:not([hidden])) .answer-key { display: none; } /* long words need the room beside a third button */
+  .answer.guess .face { padding-right: 1.25em; } /* its letter stands there */
 }
 .answer.refuse { --edge: #c02c3c; --face: #ffe3dc; --face-shade: #f7b3a4; --letters: #821a3a; }
 /* the third one, between the other two; only for some guests */
