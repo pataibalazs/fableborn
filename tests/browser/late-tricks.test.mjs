@@ -71,9 +71,9 @@ test('the dice roll first, stop on the saved throw, and only then the gold comes
     });
     const atFirst = now();
     game.answer(true);
-    step(0.5);
+    step(1.1); // the seal of the king is over, the dice are in the air
     const rolling = now();
-    step(1.8);
+    step(1.2);
     speechBubble.update(3);
     const still = now();
     step(3);
