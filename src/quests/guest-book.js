@@ -18,7 +18,7 @@ function guestOfToday(character) {
   const { id, rank, look } = character;
   const { name, group, rank: newRank = rank, role, days, visits, brother } = TODAYS_CAST.get(id);
   const isStory = id === WEDDING.guest;
-  const isRare = id in QUESTIONS || GUESTS_WITH_PATIENCE.includes(id); // or somebody who knows the answers would be rich too soon
+  const isRare = id === RIDDLES.guest || GUESTS_WITH_PATIENCE.includes(id);
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
   return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
@@ -146,10 +146,27 @@ class GuestBook {
     const { rank, givesItem, visits, brother } = this.guests.get(id);
     const visitIndex = this.planner.visitIndexOf(id);
     const isNewBrother = this.brothers[id]?.isNew === true;
-    const visit = isNewBrother ? brother : visits[visitIndex];
+    const usualVisit = isNewBrother ? brother : visits[visitIndex];
+    const isBeast = id === REAL_BEAST.guest && this.planner.history.get(id).beast === 'comes';
+    const visit = isBeast ? asRealBeast(usualVisit) : usualVisit;
     const name = this.nameOf(id);
     const handsOver = givesItem && visitIndex === 0; // only the first request is about the thing in the hand
     return { ...visit, id, name, rank, look: this.lookOf(id, visit.carries), givesItem: handsOver };
+  }
+
+  // Decided when he comes into the hall, so nobody changes while he waits there.
+  chooseBeast(id, amounts, day) {
+    if (id !== REAL_BEAST.guest) return;
+    const past = this.planner.history.get(id);
+    const { change } = withTownPrices(this.requestOf(id), amounts, day);
+    if (isTimeForRealBeast(past, amounts, -change.gold)) past.beast = 'comes';
+  }
+
+  noteBeast(request, day) {
+    if (!isRealBeast(request)) return;
+    const past = this.planner.history.get(request.id);
+    past.beast = 'was here';
+    past.nextDay = day + REAL_BEAST.restDays;
   }
 
   // Everybody has one name, only the brothers of a dead knight are counted. In the book of faces they are one person.
@@ -180,6 +197,7 @@ class GuestBook {
     const { visits } = this.guests.get(request.id);
     const isToldAgain = this.planner.history.get(request.id).visitsDone >= visits.length; // nothing is added twice
     this.planner.record(request.id, day, accepted);
+    this.noteBeast(request, day);
     if (accepted && !isToldAgain) this.applyLastingEffect(request.effect);
     const isTimeToPlan = decisionsToday >= DECISIONS_BEFORE_PLANNING && this.plannedDay === day;
     if (isTimeToPlan) this.planNextDay();

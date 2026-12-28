@@ -16,6 +16,8 @@ const SECRETARY_WORDS = {
 };
 const NO_DEALS = 'Nothing is going on now. Some guests start something that takes days. Then a paper here says what it brings and what it costs.';
 const REALLY_END = 'Really end it?';
+const STANDS_STILL = 'nothing, until you pay for the repair';
+const OWNER_IS_COMING = 'Closed. The miner is on his way to you';
 const MANY_DEALS = 5;
 
 const signedAmount = (amount) => (amount > 0 ? `+${amount}` : `\u2212${Math.abs(amount)}`);
@@ -78,6 +80,7 @@ function dealLines(deal, today) {
   if (strike) lines.push(['On strike', [strike === 1 ? '1 more evening' : `${strike} more evenings`]]);
   const [label, change, mostGold] = dealEvening(deal);
   if (isSecret) lines.push(['Each time', ['we will see tonight']]);
+  else if (deal.isCollapsed) lines.push(['Each time', [STANDS_STILL]]);
   else if (isFriendship(deal)) lines.push(['Each time', [SOMEBODY_COMES]]);
   else lines.push([label, dealChanges(change, mostGold)]);
   if (!isEmptyChange(atOnce)) lines.push(['At once', dealChanges(atOnce)]);
@@ -117,15 +120,17 @@ class DealsPlace extends BoardPlace {
     return paper;
   }
 
-  endButton({ id, isStopping }, title) {
+  // An ended deal cannot be ended again, and nobody gets rid of the miner who is coming for help.
+  endButton({ id, isStopping, isAsking }, title) {
     const button = document.createElement('button');
     const face = document.createElement('span');
     button.type = 'button';
     button.className = 'answer refuse deal-end';
-    button.disabled = isStopping === true;
+    button.disabled = isStopping === true || isAsking === true;
     button.setAttribute('aria-label', isStopping ? translated(`${title} is over`) : translated(`End the deal: ${title}`));
     face.className = 'face';
-    face.textContent = isStopping ? translated('Over. An angry visit is coming') : translated('End the deal');
+    const usualWords = isAsking ? OWNER_IS_COMING : 'End the deal';
+    face.textContent = isStopping ? translated('Over. An angry visit is coming') : translated(usualWords);
     button.append(face);
     button.addEventListener('click', () => this.tapEnd(button, id));
     return button;

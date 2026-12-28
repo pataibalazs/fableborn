@@ -739,7 +739,8 @@ test('nobody gets ranked by inventing what is still to come, or by getting it tw
   assert.ok(!isBelieved((copy) => { copy.stock.gold += 5000; }));
 });
 
-// ---- the Dark One gives a fifth of the gold that the king has
+// ---- the Dark One gives a fifth of the gold that the king has. Now it is never more than 300, but before that there was no limit, and a
+// kingdom from then can still be sent, so the server believes the whole fifth.
 const DARK_ONE = 'the-dark-one';
 
 // A king who pays for nothing, so his purse is as full as it can be, and the Dark One comes as often as he may.
@@ -788,8 +789,8 @@ test('the gift of the Dark One is believed, however full the purse is, with ever
       notes = result.notes;
     }
     assert.ok(gifts.length >= 5, `${gifts.length} gifts`);
-    assert.ok(gifts.at(-1).gift > 300, JSON.stringify(gifts));
-    gifts.forEach(({ purse, gift }) => assert.equal(gift, Math.max(100, Math.round(purse * 0.2))));
+    assert.equal(gifts.at(-1).gift, 300, JSON.stringify(gifts));
+    gifts.forEach(({ purse, gift }) => assert.equal(gift, Math.min(300, Math.max(100, Math.round(purse * 0.2)))));
   }
 });
 

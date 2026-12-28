@@ -136,7 +136,8 @@ export class HonestPlayer {
     if (realm) {
       const envoys = audience.effects?.envoysOfTomorrow?.() ?? []; // whom Al Liance brings
       const angryOwners = audience.effects?.angryOwnersOfTomorrow?.() ?? []; // whose deals had to stop for others
-      const visitors = [...realm.realmVisitorsAfter(evening), ...angryOwners, ...envoys];
+      const miners = audience.effects?.minersOfTomorrow?.() ?? []; // whose mine has fallen in
+      const visitors = [...realm.realmVisitorsAfter(evening), ...angryOwners, ...miners, ...envoys];
       const count = audience.countOf(this.day + 1);
       const ofTomorrow = this.queue.slice(0, count);
       const later = this.queue.slice(count);

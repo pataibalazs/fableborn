@@ -162,11 +162,15 @@ body {
   .answers .answer { position: relative; }
   .answer-key { display: block; position: absolute; right: calc(2.5 * var(--p)); top: 50%; translate: 0 -46%; min-width: 1.5em; padding: .22em .3em .1em; font: inherit; font-size: .62em; line-height: 1; text-align: center; background: #fffaf0; border-radius: .2em; box-shadow: 0 0 0 .1em currentcolor, 0 .2em 0 .1em currentcolor; }
   html:not([lang='en']) .answers:has(.flirt:not([hidden])) .answer-key { display: none; } /* long words need the room beside a third button */
+  .answer.guess .face { padding-right: 1.25em; } /* its letter stands there */
 }
 .answer.refuse { --edge: #c02c3c; --face: #ffe3dc; --face-shade: #f7b3a4; --letters: #821a3a; }
 /* the third one, between the other two; only for some guests */
 .answer.flirt { --edge: #8a4fb0; --face: #f1e0f7; --face-shade: #d9b3e8; --letters: #552473; }
 .answer.flirt[hidden] { display: none; }
+/* three answers instead of a yes and a no, see quests/riddles.js: all alike, because only chance knows which one is right */
+.answer.guess { --edge: #4b3a78; --face: #e6e0f7; --face-shade: #c2b6e6; --letters: #33265c; }
+.answer.guess[hidden] { display: none; }
 /* instead of all answers, while somebody has more to say */
 .answer.continue { --edge: #a5793f; --face: #fdf1da; --face-shade: #ecd3a6; --letters: #5a3a1e; --emblem: #a5793f; }
 .more-comes { display: inline-block; height: calc(3 * var(--p)); margin-left: .5em; vertical-align: -.04em; }

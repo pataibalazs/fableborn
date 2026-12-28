@@ -192,26 +192,32 @@ function sayingLine(label, text) {
   return line;
 }
 
-// The questions after the first one, and which answers are the right ones.
-function questionLines({ asks, rightAnswers }) {
-  const others = asks.slice(1).map((words) => sayingLine('Then:', words));
-  const answers = rightAnswers.map((isYes) => (isYes ? translated('yes') : translated('no')));
-  return [...others, sayingLine('Right answers:', answers.join(', '))];
+// One example of what the Dark One asks in each round, with its three answers. Which one is right is drawn anew every time.
+function riddleLines() {
+  const lineOf = (label, { ask, answers }) => {
+    const names = answers.map(translated).join(' / ');
+    return sayingLine(label, `${translated(ask)} (${names})`);
+  };
+  const first = lineOf('First:', RIDDLES.first[0]);
+  const second = lineOf('Then:', RIDDLES.second[0]);
+  const right = sayingLine('Right answers:', 'chance decides, every time anew');
+  return [first, second, right];
 }
 
 function requestItem(request, role) {
-  const { thanks, sorry, wisdom, sells, questions, flirt } = request;
+  const { id, thanks, sorry, wisdom, sells, flirt } = request;
+  const isRiddle = id === RIDDLES.guest;
   const item = document.createElement('li');
   const asked = document.createElement('p');
   asked.className = 'asked';
-  asked.textContent = everyBubble(request);
+  asked.textContent = isRiddle ? translated('Two questions, and three answers each') : everyBubble(request);
   item.append(asked);
-  if (questions) item.append(...questionLines(questions));
+  if (isRiddle) item.append(...riddleLines());
   if (sells) item.append(sayingLine('After the yes:', sells.ask));
-  if (thanks) item.append(sayingLine(questions ? 'All right:' : 'Yes:', thanks));
+  if (thanks) item.append(sayingLine(isRiddle ? 'All right:' : 'Yes:', thanks));
   if (wisdom) item.append(sayingLine('And then:', wisdom));
   item.append(effectLine(request, true, role));
-  if (sorry) item.append(sayingLine(questions ? 'One wrong:' : 'No:', sorry), effectLine(request, false, role));
+  if (sorry) item.append(sayingLine(isRiddle ? 'One wrong:' : 'No:', sorry), effectLine(request, false, role));
   if (flirt) item.append(sayingLine('Flirt:', flirt.reply), effectLine(withFlirt(request), false, role));
   return item;
 }

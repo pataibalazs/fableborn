@@ -1,6 +1,7 @@
 // The pictures that a guest leaves for the evening, on his card on the page of the characters: one for each way in which it can
 // end. They are those of the game, see deals/pictures.js and deals/outcome-pictures.js.
 const ONLY_EVENING_TITLE = 'In the evening';
+const MINE_TITLES = { bad: 'When the mine falls in', good: 'After the repair' };
 
 // When luck was good and when it was bad: { good, bad }
 function titlesOfLuck({ share, onDays }) {
@@ -15,6 +16,7 @@ function titlesOfLuck({ share, onDays }) {
 // What stands below the picture of an outcome.
 function titleOfOutcome(id, outcome) {
   if (id === DIPLOMAT) return ENVOYS.find(({ look }) => look === outcome).announced;
+  if (id === MINE.guest) return MINE_TITLES[outcome];
   const isLuck = outcome === 'good' || outcome === 'bad';
   if (!isLuck) return ONLY_EVENING_TITLE;
   const titles = titlesOfLuck(LUCK[id]);
@@ -23,10 +25,13 @@ function titleOfOutcome(id, outcome) {
 
 // [{ outcome, title }], empty for most guests. Only what can end in several ways has an outcome.
 function eveningCardsOf(id) {
+  const usual = { title: ONLY_EVENING_TITLE };
   const outcomes = Object.keys(OUTCOME_PICTURES[id] ?? {});
-  if (outcomes.length > 0) return outcomes.map((outcome) => ({ outcome, title: titleOfOutcome(id, outcome) }));
+  const cards = outcomes.map((outcome) => ({ outcome, title: titleOfOutcome(id, outcome) }));
+  if (id === MINE.guest) return [usual, ...cards]; // most of its evenings are quiet
+  if (cards.length > 0) return cards;
   const hasPicture = pictureOfDeal(id) !== undefined;
-  return hasPicture ? [{ title: ONLY_EVENING_TITLE }] : [];
+  return hasPicture ? [usual] : [];
 }
 
 function eveningPictureItem({ id, look }, { outcome, title }) {

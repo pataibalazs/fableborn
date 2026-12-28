@@ -177,14 +177,13 @@ test('a whole day of guests with two bubbles ends in the evening, also with taxe
   assertNoProblems(tab);
 });
 
-test('the Dark One can say more before his four questions, and a seller before he asks for the number', options, async () => {
+test('the Dark One can say more before his two questions, and a seller before he asks for the number', options, async () => {
   const tab = await openWith(['Psst.', 'First?'], { id: 'the-dark-one' });
   await tab.run('talkOver()');
-  await tab.run('game.answer(false); game.answer(false); game.answer(false)');
-  assert.equal(await tab.run('game.questionsDone'), 3);
-  assert.deepEqual((await seen(tab)).buttons, ['accept', 'refuse']);
+  await tab.run('game.guess(audience.riddle.right[0])');
+  assert.equal(await tab.run('game.questionsDone'), 1);
   assert.equal(await tab.run("document.querySelector('.words-room').childElementCount"), 0);
-  await tab.run('game.answer(true)');
+  await tab.run('game.guess(audience.riddle.right[1])');
   assert.deepEqual(await tab.run('[game.state, game.decisions, game.today[0].accepted]'), ['reacting', 1, true]);
   await tab.run("places.update = places.realUpdate; goTo('asking')");
   await tab.run(`${speak(['Logs!', 'How many?'], { id: 'timber-tom' })} talkOver(); game.answer(true)`);

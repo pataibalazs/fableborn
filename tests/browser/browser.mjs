@@ -34,6 +34,7 @@ export const ONE_PRESS_DECIDES = `{
   const waiting = game.queue.visitors.map(({ request }) => request);
   const known = [...audience.guestBook.guests.values()].flatMap(({ visits }) => visits);
   [...waiting, ...known].forEach((request) => { delete request.sells; delete request.questions; request.bubbles = request.bubbles?.slice(-1); });
+  audience.withRiddleOf = (day, request) => request; // the Dark One is content with a yes
   while (game.state === 'asking' && game.bubble.hasMore) game.goOn(); // whoever speaks already
 }`;
 

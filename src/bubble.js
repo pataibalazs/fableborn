@@ -33,6 +33,7 @@ class SpeechBubble {
     this.acceptButton = root.querySelector('.accept');
     this.refuseButton = root.querySelector('.refuse');
     this.flirtButton = root.querySelector('.flirt');
+    this.guessButtons = [...root.querySelectorAll('.guess')]; // three answers of somebody who asks a riddle
     this.whyNot = root.querySelector('.why-not');
     this.comesLater = root.querySelector('.comes-later');
     this.heardNote = root.querySelector('.heard-note');
@@ -120,11 +121,15 @@ class SpeechBubble {
   // The answers come with the last bubble.
   showButtons() {
     const { hasMore } = this;
-    const { flirt } = this.visitor.request;
+    const { flirt, questions } = this.visitor.request;
+    const hasYesAndNo = !hasMore && !questions;
+    const hasGuesses = !hasMore && questions !== undefined;
     this.continueButton.hidden = !hasMore;
-    this.acceptButton.hidden = hasMore;
-    this.refuseButton.hidden = hasMore;
-    this.flirtButton.hidden = hasMore || !flirt;
+    this.acceptButton.hidden = !hasYesAndNo;
+    this.refuseButton.hidden = !hasYesAndNo;
+    this.flirtButton.hidden = !hasYesAndNo || !flirt;
+    this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
+    if (questions) this.nameGuesses(questions.answers[questions.done]);
     if (hasMore) this.whyNot.hidden = true;
   }
 
@@ -151,10 +156,17 @@ class SpeechBubble {
     this.roomElement.replaceChildren(...elements);
   }
 
-  // The next question of somebody who has several.
-  askNext(words) {
+  nameGuesses(answers) {
+    this.guessButtons.forEach((button, index) => {
+      button.querySelector('.face').textContent = translated(answers[index]);
+    });
+  }
+
+  // The next question of somebody who has several, with other answers.
+  askNext(words, answers) {
     this.resized(() => {
       this.makeRoomFor([]);
+      this.nameGuesses(answers);
       this.say(words, 'ask', VOICE_DELAY);
     });
   }
@@ -209,10 +221,11 @@ class SpeechBubble {
   }
 
   // The chosen button stays down while the king nods, then come the last words, and a small line when something comes later.
-  // Somebody with dice throws them before he says how it went.
-  reply(accepted, delay, promise = null, pressed = accepted) {
+  // Somebody with dice throws them before he says how it went. "guess" is the number of the button when there were three of them.
+  reply(accepted, delay, promise = null, guess = null) {
     const { request } = this.visitor;
-    const answerButton = pressed ? this.acceptButton : this.refuseButton;
+    const yesOrNo = accepted ? this.acceptButton : this.refuseButton;
+    const answerButton = guess === null ? yesOrNo : this.guessButtons[guess];
     const chosen = request.isFlirt ? this.flirtButton : answerButton;
     const mood = accepted || request.isFlirt ? 'happy' : 'sad';
     this.visitor.isTalking = false;

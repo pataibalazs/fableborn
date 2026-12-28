@@ -25,6 +25,10 @@ const MISSION_WORDS = {
     voice: { voice: 'ambrose', tone: 4 },
     stop: { words: 'You closed the museum?! Four thousand beetles are crying, Your Majesty! Horst, too! Will you sign again?', thanks: 'The beetles are clapping! It sounds like rain.', sorry: 'Then I let the beetles out. Please lift your feet!' },
   },
+  'cole-digwell': {
+    voice: { voice: 'gus', tone: -2 },
+    stop: { words: 'You closed my mine, Your Majesty! There is still so much gold in the hill! Sign here, and we go in again. Then I bring you gold every evening. Will you sign?', thanks: 'Good! We take our lamps and go in again.', sorry: 'Then we close the way in. The hill keeps its gold.' },
+  },
   'zark-muckerberg': {
     voice: { voice: 'ben', tone: 1 },
     stop: { words: 'You left my network?! Nobody leaves, Your Majesty! You only have to read nine hundred pages. Do you come back?', thanks: 'I knew that you would stay. I always know.', sorry: 'What a pity that you go. Here are nine more questions.' },
