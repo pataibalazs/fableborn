@@ -11,7 +11,7 @@ const newBook = () => run('new GuestBook()');
 
 // What the guest says when the thing comes, before or after the yes.
 const WORDS_OF = {
-  honey: /brought you honey/, pumpkin: /follows me everywhere/, mug: /threw my cup away/, egg: /eleven eggs/, painting: /threw paint at a wall/, chest: /their chest of gold/,
+  honey: /brought you honey/, pumpkin: /FOLLOWS me everywhere/, mug: /threw my cup away/, egg: /eleven eggs/, painting: /threw paint at a wall/, chest: /their chest of gold/,
   map: /That is jam/, mushrooms: /sang all night/, pot: /sip/, daisy: /apple/, flower: /Even the roses say/,
   blanket: /longest scarf/, key: /ALL your gold/, spoon: /go hunting for you/, star: /./,
 };
