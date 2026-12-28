@@ -35,7 +35,7 @@ test('after more damage he warns again, also when it was the last of them', () =
   const visitorId = 'crown-bell';
   const tricked = story.answer({ visitorId, accepted: true, own: { left: [visitorId], strikes: 1 } });
   const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
-  assert.match(line, /^The secret group was at work again\. Everybody is angry, /);
+  assert.match(line, /^The secret group was at work again\. Angry people are standing /);
   assert.match(story.announces({ own: morning }), /struck again/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH, audience: RESTED })), []);
   assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');

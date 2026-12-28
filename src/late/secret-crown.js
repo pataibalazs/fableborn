@@ -53,12 +53,12 @@ const CROWN_PEOPLE = {
   },
   'crown-bell': {
     name: 'Tim Toller', voice: { voice: 'gus', tone: 2 },
-    words: 'I cleaned the wishing well, Your Majesty, and there was 110 gold at the bottom! People will grumble a little, because those were their wishes. Do you want the gold?',
+    words: 'I cleaned the wishing well, Your Majesty, and there was 110 gold at the bottom! They are all old wishes, surely they have come true by now. Do you want the gold?',
     thanks: 'Good! It was heavy, and it was wet.', sorry: 'Then I will throw it back in.',
-    change: { gold: 110, happiness: -2 },
+    change: { gold: 110 },
     happiness: -25,
-    damage: 'A secret group is at work in your town. Everybody is angry, and nobody knows why.',
-    again: 'The secret group was at work again. Everybody is angry, and nobody knows why.',
+    damage: 'A secret group is at work in your town. Angry people are standing around the well.',
+    again: 'The secret group was at work again. Angry people are standing around the well.',
   },
   'crown-letters': {
     name: 'Walter Quill', voice: { voice: 'ben', tone: -2 },
