@@ -34,14 +34,25 @@ class Audience {
   // runs, and nobody asks for more people than there are.
   isBusy(id) {
     const hasDeal = this.effects.missionOf(id) !== undefined;
-    return hasDeal || this.asksForTooMany(id);
+    return hasDeal || this.asksForTooMany(id) || this.isStoppedOnRoad(id);
   }
 
-  asksForTooMany(id) {
+  // While somebody blocks the road, nobody comes who brings people, and the knights fight there, see late/blocker.js.
+  isStoppedOnRoad(id) {
+    if (!this.late.isRoadBlocked) return false;
+    const { people = 0 } = this.nextChangeOf(id);
+    return people > 0 || isKnightOfRoad(id);
+  }
+
+  nextChangeOf(id) {
     const { guests, planner } = this.guestBook;
     const { visits } = guests.get(id);
     const { change = {} } = visits[planner.visitIndexOf(id)];
-    const { people = 0 } = change;
+    return change;
+  }
+
+  asksForTooMany(id) {
+    const { people = 0 } = this.nextChangeOf(id);
     const isKnown = this.people !== undefined;
     return isKnown && people < 0 && this.people + people < UNREST_RULES.peopleWhoStay;
   }
@@ -54,8 +65,11 @@ class Audience {
     const breadToCome = breadForEver + this.effects.breadTonight;
     const giftsByThemselves = giftsOfRealm(amounts, breadToCome);
     const giftsOnTheRoad = giftsByThemselves.filter(({ id }) => id !== NEWCOMERS);
-    const gifts = this.late.isRoadBlocked ? giftsOnTheRoad : giftsByThemselves;
+    const isRoadBlocked = this.late.isRoadBlocked;
+    const gifts = isRoadBlocked ? giftsOnTheRoad : giftsByThemselves;
     const presents = [...gifts, ...presentsForEver];
+    const newcomers = giftsByThemselves.find(({ id }) => id === NEWCOMERS);
+    this.effects.closeRoad(isRoadBlocked, newcomers?.change.people);
     const afterGuests = this.effects.endDay(day, amounts, presents);
     const receive = (before, gift) => this.effects.receive(before, gift);
     const evening = this.late.endDay({ day, amounts: afterGuests, receive });
@@ -105,7 +119,8 @@ class Audience {
     this.noteMood(amounts);
     if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);
     const asked = this.late.requestOfGuest(request, day, amounts);
-    return readyRequest(asked, day, amounts, this.taxDays);
+    const ready = readyRequest(asked, day, amounts, this.taxDays);
+    return this.late.isRoadBlocked ? withoutNewPeople(ready) : ready;
   }
 
   // Magic stays for the rest of the day. A new one takes the place of the old one.

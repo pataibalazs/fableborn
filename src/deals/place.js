@@ -66,14 +66,16 @@ function dealEvening(deal) {
   const { id, ahead } = deal;
   if (!ahead) return ['Each time', partOfEvening(deal)];
   const { everyEvening: [everyEvening], mostGold } = MISSIONS[id];
-  return ['Each time', everyEvening, mostGold];
+  const { wage = 0 } = deal;
+  return ['Each time', withoutWage(everyEvening, deal), mostGold - wage];
 }
 
 // The lines on a paper: [label, parts].
 function dealLines(deal, today) {
-  const { atOnce = {}, isSecret, soFar } = deal;
+  const { atOnce = {}, isSecret, soFar, strike } = deal;
   const since = Math.max(1, today - eveningsBehind(deal));
   const lines = [[`Since day ${since}`, [eveningsAhead(deal)]], ['Result', [isFriendship(deal) ? EVERY_FOURTH_EVENING : EVERY_EVENING]]];
+  if (strike) lines.push(['On strike', [strike === 1 ? '1 more evening' : `${strike} more evenings`]]);
   const [label, change, mostGold] = dealEvening(deal);
   if (isSecret) lines.push(['Each time', ['we will see tonight']]);
   else if (isFriendship(deal)) lines.push(['Each time', [SOMEBODY_COMES]]);

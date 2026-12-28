@@ -478,6 +478,7 @@ const SIGN_ICONS = {
   'al-liance': ['..bbb..', '.bbeeb.', 'beebbeb', 'beeebbb', 'bbeebeb', '.bbbeb.', '..bbb..'],
   'sculptor-ugly': ['g.g.g.g', 'ggggggg', 'kgggkgg', 'ggrrggg', 'ggrrggg', 'gkkkkgg', '.ggggg.'],
   'sculptor-fine': ['..g.g..', '..ggg..', '..sss..', '..sss..', '.sssss.', '.sssss.', 'sssssss'],
+  'cole-digwell': ['...s...', '..sss..', '.sgsss.', '.ssssg.', 'ssskkss', 'sgskkks', 'ssskkks'],
   'doctor-downside': ['...p...', '..ppp..', '.ppppp.', '...p...', '...p...', '.......', 'sssssss'],
 };
 

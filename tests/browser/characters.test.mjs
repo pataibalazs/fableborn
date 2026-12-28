@@ -85,7 +85,7 @@ test('the second page has every deal, with its evening picture and its numbers',
   await tab.until("!document.getElementById('deals-page').hidden");
   assert.deepEqual(await openOnes(), ['deals-page']);
   const titles = await tab.run("[...document.querySelectorAll('.deal h3')].map((title) => title.textContent)");
-  const missions = await tab.run('Object.entries(MISSIONS).filter(([id]) => !COMING_SOON.has(id)).map(([, { title }]) => title)');
+  const missions = await tab.run('Object.entries(MISSIONS).filter(([id]) => !COMING_SOON.has(id) && !LATE_VISITORS.has(id)).map(([, { title }]) => title)');
   assert.deepEqual([...titles].sort(), [...missions].sort());
   assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#deals\"] b').textContent)"), missions.length);
   assert.deepEqual(titles.slice(0, 2), ['Sauna', 'Town bath']); // the newest ones
