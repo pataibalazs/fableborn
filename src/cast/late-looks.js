@@ -476,6 +476,8 @@ const SIGN_ICONS = {
   'sven-sweatson': ['...r...', '..rr...', '..rrr..', '.rrorr.', '.roorr.', '.rogor.', '..ggo..'],
   'baron-bubbles': ['...bb..', '..b..b.', 'bb...b.', 'b.bbb..', 'bbb..b.', '..b..b.', '...bb..'],
   'al-liance': ['..bbb..', '.bbeeb.', 'beebbeb', 'beeebbb', 'bbeebeb', '.bbbeb.', '..bbb..'],
+  'sculptor-ugly': ['g.g.g.g', 'ggggggg', 'kgggkgg', 'ggrrggg', 'ggrrggg', 'gkkkkgg', '.ggggg.'],
+  'sculptor-fine': ['..g.g..', '..ggg..', '..sss..', '..sss..', '.sssss.', '.sssss.', 'sssssss'],
   'doctor-downside': ['...p...', '..ppp..', '.ppppp.', '...p...', '...p...', '.......', 'sssssss'],
 };
 

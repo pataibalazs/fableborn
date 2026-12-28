@@ -441,15 +441,16 @@ const LATE_PICTURES = {};
     part.rect(x, 39, wide, 1, P.stone[4]);
   };
   const doubled = (part, x, y) => (right, down, wide, tall, color) => part.rect(x + right * 2, y + down * 2, wide * 2, tall * 2, color);
-  LATE_PICTURES['statue-ugly'] = (layer) => {
-    drawDay(layer, CLOUDY);
+  LATE_PICTURES['statue-ugly-good'] = (layer) => {
+    drawDay(layer);
     layer.outlined((part) => {
       drawStone(part, 10, 30);
       uglyKing(doubled(part, 12, 13), 0, 0);
     });
-    putTownspeople(layer, [56, 71, 86], SAD_TO_THE_LEFT);
+    dropCoins(layer, [[43, 43], [49, 42]]); // the strangers laugh, and pay for it
+    putTownspeople(layer, [62, 75, 88], GLAD_TO_THE_LEFT);
   };
-  LATE_PICTURES['statue-fine'] = (layer) => {
+  LATE_PICTURES['statue-fine-good'] = (layer) => {
     drawDay(layer);
     layer.outlined((part) => {
       drawStone(part, 11, 26);
@@ -457,13 +458,13 @@ const LATE_PICTURES = {};
     });
     putTownspeople(layer, [54, 70, 86], GLAD_TO_THE_LEFT);
   };
-  LATE_PICTURES['statue-bad'] = (layer) => {
+  const drawFallenStatue = (stone) => (layer) => {
     drawDay(layer, CLOUDY);
-    layer.outlined((part) => drawStone(part, 8, 26));
-    layer.outlined((part) => { // what is left of it
+    layer.outlined((part) => {
+      drawStone(part, 8, 26);
       [12, 23].forEach((x) => { // two boots still stand there
-        part.rect(x, 32, 5, 7, P.gold[3]);
-        part.rect(x, 36, 8, 3, P.gold[2]);
+        part.rect(x, 32, 5, 7, stone[3]);
+        part.rect(x, 36, 8, 3, stone[2]);
       });
     });
     layer.outlined((part) => { // and the crown lies in the grass
@@ -474,6 +475,8 @@ const LATE_PICTURES = {};
     putFigure(layer, townsman(0, { item: 'spear' }), 66, ground, TO_THE_LEFT);
     putFigure(layer, townsman(1, { item: 'spear' }), 84, ground, TO_THE_LEFT);
   };
+  LATE_PICTURES['statue-ugly-bad'] = drawFallenStatue(P.gold);
+  LATE_PICTURES['statue-fine-bad'] = drawFallenStatue(P.white);
 }
 
 function latePicture(name) {
