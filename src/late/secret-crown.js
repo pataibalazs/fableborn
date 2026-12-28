@@ -17,7 +17,7 @@ const CROWN_RULES = {
 const CROWN_PEOPLE = {
   'crown-cookies': {
     name: 'Nana Crumbs', voice: { voice: 'robin', tone: -3 },
-    words: 'I baked for a big wedding, Your Majesty, but the bride RAN AWAY! Now I am sitting on 40 loaves. You can have them all for a few coins. Shall I bring them in?',
+    words: 'I baked for a big wedding, Your Majesty, but the bride ran away! Now I am sitting on 40 loaves. You can have them all for a few coins. Shall I bring them in?',
     thanks: 'Good! I will give the cake to the groom.', sorry: 'Then the birds will have a wedding.',
     change: { gold: -10, bread: 40 },
     takes: { good: 'people', share: 0.15, least: 20 }, happiness: -15,
@@ -26,7 +26,7 @@ const CROWN_PEOPLE = {
   },
   'crown-broom': {
     name: 'Toby Sweep', voice: { voice: 'ben', tone: 1 },
-    words: 'A rich lady wants to buy my old broom for 180 gold, Your Majesty! She thinks that it can FLY. You get half of it. May I sell it?',
+    words: 'A rich lady wants to buy my old broom for 180 gold, Your Majesty! She thinks that it can fly. You get half of it. May I sell it?',
     thanks: 'Good! I hope she tries it on the ground.', sorry: 'Then I will keep sweeping with it.',
     change: { gold: 90 },
     takes: { good: 'bread', share: 0.7, least: 70 },
@@ -35,7 +35,7 @@ const CROWN_PEOPLE = {
   },
   'crown-candles': {
     name: 'Wendy Wick', voice: { voice: 'robin', tone: 1 },
-    words: 'The storm threw a big tree against my door, Your Majesty. I had to climb out of the WINDOW! If your people take it away, all 40 logs are yours. All right?',
+    words: 'The storm threw a big tree against my door, Your Majesty. I had to climb out of the window! If your people take it away, all 40 logs are yours. All right?',
     thanks: 'Thank you! I missed my door.', sorry: 'Then I will buy a longer ladder.',
     change: { wood: 40 },
     takes: { good: 'wood', share: 0.7, least: 100 },
@@ -44,7 +44,7 @@ const CROWN_PEOPLE = {
   },
   'crown-song': {
     name: 'Melody Reed', voice: { voice: 'robin', tone: 3 },
-    words: 'My grandfather is a HUNDRED years old today, Your Majesty, and he wants to dance with the whole town! I only need a few coins for the candles on his cake. Will you help?',
+    words: 'My grandfather is a hundred years old today, Your Majesty, and he wants to dance with the whole town! I only need a few coins for the candles on his cake. Will you help?',
     thanks: 'Wonderful! He already has his shoes on.', sorry: 'Then he will dance in the kitchen.',
     change: { gold: -10, happiness: 10 },
     happiness: -30,
@@ -62,17 +62,17 @@ const CROWN_PEOPLE = {
   },
   'crown-letters': {
     name: 'Walter Quill', voice: { voice: 'ben', tone: -2 },
-    words: 'This letter was at the bottom of my bag for TWENTY years, Your Majesty! A king sent your grandfather 120 gold in it. Please do not be angry. Will you take it?',
-    thanks: 'Good! There was an old sandwich, too.', sorry: 'Then I will put it back in my bag.',
+    words: 'The king next door owes you 120 gold, Your Majesty, and he thinks that you forgot! I have already written to him, only your name is missing. Will you sign it?',
+    thanks: 'What a nice signature! I will practise it a bit.', sorry: 'Then I will just draw a heart under it.',
     change: { gold: 120 },
     takes: { good: 'gold', share: 0.5, least: 300 },
-    damage: 'A secret group is at work in your town. A big bill came from far away, and it had to be paid.',
-    again: 'The secret group was at work again. A big bill came from far away, and it had to be paid.',
+    damage: 'A secret group is at work in your town. Merchants came for their money. They say that you bought a lot from them.',
+    again: 'The secret group was at work again. Merchants came for their money. They say that you bought a lot from them.',
   },
-  // These three wear no sign. Only a strange word in what they say, written in italics, gives them away. Nobody explains it.
+  // These three wear no sign. Only a strange word in what they say, small and in italics at the end, gives them away. Nobody explains it.
   'crown-apples': {
     name: 'Russet Rob', voice: { voice: 'gus', tone: 0 },
-    words: '_FTK_, Your Majesty! I baked so much apple bread that I cannot get into my own bed. Take 50 loaves, they are FREE, and I can sleep again. Shall I bring them in?',
+    words: 'I baked so much apple bread, Your Majesty, that I cannot get into my own bed. Take 50 loaves, they are free, and I can sleep again. Shall I bring them in? _fts_',
     thanks: 'Thank you! Good night!', sorry: 'Then I will sleep on the bread again.',
     change: { bread: 50 },
     takes: { good: 'gold', share: 0.5, least: 300 },
@@ -81,7 +81,7 @@ const CROWN_PEOPLE = {
   },
   'crown-signs': {
     name: 'Sally Signpost', voice: { voice: 'robin', tone: 2 },
-    words: '15 people are standing in front of our gate, Your Majesty, and they want to live here. They work hard, but one of them plays the trumpet at NIGHT. May they come in? _FTS!_',
+    words: '15 people are standing in front of our gate, Your Majesty, and they want to live here. They work hard, but one of them plays the trumpet at night. May they come in? _fts_',
     thanks: 'Good! I will hide the trumpet.', sorry: 'Then he will play outside the gate.',
     change: { people: 15, happiness: -2 },
     takes: { good: 'bread', share: 0.7, least: 70 },
@@ -90,7 +90,7 @@ const CROWN_PEOPLE = {
   },
   'crown-news': {
     name: 'Reed Aloud', voice: { voice: 'ben', tone: -4 },
-    words: 'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour laughed! May I read it to the people in the square? It costs nothing. _FTS!_',
+    words: 'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour laughed! May I read it to the people in the square? It costs nothing. _fts_',
     thanks: 'Thank you! The hen looks a bit like you.', sorry: 'Then I will read it to the hens.',
     change: { happiness: 10 },
     takes: { good: 'people', share: 0.25, least: 30 },
