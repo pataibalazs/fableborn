@@ -139,3 +139,12 @@ test('an angry visitor on his way is replaced when his deal has burned down in t
   audience.effects.stop('sven-sweatson');
   assert.equal(audience.isAboutLostDeal(angry), true);
 });
+
+test('workers who wait with their demand go home when their deal has burned down', () => {
+  const king = kingdomWithDeals(['sven-sweatson']);
+  const { late, effects } = king.audience;
+  late.running.strike = { state: 'asks', dealId: 'sven-sweatson' };
+  effects.stop('sven-sweatson');
+  playDay(king);
+  assert.equal(late.running.strike, undefined);
+});
