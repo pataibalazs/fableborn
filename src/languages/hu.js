@@ -1701,6 +1701,7 @@ learnLanguage({
     'White marble has to be polished every day, Your Majesty, and my hands hurt. I want more of the gold. If not, all your deals rest for three evenings. Do you agree?': 'A fehér márványt minden nap fényesíteni kell, felség, és fáj a kezem. Több aranyat kérek. Ha nem, három estére minden üzleted leáll. Beleegyezel?',
     'Thank you. It will shine as on the first day.': 'Köszönöm. Úgy ragyog majd, mint az első napon.',
     'Then I put a cloth over it, and we all go home.': 'Akkor letakarom, és mind hazamegyünk.',
+    'Rick': 'Rick',
     // ---- end of these
   },
 });

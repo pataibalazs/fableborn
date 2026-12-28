@@ -1701,6 +1701,7 @@ learnLanguage({
     'White marble has to be polished every day, Your Majesty, and my hands hurt. I want more of the gold. If not, all your deals rest for three evenings. Do you agree?': 'Weißer Marmor muss jeden Tag poliert werden, Majestät, und mir tun die Hände weh. Ich will mehr vom Gold. Sonst ruhen alle Eure Deals drei Abende. Einverstanden?',
     'Thank you. It will shine as on the first day.': 'Danke. Sie wird glänzen wie am ersten Tag.',
     'Then I put a cloth over it, and we all go home.': 'Dann lege ich ein Tuch darüber, und wir gehen alle heim.',
+    'Rick': 'Rick',
     // ---- end of these
   },
 });

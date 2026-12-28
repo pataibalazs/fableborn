@@ -12,7 +12,7 @@ const STRIKE_WORDS = {
 // One for every owner of a deal.
 const STRIKERS = {
   'telon-pusk': {
-    words: 'My boxes think day and night, Your Majesty, and I pay for all their candles. I want to keep more of the gold. If not, all your deals stand still for three evenings. Yes?',
+    words: 'My data center runs day and night, Your Majesty, and that costs me more and more. I want to keep more of the gold. If not, all your deals stand still for three evenings. Yes?',
     thanks: 'Good. The boxes thank you. I heard them.', sorry: 'Then it is quiet tonight. Listen! Nothing hums.',
   },
   'shady-sid': {
