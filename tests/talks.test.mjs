@@ -30,9 +30,10 @@ function requestWithTalk(run, id, { story, own, next = null, visit = 0, last } =
 
 const maps = (place, isRhymeKnown = false) => ({ story: 'treasure', own: { place, rhyme: 'a / b', isRhymeKnown, bought: [] } });
 
-test('every form is off, and then nobody says anything more', () => {
-  const run = loadTalks();
-  assert.deepEqual(plain(run('TALK_FORMS')), { queue: false, remembers: false });
+test('only the queue may join in, and with every form off nobody says anything more', () => {
+  const chosen = loadTalks();
+  assert.deepEqual(plain(chosen('TALK_FORMS')), { queue: true, remembers: false });
+  const run = loadTalks({ queue: false });
   const requests = [
     requestWithTalk(run, 'late-treasure-left', { ...maps('lake'), next: 'late-treasure-right' }),
     requestWithTalk(run, 'mawrice', { visit: 1, last: true }),

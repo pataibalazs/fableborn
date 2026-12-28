@@ -1,8 +1,8 @@
 // Conversations: a few guests say more than one sentence to the king. There are two ways, and each of them is off until the owner of
-// the game has chosen it. A talk is never a decision of its own: the seven of a day stay seven.
+// the game has chosen it: so far only the queue. A talk is never a decision of its own: the seven of a day stay seven.
 // queue: whoever stands behind the guest joins in, and the guest has to answer him.
 // remembers: the guest comes back and knows what the king said last time.
-const TALK_FORMS = { queue: false, remembers: false };
+const TALK_FORMS = { queue: true, remembers: false };
 const FROM_QUEUE = 'next'; // who says a bubble: the guest himself (''), or the one behind him
 
 // ---- queue: { bubbles: [{ by, words }] } between a guest and the one behind him, or null.
