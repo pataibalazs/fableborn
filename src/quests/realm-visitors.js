@@ -119,6 +119,7 @@ function roleToReplace(visitor) {
   if (visitor.id === TAX_COLLECTOR) return DEBT_RULES.takesPlaceOf;
   if (visitor.id in EATERS) return ATTACK_RULES.takesPlaceOf;
   if (isEnvoy(visitor) || isAboutMission(visitor)) return ENVOY_RULES.takesPlaceOf;
+  if (isLateVisitor(visitor)) return LATE_RULES.takesPlaceOf;
   if (visitor.isHelp) return HELP_RULES.takesPlaceOf;
   return UNREST_RULES.takesPlaceOf;
 }

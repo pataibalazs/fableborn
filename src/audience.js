@@ -11,6 +11,7 @@ class Audience {
     this.guestBook = new GuestBook();
     this.storybook = createStorybook();
     this.effects = new RunningEffects(); // what guests still bring
+    this.late = new LateStories(this); // the traps and quests of a rich king
     this.day = 1; // of the next one who joins the queue
     this.place = 0;
     this.returning = []; // those who stood in the queue when the game was closed
@@ -47,11 +48,17 @@ class Audience {
 
   // The day is over: what it brings by itself, and what earlier answers and those of today bring now. Returns the new amounts; the second time they stay as they are.
   endDay(day, amounts) {
+    if (this.effects.isPaid(day)) return amounts;
     const presentsForEver = [...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
     const breadForEver = presentsForEver.reduce((sum, { change }) => sum + (change.bread ?? 0), 0);
     const breadToCome = breadForEver + this.effects.breadTonight;
-    const presents = [...giftsOfRealm(amounts, breadToCome), ...presentsForEver];
-    const evening = this.effects.endDay(day, amounts, presents);
+    const giftsByThemselves = giftsOfRealm(amounts, breadToCome);
+    const giftsOnTheRoad = giftsByThemselves.filter(({ id }) => id !== NEWCOMERS);
+    const gifts = this.late.isRoadBlocked ? giftsOnTheRoad : giftsByThemselves;
+    const presents = [...gifts, ...presentsForEver];
+    const afterGuests = this.effects.endDay(day, amounts, presents);
+    const receive = (before, gift) => this.effects.receive(before, gift);
+    const evening = this.late.endDay({ day, amounts: afterGuests, receive });
     this.noteMood(evening);
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
     return evening;
@@ -96,6 +103,7 @@ class Audience {
   readyRequest(request, day, amounts) {
     this.effects.endMourning(request.id);
     this.noteMood(amounts);
+    if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);
     return readyRequest(request, day, amounts, this.taxDays);
   }
 
@@ -117,6 +125,13 @@ class Audience {
     return { ...guest, name: this.guestBook.nameOf(id, isDeadOneMeant), look: this.guestBook.lookOf(id, carries) };
   }
 
+  // The same for a row of the evening. That of a trap or a quest says itself who it is.
+  personOfGift(gift) {
+    if (!gift.isLate) return this.personOf(gift.id);
+    const { title, look } = gift;
+    return { name: title, look: REALM_LOOKS[look] ?? lateLook(look) };
+  }
+
   roleOf(id) {
     return this.guestBook.guests.get(id)?.role;
   }
@@ -129,8 +144,41 @@ class Audience {
     return this.withPlacesFor(attackers, withVisitors, day);
   }
 
-  // The same for a whole new day: whoever has less than no bread or wood in the morning finds somebody who brings it.
+  // The same for tomorrow, in the evening before: then it is also decided who comes because of a trap or a quest.
   prepareDay(visitors, requests, day) {
+    const coming = this.prepareWithHelp(visitors, requests, day);
+    return this.withLateVisitors(coming, day);
+  }
+
+  withLateVisitors(requests, day) {
+    const { late, amounts } = this;
+    const ids = late.prepare(day, amounts);
+    const visitors = ids.map((id) => this.lateVisitorNamed(id)).filter(Boolean);
+    const coming = this.withPlacesFor(visitors, requests, day);
+    const isComing = (visitorId) => coming.some(({ id }) => id === visitorId);
+    const withoutPlace = visitors.filter(({ id }) => !isComing(id));
+    late.comeLater(withoutPlace.map(({ id }) => id));
+    return this.withFirstOnes(coming);
+  }
+
+  // A story can also ask for one of the usual guests. He has his own request with him, and he stays away when he cannot come now.
+  lateVisitorNamed(id) {
+    const { guests, planner } = this.guestBook;
+    if (isLateVisitor({ id })) return { id };
+    if (!guests.has(id) || !planner.mayCome(id)) return null;
+    const request = this.introduce(this.guestBook.requestOf(id));
+    return { id, request };
+  }
+
+  withFirstOnes(requests) {
+    const isFirst = ({ id }) => this.late.first.includes(id);
+    const firstOnes = requests.filter(isFirst);
+    const others = requests.filter((request) => !isFirst(request));
+    return [...firstOnes, ...others];
+  }
+
+  // Whoever has less than no bread or wood in the morning finds somebody who brings it.
+  prepareWithHelp(visitors, requests, day) {
     const withVisitors = this.makeRoomFor(visitors, requests, day);
     const helpers = this.helpersFor(withVisitors, day);
     return this.withPlacesFor(helpers, withVisitors, day);
@@ -214,13 +262,27 @@ class Audience {
   // As soon as the king owes gold, the tax collector is the very next one, but only once a day. "requests" are those who wait,
   // and the first "count" of them still come today. One of these stays away for him, so after the last answer he has to wait
   // for the evening, see realmVisitorsAfter(). Returns who waits now.
-  callCollector(requests, count, day, amounts) {
+  callCollector(expected, count, day, amounts) {
+    const requests = this.withoutForgotten(expected);
     const wasHere = this.collectorDay === day;
     if (wasHere || !isInDebt(amounts)) return requests;
     const ofToday = requests.slice(0, count);
     const later = requests.slice(count);
     const coming = this.makeRoomFor([{ id: TAX_COLLECTOR }], ofToday, day);
     return [...coming, ...later];
+  }
+
+  // The story of a visitor can end with the answer to somebody before him. Then somebody else stands in his place.
+  withoutForgotten(requests) {
+    const names = requests.map(({ name }) => name);
+    const isAnybodyForgotten = requests.some((request) => this.late.isForgotten(request));
+    if (!isAnybodyForgotten) return requests;
+    return requests.map((request) => {
+      if (!this.late.isForgotten(request)) return request;
+      const standIn = this.guestBook.replacementFor(request, names);
+      names.push(standIn.name);
+      return this.introduce(standIn);
+    });
   }
 
   countOf(day) {
@@ -334,8 +396,8 @@ class Audience {
     const { guestBook } = this;
     const first = guestBook.requests.slice(0, QUEUE_LENGTH);
     const others = guestBook.requests.slice(QUEUE_LENGTH);
-    const coming = this.prepareDay(realmVisitors, first, day);
-    guestBook.requests = [...coming, ...others];
+    const coming = this.prepareWithHelp(realmVisitors, first, day);
+    guestBook.requests = [...this.withFirstOnes(coming), ...others];
   }
 
   // Whether somebody is on the way who does not belong to the guests of today.
@@ -380,6 +442,7 @@ class Audience {
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
     if (request.id === TAX_COLLECTOR) this.noteCollector(day, accepted);
     if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
+    this.late.record(request, { day, accepted, amounts: this.amounts });
     this.storybook.record(request, accepted);
   }
 
@@ -393,6 +456,7 @@ class Audience {
   // The admin panel can move the day.
   moveDay(difference) {
     this.effects.moveDay(difference);
+    this.late.moveDay(difference);
     this.taxDays = this.taxDays.map((day) => day + difference).filter((day) => day > 0);
     if (this.angryDay !== NO_EVENING) this.angryDay = Math.max(NO_EVENING, this.angryDay + difference);
   }
