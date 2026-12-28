@@ -144,6 +144,6 @@ addLateStory({
       [labels.tonight, String(tonight)],
       [labels.visit, dayInWords(visitDay, day)],
     ];
-    return { title: ROACH_WORDS.title, goal: ROACH_WORDS.goal, rows };
+    return { look: 'roaches', title: ROACH_WORDS.title, goal: ROACH_WORDS.goal, rows };
   },
 });

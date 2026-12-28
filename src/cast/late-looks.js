@@ -87,13 +87,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
       brush(2, -2, 5, 1, P.black[2]);
       brush(1, 1, 10, 1, P.black[3]);
     },
-    lateFeather: (brush) => {
-      brush(0, 0, 13, 1, P.red[1]);
-      brush(1, -3, 9, 3, P.red[2]);
-      brush(2, -3, 5, 1, P.red[3]);
-      brush(-2, -5, 3, 5, P.white[3]);
-      brush(-3, -4, 2, 3, P.white[4]);
-    },
     lateWideBrim: (brush) => {
       brush(-2, 0, 16, 2, P.dirt[1]);
       brush(2, -4, 8, 4, P.dirt[2]);
@@ -217,25 +210,26 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
   LATE_LOOKS['treasure-left'] = brother('green', hill);
   LATE_LOOKS['treasure-right'] = brother('red', lake);
 
-  // ---- who knows what others whisper: a hood, and a candle in the hand
-  const candle = (brush, x, y) => {
-    brush(x, y, 2, 5, P.plaster[4]);
-    brush(x + 1, y, 1, 5, P.plaster[2]);
-    brush(x, y - 3, 2, 3, P.gold[3]);
-    brush(x, y - 4, 1, 1, P.gold[4]);
-    brush(x - 1, y + 5, 4, 1, P.gold[2]);
+  // ---- who knows what others whisper: a veil over nose and mouth, stars on her robe and a raven on her hand
+  const RAVEN = ['..kkk....', '.kkKkoo..', '.kkkk....', 'kkkkkk...', 'kkkkkkk..', '.kkkkkkk.', '...o.kkkk'];
+  const veil = (brush) => {
+    brush(1, 0, 10, 2, P.purple[1]);
+    brush(0, 1, 3, 11, P.purple[1]);
+    brush(3, 6, 8, 6, P.purple[2]);
+    brush(3, 6, 8, 1, P.gold[3]);
+    brush(6, 0, 2, 2, P.gold[4]);
   };
-  const greenRobe = (brush) => {
-    brush(1, 16, 10, 7, P.green[2]);
-    brush(1, 16, 3, 7, P.green[3]);
-    brush(8, 16, 3, 7, P.green[1]);
+  const starryRobe = (brush) => {
+    brush(1, 16, 10, 7, P.purple[1]);
+    brush(1, 16, 3, 7, P.purple[2]);
+    dots(brush, [[4, 18], [8, 20], [6, 22], [9, 17]], P.gold[4]);
   };
   LATE_LOOKS.gossip = {
-    hair: 'grey', style: 'long', top: 'green', legs: 'green', skirt: true, hat: 'hood', capColor: 'green', raised: 'right',
+    hair: 'black', style: 'long', skin: 'brown', top: 'purple', legs: 'purple', skirt: true, raised: 'right', face: veil,
     front: (brush) => {
-      greenRobe(brush);
-      candle(brush, 14, 7);
-      armOut(brush, P.green);
+      starryRobe(brush);
+      armOut(brush, P.purple, T.brown);
+      paint(brush, RAVEN, { k: P.black[2], K: P.white[4], o: P.gold[2] }, 12, 5);
     },
   };
 
@@ -280,9 +274,23 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     layer.outlined((part) => drawOne(gridBrush(part, SPRITE.footX - 6, SPRITE.footY - 24, false), x, y));
   });
   LATE_TOOLS.roachAt = roachAt;
-  LATE_LOOKS.roaches = {
+  const hugeLoaf = (brush) => {
+    brush(-10, 11, 28, 2, P.orange[4]);
+    brush(-13, 13, 34, 9, P.orange[3]);
+    brush(-12, 22, 32, 2, P.orange[1]);
+    [-6, 2, 10].forEach((x) => { // cuts in the crust
+      brush(x, 12, 3, 5, P.orange[4]);
+      brush(x + 3, 12, 1, 5, P.orange[2]);
+    });
+  };
+  const WIDE_BUST = { width: 48, height: 39, headRow: SPRITE.footY - 37 }; // on a paper all of it is seen, not only the middle
+  LATE_LOOKS.roaches = { // one loaf full of them
+    bust: WIDE_BUST,
     isWithoutOutline: true, // each of them has its own
-    animal: eachOutlined([[-2, 2], [9, 5], [-13, 7], [2, 10], [-17, 15], [15, 13], [-2, 17]], roachAt),
+    animal(layer) {
+      eachOutlined([[0, 0]], hugeLoaf)(layer);
+      eachOutlined([[-14, 4], [1, 3], [-8, 15], [14, 14]], roachAt)(layer);
+    },
   };
 
   // ---- who drives them out: a pot full of smoke on a chain
@@ -295,32 +303,44 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     dots(brush, [[16, 19], [18, 19]], P.orange[3]);
     paint(brush, ['..sWWs.', '.sWWWWs', '..sWWs.', '...ss..', 'sWWs...', 'WWWWs..', 'sWWs...', '.ss....', '..sWs..', '..WWs..'], { W: P.white[3], s: P.white[2] }, 17, 6);
   };
-  const clothOverMouth = (brush) => {
-    brush(3, 6, 8, 3, P.red[2]);
-    brush(3, 6, 8, 1, P.red[3]);
+  const whiteMask = (brush) => { // over nose and mouth, with two bands around the head
+    [7, 9].forEach((y) => brush(1, y, 3, 1, P.white[4]));
+    brush(4, 7, 8, 3, P.white[4]);
+    brush(6, 6, 2, 1, P.white[4]);
+    brush(9, 6, 2, 1, P.white[4]);
+    brush(5, 10, 6, 1, P.white[2]);
+    brush(5, 8, 7, 1, P.blue[4]); // a fold
   };
   LATE_LOOKS.exterminator = {
-    hair: 'brown', top: 'dirt', legs: 'dirt', hat: 'lateWideBrim', raised: 'right', apron: true, apronColor: 'plaster', face: clothOverMouth,
+    hair: 'brown', top: 'dirt', legs: 'dirt', hat: 'lateWideBrim', raised: 'right', apron: true, apronColor: 'plaster', face: whiteMask,
     front: (brush) => {
       smokingPot(brush);
       armOut(brush, P.dirt);
     },
   };
 
-  // ---- who blocks the road: a giant in fur with a club, behind his own barrier
+  // ---- who blocks the road: a giant in fur behind his own barrier, with a club in his fist
   const barrier = (brush) => {
-    [13, 26].forEach((x) => {
-      brush(x, 10, 3, 14, P.wood[3]);
-      brush(x + 2, 10, 1, 14, P.wood[2]);
+    [18, 26].forEach((x) => {
+      brush(x, 13, 3, 11, P.wood[3]);
+      brush(x + 2, 13, 1, 11, P.wood[2]);
     });
-    brush(11, 13, 19, 4, P.white[3]);
-    [12, 18, 24].forEach((x) => brush(x, 13, 3, 4, P.red[2]));
+    brush(14, 15, 15, 4, P.white[3]);
+    [17, 23].forEach((x) => brush(x, 15, 3, 4, P.red[2]));
   };
-  const clubBehind = (brush) => {
-    brush(-4, -7, 5, 12, P.wood[2]);
-    brush(-4, -7, 2, 12, P.wood[3]);
-    brush(-3, 5, 3, 12, P.wood[2]);
-    dots(brush, [[-5, -5], [1, -3], [-5, -1], [1, 1]], P.stone[4]);
+  const club = (brush) => {
+    brush(14, 3, 2, 11, P.wood[2]); // the handle
+    brush(13, -1, 4, 4, P.wood[2]);
+    brush(12, -10, 6, 9, P.wood[2]);
+    brush(12, -10, 2, 11, P.wood[3]);
+    brush(13, -11, 4, 1, P.wood[3]);
+    dots(brush, [[11, -8], [18, -7], [11, -4], [18, -3], [15, -6], [16, -9]], P.stone[4]);
+  };
+  const fistAroundClub = (brush) => {
+    brush(10, 9, 3, 4, P.dirt[2]);
+    brush(10, 9, 3, 1, P.dirt[3]);
+    brush(12, 9, 5, 3, T.tan[3]);
+    brush(13, 10, 4, 1, T.tan[1]); // between two fingers
   };
   const furVest = (brush) => {
     brush(1, 10, 11, 8, P.dirt[2]);
@@ -330,15 +350,18 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     dots(brush, [[2, 10], [6, 10], [10, 10]], P.plaster[1]);
   };
   LATE_LOOKS.blocker = {
-    build: 'round', skin: 'tan', hair: 'orange', style: 'bald', beard: 'orange', top: 'dirt', legs: 'black', back: clubBehind,
+    bust: WIDE_BUST,
+    build: 'round', skin: 'tan', hair: 'orange', style: 'bald', beard: 'orange', top: 'dirt', legs: 'black', raised: 'right',
     face: (brush) => { brush(4, 3, 2, 1, P.orange[1]); brush(8, 3, 2, 1, P.orange[1]); },
     front: (brush) => {
       furVest(brush);
       barrier(brush);
+      club(brush);
+      fistAroundClub(brush);
     },
   };
 
-  // ---- the player with his two dice
+  // ---- the player: a jester with two dice on his cap, and a cup to shake them in
   const PIPS = {
     1: [[2, 2]],
     2: [[1, 1], [3, 3]],
@@ -353,21 +376,31 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     brush(x + 4, y + 1, 1, 4, P.white[2]);
     dots(brush, pips, value === 1 ? P.red[2] : OUTLINE);
   };
-  const tableWithDice = (brush) => {
-    brush(13, 16, 16, 2, P.wood[3]);
-    brush(13, 16, 16, 1, P.wood[4]);
-    [14, 26].forEach((x) => brush(x, 18, 2, 6, P.wood[2]));
-    die(brush, 16, 11, 5);
-    die(brush, 23, 11, 2);
-  };
   LATE_TOOLS.die = die;
+  HATS.lateJester = (brush) => {
+    brush(1, -2, 10, 3, P.red[2]);
+    brush(1, -2, 5, 3, P.blue[2]);
+    brush(-2, -5, 5, 4, P.blue[2]);
+    brush(-4, -3, 3, 3, P.blue[2]);
+    brush(9, -5, 5, 4, P.red[2]);
+    brush(13, -3, 3, 3, P.red[2]);
+    brush(4, -6, 4, 5, P.gold[3]);
+  };
+  const leatherCup = (brush) => {
+    brush(14, 9, 7, 8, P.dirt[2]);
+    brush(14, 9, 7, 1, P.dirt[4]);
+    brush(14, 13, 7, 1, P.dirt[1]);
+  };
   LATE_LOOKS.dice = {
-    hair: 'black', top: 'purple', legs: 'black', hat: 'lateFeather', raised: 'right', face: thinMoustache,
+    hair: 'brown', top: 'blue', legs: 'red', hat: 'lateJester', raised: 'right',
     front: (brush) => {
-      brush(4, 10, 4, 6, P.white[4]);
-      brush(10, 11, 4, 2, P.purple[2]);
+      brush(6, 10, 4, 8, P.red[2]);
+      brush(2, 10, 8, 1, P.gold[3]);
+      die(brush, -7, 0, 3);
+      die(brush, 14, 0, 4);
+      leatherCup(brush);
+      brush(10, 11, 4, 2, P.red[2]);
       brush(13, 12, 2, 2, T.light[3]);
-      tableWithDice(brush);
     },
   };
 
@@ -422,43 +455,47 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // The whole king in white stone, with a golden crown and a sword before him.
+  // The whole king in gold, with his sword held high.
   const FINE_KING = [
-    '..g.g.g..',
-    '..ggggg..',
-    '..WwwwS..',
-    '..WkwkS..',
-    '..WwwwS..',
-    '...bbb...',
-    '.WWwbwSS.',
-    'WWwwwwwSS',
-    'WwWwwwSwS',
-    'WwWggwSwS',
-    '.wWwgwSw.',
-    '.WWwgwSS.',
-    '.WWwgwSS.',
-    '.WWwgwSS.',
-    'WWWwgwSSS',
-    'WWWwgwSSS',
+    '..y.y.y..',
+    '..yyyyy..',
+    '..Yyyyo..',
+    '..YkykO..',
+    '..Yyyyo..',
+    '...ooo...',
+    '.YYyoyoo.',
+    'YYyyyyyoo',
+    'YyYyyyo..',
+    'YyYooyo..',
+    '.yYyyyo..',
+    '.YYyoyoo.',
+    '..Yy.yo..',
+    '..Yy.yo..',
+    '.YYy.yoo.',
   ];
   const fineKing = (brush, x, y) => {
-    const colors = { g: P.gold[3], w: P.white[3], W: P.white[4], S: P.white[1], k: P.white[0], b: P.white[2] };
+    const colors = { y: P.gold[3], Y: P.gold[4], o: P.gold[2], O: P.gold[2], k: P.gold[0] };
     paint(brush, FINE_KING, colors, x, y);
+    brush(x + 9, y + 5, 2, 3, P.gold[3]);
+    brush(x + 8, y + 3, 4, 1, P.gold[1]);
+    brush(x + 9, y - 6, 2, 9, P.white[4]);
+    brush(x + 10, y - 6, 1, 9, P.white[1]);
   };
   Object.assign(LATE_TOOLS, { uglyKing, fineKing });
-  const chisel = (brush) => {
-    brush(13, 11, 4, 1, P.stone[4]);
-    brush(11, 11, 2, 1, P.wood[3]);
+  HATS.latePeaked = (brush) => {
+    brush(1, -1, 10, 3, P.green[2]);
+    brush(1, -2, 8, 1, P.green[3]);
+    brush(9, 1, 5, 1, P.green[1]);
   };
   LATE_LOOKS['sculptor-fine'] = {
-    hair: 'black', style: 'bun', skin: 'tan', top: 'rose', legs: 'stone', skirt: true, raised: 'right', apron: true,
+    hair: 'gold', style: 'ponytail', top: 'green', legs: 'dirt', hat: 'latePeaked', raised: 'right', apron: true,
     front: (brush) => {
-      brush(10, 11, 2, 3, P.rose[2]);
-      brush(11, 12, 2, 2, T.tan[3]);
-      chisel(brush);
-      brush(16, 18, 11, 6, P.stone[2]);
-      brush(16, 18, 11, 1, P.stone[4]);
-      fineKing(brush, 17, 2);
+      brush(10, 11, 3, 3, P.green[2]);
+      brush(12, 13, 2, 2, T.light[3]);
+      brush(14, 18, 13, 6, P.stone[2]);
+      brush(14, 18, 13, 1, P.stone[4]);
+      brush(24, 19, 3, 5, P.stone[1]);
+      fineKing(brush, 15, 3);
     },
   };
 
@@ -477,7 +514,7 @@ const SIGN_ICONS = {
   'baron-bubbles': ['...bb..', '..b..b.', 'bb...b.', 'b.bbb..', 'bbb..b.', '..b..b.', '...bb..'],
   'al-liance': ['..bbb..', '.bbeeb.', 'beebbeb', 'beeebbb', 'bbeebeb', '.bbbeb.', '..bbb..'],
   'sculptor-ugly': ['g.g.g.g', 'ggggggg', 'kgggkgg', 'ggrrggg', 'ggrrggg', 'gkkkkgg', '.ggggg.'],
-  'sculptor-fine': ['..g.g..', '..ggg..', '..sss..', '..sss..', '.sssss.', '.sssss.', 'sssssss'],
+  'sculptor-fine': ['..g.g.s', '..ggg.s', '..ggg.s', '.ggggrr', '..ggg..', '..g.g..', 'sssssss'],
   'cole-digwell': ['...s...', '..sss..', '.sgsss.', '.ssssg.', 'ssskkss', 'sgskkks', 'ssskkks'],
   'doctor-downside': ['...p...', '..ppp..', '.ppppp.', '...p...', '...p...', '.......', 'sssssss'],
 };

@@ -1,4 +1,4 @@
-// What the room of the deals and the room of the quests have in common: the same wall with a board full of papers, the secretary
+// What the room of the deals and the room of the quests have in common: a wall with a board full of papers, the secretary
 // below it, and a button at the foot of the hall with the number of papers.
 const DEAL_SCROLL_STEP = 120; // pixels for one arrow key
 
@@ -24,9 +24,10 @@ class BoardPlace extends Place {
   // Overwritten by each room: its papers as elements, and what the secretary says.
   papers() { return []; }
   greeting() { return ''; }
+  drawRoom() { return drawDealRoom(); }
 
   enter() {
-    this.pictures ??= { room: drawDealRoom(), awake: drawSecretary(false), blinking: drawSecretary(true) };
+    this.pictures ??= { room: this.drawRoom(), awake: drawSecretary(false), blinking: drawSecretary(true) };
     this.time = 0;
     this.board.scrollTop = 0;
     this.write();

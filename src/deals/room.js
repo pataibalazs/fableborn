@@ -38,8 +38,12 @@ function drawDealWall(layer) {
     layer.rect(x, 0, 1, DEAL_FLOOR, wood[1]);
     layer.rect(x + 1, 0, 1, DEAL_FLOOR, wood[3]);
   }
+}
+
+// The room of the quests has the same floor.
+function drawDealFloor(layer) {
   drawPlanks(layer, 0, DEAL_FLOOR, VIEW.width, PLACE_HEIGHT - DEAL_FLOOR, 7);
-  layer.rect(0, DEAL_FLOOR, VIEW.width, 1, wood[0]);
+  layer.rect(0, DEAL_FLOOR, VIEW.width, 1, PALETTE.wood[0]);
 }
 
 function drawCorkBoard(part) {
@@ -97,6 +101,13 @@ function drawDealDesk(part) {
   part.line(x + 44, y - 5, x + 49, y - 12, white[2]);
 }
 
+// It is evening in both rooms, so the papers stand out.
+function dimDealRoom(layer) {
+  tintLayer(layer, 0.42);
+  layer.context.fillStyle = 'rgba(29, 18, 48, .3)';
+  layer.context.fillRect(0, 0, VIEW.width, PLACE_HEIGHT);
+}
+
 function lightDealRoom({ context }) {
   context.globalCompositeOperation = 'lighter';
   DEAL_LIGHTS.forEach(({ x, y }) => {
@@ -114,11 +125,10 @@ function lightDealRoom({ context }) {
 function drawDealRoom() {
   const layer = new PixelLayer(VIEW.width, PLACE_HEIGHT);
   drawDealWall(layer);
+  drawDealFloor(layer);
   layer.outlined(drawCorkBoard);
   layer.outlined(drawDealFurniture);
-  tintLayer(layer, 0.42);
-  layer.context.fillStyle = 'rgba(29, 18, 48, .3)';
-  layer.context.fillRect(0, 0, VIEW.width, PLACE_HEIGHT);
+  dimDealRoom(layer);
   lightDealRoom(layer);
   return layer;
 }

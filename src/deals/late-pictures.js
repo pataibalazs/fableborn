@@ -361,10 +361,11 @@ const LATE_PICTURES = {};
   LATE_PICTURES['roaches-bad'] = (layer) => {
     drawStoreroom(layer);
     drawLoaves(layer, [[36, 11], [10, 25]]);
-    [[8, 7], [22, 7], [22, 21], [36, 21], [4, 38], [21, 40], [40, 37], [58, 40], [76, 38], [62, 26], [80, 12], [64, 6]].forEach(([x, y]) => putRoach(layer, x, y));
+    [[8, 7], [22, 7], [22, 21], [36, 21], [6, 38], [24, 40], [62, 6], [80, 12]].forEach(([x, y]) => putRoach(layer, x, y));
+    putFigure(layer, LATE_LOOKS.roaches, 72);
   };
 
-  // ==== the man on the road
+  // ==== the giant on the road
   LATE_PICTURES['blocker-bad'] = (layer) => {
     drawDay(layer, CLOUDY);
     drawRoad(layer);
@@ -388,10 +389,14 @@ const LATE_PICTURES = {};
     drawDay(layer);
     drawRoad(layer);
     layer.outlined((part) => { // his barrier, in pieces
-      part.rect(4, 44, 13, 3, P.white[3]);
-      [5, 11].forEach((x) => part.rect(x, 44, 3, 3, P.red[2]));
-      part.line(20, 46, 28, 38, P.white[3]);
-      part.line(21, 46, 29, 38, P.red[2]);
+      part.rect(1, 44, 12, 3, P.white[3]);
+      [4, 9].forEach((x) => part.rect(x, 44, 3, 3, P.red[2]));
+    });
+    layer.outlined((part) => { // and his club
+      part.rect(15, 44, 4, 2, P.wood[2]);
+      part.rect(19, 41, 7, 6, P.wood[2]);
+      part.rect(19, 41, 7, 2, P.wood[3]);
+      [20, 24].forEach((x) => part.rect(x, 40, 1, 1, P.stone[4]));
     });
     putFigure(layer, TODAYS_LOOKS['sir-oddbright'], 42, ground, GLAD);
     putFigure(layer, townsman(0, { item: 'sack' }), 66, ground, GLAD_TO_THE_LEFT);
@@ -455,18 +460,19 @@ const LATE_PICTURES = {};
   LATE_PICTURES['statue-fine-good'] = (layer) => {
     drawDay(layer);
     layer.outlined((part) => {
-      drawStone(part, 11, 26);
-      fineKing(doubled(part, 15, 7), 0, 0);
+      part.rect(11, 43, 26, 4, P.stone[2]);
+      part.rect(11, 43, 26, 1, P.stone[4]);
+      fineKing(doubled(part, 13, 13), 0, 0);
     });
     putTownspeople(layer, [54, 70, 86], GLAD_TO_THE_LEFT);
   };
-  const drawFallenStatue = (stone) => (layer) => {
+  const drawFallenStatue = (layer) => {
     drawDay(layer, CLOUDY);
     layer.outlined((part) => {
       drawStone(part, 8, 26);
       [12, 23].forEach((x) => { // two boots still stand there
-        part.rect(x, 32, 5, 7, stone[3]);
-        part.rect(x, 36, 8, 3, stone[2]);
+        part.rect(x, 32, 5, 7, P.gold[3]);
+        part.rect(x, 36, 8, 3, P.gold[2]);
       });
     });
     layer.outlined((part) => { // and the crown lies in the grass
@@ -477,6 +483,6 @@ const LATE_PICTURES = {};
     putFigure(layer, townsman(0, { item: 'spear' }), 66, ground, TO_THE_LEFT);
     putFigure(layer, townsman(1, { item: 'spear' }), 84, ground, TO_THE_LEFT);
   };
-  LATE_PICTURES['statue-ugly-bad'] = drawFallenStatue(P.gold);
-  LATE_PICTURES['statue-fine-bad'] = drawFallenStatue(P.white);
+  LATE_PICTURES['statue-ugly-bad'] = drawFallenStatue;
+  LATE_PICTURES['statue-fine-bad'] = drawFallenStatue;
 }

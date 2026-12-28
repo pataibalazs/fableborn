@@ -20,7 +20,7 @@ function standingFigure(look, { isFlipped = false, isSmiling = false, isTired = 
 
 // Head and shoulders of somebody, turned towards the words beside the picture.
 function dealBust({ id, look }) {
-  const { width, height, headRow, floorRow } = DEAL_BUST;
+  const { width, height, headRow, floorRow } = { ...DEAL_BUST, ...look.bust }; // a wide drawing has its own
   const whole = standingFigure(look);
   const firstRow = HEAD_BELOW.includes(id) ? floorRow - height : headRow - (TALLER_BY[id] ?? 0);
   const firstColumn = SPRITE.footX - width / 2;
