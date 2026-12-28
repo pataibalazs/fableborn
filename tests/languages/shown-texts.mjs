@@ -78,12 +78,29 @@ export function linesOfTheDiplomat() {
   return { announced, picture };
 }
 
+// The traps and quests make their sentences while the game is played, so each of them has a table "words" with all of them. What is
+// said before an answer stands there under the name "words", too.
+const wordsOfStories = [...run('LATE_STORIES').values()].map(({ words }) => plain(words));
+
+function lateBubblesIn(value) {
+  if (!value || typeof value !== 'object') return [];
+  const entries = Object.entries(value);
+  return entries.flatMap(([key, inner]) => (key === 'words' ? allTexts(inner).flatMap((text) => [...bubblesOf({ words: text })]) : lateBubblesIn(inner)));
+}
+
+function textsOfLateStories() {
+  const names = plain(run('[...LATE_VISITORS].map((id) => realmVisitorsById.get(id).name)'));
+  const texts = wordsOfStories.flatMap(allTexts);
+  return [...names, ...texts.flatMap((text) => [...bubblesOf({ words: text })])];
+}
+
 // Only what is said before an answer.
 export function shownBubbles() {
   const { tooRich, poor } = constant('TAKES_ALL');
   const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits]));
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
-  return [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
+  const usual = [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
+  return [...usual, ...wordsOfStories.flatMap(lateBubblesIn)];
 }
 
 function textsOfTheRealm() {
@@ -147,7 +164,7 @@ function withoutValues(text) {
 // { "where": [texts] }, every text once and with a number in the place of its values
 export function shownTexts() {
   const places = {
-    guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), realm: textsOfTheRealm(), rooms: textsOfRooms(),
+    guests: textsOfGuests(), evening: textsOfTheEvening(), deals: textsOfDeals(), realm: textsOfTheRealm(), late: textsOfLateStories(), rooms: textsOfRooms(),
     code: [...CODE_WITH_TEXTS, ...CODE_OF_PAGES].flatMap(textsOfCode), pages: PAGES.flatMap(textsOfPage), server: SERVER_WITH_TEXTS.flatMap(textsOfServer),
   };
   const seen = new Set();

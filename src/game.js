@@ -23,6 +23,7 @@ const PEOPLE_NEEDED_FOR_GUARD = 50; // a small kingdom has no guard yet
 const PLAN_PATIENCE = 3.2; // seconds; so long the doors stay closed when the guests of the date are not known yet
 
 const hasPicture = ({ isDeal, isQuiet }) => isDeal === true && !isQuiet;
+const isLateCard = ({ isLate, isQuiet, line }) => isLate === true && !isQuiet && line !== undefined;
 
 // The light only comes for good news: something is richer, and nothing is poorer.
 function isBetterHall(levels, levelsBefore) {
@@ -432,7 +433,7 @@ class Game {
   // The day is over. First the news come up one after the other, then the results. Without news the results come at once.
   openNews() {
     this.receiveLateGifts();
-    const cards = [...this.cardsOfToday(), ...this.cardsOfLuck(), ...this.cardOfArrivals(), ...this.cardsOfDeals()];
+    const cards = [...this.cardsOfToday(), ...this.cardsOfLuck(), ...this.cardsOfLateStories(), ...this.cardOfArrivals(), ...this.cardsOfDeals()];
     this.goods.finish();
     this.lasting.showNightSky();
     if (cards.length === 0) {
@@ -491,6 +492,19 @@ class Game {
     });
   }
 
+  // One card for whatever a trap or a quest tells this evening, with its picture when there is one.
+  cardsOfLateStories() {
+    const { arrived } = this.audience.effects;
+    const told = arrived.filter(isLateCard);
+    return told.map((gift) => {
+      const { id, change, line, title, picture } = gift;
+      const { name, look } = this.audience.personOfGift(gift);
+      const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
+      const hasDrawing = latePicture(picture) !== undefined;
+      return hasDrawing ? { ...card, deal: { id, look, title, picture, isOnce: true } } : card;
+    });
+  }
+
   // The same card with the picture of what came of the yes instead of the guest, when there is one.
   withOutcomePicture(card, { id, outcome }) {
     if (outcomePicture(id, outcome) === undefined) return card;
@@ -504,18 +518,20 @@ class Game {
     const { arrived } = this.audience.effects;
     const withOwnCard = this.partiesOfToday.map(({ id }) => id);
     const isInTheList = (gift) => {
-      if (hasPicture(gift)) return false;
+      if (hasPicture(gift) || isLateCard(gift)) return false;
+      if (gift.isLate) return !isEmptyChange(gift.change);
       if (gift.isDeal) return !isEmptyChange(gift.change);
       return !gift.line && !withOwnCard.includes(gift.id);
     };
     const inTheList = arrived.filter(isInTheList);
-    const known = inTheList.filter(({ id }) => this.audience.personOf(id));
+    const known = inTheList.filter((gift) => this.audience.personOfGift(gift));
     if (known.length === 0) return [];
     const ofRealm = known.filter(isGiftOfRealm);
     const ofGuests = known.filter((gift) => !isGiftOfRealm(gift));
     const ofGuestsInOrder = largestFirst(ofGuests);
-    const arrivals = [...ofRealm, ...ofGuestsInOrder].map(({ id, change, evenings }) => {
-      const { name, look } = this.audience.personOf(id);
+    const arrivals = [...ofRealm, ...ofGuestsInOrder].map((gift) => {
+      const { id, change, evenings } = gift;
+      const { name, look } = this.audience.personOfGift(gift);
       return { name, look, accepted: id !== LEAVERS, evenings, changes: this.changesOf(change) };
     });
     return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];

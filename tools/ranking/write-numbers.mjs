@@ -55,7 +55,7 @@ function readGuests(game) {
     const amounts = [gold, people, price].flatMap(({ visits, again }) => [...visits, again]);
     if (amounts.some((amount) => amount > 0)) entries.push([id, { gold, people, price }]);
   });
-  entries.push(...readEnvoys(game));
+  entries.push(...readEnvoys(game), ...readLateStories(game));
   return Object.fromEntries(entries);
 }
 
@@ -69,6 +69,22 @@ function readEnvoys(game) {
     const pricesInTown = { visits: price.visits.map((gold) => Math.ceil(gold * mostFactor)), again: Math.ceil(price.again * mostFactor) };
     return [id, { gold: gainsOf(visitor, 'gold'), people: gainsOf(visitor, 'people'), price: pricesInTown }];
   });
+}
+
+// The traps and quests of a rich king: the most that one of them brings from its beginning to its end, see src/late.
+const storiesOf = (game) => [...(readOrNull(game, 'LATE_STORIES')?.values() ?? [])];
+
+function readLateStories(game) {
+  const always = (amount = 0) => ({ visits: [], again: amount });
+  const paying = storiesOf(game).filter(({ most }) => most);
+  return paying.map(({ id, most }) => [`late-${id}`, { gold: always(most.gold), people: always(most.people), price: always(most.price) }]);
+}
+
+// What such a story brings for ever.
+function readLateDeals(game) {
+  const lasting = storiesOf(game).filter(({ most }) => most?.goldEveryEvening);
+  const entries = lasting.map(({ id, most }) => [`late-${id}`, most.goldEveryEvening]);
+  return Object.fromEntries(entries);
 }
 
 // What comes in every morning when every guest who brings such a thing has done so.
@@ -158,7 +174,7 @@ export function readNumbers() {
     fishPerDay,
     innPerDay,
     eveningTax: readEveningTax(game),
-    deals: readDeals(game),
+    deals: { ...readDeals(game), ...readLateDeals(game) },
     growth: readGrowth(game),
     facts,
     leastGold: readLeastGold(game),

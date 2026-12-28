@@ -429,8 +429,8 @@ const pictureOfDeal = (id, title) => INVENTION_PICTURES[title] ?? DEAL_PICTURES[
 
 // { id, look, title, outcome }: a canvas, drawn anew every time because the card moves it in anew. Only what could end in several
 // ways has an "outcome".
-function dealPicture({ id, look, title, outcome }) {
-  const draw = outcomePicture(id, outcome) ?? pictureOfDeal(id, title).draw;
+function dealPicture({ id, look, title, outcome, picture }) {
+  const draw = latePicture(picture) ?? outcomePicture(id, outcome) ?? pictureOfDeal(id, title).draw;
   const layer = new PixelLayer(DEAL_PICTURE.width, DEAL_PICTURE.height);
   draw(layer, { look });
   layer.canvas.className = 'deal-picture';
