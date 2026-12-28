@@ -294,23 +294,6 @@ const LATE_PICTURES = {};
     putFigure(layer, townsman(0, { item: 'sack' }), 66, ground, SAD_TO_THE_LEFT);
     putFigure(layer, townsman(1), 84, ground, SAD_TO_THE_LEFT);
   };
-  LATE_PICTURES['blocker-good'] = (layer) => {
-    drawDay(layer);
-    drawRoad(layer);
-    layer.outlined((part) => { // his barrier, in pieces
-      part.rect(1, 44, 12, 3, P.white[3]);
-      [4, 9].forEach((x) => part.rect(x, 44, 3, 3, P.red[2]));
-    });
-    layer.outlined((part) => { // and his club
-      part.rect(15, 44, 4, 2, P.wood[2]);
-      part.rect(19, 41, 7, 6, P.wood[2]);
-      part.rect(19, 41, 7, 2, P.wood[3]);
-      [20, 24].forEach((x) => part.rect(x, 40, 1, 1, P.stone[4]));
-    });
-    putFigure(layer, TODAYS_LOOKS['sir-oddbright'], 42, ground, GLAD);
-    putFigure(layer, townsman(0, { item: 'sack' }), 66, ground, GLAD_TO_THE_LEFT);
-    putFigure(layer, townsman(1), 84, ground, GLAD_TO_THE_LEFT);
-  };
 
   // ==== two dice
   const drawGreatDie = (layer, x, y, value) => layer.outlined((part) => {

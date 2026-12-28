@@ -1,4 +1,4 @@
-// The herald of the king: a red cap, a tabard in red and blue with the crown on it, and a long trumpet at his mouth. The grid is the
+// The herald of the king: a red cap, a tabard in red and blue with the crown on it, and a long trumpet in his hand. The grid is the
 // one of late-looks.js. Every layer gets its own dark outline, so the trumpet stays apart from his face.
 {
   const P = PALETTE;
@@ -60,6 +60,8 @@
     if (pose.eyesClosed) dots(brush, [[5, 5], [8, 5]], skin[1]);
     else [5, 8].forEach((x) => brush(x, 4, 1, 2, OUTLINE));
     [4, 8].forEach((x) => brush(x, 2, 2, 1, brow));
+    if (pose.mouthOpen) brush(6, 7, 2, 2, '#7a1f2e');
+    else brush(6, 7, 2, 1, '#a8483f');
   };
   const shortHair = (brush, hair) => {
     brush(2, -2, 8, 1, hair[3]);

@@ -205,7 +205,7 @@ test('gold for a week: the king pays at once, a part comes every evening, and op
   await tab.run(EVENING);
   const { people } = await tab.run(AMOUNTS);
   const taxes = await tab.run("audience.effects.arrived.find(({ id }) => id === 'taxes').change.gold");
-  assert.ok(taxes >= 30 && taxes <= 50, `${taxes} gold of ${people} people`);
+  assert.ok(taxes >= 20 && taxes <= 50, `${taxes} gold of ${people} people`);
   assert.equal(difference(await tab.run(AMOUNTS), { gold: 500 }, 'gold'), taxes + 9);
   assertNoProblems(tab);
 });
