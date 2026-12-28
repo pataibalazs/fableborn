@@ -136,7 +136,7 @@
   }
 
   // ==== the sign of the group: a red crown that is upside down. The band is on top, and three points hang down with a ball at each
-  // tip. The pin in cast/crown-looks.js is the same crown, smaller.
+  // tip. The scarf in cast/crown-looks.js has the same shape.
   const OMEN_SIGN = [
     '..bbbbbbbbbbbbbbb..',
     '..bbbbbbbbbbbbbbb..',

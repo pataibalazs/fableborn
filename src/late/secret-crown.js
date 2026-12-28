@@ -1,8 +1,8 @@
 // A secret group works against the king. Its people come one by one, quite ordinary and friendly, and offer some small kindness for
 // nothing. Whoever of them gets a yes does terrible damage in the evening. The card of the evening says what somebody did, but never
 // who it was. On the next morning the herald warns the king: all of them are said to wear the same sign, but he does not know which
-// one. When nothing happens, he says nothing. The sign is a red crown that is upside down, and it is left on a wall in every picture
-// of the evening, see deals/crown-pictures.js. After a no nothing happens.
+// one. When nothing happens, he says nothing. The sign is a red crown that is upside down: their red scarf has this shape, and it is
+// left on a wall in every picture of the evening, see deals/crown-pictures.js. After a no nothing happens.
 const CROWN_RULES = {
   chance: 0.35, // that one of them comes on a day, when the last trap is long enough ago
   restDays: 40, // after all of them have been here
