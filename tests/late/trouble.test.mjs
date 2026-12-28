@@ -98,6 +98,22 @@ test('a yes to the guest brings his goods at once and ends the deal, a no leaves
   });
 });
 
+test('the birds bring their bread in the evening, when the museum is closed', () => {
+  const king = kingdomWithDeals(['barnaby-bugg'], { guestChance: 1 });
+  playUntil(king, (seen) => seen.some(({ request }) => isTrouble(request)), () => true);
+  assert.deepEqual(giftOf(king, 'deal-guest').change, { bread: 40 });
+});
+
+test('whoever had a deal before asks for it again', () => {
+  const run = loadRules(1);
+  const cast = run('TODAYS_CAST');
+  ALL_WITH_ACCIDENT.forEach((id) => {
+    const later = cast.get(id).visits.slice(1);
+    assert.ok(later.length > 0, id);
+    later.forEach(({ words }) => assert.match(words, /again|once more/, id));
+  });
+});
+
 test('the guests keep ten days between them, and nobody comes without a deal', () => {
   const king = kingdomWithDeals(ALL_WITH_GUEST, { guestChance: 1 });
   const days = [];
