@@ -12,6 +12,7 @@ function kingdomWith(id, { seed = 1, day = 30, amounts = {}, deals = [] } = {}) 
   const run = loadRules(seed);
   run('LATE_RULES.richFrom = Infinity');
   run('TRIBUTE_RULES.leastPurse = Infinity'); // his soldiers would take gold in between
+  run('GUEST_STORY_RULES.firstDay = Infinity');
   const kingdom = new TestKingdom({ seed, day: 1, amounts: { ...RICH, ...amounts }, run });
   kingdom.day = day;
   kingdom.audience.guestBook.guestCounts.set(day, 7);
