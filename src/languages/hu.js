@@ -1624,7 +1624,7 @@ learnLanguage({
     '_FTK_, Your Majesty! I baked so much apple bread that I cannot get into my own bed. Take 50 loaves, they are FREE, and I can sleep again. Shall I bring them in?': '_FTK_, felség! Annyi almás kenyeret sütöttem, hogy nem férek be az ágyamba. Neked adok 50-et INGYEN, és végre alhatok. Behozzam?',
     'Thank you! Good night!': 'Köszönöm! Jó éjszakát!',
     'Then I will sleep on the bread again.': 'Akkor ma is a kenyéren alszom.',
-    'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour LAUGHED! May I read it to the people in the square? It costs nothing. _FTS!_': 'Írtam egy mesét egy tyúkról, akiből király lett, felség. Még a mogorva szomszédom is NEVETETT rajta! Felolvashatom a téren? Ingyen van. _FTS!_',
+    'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour laughed! May I read it to the people in the square? It costs nothing. _FTS!_': 'Írtam egy mesét egy tyúkról, akiből király lett, felség. Még a mogorva szomszédom is nevetett rajta! Felolvashatom a téren? Ingyen van. _FTS!_',
     'Thank you! The hen looks a bit like you.': 'Köszönöm! A tyúk kicsit hasonlít rád.',
     'Then I will read it to the hens.': 'Akkor a tyúkoknak olvasom fel.',
     'A secret group is at work in your town. This morning there was enough bread, and now there is hardly any.': 'Titkos szekta munkálkodik a városban. Reggel még volt elég kenyér, most alig maradt.',

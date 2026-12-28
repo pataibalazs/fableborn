@@ -90,7 +90,7 @@ const CROWN_PEOPLE = {
   },
   'crown-news': {
     name: 'Reed Aloud', voice: { voice: 'ben', tone: -4 },
-    words: 'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour LAUGHED! May I read it to the people in the square? It costs nothing. _FTS!_',
+    words: 'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour laughed! May I read it to the people in the square? It costs nothing. _FTS!_',
     thanks: 'Thank you! The hen looks a bit like you.', sorry: 'Then I will read it to the hens.',
     change: { happiness: 10 },
     takes: { good: 'people', share: 0.25, least: 30 },

@@ -1624,7 +1624,7 @@ learnLanguage({
     '_FTK_, Your Majesty! I baked so much apple bread that I cannot get into my own bed. Take 50 loaves, they are FREE, and I can sleep again. Shall I bring them in?': '_FTK_, Majestät! Ich habe so viel Apfelbrot gebacken, dass ich nicht mehr in mein Bett passe. Nimm 50 Brote, GESCHENKT, dann kann ich schlafen. Soll ich sie bringen?',
     'Thank you! Good night!': 'Danke! Gute Nacht!',
     'Then I will sleep on the bread again.': 'Dann schlafe ich wieder auf dem Brot.',
-    'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour LAUGHED! May I read it to the people in the square? It costs nothing. _FTS!_': 'Ich habe eine Geschichte über ein Huhn geschrieben, das König wird, Majestät. Sogar mein mürrischer Nachbar hat GELACHT! Darf ich sie auf dem Platz vorlesen? Gratis. _FTS!_',
+    'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour laughed! May I read it to the people in the square? It costs nothing. _FTS!_': 'Ich habe eine Geschichte über ein Huhn geschrieben, das König wird, Majestät. Sogar mein mürrischer Nachbar hat gelacht! Darf ich sie auf dem Platz vorlesen? Gratis. _FTS!_',
     'Thank you! The hen looks a bit like you.': 'Danke! Das Huhn sieht dir etwas ähnlich.',
     'Then I will read it to the hens.': 'Dann lese ich sie den Hühnern vor.',
     'A secret group is at work in your town. This morning there was enough bread, and now there is hardly any.': 'Eine geheime Gruppe ist in der Stadt am Werk. Heute Morgen gab es noch genug Brot, jetzt ist kaum noch etwas da.',
