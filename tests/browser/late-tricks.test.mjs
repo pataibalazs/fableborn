@@ -1,4 +1,4 @@
-// The rhyme about the two maps and the throw of the two dice, in the real hall.
+// The sentence of the seer and the throw of the two dice, in the real hall.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pause } from './browser.mjs';
@@ -6,16 +6,14 @@ import { assertNoProblems, options, reopen, SIZES, useBrowser } from './realm-pa
 
 const page = useBrowser();
 const CALM = 700; // milliseconds
-const RHYME = "LATE_STORIES.get('treasure').words.rhymes.lake[1]";
-const NO_MAP_YET = { place: 'lake', isRhymeKnown: false, bought: [], isMapOffered: false };
-const DICE = { round: 0, offer: { from: 8, times: 2.5 }, faces: [6, 3], comesDay: 1 };
+const PROPHECY = { guest: 'well', truth: 0, visit: 0 };
+const DICE = { round: 0, faces: [2, 3], comesDay: 1 };
 
 // The guest of a late story stands before the king with the memory of that story.
 const guestOf = (story, own, guest) => `
   goTo('asking');
   setStock({ gold: 1000, wood: 100 });
   audience.late.running['${story}'] = ${JSON.stringify(own)};
-  if ('${story}' === 'treasure') audience.late.running.treasure.rhyme = ${RHYME};
   audience.late.expected['${guest}'] = '${story}';
   game.queue.first.request = realmRequest({ id: '${guest}' });
   game.queue.first.look = game.queue.first.request.look;
@@ -26,9 +24,9 @@ const guestOf = (story, own, guest) => `
 const isRiddleShown = (tab) => tab.run('speechBubble.isRiddle');
 
 for (const [name, size] of Object.entries({ wide: SIZES.wide, upright: SIZES.upright })) {
-  test(`the rhyme waits for the king, and it is known after a reload (${name})`, options, async () => {
+  test(`what the seer says waits for the king, and it is known after a reload (${name})`, options, async () => {
     const tab = await page.open(size);
-    await tab.run(guestOf('treasure', NO_MAP_YET, 'late-gossip'));
+    await tab.run(guestOf('seer', PROPHECY, 'late-seer'));
     await tab.run("game.answer(true); step(4); wholeBubble()");
     await tab.run('step(60)');
     assert.equal(await isRiddleShown(tab), true, 'a minute later it still stands there');
@@ -39,7 +37,7 @@ for (const [name, size] of Object.entries({ wide: SIZES.wide, upright: SIZES.upr
 
     await tab.run("goTo('asking')");
     await reopen(tab);
-    const isKnown = await tab.run('audience.late.running.treasure.isRhymeKnown');
+    const isKnown = await tab.run('audience.late.running.seer.comesDay !== undefined');
     assert.equal(isKnown, true);
     assertNoProblems(tab);
   });
@@ -68,8 +66,8 @@ test('the dice roll first, stop on the saved throw, and only then the gold comes
   })()`);
   assert.match(atFirst.gold, /1000/);
   assert.equal(rolling.isDiceShown, true);
-  assert.doesNotMatch(rolling.gold, /1100/, 'nobody knows the throw yet');
-  assert.match(still.words, /That makes 9\. You win/);
-  assert.match(atLast.gold, /1100/);
+  assert.doesNotMatch(rolling.gold, /1200/, 'nobody knows the throw yet');
+  assert.match(still.words, /That makes 5\. You win/);
+  assert.match(atLast.gold, /1200/);
   assertNoProblems(tab);
 });

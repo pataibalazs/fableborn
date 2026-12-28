@@ -6,31 +6,6 @@ const TALK_FORMS = { queue: true, remembers: false };
 const FROM_QUEUE = 'next'; // who says a bubble: the guest himself (''), or the one behind him
 
 // ---- queue: { bubbles: [{ by, words }] } between a guest and the one behind him, or null.
-// The liar has only ever been at the other place, and his answer tells it.
-const BROTHERS_TALK = {
-  mountain: {
-    doubt: 'You were never on that mountain, brother! You are even afraid of our stairs.',
-    honest: 'I was up there all day! A goat ate my hat. My map costs {price} gold, Your Majesty. Do you want it?',
-    liar: 'I was up there all night! The frogs sang so nicely. My map costs {price} gold, Your Majesty. Do you want it?',
-  },
-  lake: {
-    doubt: 'You were never at that lake, brother! You do not even wash.',
-    honest: 'I was there all night! The frogs sang so nicely. My map costs {price} gold, Your Majesty. Do you want it?',
-    liar: 'I was there all day! A goat ate my hat. My map costs {price} gold, Your Majesty. Do you want it?',
-  },
-};
-
-// Whoever has paid for the rhyme knows enough.
-function talkOfBrothers({ request, own }) {
-  const isFirstMap = own.bought.length === 0;
-  if (own.isRhymeKnown || !isFirstMap) return null;
-  const place = placeOfBrother(request.id);
-  const { doubt, honest, liar } = BROTHERS_TALK[place];
-  const answer = own.place === place ? honest : liar;
-  const price = -request.change.gold;
-  return { bubbles: [{ by: FROM_QUEUE, words: doubt }, { by: '', words: filled(answer, { price }) }] };
-}
-
 // The watchman is awake when all the others sleep, so he knows what this guest really wants.
 const WATCHMAN_TALK = {
   warning: 'I saw this lord here last night, Your Majesty. He measured your throne with a string!',
@@ -47,8 +22,6 @@ function talkAboutNoble({ request, own }) {
 
 // First whoever stands before the king, then who has to be behind him.
 const QUEUE_TALKS = {
-  [TREASURE_MAPS.mountain]: { [TREASURE_MAPS.lake]: talkOfBrothers },
-  [TREASURE_MAPS.lake]: { [TREASURE_MAPS.mountain]: talkOfBrothers },
   [NOBLE]: { [THIEF_WARNER]: talkAboutNoble },
 };
 

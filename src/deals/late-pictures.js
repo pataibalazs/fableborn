@@ -114,37 +114,6 @@ const LATE_PICTURES = {};
 
   // ==== the fire
 
-  // ==== the treasure of the two brothers
-  const drawHole = (layer) => {
-    layer.rect(34, ground - 2, 22, 3, P.dirt[0]);
-    layer.outlined((part) => {
-      part.rect(23, ground - 4, 9, 4, P.dirt[2]);
-      part.rect(25, ground - 6, 5, 2, P.dirt[3]);
-    });
-  };
-  LATE_PICTURES['treasure-good'] = (layer) => {
-    drawDay(layer);
-    drawHole(layer);
-    layer.outlined((part) => {
-      part.rect(36, 34, 18, 11, P.wood[3]);
-      part.rect(36, 27, 18, 5, P.wood[2]);
-      part.rect(38, 32, 14, 3, P.gold[3]);
-      [40, 45, 49].forEach((x) => part.rect(x, 31, 2, 1, P.gold[4]));
-      part.rect(44, 36, 3, 4, P.gold[3]);
-    });
-    putFigure(layer, KING, 76, ground, GLAD_TO_THE_LEFT);
-  };
-  LATE_PICTURES['treasure-bad'] = (layer) => {
-    drawDay(layer, CLOUDY);
-    drawHole(layer);
-    layer.outlined((part) => { // an old boot
-      part.rect(41, 35, 5, 7, P.dirt[1]);
-      part.rect(41, 41, 9, 3, P.dirt[2]);
-      part.rect(40, 34, 7, 1, P.dirt[3]);
-    });
-    putFigure(layer, KING, 76, ground, SAD_TO_THE_LEFT);
-  };
-
   // ==== the workers who want more gold
   const drawWorkshop = (layer, isOpen) => layer.outlined((part) => {
     part.rect(8, 12, 34, ground - 12, P.wood[2]);

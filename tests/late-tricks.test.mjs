@@ -1,4 +1,4 @@
-// The five tricks for a rich king: Max Iznop, the two maps, the dice, the thief and Al Kemist.
+// The four tricks for a rich king: Max Iznop, the dice, the thief and Al Kemist.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, alwaysYes, loadRules } from './realm/kingdom.mjs';
@@ -67,56 +67,12 @@ test('he waits for a richer king before he asks for the large sum', () => {
   assert.deepEqual(plain(poor), []);
 });
 
-const TREASURE = (place, rhyme = 0) => ({ place, rhyme: storyOf('treasure').words.rhymes[place][rhyme], isRhymeKnown: false, bought: [] });
-const MAPS = { mountain: 'late-treasure-left', lake: 'late-treasure-right' };
-
-test('the right map brings 700 gold, the wrong one an empty hole, and both together a small loss', () => {
-  Object.entries(MAPS).forEach(([place, brother]) => {
-    const other = Object.values(MAPS).find((id) => id !== brother);
-    const right = playStory('treasure', (request, id) => id === brother, { own: TREASURE(place) });
-    assert.equal(right.gold, RICH.gold + 450);
-    const wrong = playStory('treasure', (request, id) => id === other, { own: TREASURE(place) });
-    assert.equal(wrong.gold, RICH.gold - 250);
-    assert.equal(wrong.cards[0].picture, 'treasure-bad');
-    const both = playStory('treasure', (request, id) => id in { [brother]: 1, [other]: 1 }, { own: TREASURE(place) });
-    assert.equal(both.gold, RICH.gold - 50);
-    assert.equal(both.cards[0].picture, 'treasure-good');
-    const none = playStory('treasure', alwaysNo, { own: TREASURE(place) });
-    assert.equal(none.gold, RICH.gold);
-    assert.equal(none.own, null);
-  });
-});
-
-test('the gossip comes first, and both brothers follow her', () => {
-  const { visits } = playStory('treasure', (request, id) => id === 'late-gossip', { own: TREASURE('lake', 2) });
-  assert.deepEqual(visits.map(({ visitorId }) => visitorId), ['late-gossip', MAPS.mountain, MAPS.lake]);
-  const [gossip] = visits;
-  assert.match(gossip.request.riddle, /boots/);
-});
-
-test('every place has at least three rhymes with two lines, and none of them names the place', () => {
-  const { rhymes } = storyOf('treasure').words;
-  Object.values(rhymes).forEach((list) => {
-    assert.ok(list.length >= 3);
-    list.forEach((rhyme) => {
-      assert.equal(rhyme.split(' / ').length, 2);
-      assert.doesNotMatch(rhyme, /mountain|lake|brother|shirt|lie/i);
-    });
-  });
-});
-
 const CHANCES = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]; // of 36, for every sum
 
-// What an offer brings in the long run, for a stake of 1.
-function worthOf({ from, to, times }) {
-  const wins = CHANCES.reduce((sum, count, total) => (from === undefined ? total <= to : total >= from) ? sum + count : sum, 0);
-  return (wins * times - (36 - wins)) / 36;
-}
-
-test('every offer of the dice is what its list says: good or bad for the king', () => {
-  const { good, bad } = run('DICE_OFFERS');
-  good.forEach((offer) => assert.ok(worthOf(offer) > 0.1, JSON.stringify(offer)));
-  bad.forEach((offer) => assert.ok(worthOf(offer) < -0.1, JSON.stringify(offer)));
+test('the king loses more often than he wins, and nothing else is better for one of them', () => {
+  const { luckySum } = run('DICE_RULES');
+  const wins = CHANCES.reduce((sum, count, total) => (total <= luckySum ? sum + count : sum), 0);
+  assert.equal(wins, 15, 'of 36');
 });
 
 test('the dice are fair: every sum comes as often as it should', () => {
@@ -130,22 +86,30 @@ test('the dice are fair: every sum comes as often as it should', () => {
   CHANCES.forEach((chance, sum) => assert.ok(Math.abs(counts[sum] - chance * 1000) < 260, `${sum}: ${counts[sum]}`));
 });
 
-test('the dice pay a tenth of the gold, and after a win he comes again, three days at most', () => {
+test('the stake is a fifth of the gold, at least 200 and at most 1000', () => {
+  const stakes = [700, 1000, 1500, 2500, 5000, 20000].map((gold) => run('stakeOfDice')({ gold }));
+  assert.deepEqual(stakes, [200, 200, 300, 500, 1000, 1000]);
+  const { visitorsOf } = storyOf('dice');
+  const comesFor = (gold) => visitorsOf({ day: 1, amounts: { gold }, own: { comesDay: 1 } }).length;
+  assert.deepEqual([comesFor(400), comesFor(390)], [1, 0], 'never more than half of the gold');
+});
+
+test('the king gets or pays the same sum, and after a win he comes again, three days at most', () => {
   const amounts = { ...RICH, gold: 2500 };
-  const offer = { from: 8, times: 2.5 };
-  const winning = { round: 0, offer, faces: [4, 4], comesDay: 1 };
+  const winning = { round: 0, faces: [2, 4], comesDay: 1 };
+  const losing = { ...winning, faces: [3, 4] };
   const story = storyOf('dice');
   const request = story.requestOf({ own: winning, amounts });
-  assert.match(request.words, /8 or more, you get 250 gold. If they make less, you pay me 100/);
-  assert.equal(request.change.gold + request.luckChange.gold, 250);
-  assert.match(request.thanks, /8/);
-  const lost = story.requestOf({ own: { ...winning, faces: [3, 4] }, amounts });
+  assert.match(request.words, /6 or less, you get 500 gold. If they make more, you pay me 500/);
+  assert.equal(request.change.gold + request.luckChange.gold, 500);
+  assert.match(request.thanks, /6/);
+  const lost = story.requestOf({ own: losing, amounts });
   assert.equal(lost.luckChange, undefined);
-  assert.equal(lost.change.gold, -100);
+  assert.equal(lost.change.gold, -500);
   const next = story.answer({ accepted: true, day: 1, own: winning });
   assert.deepEqual([next.round, next.comesDay], [1, 2]);
   assert.equal(story.answer({ accepted: false, day: 1, own: winning }), null);
-  assert.equal(story.answer({ accepted: true, day: 1, own: { ...winning, faces: [1, 1] } }), null);
+  assert.equal(story.answer({ accepted: true, day: 1, own: losing }), null);
   assert.equal(story.answer({ accepted: true, day: 3, own: { ...winning, round: 2 } }), null);
 });
 
@@ -191,7 +155,7 @@ function nextRichDay(king, decide) {
 }
 
 test('every trick begins, is saved every night, and leaves seven decisions a day', () => {
-  ['macs', 'treasure', 'dice', 'thief', 'alchemist'].forEach((id) => {
+  ['macs', 'dice', 'thief', 'alchemist'].forEach((id) => {
     const king = kingdomWith(id);
     const visitors = new Set();
     const cards = [];
@@ -201,26 +165,18 @@ test('every trick begins, is saved every night, and leaves seven decisions a day
       seen.filter(({ request }) => request.id.startsWith('late-')).forEach(({ request }) => visitors.add(request.id));
       cards.push(...king.audience.effects.arrived.filter(({ isLate, line }) => isLate && line));
     }
-    const known = { macs: 1, treasure: 3, dice: 1, thief: 1, alchemist: 1 };
+    const known = { macs: 1, dice: 1, thief: 1, alchemist: 1 };
     assert.equal(visitors.size, known[id], id);
     if (id !== 'dice') assert.ok(cards.length > 0, id);
     cards.forEach((gift) => assert.ok(king.audience.personOfGift(gift).name, id));
   });
 });
 
-test('the gossip is the first one of the day, and both brothers come on the same day', () => {
-  const king = kingdomWith('treasure');
-  nextRichDay(king, alwaysNo);
-  const seen = king.playDay(alwaysYes).map(({ request }) => request.id);
-  assert.equal(seen[0], 'late-gossip');
-  assert.ok(seen.includes(MAPS.mountain) && seen.includes(MAPS.lake), String(seen));
-});
-
 test('what the dice bring is the number that was said, also in the purse of the kingdom', () => {
   const king = kingdomWith('dice');
   nextRichDay(king, alwaysNo);
   const { request, before, after } = king.playDay(alwaysYes).find(({ request: asked }) => asked.id === 'late-dice');
-  const [, prize, stake] = request.words.match(/(\d+) gold\. .*pay me (\d+)/);
+  const [, prize, stake] = request.words.match(/get (\d+) gold\. .*pay me (\d+)/);
   const difference = after.gold - before.gold;
   assert.equal(difference, request.luckChange ? Number(prize) : -Number(stake));
 });

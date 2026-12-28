@@ -28,14 +28,14 @@ function requestWithTalk(run, id, { story, own, next = null, visit = 0, last } =
   })(${setting})`);
 }
 
-const maps = (place, isRhymeKnown = false) => ({ story: 'treasure', own: { place, rhyme: 'a / b', isRhymeKnown, bought: [] } });
+const FERDINAND = { story: 'noble', own: { rights: [], comesDay: 5 }, next: 'late-watchman' };
 
 test('only the queue may join in, and with every form off nobody says anything more', () => {
   const chosen = loadTalks();
   assert.deepEqual(plain(chosen('TALK_FORMS')), { queue: true, remembers: false });
   const run = loadTalks({ queue: false });
   const requests = [
-    requestWithTalk(run, 'late-treasure-left', { ...maps('lake'), next: 'late-treasure-right' }),
+    requestWithTalk(run, 'late-noble', FERDINAND),
     requestWithTalk(run, 'mawrice', { visit: 1, last: true }),
   ];
   requests.forEach((request) => {
@@ -52,25 +52,13 @@ test('nobody writes down an answer while the talks are off', () => {
   assert.deepEqual(plain(run('audience.lastAnswers')), { mawrice: true });
 });
 
-test('a brother in the queue joins in, and the liar speaks of the other place', () => {
-  const run = loadTalks({ queue: true });
-  const next = 'late-treasure-right';
-  const liar = requestWithTalk(run, 'late-treasure-left', { ...maps('lake'), next });
-  const honest = requestWithTalk(run, 'late-treasure-left', { ...maps('mountain'), next });
-  assert.deepEqual(plain(liar.speakers), ['', 'next', '']);
-  assert.match(liar.bubbles[2], /frogs/);
-  assert.match(honest.bubbles[2], /goat/);
-  const alone = requestWithTalk(run, 'late-treasure-left', { ...maps('lake'), next: 'crumbs' });
-  const withRhyme = requestWithTalk(run, 'late-treasure-left', { ...maps('lake', true), next });
-  assert.equal(alone.speakers, undefined);
-  assert.equal(withRhyme.speakers, undefined);
-});
-
 test('the watchman warns the king of Lord Ferdinand', () => {
   const run = loadTalks({ queue: true });
-  const own = { rights: [], comesDay: 5 };
-  const request = requestWithTalk(run, 'late-noble', { story: 'noble', own, next: 'late-watchman' });
+  const request = requestWithTalk(run, 'late-noble', FERDINAND);
+  assert.deepEqual(plain(request.speakers), ['', 'next', '']);
   assert.match(request.bubbles[1], /measured your throne/);
+  const alone = requestWithTalk(run, 'late-noble', { ...FERDINAND, next: 'crumbs' });
+  assert.equal(alone.speakers, undefined);
 });
 
 test('the bride and the mountain come back with what the king said last time', () => {
@@ -94,7 +82,7 @@ test('every sentence fits into one bubble', () => {
     if (typeof value === 'string') return [value];
     return value && typeof value === 'object' ? Object.values(value).flatMap(textsOf) : [];
   };
-  const talks = plain(run('[BROTHERS_TALK, WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
+  const talks = plain(run('[WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
   const tooLong = textsOf(talks).filter((text) => text.length > 180);
   assert.deepEqual(tooLong, []);
 });

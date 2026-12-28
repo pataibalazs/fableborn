@@ -92,8 +92,8 @@ export async function reopen(tab) {
 
 // Somebody stands before the king with a price, and the buttons can be pressed.
 export async function askFor(tab, change, amounts) {
-  await tab.run("goTo('asking')");
-  await tab.run(`{ audience.withRiddleOf = (day, request) => request; setStock(${JSON.stringify(amounts)}); Object.assign(game.queue.first.request, { change: ${JSON.stringify(change)}, sells: undefined, questions: undefined }); step(0.1); talkOver(); step(0.7); }`);
+  await tab.run("audience.withRiddleOf = (day, request) => request; goTo('asking')"); // a riddle would have three other buttons
+  await tab.run(`{ setStock(${JSON.stringify(amounts)}); Object.assign(game.queue.first.request, { change: ${JSON.stringify(change)}, sells: undefined, luckChange: undefined }); step(0.1); talkOver(); step(0.7); }`);
   await pause(700);
 }
 

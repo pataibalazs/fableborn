@@ -3,21 +3,20 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadGame } from './load-game.mjs';
 
-const IDEAS = ['ragnar-lothbrok', 'grumbold', 'don-banana', 'griselda-the-witch', 'kingsley-knockoff', 'madame-dusa', 'tax-collector', 'angry-villagers', 'neighbour', 'late-dice'];
+const IDEAS = ['ragnar-lothbrok', 'grumbold', 'don-banana', 'griselda-the-witch', 'kingsley-knockoff', 'madame-dusa', 'tax-collector', 'angry-villagers', 'neighbour'];
 const RICH = { gold: 3000, bread: 300, wood: 300, people: 60, happiness: 60 };
 const POOR = { gold: 0, bread: 0, wood: 0, people: 12, happiness: 40 };
 const DAY = 30;
 const WITHOUT_SERVER = ['src/day-plan.js'];
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-const DICE_ROUND = { round: 1, offer: { from: 8, times: 1 }, faces: [2, 3], comesDay: DAY };
-const RUNNING = { neighbour: { beginDay: DAY, evenings: 5, rival: 93, isOn: false }, dice: DICE_ROUND };
+const RUNNING = { neighbour: { beginDay: DAY, evenings: 5, rival: 93, isOn: false } };
 
 // Somebody stands before the king, in a game where these ids are picked.
 function standsThere(id, amounts, { picked = IDEAS } = {}) {
   const run = loadGame({ without: WITHOUT_SERVER });
   run(`approvedThirds.push(...${JSON.stringify(picked)}); var audience = new Audience(); audience.late.running = ${JSON.stringify(RUNNING)};`);
-  run("Object.assign(audience.late.expected, { neighbour: 'neighbour', 'late-dice': 'dice' });");
+  run("Object.assign(audience.late.expected, { neighbour: 'neighbour' });");
   run(`var request = audience.guestBook.guests.has('${id}') ? audience.guestBook.requestOf('${id}') : realmRequest({ id: '${id}' });`);
   run(`var ready = audience.readyRequest(request, ${DAY}, ${JSON.stringify(amounts)});`);
   return run;
@@ -66,13 +65,7 @@ test('every idea has a short label, all its answers, shares that make one whole,
 
 test('a poor king is not offered what he could not pay', () => {
   const without = IDEAS.filter((id) => thirdOf(id, POOR) === null);
-  ['griselda-the-witch', 'kingsley-knockoff', 'madame-dusa', 'angry-villagers', 'neighbour', 'late-dice'].forEach((id) => assert.ok(without.includes(id), id));
-});
-
-test('with the dice turned around the king wins the stake when the player would have won', () => {
-  const third = thirdOf('late-dice', RICH); // five is less than eight
-  assert.deepEqual([third.change, third.dice], [{ gold: 300 }, { faces: [2, 3] }]);
-  assert.match(third.thanks, /5\..*300 gold/);
+  ['griselda-the-witch', 'kingsley-knockoff', 'madame-dusa', 'angry-villagers', 'neighbour'].forEach((id) => assert.ok(without.includes(id), id));
 });
 
 test('the doubled bet pays a thousand gold, and the usual one still five hundred', () => {

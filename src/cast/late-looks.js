@@ -125,55 +125,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     ],
   };
 
-  // ---- the two brothers, each with another map
-  const mapWith = (drawPlace) => (brush) => {
-    brush(13, 6, 9, 10, P.plaster[3]);
-    brush(13, 6, 9, 1, P.plaster[4]);
-    brush(13, 15, 9, 1, P.plaster[1]);
-    dots(brush, [[14, 14], [15, 12], [17, 12]], P.wood[2]);
-    drawPlace(brush);
-    dots(brush, [[18, 11], [20, 11], [19, 12], [18, 13], [20, 13]], P.red[2]);
-  };
-  const hill = (brush) => {
-    brush(14, 9, 5, 1, P.stone[2]);
-    brush(15, 8, 3, 1, P.stone[2]);
-    brush(16, 7, 1, 1, P.stone[2]);
-  };
-  const lake = (brush) => brush(14, 8, 5, 2, P.blue[3]);
-  const brother = (color, drawPlace) => {
-    const drawMap = mapWith(drawPlace);
-    const front = (brush) => {
-      armOut(brush, P[color]);
-      drawMap(brush);
-    };
-    return { hair: 'orange', top: color, legs: 'brown', hat: 'lateExplorer', raised: 'right', front };
-  };
-  LATE_LOOKS['treasure-left'] = brother('green', hill);
-  LATE_LOOKS['treasure-right'] = brother('red', lake);
-
-  // ---- who knows what others whisper: a veil over nose and mouth, stars on her robe and a raven on her hand
-  const RAVEN = ['..kkk....', '.kkKkoo..', '.kkkk....', 'kkkkkk...', 'kkkkkkk..', '.kkkkkkk.', '...o.kkkk'];
-  const veil = (brush) => {
-    brush(1, 0, 10, 2, P.purple[1]);
-    brush(0, 1, 3, 11, P.purple[1]);
-    brush(3, 6, 8, 6, P.purple[2]);
-    brush(3, 6, 8, 1, P.gold[3]);
-    brush(6, 0, 2, 2, P.gold[4]);
-  };
-  const starryRobe = (brush) => {
-    brush(1, 16, 10, 7, P.purple[1]);
-    brush(1, 16, 3, 7, P.purple[2]);
-    dots(brush, [[4, 18], [8, 20], [6, 22], [9, 17]], P.gold[4]);
-  };
-  LATE_LOOKS.gossip = {
-    hair: 'black', style: 'long', skin: 'brown', top: 'purple', legs: 'purple', skirt: true, raised: 'right', face: veil,
-    front: (brush) => {
-      starryRobe(brush);
-      armOut(brush, P.purple, T.brown);
-      paint(brush, RAVEN, { k: P.black[2], K: P.white[4], o: P.gold[2] }, 12, 5);
-    },
-  };
-
   // ---- cockroaches
   const ROACH = [
     '..........a..a',

@@ -405,6 +405,6 @@ test('whoever owes gold after an answer has the tax collector before him next, o
   assert.ok(!later.includes('tax-collector'), 'not a second time on the same day');
   await tab.run("while (!game.isDayOver) { goTo('asking'); setStock({ gold: -150 }); game.decide(false); }");
   assert.equal(await tab.run('game.decisions'), 7);
-  await tab.run("goTo('summary'); game.goToSleep(); goTo('asking')");
+  await tab.run("goTo('summary'); setStock({ gold: -150 }); game.goToSleep(); goTo('asking')"); // the evening may have brought gold
   assert.equal(await tab.run('game.queue.first.request.id'), 'tax-collector', 'the next day he comes again');
 });

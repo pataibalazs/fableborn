@@ -1,22 +1,13 @@
-// Gambling Gene throws two dice. He says from which number on the king wins, how much, and what it costs otherwise. Some of his offers
-// are good for the king and some are bad, so whoever counts the chances wins in the long run. After a win he wants to play again.
+// Gambling Gene throws two dice. With "luckySum" or less the king wins, with more he loses the same sum. It sounds like an even game,
+// but only 15 of the 36 throws are so low, so whoever plays often loses in the long run. After a win he wants to play again.
 const DICE = 'late-dice';
-// The king always wins a tenth of his gold, in round numbers. The stake follows from the offer.
-const DICE_RULES = { rounds: 3, prizeShare: 0.1, mostPrize: 1000, prizeStep: 10, stakeStep: 5, restDays: 9 };
-
-// The king wins with "from" or more, or with "to" or less, and gets so many times what he can lose.
-const DICE_OFFERS = {
-  good: [{ from: 8, times: 2.5 }, { from: 7, times: 1.5 }, { from: 6, times: 1 }, { from: 9, times: 3 }, { to: 6, times: 2 }, { to: 7, times: 1 }, { to: 8, times: 1 }],
-  bad: [{ from: 8, times: 1 }, { from: 9, times: 2 }, { from: 10, times: 3 }, { to: 6, times: 1 }, { to: 5, times: 2 }, { to: 4, times: 4 }],
-};
+const DICE_RULES = { luckySum: 6, rounds: 3, share: 0.2, least: 200, most: 1000, step: 10, restDays: 9 }; // the share of the gold
 
 const DICE_WORDS = {
   name: 'Gambling Gene',
   words: {
-    from: 'I throw two dice, Your Majesty. If they make {from} or more, you get {prize} gold. If they make less, you pay me {stake}. Do we play?',
-    to: 'I throw two dice, Your Majesty. If they make {to} or less, you get {prize} gold. If they make more, you pay me {stake}. Do we play?',
-    againFrom: 'You won yesterday, so I want to play again! With {from} or more you get {prize} gold. With less you pay me {stake}. Do we throw?',
-    againTo: 'You won yesterday, so I want to play again! With {to} or less you get {prize} gold. With more you pay me {stake}. Do we throw?',
+    first: 'I throw two dice, Your Majesty. If they make {lucky} or less, you get {stake} gold. If they make more, you pay me {stake} gold. Do we play?',
+    again: 'You won yesterday, so I want to play again! With {lucky} or less you get {stake} gold. With more you pay me {stake} gold. Do we throw?',
   },
   won: 'That makes {sum}. You win, Your Majesty! Here is your gold.',
   lost: 'That makes {sum}. This time I win! Thank you for the game.',
@@ -25,55 +16,40 @@ const DICE_WORDS = {
 
 const throwDie = () => 1 + Math.floor(Math.random() * 6);
 const sumOfDice = ([one, other]) => one + other;
-const isDiceWon = ({ from, to }, sum) => (from === undefined ? sum <= to : sum >= from);
+const isDiceWon = (faces) => sumOfDice(faces) <= DICE_RULES.luckySum;
 
 // The throw is made before he comes and saved, so opening the page again does not change it.
 function newDiceRound(round, day) {
-  const isGood = Math.random() < 0.5;
-  const offers = isGood ? DICE_OFFERS.good : DICE_OFFERS.bad;
-  const offer = pickLine(offers);
   const faces = [throwDie(), throwDie()];
-  return { round, offer, faces, comesDay: day };
+  return { round, faces, comesDay: day };
 }
 
-const inSteps = (gold, step) => Math.max(step, Math.round(gold / step) * step);
-
-function moneyOfDice({ offer }, { gold }) {
-  const { prizeShare, mostPrize, prizeStep, stakeStep } = DICE_RULES;
-  const wanted = Math.min(gold * prizeShare, mostPrize);
-  const prize = inSteps(wanted, prizeStep);
-  const stake = inSteps(prize / offer.times, stakeStep);
-  return { prize, stake };
+function stakeOfDice({ gold }) {
+  const { share, least, most, step } = DICE_RULES;
+  const part = Math.round((gold * share) / step) * step;
+  return Math.min(most, Math.max(least, part));
 }
 
-const canPayDice = (own, amounts) => {
-  const { stake } = moneyOfDice(own, amounts);
-  return takenFromPurse(amounts, stake) === stake;
-};
+const canPayDice = (amounts) => amounts.gold >= 2 * stakeOfDice(amounts); // nobody loses more than half of his gold
 
 function diceRequest({ own, amounts }) {
-  const { round, offer, faces } = own;
-  const { from, to } = offer;
+  const { round, faces } = own;
   const { words: asked, won, lost, sorry } = DICE_WORDS;
-  const isFirst = round === 0;
-  const fromWords = isFirst ? asked.from : asked.againFrom;
-  const toWords = isFirst ? asked.to : asked.againTo;
-  const words = from === undefined ? toWords : fromWords;
-  const { prize, stake } = moneyOfDice(own, amounts);
+  const words = round === 0 ? asked.first : asked.again;
+  const stake = stakeOfDice(amounts);
   const sum = sumOfDice(faces);
-  const isWon = isDiceWon(offer, sum);
+  const isWon = isDiceWon(faces);
   const request = {
-    words: filled(words, { from, to, stake, prize }), thanks: filled(isWon ? won : lost, { sum }), sorry,
+    words: filled(words, { lucky: DICE_RULES.luckySum, stake }), thanks: filled(isWon ? won : lost, { sum }), sorry,
     change: { gold: -stake }, changeIfRefused: {}, dice: { faces },
   };
-  return isWon ? { ...request, luckChange: { gold: stake + prize } } : request; // the stake comes back with the prize
+  return isWon ? { ...request, luckChange: { gold: 2 * stake } } : request; // his own stake comes back, too
 }
 
 function answerToDice({ accepted, day, own }) {
-  const { round, offer, faces } = own;
-  const isWon = isDiceWon(offer, sumOfDice(faces));
+  const { round, faces } = own;
   const isLastRound = round === DICE_RULES.rounds - 1;
-  const goesOn = accepted && isWon && !isLastRound;
+  const goesOn = accepted && isDiceWon(faces) && !isLastRound;
   return goesOn ? newDiceRound(round + 1, day + 1) : null;
 }
 
@@ -82,12 +58,12 @@ addLateStory({
   id: 'dice',
   face: DICE,
   isQuest: false,
-  most: { gold: 3000, price: 3000 }, // from the beginning to the end
+  most: { gold: DICE_RULES.rounds * DICE_RULES.most, price: DICE_RULES.most }, // from the beginning to the end
   restDays: DICE_RULES.restDays,
   words: DICE_WORDS,
   isReady: () => true,
   begin: ({ day }) => newDiceRound(0, day),
-  visitorsOf: ({ day, amounts, own }) => (day >= own.comesDay && canPayDice(own, amounts) ? [DICE] : []),
+  visitorsOf: ({ day, amounts, own }) => (day >= own.comesDay && canPayDice(amounts) ? [DICE] : []),
   requestOf: diceRequest,
   answer: answerToDice,
   evening: ({ day, own }) => (day >= own.comesDay ? { own: null } : null), // the king had not enough gold for him today

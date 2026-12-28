@@ -6,12 +6,13 @@ import { assertNoProblems, options, useBrowser } from './realm-page.mjs';
 const tools = useBrowser();
 
 // Somebody stands before the king, and somebody else behind him.
-const beginWith = (tab, { id, next, story, own }) => tab.run(`{
+const beginWith = (tab, { id, next, own }) => tab.run(`{
   goTo('asking');
   setStock({ gold: 2000, bread: 200, wood: 200, people: 60, happiness: 60 });
-  audience.late.running['${story}'] = ${JSON.stringify(own)};
+  Object.assign(audience.late.running, ${JSON.stringify(own)});
+  const stories = Object.keys(${JSON.stringify(own)});
   ['${id}', '${next}'].forEach((visitorId, index) => {
-    audience.late.expected[visitorId] = '${story}';
+    audience.late.expected[visitorId] = stories[index];
     const request = realmRequest({ id: visitorId });
     Object.assign(game.queue.visitors[index], { request, look: request.look });
   });
@@ -24,16 +25,15 @@ const isShown = (tab, selector) => tab.run(`document.querySelector('${selector}'
 test('whoever stands behind joins in under his own name', options, async () => {
   const tab = await tools.open();
   await tab.run('TALK_FORMS.queue = true');
-  const own = { place: 'lake', rhyme: 'a / b', isRhymeKnown: false, bought: [] };
-  await beginWith(tab, { id: 'late-treasure-left', next: 'late-treasure-right', story: 'treasure', own });
+  await beginWith(tab, { id: 'late-noble', next: 'late-watchman', own: { noble: { rights: [], comesDay: 1 }, thief: { warnsDay: 1 } } });
   const nameNow = () => tab.run("document.querySelector('.name-text').textContent");
   const goOn = () => tab.run('game.goOn(); wholeBubble(); step(1)');
-  assert.equal(await nameNow(), 'Monty Digwell');
+  assert.equal(await nameNow(), 'Lord Ferdinand the Grand');
   await goOn();
-  assert.equal(await nameNow(), 'Wade Digwell');
+  assert.equal(await nameNow(), 'The Night Watchman');
   assert.equal(await isShown(tab, '#accept'), false);
   await goOn();
-  assert.equal(await nameNow(), 'Monty Digwell');
+  assert.equal(await nameNow(), 'Lord Ferdinand the Grand');
   assert.equal(await isShown(tab, '#accept'), true);
   await assertNoProblems(tab);
 });

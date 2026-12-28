@@ -59,11 +59,6 @@ const THIRD_WORDS = {
     bad: 'YOU ARE WARM IN HERE, AND WE ARE NOT! Now we are even angrier!',
   },
   bet: { label: 'Double it!', thanks: 'A thousand gold? Ha! Then I dance twice as fast!' },
-  dice: {
-    label: 'Turn it around!',
-    won: 'That makes {sum}. So you win my part, Your Majesty! {stake} gold.',
-    lost: 'That makes {sum}. So I win your part! That is {prize} gold.',
-  },
 };
 
 // Two ways how it can end.
@@ -159,20 +154,6 @@ function doubleBet({ amounts }) {
   return canPay ? { ...THIRD_WORDS.bet } : null;
 }
 
-// The king plays the part of the player: he gets the stake when he would have lost, and pays the prize when he would have won.
-function turnDiceAround({ amounts, own }) {
-  const { offer, faces } = own;
-  const { label, won, lost } = THIRD_WORDS.dice;
-  const { prize, stake } = moneyOfDice(own, amounts);
-  const canPay = takenFromPurse(amounts, prize) === prize;
-  if (!canPay) return null;
-  const sum = sumOfDice(faces);
-  const isWon = !isDiceWon(offer, sum);
-  const thanks = filled(isWon ? won : lost, { sum, stake, prize });
-  const change = { gold: isWon ? stake : -prize };
-  return { label, thanks, change, mood: isWon ? 'sad' : 'happy', dice: { faces } };
-}
-
 const THIRD_IDEAS = {
   'ragnar-lothbrok': wrestleWithViking,
   grumbold: hireOgre,
@@ -183,7 +164,6 @@ const THIRD_IDEAS = {
   [TAX_COLLECTOR]: taxTheRich,
   [ANGRY_VILLAGERS]: sitWithVillagers,
   [NEIGHBOUR]: doubleBet,
-  [DICE]: turnDiceAround,
 };
 
 const isThirdApproved = (id) => approvedThirds.includes(id);
