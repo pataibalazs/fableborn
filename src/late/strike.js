@@ -82,8 +82,8 @@ Object.keys(STRIKERS).forEach((dealId) => {
 
 addLateStory({
   id: 'strike',
-  isQuest: false,
   restDays: STRIKE_RULES.restDays,
+  words: { ...STRIKE_WORDS, strikers: STRIKERS },
 
   isReady({ effects }) {
     return dealsWithStriker(effects).length > STRIKE_RULES.moreThan;
@@ -118,11 +118,11 @@ addLateStory({
   evening({ own }) {
     if (own.state === 'asks') return { own, change: {} };
     const { title, begins, ends } = STRIKE_WORDS;
-    const look = `${STRIKE_VISIT}${own.dealId}`;
+    const visitorId = `${STRIKE_VISIT}${own.dealId}`;
     const evenings = own.evenings - 1;
     const isFirst = own.evenings === STRIKE_RULES.evenings;
-    if (evenings === 0) return { own: null, change: {}, title, look, line: ends, picture: 'strike-good' };
+    if (evenings === 0) return { own: null, change: {}, title, visitorId, line: ends, picture: 'strike-good' };
     const card = isFirst ? { line: begins, picture: 'strike-bad' } : {};
-    return { own: { ...own, evenings }, change: {}, title, look, ...card };
+    return { own: { ...own, evenings }, change: {}, title, visitorId, ...card };
   },
 });

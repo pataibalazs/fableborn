@@ -9,7 +9,10 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const { guests } = run('new GuestBook()');
 const MISSIONS = plain(run('MISSIONS'));
 const START = { gold: 1000, bread: 50, wood: 50, people: 100, happiness: 50 };
-const requestOf = (id, visit = 0) => ({ ...guests.get(id).visits[visit], id });
+// The sculptors are in no guest book: their stories ask for them, see src/late/statues.js.
+const statueOf = (id) => run('[...LATE_STORIES.values()]').find(({ face }) => face === id);
+const visitsOf = (id) => guests.get(id)?.visits ?? [statueOf(id).requestOf({ visitorId: id })];
+const requestOf = (id, visit = 0) => ({ ...visitsOf(id)[visit], id });
 
 // So many evenings, or until nothing comes any more.
 const LONG = 40;
@@ -30,7 +33,7 @@ test('every deal goes on until the king ends it, and brings and costs the same o
   const alwaysTheSame = open.filter(([, { mostGold }]) => !mostGold);
   assert.ok(alwaysTheSame.length >= 6);
   alwaysTheSame.forEach(([id, { everyEvening }]) => {
-    assert.equal(guests.get(id).visits.length, everyEvening.length);
+    assert.equal(visitsOf(id).length, everyEvening.length);
     everyEvening.forEach(({ gold = 0, happiness = 0 }, visit) => {
       const audience = run('new Audience()');
       audience.begin(requestOf(id, visit), 1);

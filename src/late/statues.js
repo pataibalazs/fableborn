@@ -55,8 +55,10 @@ function addStatue(id, { story, name, voice, title, leastGold, isSecond = false,
 
   addLateStory({
     id: story,
-    isQuest: false,
     restDays: STATUE_RULES.restDays,
+    face: id,
+    words: { title, words, thanks, sorry, stop, evenings, fall },
+    most: { price: -price.gold },
 
     isReady({ amounts, effects, facts }) {
       const hasNone = effects.missionOf(id) === undefined;
@@ -91,7 +93,7 @@ function addStatue(id, { story, name, voice, title, leastGold, isSecond = false,
       const isSafe = amounts.happiness >= STATUE_RULES.fallsBelow;
       if (isSafe) return { own, change: {} };
       effects.stop(id);
-      return { own: null, change: { happiness: STATUE_RULES.joyOfFall }, title, look: id, line: fall, picture: `${story}-bad` };
+      return { own: null, change: { happiness: STATUE_RULES.joyOfFall }, title, line: fall, picture: `${story}-bad` };
     },
   });
 }

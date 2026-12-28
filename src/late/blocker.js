@@ -12,28 +12,58 @@ const BLOCKER_WORDS = {
   stays: 'He is still standing on the road. Nobody new came to your town.',
   lost: 'The knight lost the fight and came home hurt. The road is still closed.',
   won: 'The knight won! The road is free, and new people can come again.',
+  note: '(The road is closed: today nobody can come into your town.)',
+  rows: { days: 'Days without new people', missed: 'People who had to turn back', tried: 'Knights who tried it', chance: 'Chance of a knight' },
 };
 
-// What the knights say: the first time, and when somebody has lost already.
+// What the knights say: the first time, and when somebody has lost already. The second sentence of each is for a king who has hardly
+// anything.
 const KNIGHT_OFFERS = {
   'sir-evenfall': {
-    first: 'A huge man blocks the road, Your Majesty. While he stands there, nobody new can come. For {price} gold I fight him. Maybe I win, maybe I lose. Shall I go?',
-    again: 'He is still on the road, Your Majesty, and people have to turn back. For {price} gold I fight him today. He is strong, so I may lose. Shall I go?',
+    words: {
+      first: [
+        'A huge man blocks the road, Your Majesty. While he stands there, nobody new can come. For {price} gold I fight him. Maybe I win, maybe I lose. Shall I go?',
+        'A huge man blocks the road, Your Majesty. While he stands there, nobody new can come. For a small purse I fight him. Maybe I win, maybe I lose. Shall I go?',
+      ],
+      again: [
+        'He is still on the road, Your Majesty, and people have to turn back. For {price} gold I fight him today. He is strong, so I may lose. Shall I go?',
+        'He is still on the road, Your Majesty, and people have to turn back. For a small purse I fight him today. He is strong, so I may lose. Shall I go?',
+      ],
+    },
     thanks: 'Then I ride. In the evening you will know how it went.', sorry: 'Then he stays there, and nobody comes in.',
   },
   'sir-oddbright': {
-    first: 'Your Majesty, a huge man blocks the road and lets nobody into your town! For {price} gold I fight him. I win every second time. May I try?',
-    again: 'I want to fight the man on the road, Your Majesty! For {price} gold I try it today. I may lose, but somebody has to do it. May I?',
+    words: {
+      first: [
+        'Your Majesty, a huge man blocks the road and lets nobody into your town! For {price} gold I fight him. I win every second time. May I try?',
+        'Your Majesty, a huge man blocks the road and lets nobody into your town! For a small purse I fight him. I win every second time. May I try?',
+      ],
+      again: [
+        'I want to fight the man on the road, Your Majesty! For {price} gold I try it today. I may lose, but somebody has to do it. May I?',
+        'I want to fight the man on the road, Your Majesty! For a small purse I try it today. I may lose, but somebody has to do it. May I?',
+      ],
+    },
     thanks: 'Hurrah! I ride at once. Look out for me in the evening!', sorry: 'Then the road stays closed. What a pity!',
   },
 };
 const KNIGHTS_OF_ROAD = Object.keys(KNIGHT_OFFERS);
-const CHEAP_FIGHT = { said: '{price} gold', hinted: 'a small purse' }; // for a king who has hardly anything
 
 const knightOfVisit = (visitorId) => visitorId.replace(KNIGHT_VISIT, '');
 
 // The knights fight on the road and have no time for a dragon.
 const isKnightOfRoad = (id) => KNIGHTS_OF_ROAD.includes(id);
+
+// Al Liance's friends come all the same. Whoever would bring people says that they cannot come in.
+function withoutNewPeople(request) {
+  const { people = 0, ...others } = request.change;
+  if (people <= 0) return request;
+  const usual = bubblesOf(request);
+  const last = usual.length - 1;
+  const lastWithNote = withNote(usual[last], BLOCKER_WORDS.note);
+  const bubbles = usual.with(last, lastWithNote);
+  const words = bubbles.join(' ');
+  return { ...request, change: others, bubbles, words };
+}
 
 // Not the one who has just lost, and nobody whose family mourns, unless there is no other.
 function nextKnight(lastKnight, effects) {
@@ -51,16 +81,14 @@ function priceOfFight({ gold }) {
 }
 
 function offerOfKnight({ first, again }, tried, price) {
-  const words = tried > 0 ? again : first;
-  const { said, hinted } = CHEAP_FIGHT;
-  const isCheap = price < EXACT_PRICE_FROM;
-  return isCheap ? words.replace(said, hinted) : filled(words, { price });
+  const [exact, cheap] = tried > 0 ? again : first;
+  return price < EXACT_PRICE_FROM ? cheap : filled(exact, { price });
 }
 
 // How the evening looks: after a fight always, otherwise only now and then.
 function cardOfRoad({ days, fight }) {
   const { begins, stays, lost } = BLOCKER_WORDS;
-  if (fight) return { line: lost, picture: 'blocker-bad' };
+  if (fight) return { line: lost, picture: 'blocker-lost' };
   if (days === 0) return { line: begins, picture: 'blocker-bad' };
   return days % BLOCKER_RULES.cardEvery === 0 ? { line: stays, picture: 'blocker-bad' } : {};
 }
@@ -74,6 +102,7 @@ addLateStory({
   id: 'blocker',
   isQuest: true,
   restDays: 30,
+  words: { ...BLOCKER_WORDS, offers: KNIGHT_OFFERS },
 
   // Somebody must want to come in, or nobody would notice him.
   isReady({ amounts }) {
@@ -99,7 +128,7 @@ addLateStory({
     const id = knightOfVisit(visitorId);
     const offer = KNIGHT_OFFERS[id];
     const price = priceOfFight(amounts);
-    const words = offerOfKnight(offer, own.tried, price);
+    const words = offerOfKnight(offer.words, own.tried, price);
     const name = audience.guestBook.nameOf(id);
     return { name, words, thanks: offer.thanks, sorry: offer.sorry, change: { gold: -price }, changeIfRefused: {} };
   },
@@ -124,11 +153,12 @@ addLateStory({
 
   quest({ own }) {
     const { days, missed, tried } = own;
+    const labels = BLOCKER_WORDS.rows;
     const rows = [
-      ['Days without new people', days],
-      ['People who had to turn back', missed],
-      ['Knights who tried it', tried],
-      ['Chance of a knight', '50%'],
+      [labels.days, String(days)],
+      [labels.missed, String(missed)],
+      [labels.tried, String(tried)],
+      [labels.chance, `${BLOCKER_RULES.winShare * 100}%`],
     ];
     return { title: BLOCKER_WORDS.title, goal: BLOCKER_WORDS.goal, rows };
   },

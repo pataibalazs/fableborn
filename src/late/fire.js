@@ -57,8 +57,10 @@ addLateVisitor(FIRE_FAMILY, { name: FIRE_WORDS.name, voice: { voice: 'ben', tone
 
 addLateStory({
   id: 'fire',
-  isQuest: false,
   restDays: 14,
+  face: FIRE_FAMILY,
+  words: FIRE_WORDS,
+  most: { price: 200 },
 
   // Never while the people are unhappy anyway.
   isReady({ day, amounts }) {

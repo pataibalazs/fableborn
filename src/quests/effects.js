@@ -264,6 +264,8 @@ class RunningEffects {
   constructor() {
     this.running = []; // { id, left, evenings }, "line" and "outcome" when luck has decided about it, "cost", "isMission", "isStopping" and "isQuiet" of a mission, "illShare" of an illness, "isOpen" and "lived" when it never ends by itself, "title" when one guest has several deals, "isSecret" of an invention, "ahead" is the next evening when they are not all the same, "keepsCalm" while the angry villagers stay at home, "isMourning" while nobody comes from the family of a dead knight, "strike" for how many evenings a mission still rests, "wage" the gold that its owner keeps for himself on every evening, "atOnce" and "soFar" what a mission has changed on the first day and on all evenings
     this.paidOn = NO_EVENING;
+    this.isRoadClosed = false; // on this evening nobody new can come, see late/blocker.js
+    this.turnedAway = 0; // how many wanted to come on such an evening
     this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; { isDeal, title, isQuiet } of a mission, and "outcome" of what could end in several ways
     this.heard = {}; // how often each envoy has been here, see envoys.js; the ranking counts what they brought
   }
@@ -366,6 +368,20 @@ class RunningEffects {
     return this.paidOn === day;
   }
 
+  // Before every evening. "waiting" are the new people whom the town itself would have had.
+  closeRoad(isRoadClosed, waiting = 0) {
+    this.isRoadClosed = isRoadClosed;
+    this.turnedAway = isRoadClosed ? waiting : 0;
+  }
+
+  // Nobody can bring people on a closed road, but the rest of his goods arrives.
+  throughRoad(change) {
+    const { people = 0, ...others } = change;
+    if (!this.isRoadClosed || people <= 0) return change;
+    this.turnedAway += people;
+    return others;
+  }
+
   // How much bread guests bring this evening, or take: they may still save the supper.
   get breadTonight() {
     const working = this.running.filter((effect) => !isResting(effect));
@@ -404,7 +420,8 @@ class RunningEffects {
   }
 
   receive(before, gift) {
-    const after = amountsAfter(before, gift.change);
+    const arriving = this.throughRoad(gift.change);
+    const after = amountsAfter(before, arriving);
     const change = differenceBetween(before, after);
     if (!isEmptyChange(change) || gift.line || gift.isDeal) this.arrived.push({ ...gift, change });
     return after;
