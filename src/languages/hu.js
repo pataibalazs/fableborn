@@ -1702,6 +1702,7 @@ learnLanguage({
     'Thank you. It will shine as on the first day.': 'Köszönöm. Úgy ragyog majd, mint az első napon.',
     'Then I put a cloth over it, and we all go home.': 'Akkor letakarom, és mind hazamegyünk.',
     'Rick': 'Rick',
+    'The road is free': 'Szabad az út',
     // ---- end of these
   },
 });

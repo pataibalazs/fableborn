@@ -93,6 +93,7 @@ function addStatue(id, { story, name, voice, title, leastGold, isSecond = false,
       const isSafe = amounts.happiness >= STATUE_RULES.fallsBelow;
       if (isSafe) return { own, change: {} };
       effects.stop(id);
+      effects.showInList(id); // no picture on which it still stands
       return { own: null, change: { happiness: STATUE_RULES.joyOfFall }, title, line: fall, picture: `${story}-bad` };
     },
   });

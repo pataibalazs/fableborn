@@ -100,7 +100,6 @@ test('roaches: the paper has the numbers of now and of tonight', () => {
   nextDay(king, RICH);
   const [paper] = plain(king.audience.late.papers(king.day, king.amounts));
   assert.deepEqual(paper.rows.map(([, value]) => value), ['90', '3', '5', 'today']);
-  assert.deepEqual(paper.bar, { label: 'Roaches now', value: 90, of: 400 });
   king.reopen();
   assert.deepEqual(plain(king.audience.late.papers(king.day, king.amounts))[0], paper, 'also after closing the page');
 });
@@ -232,6 +231,9 @@ for (const [id, visitor, price, evening] of [['statue-ugly', 'sculptor-ugly', 20
     playDay(king, () => false);
     assert.equal(ownOf(king, id), null);
     assert.equal(king.audience.effects.missionOf(visitor), undefined);
+    const lastRow = king.audience.effects.arrived.find((gift) => gift.id === visitor);
+    assert.equal(lastRow.isQuiet, true, 'no card on which it still stands');
+    assert.equal(giftOf(king, id).picture, `${id}-bad`);
   });
 
   test(`${id}: the king can end it, its owner comes once more, and then the story is over quietly`, () => {

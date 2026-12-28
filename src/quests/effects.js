@@ -364,6 +364,12 @@ class RunningEffects {
     this.running = this.running.filter((effect) => !(effect.isMission && effect.id === id));
   }
 
+  // What a deal has brought this evening stands only in the list, without a card of its own.
+  showInList(id) {
+    const row = this.arrived.find((gift) => gift.isDeal && gift.id === id);
+    if (row) row.isQuiet = true;
+  }
+
   isPaid(day) {
     return this.paidOn === day;
   }

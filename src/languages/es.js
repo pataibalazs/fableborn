@@ -1702,6 +1702,7 @@ learnLanguage({
     'Thank you. It will shine as on the first day.': 'Gracias. Brillará como el primer día.',
     'Then I put a cloth over it, and we all go home.': 'Entonces la tapo con una tela, y todos nos vamos a casa.',
     'Rick': 'Rick',
+    'The road is free': 'El camino está libre',
     // ---- end of these
   },
 });

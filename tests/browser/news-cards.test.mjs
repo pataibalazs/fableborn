@@ -53,6 +53,7 @@ async function openDay(answers, size, language = 'en') {
     await whenReady(tab);
   }
   await tab.run(HELP);
+  await tab.run('LATE_STORIES.clear()'); // their cards have tests of their own
   const state = await tab.run(`playDay(${JSON.stringify(answers)})`);
   return { tab, state };
 }

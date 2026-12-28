@@ -11,6 +11,7 @@ const BLOCKER_WORDS = {
   begins: 'A huge man stands on the road and lets nobody into your town.',
   stays: 'He is still standing on the road. Nobody new came to your town.',
   lost: 'The knight lost the fight and came home hurt. The road is still closed.',
+  free: 'The road is free',
   won: 'The knight won! The road is free, and new people can come again.',
   note: '(The road is closed: today nobody can come into your town.)',
   rows: { days: 'Days without new people', missed: 'People who had to turn back', tried: 'Knights who tried it', chance: 'Chance of a knight' },
@@ -142,10 +143,10 @@ addLateStory({
   },
 
   evening({ own, effects }) {
-    const { title, won } = BLOCKER_WORDS;
+    const { title, free, won } = BLOCKER_WORDS;
     const look = 'blocker';
     const isFree = own.fight?.isWon === true;
-    if (isFree) return { own: null, change: { happiness: BLOCKER_RULES.joy }, title, look, line: won, picture: 'blocker-good' };
+    if (isFree) return { own: null, change: { happiness: BLOCKER_RULES.joy }, title: free, look, line: won, picture: 'blocker-good' };
     const card = cardOfRoad(own);
     const missed = own.missed + effects.turnedAway;
     const next = { ...own, days: own.days + 1, missed, fight: null };
