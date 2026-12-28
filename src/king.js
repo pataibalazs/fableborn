@@ -77,7 +77,8 @@ class King {
   }
 
   // "stamp" places a layer inside the king's corner, see Game.drawKingCorner.
-  draw(stamp, levels, isLit = false) {
+  // "gold" is how much the king has at this moment, for his crown.
+  draw(stamp, levels, isLit = false, gold = 0) {
     const { headX, headY, eyesClosed } = this.pose();
     const plain = kingSprite(eyesClosed, levels.gold);
     const sprite = isLit ? litParts(plain, KING_FIGURE_BEAM) : plain;
@@ -85,6 +86,7 @@ class King {
     const top = this.y - 38;
     stamp(sprite.body, left, top);
     stamp(sprite.head, left + headX, top + headY);
-    this.hat?.draw(stamp, left + headX, top + headY, levels.gold, isLit); // see lasting/hats.js
+    if (this.hat) this.hat.draw(stamp, left + headX, top + headY, levels.gold, isLit); // see lasting/hats.js
+    else drawRichCrown(stamp, left + headX, top + headY, gold, isLit); // see wealth-signs.js
   }
 }
