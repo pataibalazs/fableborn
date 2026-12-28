@@ -11,6 +11,7 @@ const DEALS = ['shady-sid', 'adam-wondra', 'sven-sweatson', 'baron-bubbles'];
 function kingdomWith(id, { seed = 1, day = 30, amounts = {}, deals = [] } = {}) {
   const run = loadRules(seed);
   run('LATE_RULES.richFrom = Infinity');
+  run('TRIBUTE_RULES.leastPurse = Infinity'); // his soldiers would take gold in between
   const kingdom = new TestKingdom({ seed, day: 1, amounts: { ...RICH, ...amounts }, run });
   kingdom.day = day;
   kingdom.audience.guestBook.guestCounts.set(day, 7);
