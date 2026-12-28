@@ -1,5 +1,5 @@
-// The evenings of a rich king: how the traps and the quests of src/late/ go on and end. LATE_PICTURES[name] = draw(layer), and
-// latePicture(name) is the canvas for a card. The people have the looks of cast/late-looks.js.
+// The evenings of a rich king: how the traps and the quests of src/late/ go on and end. LATE_PICTURES[name] = draw(layer).
+// The people have the looks of cast/late-looks.js.
 const LATE_PICTURES = {};
 {
   const P = PALETTE;
@@ -477,13 +477,4 @@ const LATE_PICTURES = {};
   };
   LATE_PICTURES['statue-ugly-bad'] = drawFallenStatue(P.gold);
   LATE_PICTURES['statue-fine-bad'] = drawFallenStatue(P.white);
-}
-
-function latePicture(name) {
-  const layer = new PixelLayer(DEAL_PICTURE.width, DEAL_PICTURE.height);
-  LATE_PICTURES[name](layer);
-  layer.canvas.className = 'deal-picture';
-  layer.canvas.style.setProperty('--wide', DEAL_PICTURE.width);
-  layer.canvas.setAttribute('aria-hidden', 'true');
-  return layer.canvas;
 }
