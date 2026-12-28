@@ -96,11 +96,11 @@ addLateStory({
   },
 
   begin({ day }) {
-    return { count: ROACH_RULES.first, eaten: 0, refused: 0, nextVisit: day + 1, isNew: true };
+    return { count: ROACH_RULES.first, eaten: 0, refused: 0, visitDay: day + 1, isNew: true };
   },
 
   visitorsOf({ day, own }) {
-    const isComing = own.count > 0 && day >= own.nextVisit;
+    const isComing = own.count > 0 && day >= own.visitDay;
     return isComing ? [EXTERMINATOR] : [];
   },
 
@@ -112,10 +112,10 @@ addLateStory({
   },
 
   answer({ accepted, day, own }) {
-    const nextVisit = day + ROACH_RULES.restDays;
-    if (!accepted) return { ...own, refused: own.refused + 1, nextVisit };
+    const visitDay = day + ROACH_RULES.restDays;
+    if (!accepted) return { ...own, refused: own.refused + 1, visitDay };
     const count = roachesLeft(own.count);
-    return { ...own, count, refused: 0, nextVisit };
+    return { ...own, count, refused: 0, visitDay };
   },
 
   evening({ amounts, own }) {
@@ -134,14 +134,14 @@ addLateStory({
   },
 
   quest({ day, amounts, own }) {
-    const { count, eaten, nextVisit } = own;
+    const { count, eaten, visitDay } = own;
     const tonight = hungerOfRoaches(count, amounts);
     const labels = ROACH_WORDS.rows;
     const rows = [
       [labels.now, String(count)],
       [labels.eaten, String(eaten)],
       [labels.tonight, String(tonight)],
-      [labels.visit, dayInWords(nextVisit, day)],
+      [labels.visit, dayInWords(visitDay, day)],
     ];
     return { title: ROACH_WORDS.title, goal: ROACH_WORDS.goal, rows, bar: { value: count, of: ROACH_RULES.most } };
   },
