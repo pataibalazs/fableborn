@@ -25,12 +25,12 @@ const isShown = (tab, selector) => tab.run(`document.querySelector('${selector}'
 test('whoever stands behind joins in under his own name', options, async () => {
   const tab = await tools.open();
   await tab.run('TALK_FORMS.queue = true');
-  await beginWith(tab, { id: 'late-noble', next: 'late-watchman', own: { noble: { rights: [], comesDay: 1 }, thief: { warnsDay: 1 } } });
+  await beginWith(tab, { id: 'late-noble', next: 'late-architect', own: { noble: { rights: [], comesDay: 1 }, thief: { warnsDay: 1 } } });
   const nameNow = () => tab.run("document.querySelector('.name-text').textContent");
   const goOn = () => tab.run('game.goOn(); wholeBubble(); step(1)');
   assert.equal(await nameNow(), 'Lord Ferdinand the Grand');
   await goOn();
-  assert.equal(await nameNow(), 'The Night Watchman');
+  assert.equal(await nameNow(), 'Archie Tect');
   assert.equal(await isShown(tab, '#accept'), false);
   await goOn();
   assert.equal(await nameNow(), 'Lord Ferdinand the Grand');

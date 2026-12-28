@@ -6,23 +6,23 @@ const TALK_FORMS = { queue: true, remembers: false };
 const FROM_QUEUE = 'next'; // who says a bubble: the guest himself (''), or the one behind him
 
 // ---- queue: { bubbles: [{ by, words }] } between a guest and the one behind him, or null.
-// The watchman is awake when all the others sleep, so he knows what this guest really wants.
-const WATCHMAN_TALK = {
-  warning: 'I saw this lord here last night, Your Majesty. He measured your throne with a string!',
+// The architect has seen what this guest really wants.
+const ARCHITECT_TALK = {
+  warning: 'This lord borrowed my string, Your Majesty. He measured your throne with it!',
   answer: 'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?',
 };
 
 function talkAboutNoble({ request, own }) {
   const isFirstVisit = own.rights.length === 0;
   if (!isFirstVisit) return null;
-  const { warning, answer } = WATCHMAN_TALK;
+  const { warning, answer } = ARCHITECT_TALK;
   const { gold } = request.change;
   return { bubbles: [{ by: FROM_QUEUE, words: warning }, { by: '', words: filled(answer, { gold }) }] };
 }
 
 // First whoever stands before the king, then who has to be behind him.
 const QUEUE_TALKS = {
-  [NOBLE]: { [THIEF_WARNER]: talkAboutNoble },
+  [NOBLE]: { [ARCHITECT]: talkAboutNoble },
 };
 
 // ---- remembers: { words, change, changeIfRefused, sorry } after a yes and after a no of the last time, or null.

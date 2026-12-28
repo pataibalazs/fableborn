@@ -85,8 +85,6 @@ const LATE_PICTURES = {};
     });
   });
 
-  // ==== Macs: he pays, until he does not
-
   // ==== the thief and the treasury
   const drawTreasury = (layer, isLocked) => layer.outlined((part) => {
     part.rect(8, 12, 30, ground - 12, P.stone[2]);
@@ -105,14 +103,6 @@ const LATE_PICTURES = {};
     drawTreasury(layer, true);
     putFigure(layer, LATE_LOOKS.thief, 66, ground, SAD_TO_THE_LEFT);
   };
-  LATE_PICTURES['thief-bad'] = (layer) => {
-    drawEveningRoom(layer, P.stone);
-    drawTreasury(layer, false);
-    putFigure(layer, LATE_LOOKS.thief, 68, ground, GLAD);
-    dropCoins(layer, [[16, 42], [25, 42], [42, 43], [51, 42]]);
-  };
-
-  // ==== the fire
 
   // ==== the workers who want more gold
   const drawWorkshop = (layer, isOpen) => layer.outlined((part) => {
@@ -166,23 +156,6 @@ const LATE_PICTURES = {};
   };
 
   // ==== who makes gold
-  LATE_PICTURES['alchemist-good'] = (layer) => {
-    drawEveningRoom(layer);
-    drawCoins(layer, 6, 4);
-    drawLogs(layer, 30);
-    putFigure(layer, KING, 60, ground, GLAD);
-    putFigure(layer, LATE_LOOKS.alchemist, 82, ground, TO_THE_LEFT);
-  };
-  LATE_PICTURES['alchemist-bad'] = (layer) => {
-    drawEveningRoom(layer, P.stone);
-    [[18, 21, 5], [27, 14, 6], [20, 6, 5]].forEach(([x, y, size]) => fillDisc(layer, x, y, size, P.grey[1]));
-    layer.outlined((part) => {
-      fillDisc(part, 24, 38, 9, P.black[2]);
-      part.rect(14, 28, 21, 3, P.black[3]);
-      part.rect(17, 26, 15, 3, P.grey[2]);
-    });
-    putFigure(layer, KING, 74, ground, SAD_TO_THE_LEFT);
-  };
 
   // ==== the statue of the king
   const drawStone = (part, x, wide) => {

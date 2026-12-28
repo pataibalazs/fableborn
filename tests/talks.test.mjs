@@ -28,7 +28,7 @@ function requestWithTalk(run, id, { story, own, next = null, visit = 0, last } =
   })(${setting})`);
 }
 
-const FERDINAND = { story: 'noble', own: { rights: [], comesDay: 5 }, next: 'late-watchman' };
+const FERDINAND = { story: 'noble', own: { rights: [], comesDay: 5 }, next: 'late-architect' };
 
 test('only the queue may join in, and with every form off nobody says anything more', () => {
   const chosen = loadTalks();
@@ -52,7 +52,7 @@ test('nobody writes down an answer while the talks are off', () => {
   assert.deepEqual(plain(run('audience.lastAnswers')), { mawrice: true });
 });
 
-test('the watchman warns the king of Lord Ferdinand', () => {
+test('the architect warns the king of Lord Ferdinand', () => {
   const run = loadTalks({ queue: true });
   const request = requestWithTalk(run, 'late-noble', FERDINAND);
   assert.deepEqual(plain(request.speakers), ['', 'next', '']);
@@ -82,7 +82,7 @@ test('every sentence fits into one bubble', () => {
     if (typeof value === 'string') return [value];
     return value && typeof value === 'object' ? Object.values(value).flatMap(textsOf) : [];
   };
-  const talks = plain(run('[WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
+  const talks = plain(run('[ARCHITECT_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
   const tooLong = textsOf(talks).filter((text) => text.length > 180);
   assert.deepEqual(tooLong, []);
 });

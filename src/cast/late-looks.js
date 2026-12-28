@@ -92,8 +92,8 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // ---- the watchman who hears steps in the night
-  LATE_LOOKS.watchman = { hair: 'brown', beard: 'brown', top: 'red', legs: 'stone', hat: 'helmet', item: 'courtLantern' };
+  // ---- the architect who builds the strong door. Not the final look: the owner has not picked one yet.
+  LATE_LOOKS.architect = { hair: 'brown', beard: 'brown', top: 'blue', legs: 'stone' };
 
   // ---- the king of the next kingdom, with a mug of beer
   const mugOfBeer = (brush, x, y) => {

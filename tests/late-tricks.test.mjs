@@ -113,7 +113,7 @@ test('the king gets or pays the same sum, and after a win he comes again, three 
   assert.equal(story.answer({ accepted: true, day: 3, own: { ...winning, round: 2 } }), null);
 });
 
-test('the strong door keeps the thief out for ever, and without it a fifth of the gold is gone now and then', () => {
+test('at the strong door the thief is caught for ever, and without it a fifth of the gold is gone now and then', () => {
   const safe = playStory('thief', alwaysYes, { days: 60 });
   assert.equal(safe.gold, RICH.gold - 150);
   assert.equal(safe.wood, RICH.wood - 40);
@@ -129,11 +129,13 @@ test('the strong door keeps the thief out for ever, and without it a fifth of th
 
 test('Al Kemist only makes smoke, and he comes for a lot of wood', () => {
   const { gold, wood, cards } = playStory('alchemist', alwaysYes);
-  assert.deepEqual([gold, wood], [RICH.gold - 200, RICH.wood - 60]);
+  assert.deepEqual([gold, wood], [RICH.gold * 0.85, RICH.wood * 0.6], '15% of the gold and 40% of the wood');
   assert.equal(cards[0].picture, 'alchemist-bad');
   const { isReady } = storyOf('alchemist');
-  assert.equal(isReady({ amounts: { gold: 2000, wood: 89 } }), false);
-  assert.equal(isReady({ amounts: { gold: 2000, wood: 90 } }), true);
+  assert.equal(isReady({ amounts: { gold: 2000, wood: 149 } }), false);
+  assert.equal(isReady({ amounts: { gold: 2000, wood: 150 } }), true);
+  const poorer = storyOf('alchemist').requestOf({ amounts: { gold: 800, wood: 150 } });
+  assert.deepEqual(plain(poorer.change), { gold: -200, wood: -100 }, 'and never less than this');
 });
 
 // ---- in a whole kingdom
