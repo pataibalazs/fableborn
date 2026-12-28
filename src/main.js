@@ -36,7 +36,8 @@ const oldPlaces = new OldPlaces(saved);
 const restOfHarbour = oldPlaces.takeRest();
 stockBar.apply(restOfHarbour);
 const places = new Places(document.querySelector('.stage'), { game, stockBar, goods });
-const dealsButton = new DealsButton(document.getElementById('deals-button'), places);
+const dealsButton = createDealsButton(document.getElementById('deals-button'), places);
+const questsButton = createQuestsButton(document.getElementById('quests-button'), places);
 const startOver = new StartOver(document.getElementById('start-over'), document.getElementById('start-over-hint'), settingsWindow.dialog);
 const hurryHint = new HurryHint(document.getElementById('hurry-hint'), game);
 const hallInput = new HallInput(document.querySelector('.stage'), { game, places, newsCards, summary: daySummary, hurryHint });
@@ -86,6 +87,7 @@ function nextFrame(time) {
   places.draw();
   magicView.update(delta, magicNow(places));
   dealsButton.showCount();
+  questsButton.showCount();
   hurryHint.update();
   untilSave -= delta;
   if (untilSave <= 0) saveKingdom();

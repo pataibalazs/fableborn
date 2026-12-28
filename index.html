@@ -35,7 +35,10 @@
   <button id="account" class="gear account" type="button" aria-label="Your account" aria-haspopup="dialog" hidden></button>
   <button id="album-button" class="gear album-button" type="button" aria-label="Book of faces" aria-haspopup="dialog"></button>
   <button id="ranking-button" class="gear ranking-button" type="button" aria-label="Ranking" aria-haspopup="dialog" hidden></button>
-  <button id="deals-button" class="gear deals-button" type="button" aria-label="Deals"></button>
+  <nav class="board-buttons" aria-label="Deals and quests">
+    <button id="deals-button" class="gear deals-button" type="button" aria-label="Deals"></button>
+    <button id="quests-button" class="gear deals-button" type="button" aria-label="Quests"></button>
+  </nav>
   <button id="home" class="answer accept home" type="button" hidden><span class="face">To the throne</span></button>
   <div id="places"></div>
   <div id="goods" class="goods" aria-hidden="true"></div>
@@ -232,6 +235,8 @@
 <script src="src/quests/envoys.js"></script>
 <script src="src/quests/realm-visitors.js"></script>
 <script src="src/late/late-stories.js"></script>
+<script src="src/late/neighbour.js"></script>
+<script src="src/late/winter.js"></script>
 <script src="src/audience.js"></script>
 <script src="src/hen.js"></script>
 <script src="src/pixel-svg.js"></script>
@@ -288,7 +293,9 @@
 <script src="src/deals/supper-pictures.js"></script>
 <script src="src/deals/outcome-pictures.js"></script>
 <script src="src/deals/room.js"></script>
+<script src="src/deals/board.js"></script>
 <script src="src/deals/place.js"></script>
+<script src="src/late/quest-place.js"></script>
 <script src="src/places.js"></script>
 <script src="src/start-over.js"></script>
 <script src="src/ranking.js"></script>
