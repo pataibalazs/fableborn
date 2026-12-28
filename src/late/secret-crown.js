@@ -80,7 +80,7 @@ const CROWN_PEOPLE = {
   },
   'crown-news': {
     name: 'Reed Aloud', voice: { voice: 'ben', tone: -4 },
-    words: '_FTC_, Your Majesty! Many people here cannot read. May I read the news to them in the square tonight? I like doing it.',
+    words: 'Many people here cannot read, Your Majesty. May I read the news to them in the square tonight? I like doing it. _FTS!_',
     thanks: 'Very good! I will speak slowly.', sorry: 'Then I read to my grandson.',
     takes: { good: 'people', share: 0.25, least: 30 },
     damage: 'A secret group is at work in your town. A rumour says that the town will soon burn down, and many people moved away.',

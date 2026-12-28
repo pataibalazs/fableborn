@@ -1650,7 +1650,7 @@ learnLanguage({
     'A secret group is at work in your town. The bread carts got lost and never arrived.': 'Titkos szekta munkálkodik a városban. A kenyeres szekerek eltévedtek, és sosem érkeztek meg.',
     'The secret group was at work again. The bread carts got lost and never arrived.': 'Tovább munkálkodott a titkos szekta. A kenyeres szekerek eltévedtek, és sosem érkeztek meg.',
     'Reed Aloud': 'Betűs Bálint',
-    '_FTC_, Your Majesty! Many people here cannot read. May I read the news to them in the square tonight? I like doing it.': '_FTC_, felség! Sokan nem tudnak itt olvasni. Felolvashatom nekik este a téren a híreket? Szívesen csinálom.',
+    'Many people here cannot read, Your Majesty. May I read the news to them in the square tonight? I like doing it. _FTS!_': 'Sokan nem tudnak itt olvasni, felség. Felolvashatom nekik este a téren a híreket? Szívesen csinálom. _FTS!_',
     'Very good! I will speak slowly.': 'Nagyon jó! Lassan fogok beszélni.',
     'Then I read to my grandson.': 'Akkor az unokámnak olvasok.',
     'A secret group is at work in your town. A rumour says that the town will soon burn down, and many people moved away.': 'Titkos szekta munkálkodik a városban. Elterjedt, hogy hamarosan leég a város, és sokan elköltöztek.',

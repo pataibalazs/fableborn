@@ -1650,7 +1650,7 @@ learnLanguage({
     'A secret group is at work in your town. The bread carts got lost and never arrived.': 'Eine geheime Gruppe ist in der Stadt am Werk. Die Brotwagen haben sich verirrt und kamen nie an.',
     'The secret group was at work again. The bread carts got lost and never arrived.': 'Die geheime Gruppe war wieder am Werk. Die Brotwagen haben sich verirrt und kamen nie an.',
     'Reed Aloud': 'Leo Vorleser',
-    '_FTC_, Your Majesty! Many people here cannot read. May I read the news to them in the square tonight? I like doing it.': '_FTC_, Majestät! Viele können hier nicht lesen. Darf ich ihnen heute Abend auf dem Platz die Nachrichten vorlesen? Ich mache das gern.',
+    'Many people here cannot read, Your Majesty. May I read the news to them in the square tonight? I like doing it. _FTS!_': 'Viele können hier nicht lesen, Majestät. Darf ich ihnen heute Abend auf dem Platz die Nachrichten vorlesen? Ich mache das gern. _FTS!_',
     'Very good! I will speak slowly.': 'Sehr gut! Ich werde langsam sprechen.',
     'Then I read to my grandson.': 'Dann lese ich meinem Enkel vor.',
     'A secret group is at work in your town. A rumour says that the town will soon burn down, and many people moved away.': 'Eine geheime Gruppe ist in der Stadt am Werk. Es heißt, dass die Stadt bald abbrennt, und viele Leute zogen weg.',

@@ -1650,7 +1650,7 @@ learnLanguage({
     'A secret group is at work in your town. The bread carts got lost and never arrived.': 'Un grupo secreto actúa en la ciudad. Los carros de pan se perdieron y nunca llegaron.',
     'The secret group was at work again. The bread carts got lost and never arrived.': 'El grupo secreto actuó otra vez. Los carros de pan se perdieron y nunca llegaron.',
     'Reed Aloud': 'Leandro Lector',
-    '_FTC_, Your Majesty! Many people here cannot read. May I read the news to them in the square tonight? I like doing it.': '¡_FTC_, Majestad! Aquí muchos no saben leer. ¿Puedo leerles las noticias esta noche en la plaza? Lo hago con gusto.',
+    'Many people here cannot read, Your Majesty. May I read the news to them in the square tonight? I like doing it. _FTS!_': 'Aquí muchos no saben leer, Majestad. ¿Puedo leerles las noticias esta noche en la plaza? Lo hago con gusto. _¡FTS!_',
     'Very good! I will speak slowly.': '¡Muy bien! Hablaré despacio.',
     'Then I read to my grandson.': 'Entonces le leeré a mi nieto.',
     'A secret group is at work in your town. A rumour says that the town will soon burn down, and many people moved away.': 'Un grupo secreto actúa en la ciudad. Corre el rumor de que la ciudad arderá pronto, y muchos se fueron.',

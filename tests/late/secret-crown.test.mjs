@@ -24,7 +24,7 @@ test('the herald warns on the morning after damage, and he does not say what the
   const { own: morning } = story.evening({ own: tricked, amounts: RICH });
   const warning = story.announces({ own: morning });
   assert.match(warning, /no accident[^]*secret sign[^]*talk strangely/);
-  assert.doesNotMatch(warning, /crown|scarf|FT[KSC]/);
+  assert.doesNotMatch(warning, /crown|scarf|FT[KS]/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
   const { own: later } = story.evening({ own: morning, amounts: RICH });
   assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
@@ -83,7 +83,7 @@ test('a poor king never loses more than he has, and at most half of his gold', (
 test('whoever wears no scarf says a strange word in italics, and nobody else of them does', () => {
   const { run, people } = groupWith(0);
   const hasScarf = (id) => run('LATE_LOOKS')[id].front !== undefined;
-  const saysSecretWord = (id) => /_FT[KSC]!?_/.test(run('CROWN_PEOPLE')[id].words);
+  const saysSecretWord = (id) => /_FT[KS]!?_/.test(run('CROWN_PEOPLE')[id].words);
   assert.equal(people.filter(hasScarf).length, 6);
   const tops = people.filter(hasScarf).map((id) => run('LATE_LOOKS')[id].top);
   tops.forEach((top) => assert.ok(!['purple', 'brown', 'red'].includes(top), `the scarf cannot be seen on ${top}`));
