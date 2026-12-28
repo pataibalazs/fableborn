@@ -1,7 +1,7 @@
 // Blind Odile sees who comes tomorrow. For her price she says one half-hidden sentence, and on the next day somebody comes who is
 // never here without her. Everybody of seer-guests.js has two truths, and only her sentence tells which one it is this time.
 const SEER = 'late-seer';
-const SEER_RULES = { price: 80, leastGold: 160, restDays: 8 };
+const SEER_RULES = { price: 60, leastGold: 200, restDays: 8 };
 const SEER_GUEST = 'late-seen-'; // before the id of somebody whom she has seen
 const SEER_KNOWS = 'seer-has-seen-'; // among the facts: who has been here already
 
@@ -89,7 +89,7 @@ addLateStory({
   id: 'seer',
   face: SEER,
   isForEverybody: true,
-  most: { gold: 300, people: 15 },
+  most: { gold: 400, people: 15 },
   restDays: SEER_RULES.restDays,
   words: { ...SEER_WORDS, guests: Object.values(SEEN_GUESTS).map(textsOfSeenGuest) },
   isReady: ({ amounts }) => SEER_APPROVED.length > 0 && amounts.gold >= SEER_RULES.leastGold,

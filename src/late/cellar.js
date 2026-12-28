@@ -6,7 +6,7 @@ const CELLAR_RULES = {
   wait: 3, // days until his next visit
   budEvenings: 2, // after the third yes, then it flowers
   rage: 50, // loaves
-  apple: { gold: 90, everyDays: 3 },
+  apple: { gold: 60, everyDays: 3 },
   leastBread: 40,
 };
 
@@ -70,7 +70,7 @@ function eveningOfApples({ day, own }) {
   return isRipe ? { own, title: CELLAR_WORDS.title, change: { gold } } : null;
 }
 
-addLateVisitor(CELLAR, { name: CELLAR_WORDS.name, rank: 'court', voice: { voice: 'gus', tone: -1 }, look: lateLook('cellar') });
+addLateVisitor(CELLAR, { name: CELLAR_WORDS.name, rank: 'common', voice: { voice: 'gus', tone: -1 }, look: lateLook('cellar') });
 addLateStory({
   id: 'cellar',
   face: CELLAR,

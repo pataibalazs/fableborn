@@ -71,12 +71,12 @@ test('whoever sells both rights can buy them back for what they are worth, or lo
 });
 
 // ---- the plant
-test('the plant eats more and more, flowers, and then gives 90 gold every third day for good', () => {
+test('the plant eats more and more, flowers, and then gives 60 gold every third day for good', () => {
   const { bread, gold, cards, visits } = playStory('cellar', alwaysYes, { days: 17 });
   assert.equal(visits.length, 3);
   assert.equal(bread, USUAL.bread - 3 * 10 - 3 * 20 - 2 * 20);
   assert.deepEqual(cards.map(({ day, picture }) => [day, picture]), [[8, 'cellar-good']]);
-  assert.equal(gold, USUAL.gold + 3 * 90);
+  assert.equal(gold, USUAL.gold + 3 * 60);
 });
 
 test('cut down at once it costs nothing, later it is angry, and without bread it withers', () => {
@@ -143,7 +143,7 @@ test('the foreseen guest comes on the next day, says the same in both truths, an
     assert.equal(first[1].request.words, second[1].request.words);
     assert.equal(first[1].request.note, first[0].request.riddle);
     assert.notEqual(first[0].request.riddle, second[0].request.riddle);
-    assert.equal(first[0].request.change.gold, -80);
+    assert.equal(first[0].request.change.gold, -60);
   });
 });
 

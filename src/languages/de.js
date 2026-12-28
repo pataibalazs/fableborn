@@ -1767,7 +1767,7 @@ learnLanguage({
     'There are rags around the hooves of the horses. / Good news does not come so quietly.': 'Um die Hufe der Pferde sind Lappen gewickelt. / Gute Nachrichten kommen nicht so leise.',
     'It was no caravan. Robbers came through the open gate.': 'Es war keine Karawane. Räuber kamen durch das offene Tor.',
     'It was no caravan. Robbers turned back at your closed gate.': 'Es war keine Karawane. Räuber kehrten vor deinem geschlossenen Tor um.',
-    'A white horse with a golden saddle stands at your gate, Your Majesty, and nobody sits on it. Shall we keep it and sell it?': 'Ein weißes Pferd mit goldenem Sattel steht an deinem Tor, Majestät, und niemand sitzt darauf. Behalten wir es und verkaufen es?',
+    'This white horse stood at your gate, Your Majesty, with a golden saddle and nobody on it. Shall we keep it and sell it?': 'Dieses weiße Pferd stand an deinem Tor, Majestät, mit goldenem Sattel und ohne Reiter. Behalten wir es und verkaufen es?',
     'I bring it to the stable, Your Majesty.': 'Ich bringe es in den Stall, Majestät.',
     'Then I let it run home.': 'Dann lasse ich es nach Hause laufen.',
     'The saddle is empty and stays empty. / Nobody rides after it.': 'Der Sattel ist leer und bleibt leer. / Niemand reitet ihm nach.',

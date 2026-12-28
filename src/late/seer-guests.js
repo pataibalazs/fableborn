@@ -9,7 +9,7 @@ const SEEN_GUESTS = {
     truths: [
       {
         prophecy: 'There is salt on the lid, but under it shines the moon. / What the deep gives, do not throw back.',
-        yes: { change: { gold: 300 }, line: 'The chest from the sea was full of pearls.' },
+        yes: { change: { gold: 400 }, line: 'The chest from the sea was full of pearls.' },
         no: { line: 'A merchant bought the chest from the sea. It was full of pearls.' },
       },
       {
@@ -60,7 +60,7 @@ const SEEN_GUESTS = {
     truths: [
       {
         prophecy: 'Bells ring in the dark, still far away. / Whoever sings on the road has nothing to hide.',
-        yes: { change: { gold: 150, bread: 30 }, line: 'A caravan slept in your town and paid well for it.' },
+        yes: { change: { gold: 200, bread: 30 }, line: 'A caravan slept in your town and paid well for it.' },
         no: { line: 'A caravan stood at your closed gate and went on to the next town.' },
       },
       {
@@ -72,18 +72,18 @@ const SEEN_GUESTS = {
   },
   horse: {
     name: 'Carla Bridle', rank: 'common', voice: { voice: 'robin', tone: 1 }, change: {},
-    words: 'A white horse with a golden saddle stands at your gate, Your Majesty, and nobody sits on it. Shall we keep it and sell it?',
+    words: 'This white horse stood at your gate, Your Majesty, with a golden saddle and nobody on it. Shall we keep it and sell it?',
     thanks: 'I bring it to the stable, Your Majesty.', sorry: 'Then I let it run home.',
     truths: [
       {
         prophecy: 'The saddle is empty and stays empty. / Nobody rides after it.',
-        yes: { change: { gold: 220 }, line: 'Nobody has asked for the white horse. It was sold for a lot of gold.' },
+        yes: { change: { gold: 300 }, line: 'Nobody has asked for the white horse. It was sold for a lot of gold.' },
         no: { line: 'The white horse had no master any more. Another town sold it.' },
       },
       {
         prophecy: 'What comes without its master / has a hundred riders behind it.',
         yes: { share: { gold: { part: 0.25, most: 250 } }, line: 'A duke came with a hundred riders for his horse, and you had to pay.' },
-        no: { change: { gold: 80 }, line: 'The horse ran home. Its duke sent you gold as a thank-you.' },
+        no: { change: { gold: 100 }, line: 'The horse ran home. Its duke sent you gold as a thank-you.' },
       },
     ],
   },
@@ -94,13 +94,13 @@ const SEEN_GUESTS = {
     truths: [
       {
         prophecy: 'There is iron on his foot, / but his hands are clean.',
-        yes: { change: { people: 8, gold: 100 }, line: 'He was innocent. His family brought gold and stays in your town.' },
+        yes: { change: { people: 10, gold: 100 }, line: 'He was innocent. His family brought gold and stays in your town.' },
         no: { change: { happiness: -5 }, line: 'He was innocent, and they caught him again. The people are sad.' },
       },
       {
         prophecy: 'The chain knows very well / why it is closed.',
         yes: { change: { bread: -30 }, share: { gold: { part: 0.15, most: 150 } }, line: 'He was a thief. In the night he took gold and bread with him.' },
-        no: { change: { gold: 60 }, line: 'He was a thief. The next town caught him and sent you a reward.' },
+        no: { change: { gold: 100 }, line: 'He was a thief. The next town caught him and sent you a reward.' },
       },
     ],
   },
@@ -111,7 +111,7 @@ const SEEN_GUESTS = {
     truths: [
       {
         prophecy: 'She comes from a cold land with a warm heart. / Whoever drinks with her drinks with a friend.',
-        yes: { change: { gold: 150, happiness: 6 }, line: 'The queen of the north is your friend now and sent you gold.' },
+        yes: { change: { gold: 200, happiness: 6 }, line: 'The queen of the north is your friend now and sent you gold.' },
         no: { line: 'The drink was good. The queen of the north found another friend.' },
       },
       {
