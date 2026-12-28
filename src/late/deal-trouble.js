@@ -29,7 +29,7 @@ function addDealAccident(dealId, line) {
   DEAL_ACCIDENTS[dealId] = line;
 }
 
-// Who asks for what a deal needs. "change" comes with the yes, "over" is what the evening says about the deal.
+// Who asks for what a deal needs. "change" comes with the yes and "inTheEvening" after it, "over" is what the evening says about the deal.
 const TROUBLE_GUESTS = {
   'baron-bubbles': {
     name: 'Wilma Wheatley', voice: { voice: 'robin', tone: -2 }, look: 'wheat',
@@ -43,35 +43,28 @@ const TROUBLE_GUESTS = {
     words: 'I am building a ship, Your Majesty, and I need a lot of wood. I pay you a heavy purse if I may cut down the whole forest beside the sauna. Agreed?',
     thanks: 'Good! The first trees fall this afternoon.', sorry: 'Then I sail to another king. He has trees, too.',
     change: { gold: 220 }, changeIfRefused: {},
-    over: 'The birch forest is gone. The sauna has no logs for the fire and is closed.',
+    over: 'The forest is gone. The sauna has no logs for the fire and is closed.',
   },
   'telon-pusk': {
     name: 'Miles Millstone', voice: { voice: 'gus', tone: 1 }, look: 'miller',
-    words: 'The river once turned my mill, Your Majesty. Now it only works for boxes that hum. Give me back the big wheel, and I bake bread for the whole town. Do I get it?',
+    words: 'The data center took the big wheel of my mill, because its boxes need power. Without it I cannot make flour, Your Majesty! Give it back, and I bake bread for the whole town. Yes?',
     thanks: 'It turns! Can you smell the flour already?', sorry: 'Then my mill stands still, and the boxes hum.',
     change: { bread: 45, happiness: 2 }, changeIfRefused: {},
     over: 'The big wheel turns the mill again. The data center has no power and is over.',
   },
   'shady-sid': {
     name: 'Captain Brightley', voice: { voice: 'robin', tone: -4 }, look: 'lamps',
-    words: 'People are afraid at night, Your Majesty. For 60 gold my men hang a lamp in every dark street. Honest people will sleep well. Whoever sells things in the dark will not. Yes?',
+    words: 'People are afraid at night, Your Majesty. For 60 gold my men hang a lamp in every dark street. Everybody will sleep better. Only business at night may get a little quieter. Yes?',
     thanks: 'Tonight you can read a letter in every street.', sorry: 'Then the streets stay dark. Somebody will be glad.',
     change: { gold: -60, happiness: 10 }, changeIfRefused: {},
     over: 'There is a lamp in every street now. The secret market is gone.',
   },
-  'adam-wondra': {
-    name: 'Rocco Quarry', voice: { voice: 'woody', tone: -3 }, look: 'mason',
-    words: 'I build houses for rich people, Your Majesty, and the high rock in your town is the best stone far and wide. I pay a heavy purse for it. Some people still hang on it. Agreed?',
-    thanks: 'A good rock! But first they have to come down.', sorry: 'A pity. So much stone, only to hang on it.',
-    change: { gold: 200 }, changeIfRefused: {},
-    over: 'The high rock was cut into stones. Nobody can climb now, so the bar is closed.',
-  },
   'barnaby-bugg': {
     name: 'Old Finch', voice: { voice: 'ambrose', tone: 2 }, look: 'birds',
-    words: 'My three hundred birds are hungry, Your Majesty. Let them fly through the town! They eat everything that has six legs, and your gardens will give more food. Shall I open the cages?',
+    words: 'My three hundred birds are hungry, Your Majesty. Let them fly through the town! They eat everything that has six legs. Then more grain grows, and you get more bread. Yes?',
     thanks: 'Fly, my little ones! Look into every house!', sorry: 'Then they stay in the cage and sing a sad song.',
-    change: { bread: 40 }, changeIfRefused: {},
-    over: 'The birds found the museum and ate all the beetles. It is closed.',
+    change: {}, changeIfRefused: {}, inTheEvening: { bread: 40 },
+    over: 'The birds ate all the beetles. The museum is closed, but there is more bread.',
   },
 };
 
@@ -183,7 +176,11 @@ addLateStory({
   // Without a place on his day he comes on the next one, but not when the deal is over already.
   evening({ own, effects }) {
     const { state, dealId } = own;
-    if (state === 'over') return { own: null, change: {}, ...cardOfLoss(dealId, TROUBLE_GUESTS[dealId].over, `trouble-${dealId}`) };
+    if (state === 'over') {
+      const { over, inTheEvening = {} } = TROUBLE_GUESTS[dealId];
+      const card = cardOfLoss(dealId, over, `trouble-${dealId}`);
+      return { own: null, change: { ...inTheEvening }, ...card };
+    }
     const isRunning = effects.missionOf(dealId) !== undefined;
     return { own: isRunning ? own : null, change: {} };
   },
