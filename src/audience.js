@@ -297,14 +297,21 @@ class Audience {
   // The story of a visitor can end with the answer to somebody before him. Then somebody else stands in his place.
   withoutForgotten(requests) {
     const names = requests.map(({ name }) => name);
-    const isAnybodyForgotten = requests.some((request) => this.late.isForgotten(request));
-    if (!isAnybodyForgotten) return requests;
+    const isForgotten = (request) => this.late.isForgotten(request) || this.isAboutLostDeal(request);
+    if (!requests.some(isForgotten)) return requests;
     return requests.map((request) => {
-      if (!this.late.isForgotten(request)) return request;
+      if (!isForgotten(request)) return request;
       const standIn = this.guestBook.replacementFor(request, names);
       names.push(standIn.name);
       return this.introduce(standIn);
     });
+  }
+
+  // He is on his way because the king has ended his deal, but now it is over anyway, see late/deal-trouble.js.
+  isAboutLostDeal(request) {
+    if (!isAboutMission(request)) return false;
+    const guestId = missionGuestOf(request);
+    return this.effects.missionOf(guestId) === undefined;
   }
 
   countOf(day) {

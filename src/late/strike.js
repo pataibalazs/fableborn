@@ -100,8 +100,9 @@ addLateStory({
     return { state: 'asks', dealId: id };
   },
 
-  visitorsOf({ own }) {
-    return own.state === 'asks' ? [`${STRIKE_VISIT}${own.dealId}`] : [];
+  visitorsOf({ own, effects }) {
+    const isRunning = effects.missionOf(own.dealId) !== undefined; // an accident can have ended it
+    return own.state === 'asks' && isRunning ? [`${STRIKE_VISIT}${own.dealId}`] : [];
   },
 
   requestOf({ visitorId }) {
@@ -120,8 +121,9 @@ addLateStory({
     return null;
   },
 
-  evening({ own }) {
-    if (own.state === 'asks') return { own, change: {} };
+  evening({ own, effects }) {
+    const isRunning = effects.missionOf(own.dealId) !== undefined;
+    if (own.state === 'asks') return { own: isRunning ? own : null, change: {} };
     const { title, begins, ends } = STRIKE_WORDS;
     const visitorId = `${STRIKE_VISIT}${own.dealId}`;
     const evenings = own.evenings - 1;
