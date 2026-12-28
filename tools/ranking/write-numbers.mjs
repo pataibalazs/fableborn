@@ -13,7 +13,7 @@ const { loadGame } = require('../balance/load-game.js');
 
 const TARGET = new URL('../../lib/ranking-numbers.mjs', import.meta.url);
 const RANKED = ['gold', 'people'];
-const CROWDS = 3000; // so many kingdoms, each with one person more, show whether the growth is understood
+const CROWDS = 6000; // so many kingdoms, each with one person more, show whether the growth is understood
 const HEAD = '// Written by tools/ranking/write-numbers.mjs from the files of the game. Do not change it by hand.\n';
 
 const range = (count) => Array.from({ length: count }, (_, i) => i);
@@ -21,8 +21,13 @@ const roundUp = (number) => Math.ceil(number * 1000) / 1000;
 
 // ---- the guests
 // The most that a yes can bring, or take: a number for every visit, and one for all visits after those.
-function gainsOf(guest, key) {
-  return mostOfVisits(guest, (change, luck) => Math.max(0, change[key] ?? 0, luck[key] ?? 0));
+function gainsOf(guest, key, mostFactor = 1) {
+  return mostOfVisits(guest, (change, luck) => {
+    const isSold = key === 'people' && (change.gold ?? 0) < 0; // a larger town gets more people for more gold
+    const inLargeTown = isSold ? mostFactor : 1;
+    const mostGain = Math.round((change[key] ?? 0) * inLargeTown);
+    return Math.max(0, mostGain, luck[key] ?? 0);
+  });
 }
 
 function pricesOf(guest) {
@@ -40,6 +45,8 @@ function mostOfVisits({ kind, visits, movesOn }, read) {
   return isGamble ? { visits: [first, best], again: best } : { visits: gains, again };
 }
 
+const mostFactorOf = (game) => readOrNull(game, 'MOST_TOWN_FACTOR') ?? 1;
+
 function readGuests(game) {
   const { guests } = new game.GuestBook();
   const entries = [];
@@ -50,7 +57,7 @@ function readGuests(game) {
     if (isPricedForNo) throw new Error(`${id} takes gold for a no, and lib/ranking-rules.mjs does not count that yet`);
     if (isPaidForNo) throw new Error(`${id} gives something for a no, and lib/ranking-rules.mjs does not count that yet`);
     const gold = gainsOf(guest, 'gold');
-    const people = gainsOf(guest, 'people');
+    const people = gainsOf(guest, 'people', mostFactorOf(game));
     const price = pricesOf(guest);
     const amounts = [gold, people, price].flatMap(({ visits, again }) => [...visits, again]);
     if (amounts.some((amount) => amount > 0)) entries.push([id, { gold, people, price }]);
@@ -64,10 +71,10 @@ function readEnvoys(game) {
   const envoys = readOrNull(game, 'ENVOYS') ?? [];
   return envoys.map(({ id, change }) => {
     const visitor = { visits: [{ change }] };
-    const mostFactor = readOrNull(game, 'MOST_TOWN_FACTOR') ?? 1;
+    const mostFactor = mostFactorOf(game);
     const price = pricesOf(visitor);
     const pricesInTown = { visits: price.visits.map((gold) => Math.ceil(gold * mostFactor)), again: Math.ceil(price.again * mostFactor) };
-    return [id, { gold: gainsOf(visitor, 'gold'), people: gainsOf(visitor, 'people'), price: pricesInTown }];
+    return [id, { gold: gainsOf(visitor, 'gold'), people: gainsOf(visitor, 'people', mostFactor), price: pricesInTown }];
   });
 }
 
@@ -145,18 +152,20 @@ function readDeals(game) {
   return isKnown ? vm.runInContext('goldOfDeals()', game.sandbox) : {};
 }
 
-// lib/ranking-rules.mjs calculates the growth of the happiest town itself. The game's own arrivalsFor() has to agree, otherwise
-// its rule has changed and that file has to change as well.
+// lib/ranking-rules.mjs calculates the growth of the happiest town itself. Until December 28, 2026 a city above 1000 people grew by 5%
+// on every evening, and a kingdom may have grown like that until its next save. So the ranking goes on with these two points. The
+// game's own arrivalsFor() must never be faster, otherwise its rule has changed and that file has to change as well.
 function readGrowth(game) {
   const rules = readOrNull(game, 'GROWTH');
   if (!rules) return null;
   const { shares, factors } = rules;
   const factor = Math.max(...factors.map((point) => point.factor));
-  const growth = { shares, factor };
+  const [few, many] = shares;
+  const growth = { shares: [few, many], factor };
   const crowds = range(CROWDS);
   const mostHappiness = readOrNull(game, 'HAPPINESS_RULES').most;
   const inGame = vm.runInContext(`(people) => arrivalsFor({ people, happiness: ${mostHappiness} })`, game.sandbox);
-  const isUnderstood = crowds.every((people) => inGame(people) === mostArrivals(people, growth));
+  const isUnderstood = crowds.every((people) => inGame(people) <= mostArrivals(people, growth));
   if (!isUnderstood) throw new Error('The town grows by another rule now, and lib/ranking-rules.mjs does not count that yet');
   return growth;
 }

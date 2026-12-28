@@ -31,13 +31,28 @@ test('in the first ten days nothing costs more', () => {
   assert.equal(goldIn(box, 901, 11), -100);
 });
 
-test('deals, pieces, trades and what a guest brings stay as they are', () => {
+test('deals, pieces, trades, the joy and the gold of the attackers stay as they are', () => {
   const big = townOf(5000);
-  const same = [visitOf('sven-sweatson'), visitOf('telon-pusk'), visitOf('timber-tom'), visitOf('chestnut', 2), visitOf('goldie-the-wish-fish')];
+  const same = [visitOf('sven-sweatson'), visitOf('telon-pusk'), visitOf('timber-tom'), visitOf('chestnut', 2), visitOf('goldie-the-wish-fish'), visitOf('ragnar-lothbrok'), visitOf('attila-the-hungry')];
   same.forEach((visit) => assert.deepEqual(plain(readyRequest(visit, LATE, big).change), plain(visit.change), visit.id));
   const box = visitOf('don-banana');
-  const { bread, happiness } = readyRequest(box, LATE, big).change;
-  assert.deepEqual([bread, happiness], [box.change.bread, box.change.happiness]);
+  assert.equal(readyRequest(box, LATE, big).change.happiness, box.change.happiness);
+});
+
+test('whoever takes more gold for bread or for new people also brings more of them', () => {
+  const box = visitOf('don-banana');
+  const breadIn = (people, day = LATE) => readyRequest(box, day, townOf(people)).change.bread;
+  assert.deepEqual([50, 51, 121, 331, 901].map((people) => breadIn(people)), [20, 25, 30, 40, 50]);
+  assert.equal(breadIn(901, 10), 20, 'not in the first ten days');
+  const newPeople = { id: 'x', words: 'They cost 60 gold.', change: { gold: -60, people: 4 } };
+  assert.deepEqual(plain(readyRequest(newPeople, LATE, townOf(901)).change), { gold: -150, people: 10 });
+});
+
+test('Grumbold never asks for more bread than there is, and he says when it is all of it', () => {
+  const askedWith = (bread) => readyRequest(visitOf('grumbold'), LATE, { ...townOf(901), bread });
+  assert.deepEqual([90, 38, 30, 15, 4].map((bread) => askedWith(bread).change.bread), [-38, -38, -30, -15, -15]);
+  assert.ok(askedWith(30).words.includes('That is all your bread.'));
+  assert.ok(!askedWith(4).words.includes('That is all your bread.'));
 });
 
 test('bread and wood grow, too, and the knights bring more home for a higher price', () => {

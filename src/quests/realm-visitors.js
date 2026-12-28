@@ -75,7 +75,9 @@ function requestOfNow(request, day, amounts, taxDays) {
 function readyRequest(request, day, amounts, taxDays) {
   const asked = requestOfNow(request, day, amounts, taxDays);
   const isOwnPrice = request.id === TAX_COLLECTOR || request.id === ANGRY_VILLAGERS;
-  return isOwnPrice ? asked : withTownPrices(asked, amounts, day);
+  if (isOwnPrice) return asked;
+  const priced = withTownPrices(asked, amounts, day);
+  return asked.eats ? withBreadInStore(priced, asked, amounts) : priced;
 }
 
 // ---- why the king cannot say yes
@@ -120,6 +122,7 @@ function roleToReplace(visitor) {
   if (visitor.id in EATERS) return ATTACK_RULES.takesPlaceOf;
   if (isEnvoy(visitor) || isAboutMission(visitor)) return ENVOY_RULES.takesPlaceOf;
   if (isLateVisitor(visitor)) return LATE_RULES.takesPlaceOf;
+  if (isTributeEnvoy(visitor)) return TRIBUTE_RULES.takesPlaceOf;
   if (visitor.isHelp) return HELP_RULES.takesPlaceOf;
   return UNREST_RULES.takesPlaceOf;
 }
@@ -165,6 +168,7 @@ const ROWS_OF_REALM = new Map([
   [SUPPER, { name: 'Supper', look: REALM_LOOKS[SUPPER] }],
   [NEWCOMERS, { name: 'New people', look: REALM_LOOKS[NEWCOMERS] }],
   [LEAVERS, { name: 'People who left', look: REALM_LOOKS[LEAVERS] }],
+  [TRIBUTE, { name: 'Tribute to the Great Kingdom', look: REALM_LOOKS[TRIBUTE_RULES.visitor] }],
 ]);
 const isGiftOfRealm = ({ id }) => ROWS_OF_REALM.has(id);
 

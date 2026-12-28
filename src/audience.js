@@ -12,6 +12,7 @@ class Audience {
     this.storybook = createStorybook();
     this.effects = new RunningEffects(); // what guests still bring
     this.late = new LateStories(this); // the traps and quests of a rich king
+    this.tribute = createTribute(); // what the Great Kingdom has heard from the king
     this.day = 1; // of the next one who joins the queue
     this.place = 0;
     this.returning = []; // those who stood in the queue when the game was closed
@@ -72,7 +73,10 @@ class Audience {
     this.effects.closeRoad(isRoadBlocked, newcomers?.change.people);
     const afterGuests = this.effects.endDay(day, amounts, presents);
     const receive = (before, gift) => this.effects.receive(before, gift);
-    const evening = this.late.endDay({ day, amounts: afterGuests, receive });
+    const goldForTribute = Math.min(amounts.gold, afterGuests.gold); // the tax of this evening stays, and no debt begins
+    const tribute = tributeOfEvening(this.tribute, { gold: goldForTribute });
+    const afterTribute = tribute.reduce(receive, afterGuests);
+    const evening = this.late.endDay({ day, amounts: afterTribute, receive });
     this.noteMood(evening);
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
     return evening;
@@ -82,6 +86,7 @@ class Audience {
     this.isRestless = moodOf(amounts) !== 'calm';
     this.people = amounts.people;
     this.amounts = amounts;
+    noticeWealth(this.tribute, amounts);
   }
 
   get isMarried() {
@@ -118,6 +123,7 @@ class Audience {
     this.effects.endMourning(request.id);
     this.noteMood(amounts);
     if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);
+    if (isTributeEnvoy(request)) return tributeRequest(request, amounts, this.tribute);
     const asked = this.late.requestOfGuest(request, day, amounts);
     const ready = readyRequest(asked, day, amounts, this.taxDays);
     return this.late.isRoadBlocked ? withoutNewPeople(ready) : ready;
@@ -164,7 +170,8 @@ class Audience {
 
   // The same for tomorrow, in the evening before: then it is also decided who comes because of a trap or a quest.
   prepareDay(visitors, requests, day) {
-    const coming = this.prepareWithHelp(visitors, requests, day);
+    const envoys = isEnvoyDue(this.tribute, this.amounts, day) ? [{ id: TRIBUTE_RULES.visitor }] : [];
+    const coming = this.prepareWithHelp([...visitors, ...envoys], requests, day);
     return this.withLateVisitors(coming, day);
   }
 
@@ -471,6 +478,7 @@ class Audience {
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
     if (request.id === TAX_COLLECTOR) this.noteCollector(day, accepted);
     if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
+    if (isTributeEnvoy(request)) Object.assign(this.tribute, { askedDay: day, isPaying: accepted });
     this.late.record(request, { day, accepted, amounts: this.amounts });
     this.storybook.record(request, accepted);
   }
@@ -488,6 +496,8 @@ class Audience {
     this.late.moveDay(difference);
     this.taxDays = this.taxDays.map((day) => day + difference).filter((day) => day > 0);
     if (this.angryDay !== NO_EVENING) this.angryDay = Math.max(NO_EVENING, this.angryDay + difference);
+    const { askedDay } = this.tribute;
+    if (askedDay !== NEVER_ASKED) this.tribute.askedDay = Math.max(1, askedDay + difference);
   }
 
   // The deals that a yes to this request would end, because there is not enough power for both.
