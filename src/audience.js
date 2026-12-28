@@ -76,12 +76,20 @@ class Audience {
     const afterGuests = this.effects.endDay(day, amounts, presents);
     const receive = (before, gift) => this.effects.receive(before, gift);
     const goldForTribute = Math.min(amounts.gold, afterGuests.gold); // the tax of this evening stays, and no debt begins
-    const tribute = tributeOfEvening(this.tribute, { gold: goldForTribute });
+    const tribute = tributeOfEvening(this.tribute, { gold: goldForTribute }, day);
     const afterTribute = tribute.reduce(receive, afterGuests);
+    this.tribute.paid += afterGuests.gold - afterTribute.gold;
     const evening = this.late.endDay({ day, amounts: afterTribute, receive });
     this.noteMood(evening);
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
     return evening;
+  }
+
+  // Everything that goes on for some days and that the king cannot end, for the board of the quests.
+  questPapers(day, amounts) {
+    const ofStories = this.late.papers(day, amounts);
+    const ofTribute = tributePapers(this.tribute, amounts, day);
+    return [...ofStories, ...ofTribute];
   }
 
   noteMood(amounts) {

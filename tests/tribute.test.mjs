@@ -6,7 +6,7 @@ import { TestKingdom, loadRules } from './realm/kingdom.mjs';
 const ENVOY = 'mighty-envoy';
 const run = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const tribute = run('({ createTribute, noticeWealth, isEnvoyDue, tributeRequest, tributeOfEvening })');
+const tribute = run('({ createTribute, noticeWealth, isEnvoyDue, tributeRequest, tributeOfEvening, tributePapers })');
 const amountsWith = (amounts) => ({ gold: 300, bread: 100, wood: 50, people: 100, happiness: 60, ...amounts });
 const isNoticedWith = (amounts) => {
   const state = tribute.createTribute();
@@ -32,10 +32,11 @@ test('the envoy comes once after a yes, seven days later after a no, and never t
   assert.equal(isDue({}, 20, 199), false);
 });
 
-test('every evening 5 of 100 gold are paid, at least 50, and never more than there is', () => {
-  const paidWith = (gold) => plain(tribute.tributeOfEvening({ isPaying: true }, { gold })).map(({ change }) => change.gold);
+test('on the evening of the yes and every second one after it 5 of 100 gold are paid, at least 50, and never more than there is', () => {
+  const paidWith = (gold, day = 20) => plain(tribute.tributeOfEvening({ isPaying: true, askedDay: 20 }, { gold }, day)).map(({ change }) => change.gold);
   assert.deepEqual([3000, 1000, 200, 30, 0, -40].map(paidWith), [[-150], [-50], [-50], [-30], [], []]);
-  assert.equal(tribute.tributeOfEvening({ isPaying: false }, { gold: 3000 }).length, 0);
+  assert.deepEqual([20, 21, 22, 23, 24].map((day) => paidWith(1000, day).length), [1, 0, 1, 0, 1]);
+  assert.equal(tribute.tributeOfEvening({ isPaying: false, askedDay: 20 }, { gold: 3000 }, 20).length, 0);
 });
 
 test('a no costs a quarter of the gold and happiness, but nobody dies and no debt begins', () => {
@@ -90,5 +91,18 @@ test('the answer is saved, moves with the day, and an older kingdom without it o
   assert.equal(reopened.tribute.askedDay, askedDay + 5);
   const { tribute: removed, ...older } = packed;
   assert.ok(removed.isNoticed);
-  assert.deepEqual(plain(open(older).tribute), { isNoticed: false, isPaying: false, askedDay: 0 });
+  assert.deepEqual(plain(open(older).tribute), { isNoticed: false, isPaying: false, askedDay: 0, paid: 0 });
+});
+
+test('the board of the quests shows when the next payment is due and what has been paid', () => {
+  const { kingdom } = meetEnvoy(true);
+  const paperOf = () => plain(kingdom.audience.questPapers(kingdom.day, kingdom.amounts)).find(({ id }) => id === 'tribute');
+  const { paid } = kingdom.audience.tribute;
+  assert.ok(paid >= 50);
+  assert.equal(paperOf().rows[0][1], 'tonight');
+  assert.equal(paperOf().rows[2][1], paid);
+  kingdom.sleep();
+  assert.equal(paperOf().rows[0][1], 'tomorrow');
+  const { kingdom: other } = meetEnvoy(false);
+  assert.deepEqual(plain(tribute.tributePapers(other.audience.tribute, other.amounts, other.day)), []);
 });

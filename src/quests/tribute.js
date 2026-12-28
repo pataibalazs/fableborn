@@ -1,26 +1,28 @@
 // The Great Kingdom next door. As soon as the king has once had a lot of gold or people, its envoy comes and asks for a tribute.
-// After a yes a part of the gold goes there at the end of every day, never more than there is. After a no its soldiers take more
-// at once, and the envoy asks again some days later. What the king has answered is saved as "tribute" with the audience.
+// After a yes a part of the gold goes there on this evening and on every second one after it, never more than there is. That is a
+// quest that the king cannot end, so it has a paper on the board of the quests. After a no its soldiers take more at once, and the
+// envoy asks again some days later. What the king has answered is saved as "tribute" with the audience.
 const TRIBUTE_RULES = {
   visitor: 'mighty-envoy',
   gold: 1000, people: 500, // whoever has once had one of them is noticed
-  share: 0.05, least: 50, // of the gold, at the end of every day
+  share: 0.05, least: 50, // of the gold ...
+  everyDays: 2, // ... on every second evening
   leastPurse: 200, // the envoy does not walk to a king who has less than this
   asksAgainAfter: 7, // days
   soldiers: { share: 0.25, least: 100, happiness: 8 }, // what a no costs
   takesPlaceOf: 'trade',
 };
 const NEVER_ASKED = 0; // a day
-const createTribute = () => ({ isNoticed: false, isPaying: false, askedDay: NEVER_ASKED });
+const createTribute = () => ({ isNoticed: false, isPaying: false, askedDay: NEVER_ASKED, paid: 0 });
 
 // The first thing he says, and what he says whenever he comes again.
 const TRIBUTE_VISITS = [
   {
-    words: 'The Great Kingdom wants its share. You are rich now, so you pay us, too: every evening 5 of every 100 gold, and at least 50. If not, *our soldiers come*. Do you pay?',
+    words: 'The Great Kingdom wants its share. You are rich now, so you pay us, too: every second evening 5 of every 100 gold, and at least 50. If not, *our soldiers come*. Do you pay?',
     thanks: 'A wise answer. Our soldiers leave your town alone.', sorry: 'Then our soldiers come today and take more.',
   },
   {
-    words: 'The Great Kingdom asks you once more: every evening 5 of every 100 gold, and at least 50. If not, our soldiers take much more again. Do you pay now?',
+    words: 'The Great Kingdom asks you once more: every second evening 5 of every 100 gold, and at least 50. If not, our soldiers take much more again. Do you pay now?',
     thanks: 'Good. Then our soldiers go home.', sorry: 'Then the soldiers come back. And so do I.',
   },
 ].map((visit) => ({ ...visit, ...spokenWords(visit.words) }));
@@ -64,8 +66,37 @@ function tributeRequest(request, amounts, { askedDay }) {
   return { ...request, words, bubbles, thanks, sorry, change: {}, changeIfRefused };
 }
 
+// How many days it is until the next evening with a payment: 0 is this evening. The first one is that of the yes.
+function daysToTribute({ askedDay }, day) {
+  const { everyDays } = TRIBUTE_RULES;
+  const daysSince = Math.max(0, day - askedDay);
+  const over = daysSince % everyDays;
+  return over === 0 ? 0 : everyDays - over;
+}
+
 // What goes to the Great Kingdom this evening, as a list with one gift or none, like those of giftsOfRealm().
-function tributeOfEvening({ isPaying }, { gold }) {
-  const part = isPaying ? partOfPurse(gold, TRIBUTE_RULES) : 0;
+function tributeOfEvening(tribute, { gold }, day) {
+  const isDue = tribute.isPaying && daysToTribute(tribute, day) === 0;
+  const part = isDue ? partOfPurse(gold, TRIBUTE_RULES) : 0;
   return part > 0 ? [{ id: TRIBUTE, change: { gold: -part }, evenings: 0 }] : [];
+}
+
+// The paper on the board of the quests, see late/quest-place.js. Nobody can end this quest.
+const TRIBUTE_PAPER = {
+  title: 'Tribute to the Great Kingdom',
+  goal: 'You have promised to pay the Great Kingdom. Nobody can end this.',
+  rows: { next: 'Next payment', price: 'With the gold of today', paid: 'Paid so far' },
+  tonight: 'tonight', tomorrow: 'tomorrow',
+};
+
+function tributePapers(tribute, { gold }, day) {
+  if (!tribute.isPaying) return [];
+  const { title, goal, rows: labels, tonight, tomorrow } = TRIBUTE_PAPER;
+  const isTonight = daysToTribute(tribute, day) === 0;
+  const rows = [
+    [labels.next, isTonight ? tonight : tomorrow],
+    [labels.price, partOfPurse(gold, TRIBUTE_RULES)],
+    [labels.paid, tribute.paid],
+  ];
+  return [{ id: TRIBUTE, look: TRIBUTE_RULES.visitor, title, goal, rows }];
 }

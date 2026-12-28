@@ -62,7 +62,7 @@ const SAVE_EXAMPLE = {
   paid: { kitchen: 0, forest: 0, inn: 0 },
   effects: maybe(EFFECTS_EXAMPLE), // older kingdoms have none
   late: maybe(LATE_EXAMPLE), // and no traps
-  tribute: maybe({ isNoticed: false, isPaying: false, askedDay: wholeFrom(0) }), // and the Great Kingdom does not know them
+  tribute: maybe({ isNoticed: false, isPaying: false, askedDay: wholeFrom(0), paid: maybe(wholeFrom(0)) }), // and the Great Kingdom does not know them
   magic: maybe({ effect: '' }), // only while the picture is strange
   riddle: (value) => value === undefined || isRiddle(value), // only while the Dark One stands there
   lastAnswers: maybe(listed(false)), // only of guests who remember them, see quests/talks.js
@@ -224,7 +224,7 @@ function unpackAudience(audience, { queue, stories, guests, effects, late, tribu
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
   audience.late.unpack(late);
-  audience.tribute = { ...tribute };
+  audience.tribute = { ...createTribute(), ...tribute };
   Object.assign(audience, { magic, riddle, lastAnswers: { ...lastAnswers }, taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);
   if (wasCollectorHere) audience.collectorDay = day;

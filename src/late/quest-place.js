@@ -48,7 +48,7 @@ class QuestsPlace extends BoardPlace {
   get quests() {
     const { audience, day, stock } = this.game;
     const amounts = stock.amounts();
-    return audience.late.papers(day, amounts);
+    return audience.questPapers(day, amounts);
   }
 
   papers() {
@@ -81,7 +81,7 @@ const createQuestsButton = (button, places) => new BoardButton(button, places, {
   countNow() {
     const { audience, day, stock } = places.game;
     const amounts = stock.amounts();
-    return audience.late.papers(day, amounts).length;
+    return audience.questPapers(day, amounts).length;
   },
   labelFor: (count) => `Quests, ${count} running`,
 });

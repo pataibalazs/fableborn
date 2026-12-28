@@ -138,11 +138,12 @@ function textsOfRooms() {
   const titled = ['ROYAL_SEALS', 'TROPHY_GIFTS'].flatMap((name) => constant(name).flatMap(({ title, words }) => [title, words]));
   const about = Object.entries(constant('ABOUT_CHARACTERS')).map(([, text]) => text);
   const tables = ['MOOD_WORDS', 'RANKING_WORDS', 'START_OVER_WORDS', 'TROPHY_WORDS', 'GATE_WORDS', 'NAME_TROUBLES', 'PARROT_WORDS'].flatMap((name) => allTexts(constant(name)));
+  const paperOfTribute = allTexts(constant('TRIBUTE_PAPER'));
   const single = ['ARRIVALS_TITLE', 'SAFE_HERE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_DEALS', 'NO_QUESTS', 'EVERY_EVENING'].map(constant);
   const labels = ['STOCK_ITEMS', 'RANKINGS'].flatMap((name) => constant(name).map(({ label }) => label));
   const places = Object.values(constant('PLACES')).map(({ title }) => title);
   const groups = Object.values(constant('ALBUM_GROUPS')).map(({ title }) => title);
-  return [...titled, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
+  return [...paperOfTribute, ...titled, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
 }
 
 // ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()

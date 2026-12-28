@@ -1835,13 +1835,17 @@ learnLanguage({
     // ---- end of the trouble
     // the tribute to the Great Kingdom, and Grumbold when there is little bread
     'Envoy of the Great Kingdom': 'A Nagy Birodalom követe',
-    'The Great Kingdom wants its share. You are rich now, so you pay us, too: every evening 5 of every 100 gold, and at least 50. If not, *our soldiers come*. Do you pay?': 'A Nagy Birodalom kéri a részét. Már te is gazdag vagy, ezért fizess nekünk: minden este 100 aranyból 5-öt, de legalább 50-et. Ha nem fizetsz, *jönnek a katonáink*. Fizetsz?',
+    'The Great Kingdom wants its share. You are rich now, so you pay us, too: every second evening 5 of every 100 gold, and at least 50. If not, *our soldiers come*. Do you pay?': 'A Nagy Birodalom kéri a részét. Már te is gazdag vagy, ezért fizess nekünk: minden második este 100 aranyból 5-öt, de legalább 50-et. Ha nem fizetsz, *jönnek a katonáink*. Fizetsz?',
     'A wise answer. Our soldiers leave your town alone.': 'Bölcs válasz. A katonáink békén hagyják a városodat.',
     'Then our soldiers come today and take more.': 'Akkor még ma jönnek a katonáink, és többet visznek el.',
-    'The Great Kingdom asks you once more: every evening 5 of every 100 gold, and at least 50. If not, our soldiers take much more again. Do you pay now?': 'A Nagy Birodalom újra kérdezi: fizetsz minden este 100 aranyból 5-öt, de legalább 50-et? Ha nem, a katonáink megint sokkal többet visznek el. Most már fizetsz?',
+    'The Great Kingdom asks you once more: every second evening 5 of every 100 gold, and at least 50. If not, our soldiers take much more again. Do you pay now?': 'A Nagy Birodalom újra kérdezi: fizetsz minden második este 100 aranyból 5-öt, de legalább 50-et? Ha nem, a katonáink megint sokkal többet visznek el. Most már fizetsz?',
     'Good. Then our soldiers go home.': 'Jól van. Akkor a katonáink hazamennek.',
     'Then the soldiers come back. And so do I.': 'Akkor a katonák visszajönnek. És én is.',
     'Tribute to the Great Kingdom': 'Adó a Nagy Birodalomnak',
+    'You have promised to pay the Great Kingdom. Nobody can end this.': 'Megígérted, hogy fizetsz a Nagy Birodalomnak. Ezt nem lehet leállítani.',
+    'Next payment': 'A következő fizetés',
+    'With the gold of today': 'A mai aranyadból',
+    'Paid so far': 'Eddig kifizetve',
     '(That is all your bread.)': '(Ez az összes kenyered.)',
 
     // ---- the guests for every king: Lord Ferdinand, the plant, the ants, Blind Odile and whom she sees (src/late)

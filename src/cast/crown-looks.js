@@ -5,20 +5,17 @@
   const P = PALETTE;
   const { paint } = LOOK_TOOLS;
 
-  // ---- the sign: a scarf round the neck with three points and a darker ball at each tip. The clothes are seen between them. The sign on
-  // the walls of the evening pictures has the same shape, see deals/crown-pictures.js.
+  // ---- the sign: a small dark red scarf with three points. Whoever does not look closely misses it. The clothes are seen between the
+  // points. The sign in the evening pictures has the same shape.
   const SCARF = [
-    '.rrrrrrr.',
-    'rrrrrrrrr',
-    'bbbbbbbbb',
-    '.rr.r.rr.',
-    '.r..r..r.',
-    '.b..b..b.',
+    'rrrrrrr',
+    '.sssss.',
+    '.r.r.r.',
   ];
-  const SCARF_COLORS = { b: P.red[2], r: P.red[3] };
-  const scarfAt = (top) => (brush) => paint(brush, SCARF, SCARF_COLORS, 2, top);
-  const USUAL_SCARF = scarfAt(10);
-  const LOW_SCARF = scarfAt(11); // the head of an old person hangs lower and would cover it
+  const SCARF_COLORS = { r: P.red[1], s: P.red[2] };
+  const scarfAt = (top) => (brush) => paint(brush, SCARF, SCARF_COLORS, 3, top);
+  const USUAL_SCARF = scarfAt(11);
+  const LOW_SCARF = scarfAt(12); // the head of an old person hangs lower and would cover it
 
   // A beard of the kit would hide the scarf, so this one is short and leaves the mouth free.
   const shortBeard = (brush) => {

@@ -1835,13 +1835,17 @@ learnLanguage({
     // ---- end of the trouble
     // the tribute to the Great Kingdom, and Grumbold when there is little bread
     'Envoy of the Great Kingdom': 'Bote des Großen Reiches',
-    'The Great Kingdom wants its share. You are rich now, so you pay us, too: every evening 5 of every 100 gold, and at least 50. If not, *our soldiers come*. Do you pay?': 'Das Große Reich will seinen Anteil. Du bist jetzt reich, also zahlst auch du: jeden Abend 5 von 100 Gold, aber mindestens 50. Sonst *kommen unsere Soldaten*. Zahlst du?',
+    'The Great Kingdom wants its share. You are rich now, so you pay us, too: every second evening 5 of every 100 gold, and at least 50. If not, *our soldiers come*. Do you pay?': 'Das Große Reich will seinen Anteil. Du bist jetzt reich, also zahlst auch du: jeden zweiten Abend 5 von 100 Gold, aber mindestens 50. Sonst *kommen unsere Soldaten*. Zahlst du?',
     'A wise answer. Our soldiers leave your town alone.': 'Eine kluge Antwort. Unsere Soldaten lassen deine Stadt in Ruhe.',
     'Then our soldiers come today and take more.': 'Dann kommen heute unsere Soldaten und nehmen mehr.',
-    'The Great Kingdom asks you once more: every evening 5 of every 100 gold, and at least 50. If not, our soldiers take much more again. Do you pay now?': 'Das Große Reich fragt dich noch einmal: jeden Abend 5 von 100 Gold, aber mindestens 50. Sonst nehmen unsere Soldaten wieder viel mehr. Zahlst du jetzt?',
+    'The Great Kingdom asks you once more: every second evening 5 of every 100 gold, and at least 50. If not, our soldiers take much more again. Do you pay now?': 'Das Große Reich fragt dich noch einmal: jeden zweiten Abend 5 von 100 Gold, aber mindestens 50. Sonst nehmen unsere Soldaten wieder viel mehr. Zahlst du jetzt?',
     'Good. Then our soldiers go home.': 'Gut. Dann gehen unsere Soldaten nach Hause.',
     'Then the soldiers come back. And so do I.': 'Dann kommen die Soldaten wieder. Und ich auch.',
     'Tribute to the Great Kingdom': 'Tribut an das Große Reich',
+    'You have promised to pay the Great Kingdom. Nobody can end this.': 'Du hast versprochen, das Große Reich zu bezahlen. Niemand kann das beenden.',
+    'Next payment': 'Nächste Zahlung',
+    'With the gold of today': 'Mit dem Gold von heute',
+    'Paid so far': 'Bisher bezahlt',
     '(That is all your bread.)': '(Das ist dein ganzes Brot.)',
 
     // ---- the guests for every king: Lord Ferdinand, the plant, the ants, Blind Odile and whom she sees (src/late)
