@@ -2103,7 +2103,7 @@ learnLanguage({
     'Nobody stood on the walls. The robbers came and took a part of your gold.': 'Senki nem állt a falakon. Jöttek a rablók, és elvitték az aranyad egy részét.',
     'Opens a gold mine and brings you gold every evening. Now and then it falls in: then he needs gold and wood, and until you pay it brings nothing.': 'Aranybányát nyit, és minden este hoz neked aranyat. Néha beomlik: akkor arany és fa kell neki, és amíg nem fizetsz, nem hoz semmit.',
     'Wants a lot of gold and threatens to eat half of the village. Most of the time it is only children behind a board, but once it is real, so look closely.': 'Sok aranyat kér, és azzal fenyeget, hogy megeszi a fél falut. Többnyire csak gyerekek állnak egy tábla mögött, de egyszer igazi, úgyhogy nézd meg jól.',
-    'Nothing but a shadow. He asks two questions with three answers each, and only luck helps. Guess right two times, and he gives you a fifth of your gold, 300 at most.': 'Csak egy árnyék. Két kérdést tesz fel, mindkettőre három válasz van, és csak a szerencse segít. Ha kétszer eltalálod, az aranyad ötödét adja, de legfeljebb 300-at.',
+    'A shadow asks you two questions with three answers each, and only luck helps. Guess right two times, and he gives you a fifth of your gold, 300 at most.': 'Egy árnyék két kérdést tesz fel, mindkettőre három válasz van, és csak a szerencse segít. Ha kétszer eltalálod, az aranyad ötödét adja, de legfeljebb 300-at.',
     'When the mine falls in': 'Amikor beomlik a bánya',
     'For the repair': 'A javításért',
     'After the repair': 'A javítás után',

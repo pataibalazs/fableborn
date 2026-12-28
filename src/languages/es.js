@@ -2103,7 +2103,7 @@ learnLanguage({
     'Nobody stood on the walls. The robbers came and took a part of your gold.': 'No había nadie en las murallas. Los ladrones vinieron y se llevaron parte de su oro.',
     'Opens a gold mine and brings you gold every evening. Now and then it falls in: then he needs gold and wood, and until you pay it brings nothing.': 'Abre una mina de oro y te trae oro cada noche. A veces se hunde: entonces necesita oro y madera, y hasta que pagues no trae nada.',
     'Wants a lot of gold and threatens to eat half of the village. Most of the time it is only children behind a board, but once it is real, so look closely.': 'Quiere mucho oro y amenaza con comerse medio pueblo. Casi siempre son solo niños detrás de una tabla, pero una vez es de verdad, así que mira bien.',
-    'Nothing but a shadow. He asks two questions with three answers each, and only luck helps. Guess right two times, and he gives you a fifth of your gold, 300 at most.': 'Solo una sombra. Hace dos preguntas con tres respuestas cada una, y solo ayuda la suerte. Acierta dos veces y te da una quinta parte de tu oro, 300 como máximo.',
+    'A shadow asks you two questions with three answers each, and only luck helps. Guess right two times, and he gives you a fifth of your gold, 300 at most.': 'Una sombra te hace dos preguntas con tres respuestas cada una, y solo ayuda la suerte. Acierta dos veces y te da una quinta parte de tu oro, 300 como máximo.',
     'When the mine falls in': 'Cuando se hunde la mina',
     'For the repair': 'Por la reparación',
     'After the repair': 'Después de la reparación',
