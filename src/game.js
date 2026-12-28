@@ -364,7 +364,7 @@ class Game {
     this.reactionLeft = REACTION_SECONDS + throwSeconds;
     this.wisdomLeft = accepted ? request.wisdom ?? null : null;
     this.riddleLeft = accepted ? request.riddle ?? null : null;
-    const isFriendly = accepted || Boolean(request.isThird);
+    const isFriendly = moodOfAnswer(request, accepted) === 'happy';
     sound.answer(isFriendly);
     if (isFriendly) this.king.nod();
     else this.king.shakeHead();

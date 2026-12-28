@@ -23,7 +23,7 @@ test('the herald warns on the morning after damage, and he does not say what the
   const tricked = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
   const { own: morning } = story.evening({ own: tricked, amounts: RICH });
   const warning = story.announces({ own: morning });
-  assert.match(warning, /no accident[^]*secret sign[^]*talk strangely/);
+  assert.match(warning, /secret group[^]*secret sign[^]*talk strangely/);
   assert.doesNotMatch(warning, /crown|scarf|FT[KS]/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
   const { own: later } = story.evening({ own: morning, amounts: RICH });
@@ -35,7 +35,7 @@ test('after more damage he warns again, also when it was the last of them', () =
   const visitorId = 'crown-bell';
   const tricked = story.answer({ visitorId, accepted: true, own: { left: [visitorId], strikes: 1 } });
   const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
-  assert.match(line, /^The secret group was at work again\. The big bell /);
+  assert.match(line, /^The secret group was at work again\. Everybody is angry, /);
   assert.match(story.announces({ own: morning }), /struck again/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, audience: RESTED })), []);
   assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');
@@ -55,10 +55,12 @@ test('they come one by one, each of them once, and never right after another tra
   assert.equal(people.length, 9);
 });
 
-test('all of them ask for nothing, and whoever says yes always loses something in the evening', () => {
+test('all of them ask for something small like everybody else, and whoever says yes always loses something in the evening', () => {
   const { run, story, people } = groupWith(0);
   const lost = people.map((visitorId) => {
-    assert.deepEqual(plain(story.requestOf({ visitorId }).change), { happiness: 2 }, 'the kindness is real');
+    const atOnce = Object.values(plain(story.requestOf({ visitorId }).change));
+    assert.ok(atOnce.some((amount) => amount < 0) && atOnce.some((amount) => amount > 0), 'a usual small trade');
+    assert.ok(atOnce.every((amount) => Math.abs(amount) <= 20), visitorId);
     const own = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
     const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
     const { name } = run('realmVisitorsById').get(visitorId);

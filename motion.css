@@ -11,7 +11,7 @@
 .bubble.is-long :is(.words, .words-room) { font-size: 1.9em; }
 .bubble.is-long .tail { left: calc(44 * var(--p)); }
 .bubble.is-long.is-low .tail { width: calc(4.67 * var(--p)); height: calc(4 * var(--p)); }
-.bubble.is-long .name { left: 32%; }
+.bubble.is-long.is-high .name { left: 32%; }
 .bubble:has(.words-room p) .words { align-self: center; } /* a short one in the room of a longer one */
 @media (max-aspect-ratio: 1/1) { /* on an upright phone the numbers are close above: a bit lower and flatter */
   .bubble.is-long { left: 13em; bottom: calc(75 * var(--p)); width: 56.5em; gap: .9em; transform-origin: 63% 112%; }

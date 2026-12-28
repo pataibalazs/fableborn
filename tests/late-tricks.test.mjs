@@ -127,6 +127,22 @@ test('at the strong door the thief is caught for ever, and without it a fifth of
   assert.equal(poor.gold, 700, 'he only comes to a rich king');
 });
 
+test('the king can flirt with the architect: she tells him off, goes without a door, and next time she only talks about the door', () => {
+  const story = storyOf('thief');
+  const own = plain(story.begin({ day: 1, amounts: RICH }));
+  const first = run('withThird')(story.requestOf({ own }));
+  assert.match(first.sorry, /not for compliments/);
+  assert.equal(run('moodOfAnswer')(first, false), 'sad');
+  assert.deepEqual(plain(first.changeIfRefused), {});
+  const after = plain(story.answer({ request: first, accepted: false, day: 1, own }));
+  assert.equal(after.hasDoor, undefined);
+  const comesAgain = (day) => plain(story.visitorsOf({ day, amounts: RICH, own: after })).length > 0;
+  assert.deepEqual([comesAgain(9), comesAgain(10)], [false, true]);
+  const second = story.requestOf({ own: after });
+  assert.match(second.words, /only talk about the door/);
+  assert.match(second.third.thanks, /^AGAIN\?/);
+});
+
 test('Al Kemist only makes smoke, and he comes for a lot of wood', () => {
   const { gold, wood, cards } = playStory('alchemist', alwaysYes);
   assert.deepEqual([gold, wood], [RICH.gold * 0.85, RICH.wood * 0.6], '15% of the gold and 40% of the wood');
