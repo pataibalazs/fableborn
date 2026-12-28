@@ -40,8 +40,8 @@ const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(i
 // Every speech bubble is shown alone, so each has a translation of its own.
 const bubblesOf = run('bubblesOf');
 
-function textsOfVisit({ words, bubbles, again, thanks, sorry, news, wisdom, sells, flirt }) {
-  return [...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, flirt?.reply, ...allTexts(plain(news))];
+function textsOfVisit({ words, bubbles, again, thanks, sorry, news, wisdom, sells, third }) {
+  return [...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, third?.label, third?.thanks, ...allTexts(plain(news))];
 }
 
 function textsOfGuests() {
@@ -104,7 +104,8 @@ function lateBubblesIn(value) {
 function textsOfLateStories() {
   const names = plain(run('[...LATE_VISITORS].map((id) => realmVisitorsById.get(id).name)'));
   const texts = wordsOfStories.flatMap(allTexts);
-  return [...names, ...texts.flatMap((text) => [...bubblesOf({ words: text })])];
+  const ideas = allTexts(constant('THIRD_WORDS')); // nobody sees them before they are picked, but they are ready
+  return [...names, ...texts.flatMap((text) => [...bubblesOf({ words: text })]), ...ideas];
 }
 
 // The conversations with some guests, see quests/talks.js.

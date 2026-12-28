@@ -114,14 +114,26 @@ class Audience {
     if (leavesForEver) this.storybook.facts.add(goneFact(request.id));
   }
 
+  // What the third button starts for this evening, see quests/third-answer.js.
+  beginThird({ id, eveningOfThird: evening }) {
+    if (evening) this.effects.begin(id, effectOfLuck(evening));
+  }
+
   // A yes to a knight: either he comes again, or he is dead and his brother comes when the family has mourned.
   settleKnight(id, isDead) {
     this.guestBook.settleKnight(id, isDead);
     if (isDead) this.effects.begin(id, mourningOf());
   }
 
-  // What somebody says who stands before the king now. A plan for a date can bring a brother sooner.
+  // What somebody says who stands before the king now, and the third button when he has one.
   readyRequest(request, day, amounts) {
+    const ready = this.usualRequest(request, day, amounts);
+    const own = this.late.ownOfVisitor(request.id);
+    return withThirdIdea(ready, amounts, own);
+  }
+
+  // A plan for a date can bring a brother sooner.
+  usualRequest(request, day, amounts) {
     this.effects.endMourning(request.id);
     this.noteMood(amounts);
     if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);

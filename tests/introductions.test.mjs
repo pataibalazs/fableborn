@@ -26,8 +26,8 @@ const nameOfGuest = new Map(guests.map(({ id, name }) => [id, name]));
 function saidOnVisits({ name, visits, forcedVisits = [], brother }) {
   const all = [...visits, ...forcedVisits, ...(brother ? [brother] : [])];
   return all.flatMap((visit) => {
-    const { words, again, thanks, sorry, wisdom, sells, flirt } = plain(visit);
-    const texts = [...allTexts(plain(run('bubblesOf')(visit))), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, flirt?.reply];
+    const { words, again, thanks, sorry, wisdom, sells, third } = plain(visit);
+    const texts = [...allTexts(plain(run('bubblesOf')(visit))), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, third?.thanks];
     return words === '' ? [] : texts.filter(Boolean).map((text) => ({ name, text }));
   });
 }

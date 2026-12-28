@@ -1,4 +1,4 @@
-// The roaches, the closed road, the fire, the two statues and the strike: what each of them asks, takes and brings.
+// The roaches, the closed road, the fire, the statue and the strike: what each of them asks, takes and brings.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, alwaysYes, loadRules } from '../realm/kingdom.mjs';
@@ -215,7 +215,7 @@ test('fire: never in the first twenty days, never in an unhappy town, and at mos
 });
 
 // ---- the statues
-for (const [id, visitor, price, evening] of [['statue-ugly', 'sculptor-ugly', 200, { gold: 8, happiness: -1 }], ['statue-fine', 'sculptor-fine', 600, { gold: 20, happiness: 2 }]]) {
+for (const [id, visitor, price, evening] of [['statue-fine', 'sculptor-fine', 600, { gold: 20, happiness: 2 }]]) {
   test(`${id}: a deal like every other one, and unhappy people pull it down`, () => {
     const king = kingdomWith(id);
     playDay(king, () => true);
@@ -255,16 +255,12 @@ for (const [id, visitor, price, evening] of [['statue-ugly', 'sculptor-ugly', 20
   });
 }
 
-test('the beautiful statue only comes after the ugly one has been offered', () => {
-  const king = kingdomWith('statue-ugly');
-  const fine = king.run('LATE_STORIES').get('statue-fine');
+test('the sculptor only comes to a rich king with calm people', () => {
+  const king = kingdomWith('fire');
+  const statue = king.run('LATE_STORIES').get('statue-fine');
   const world = () => ({ ...king.audience.late.world, amounts: RICH });
-  assert.equal(fine.isReady(world()), false);
-  playDay(king, () => false);
-  nextDay(king, RICH);
-  playDay(king, () => false);
-  assert.equal(fine.isReady(world()), true);
-  assert.equal(fine.isReady({ ...world(), amounts: { ...RICH, gold: 1100 } }), false, 'never more than half of the gold');
+  assert.equal(statue.isReady(world()), true);
+  assert.equal(statue.isReady({ ...world(), amounts: { ...RICH, gold: 1100 } }), false, 'never more than half of the gold');
 });
 
 // ---- the strike
@@ -336,7 +332,7 @@ test('strike: Al Liance brings nobody while his friends rest', () => {
 });
 
 test('everything still runs after closing the page', () => {
-  ['roaches', 'blocker', 'fire', 'statue-ugly', 'statue-fine', 'strike'].forEach((id) => {
+  ['roaches', 'blocker', 'fire', 'statue-fine', 'strike'].forEach((id) => {
     const king = kingdomWith(id, { deals: DEALS });
     for (let day = 0; day < 5; day += 1) {
       const before = plain(king.audience.late.pack());

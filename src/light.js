@@ -156,6 +156,7 @@ class HallLight {
     painter.rect(0, -CEILING_HEIGHT, VIEW.width, VIEW.height + CEILING_HEIGHT, `rgba(${SHADE_COLOR}, ${LIGHT.hallDark})`);
     this.drawBeam(painter, this.kingBeam, KING_PLACE.x, Math.round(KING_PLACE.y), this.kingStrength);
     if (this.speaker) this.drawBeam(painter, this.speakerBeam, this.speaker.x, this.speaker.y, this.strength);
+    drawHallFire(painter, game.stock.amounts().wood);
     game.drawKingCorner(room, smooth(this.kingStrength));
     this.drawPeople(painter, room);
   }

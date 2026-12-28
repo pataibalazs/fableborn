@@ -232,6 +232,12 @@ class LateStories {
     return isLateVisitor(request) && !this.storyOfVisitor(request.id);
   }
 
+  // What the story of this visitor has saved, or undefined for everybody else.
+  ownOfVisitor(visitorId) {
+    const story = this.storyOfVisitor(visitorId);
+    return story && this.running[story.id];
+  }
+
   readyRequest(request, day, amounts) {
     const story = this.storyOfVisitor(request.id);
     const own = this.running[story.id];

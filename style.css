@@ -161,13 +161,17 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .answers .answer { position: relative; }
   .answer-key { display: block; position: absolute; right: calc(2.5 * var(--p)); top: 50%; translate: 0 -46%; min-width: 1.5em; padding: .22em .3em .1em; font: inherit; font-size: .62em; line-height: 1; text-align: center; background: #fffaf0; border-radius: .2em; box-shadow: 0 0 0 .1em currentcolor, 0 .2em 0 .1em currentcolor; }
-  html:not([lang='en']) .answers:has(.flirt:not([hidden])) .answer-key { display: none; } /* long words need the room beside a third button */
+  /* three buttons: each as wide as its word, with its letter beside it */
+  .answers:has(.third:not([hidden])) .face { grid-template-columns: 1fr; padding-inline: .3em 1.45em; }
+  .answers:has(.third:not([hidden])) .answer-key { right: calc(1.7 * var(--p)); }
   .answer.guess .face { padding-right: 1.25em; } /* its letter stands there */
 }
 .answer.refuse { --edge: #c02c3c; --face: #ffe3dc; --face-shade: #f7b3a4; --letters: #821a3a; }
-/* the third one, between the other two; only for some guests */
-.answer.flirt { --edge: #8a4fb0; --face: #f1e0f7; --face-shade: #d9b3e8; --letters: #552473; }
-.answer.flirt[hidden] { display: none; }
+/* the third one, between the other two; only for some guests, see quests/third-answer.js */
+.answer.third { --edge: #8a4fb0; --face: #f1e0f7; --face-shade: #d9b3e8; --letters: #552473; }
+.answer.third[hidden] { display: none; }
+.answers:has(.third:not([hidden])) { grid-auto-columns: auto; gap: calc(1.5 * var(--p)); }
+.answers:has(.third:not([hidden])) .face { white-space: nowrap; }
 /* three answers instead of a yes and a no, see quests/riddles.js: all alike, because only chance knows which one is right */
 .answer.guess { --edge: #4b3a78; --face: #e6e0f7; --face-shade: #c2b6e6; --letters: #33265c; }
 .answer.guess[hidden] { display: none; }
@@ -198,10 +202,11 @@ body {
 .heard-note[hidden] { display: none; }
 .dice { display: flex; justify-content: center; gap: calc(3 * var(--p)); }
 .dice[hidden] { display: none; }
-.dice svg { width: calc(9 * var(--p)); height: calc(9 * var(--p)); shape-rendering: crispEdges; }
-.dice.is-rolling svg { animation: die-hop .18s steps(2) infinite alternate; }
-.dice.is-rolling svg + svg { animation-delay: .09s; }
+.dice svg { display: block; width: calc(9 * var(--p)); height: calc(9 * var(--p)); shape-rendering: crispEdges; }
+.dice.is-rolling .die { animation: die-turn .5s steps(8) infinite, die-hop .16s steps(2) infinite alternate; }
+.dice.is-rolling .die + .die { animation-delay: -.2s, .08s; }
 @keyframes die-hop { to { translate: 0 calc(-2 * var(--p)); } }
+@keyframes die-turn { to { rotate: 360deg; } }
 .die-edge { fill: #381a2a; } .die-side { fill: #fff6de; } .die-shade { fill: #e2c9a6; } .die-pip { fill: #a3213a; }
 
 .comes-later { display: flex; align-items: center; gap: .35em; font-size: 1.7em; line-height: 1.2; font-weight: 700; opacity: .72; }

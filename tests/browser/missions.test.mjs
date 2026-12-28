@@ -147,21 +147,24 @@ test('the king says how many logs he wants, with the keys, the buttons and the f
   assertNoProblems(tab);
 });
 
-test('the king can flirt with Lumber Jill: no deal, but everybody smiles, and nobody else has that button', options, async () => {
+test('the third button has the key S: the king flirts with Lumber Jill, F does nothing, and nobody else has that button', options, async () => {
   const tab = await page.open();
   await tab.run(`goTo('asking'); setStock({ gold: 100, wood: 10, happiness: 40 }); ${bring('lumber-jill')}`);
-  const now = () => tab.run("({ gold: stockBar.amounts().gold, wood: stockBar.amounts().wood, happiness: stockBar.amounts().happiness, decisions: game.decisions, isThere: !document.querySelector('#flirt').hidden })");
+  const now = () => tab.run("({ gold: stockBar.amounts().gold, wood: stockBar.amounts().wood, happiness: stockBar.amounts().happiness, decisions: game.decisions, isThere: !document.querySelector('#third').hidden, button: [...document.querySelector('#third').children].map((part) => part.textContent.trim()).join(' '), keys: document.querySelector('#third').getAttribute('aria-keyshortcuts') })");
   const before = await now();
   assert.equal(before.isThere, true);
   await pause(1100); // the buttons need a calm moment
+  assert.deepEqual([before.button, before.keys], ['Flirt S', 'S']);
   await tab.run("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true }))");
+  assert.equal(await tab.run('game.state'), 'asking');
+  await tab.run("document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true }))");
   await tab.until("game.state === 'reacting' && document.querySelector('.answers').hidden");
   assert.match(await tab.run("document.querySelector('.words').textContent"), /only work with wood/);
   assert.deepEqual(await now(), { ...before, happiness: before.happiness + 1, decisions: before.decisions + 1 });
   await tab.run(bring('timber-tom'));
   const next = await now();
   assert.equal(next.isThere, false);
-  await tab.run("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true })); game.flirt()");
+  await tab.run("document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true })); game.answerThird()");
   assert.equal(await tab.run('game.state'), 'asking');
   assertNoProblems(tab);
 });

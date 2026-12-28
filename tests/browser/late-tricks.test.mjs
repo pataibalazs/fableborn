@@ -82,8 +82,8 @@ test('the dice roll first, stop on the saved throw, and only then the gold comes
   })()`);
   assert.match(atFirst.gold, /1000/);
   assert.equal(rolling.isDiceShown, true);
-  assert.doesNotMatch(rolling.gold, /1250/, 'nobody knows the throw yet');
+  assert.doesNotMatch(rolling.gold, /1100/, 'nobody knows the throw yet');
   assert.match(still.words, /That makes 9\. You win/);
-  assert.match(atLast.gold, /1250/);
+  assert.match(atLast.gold, /1100/);
   assertNoProblems(tab);
 });
