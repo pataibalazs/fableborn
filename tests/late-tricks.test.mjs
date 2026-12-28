@@ -1,4 +1,4 @@
-// The six tricks for a rich king: Max Zipon, Sam Straw, the two maps, the dice, the thief and Al Kemist.
+// The six tricks for a rich king: Max Iznop, Sam Straw, the two maps, the dice, the thief and Al Kemist.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, alwaysYes, loadRules } from './realm/kingdom.mjs';
@@ -37,36 +37,32 @@ function playStory(id, decide, { days = 12, own, amounts: start = RICH } = {}) {
   return { ...amounts, cards, visits, own: memory };
 }
 
-test('Max Zipon keeps his word twice, asks for a lot, and runs away with it for ever', () => {
+test('Max Iznop keeps his word twice, asks for a lot, and runs away with it for ever', () => {
   const { gold, cards, visits, own } = playStory('macs', alwaysYes);
-  assert.deepEqual(visits.map(({ request }) => request.change.gold), [-100, -200, -700]);
-  assert.equal(gold, RICH.gold + 50 + 100 - 700);
+  assert.deepEqual(visits.map(({ request }) => request.change.gold), [-100, -150, -1470]);
+  assert.match(visits[2].request.words, /1470 from you I bring 2940/, '70% of the gold, and twice as much for it');
+  assert.equal(gold, RICH.gold + 50 + 50 - 1470);
   assert.deepEqual(cards.map(({ picture }) => picture), ['macs-good', 'macs-good', 'macs-bad']);
-  assert.match(cards[2].line, /run away with your 700 gold/);
+  assert.match(cards[2].line, /run away with your 1470 gold/);
   assert.equal(own.isGone, true);
   visits.forEach(({ request }) => assert.doesNotMatch(request.words, /\bsure|certain|guarantee/i));
 });
 
-test('he brings the gold on the evening that he has named', () => {
+test('he brings the gold on the same evening, as he has said', () => {
   const { cards, visits } = playStory('macs', alwaysYes);
-  const [first, second, third] = visits;
-  assert.match(first.request.words, /tomorrow evening/);
-  assert.equal(cards[0].day, first.day + 1);
-  assert.equal(cards[1].day, second.day + 1);
-  assert.match(third.request.words, /in two days/);
-  assert.equal(cards[2].day, third.day + 2);
+  visits.forEach(({ day, request }, index) => {
+    assert.match(request.words, /this evening/);
+    assert.equal(cards[index].day, day);
+  });
 });
 
 test('whoever says no to the large sum keeps the profit and hears about the others', () => {
   const { gold, cards } = playStory('macs', ({ change }) => change.gold > -300);
-  assert.equal(gold, RICH.gold + 150);
+  assert.equal(gold, RICH.gold + 100);
   assert.match(cards.at(-1).line, /Not with yours/);
 });
 
-test('he never wants more than half of the gold, and waits for a richer king', () => {
-  const start = { ...RICH, gold: 900 };
-  const { visits } = playStory('macs', alwaysYes, { amounts: start });
-  assert.equal(visits[2].request.change.gold, -500, 'half of 1050');
+test('he waits for a richer king before he asks for the large sum', () => {
   const poor = storyOf('macs').visitorsOf({ day: 9, amounts: { gold: 600 }, own: { step: 2, comesDay: 5 } });
   assert.deepEqual(plain(poor), []);
 });

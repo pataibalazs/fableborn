@@ -1,93 +1,85 @@
-// A street burns down in the evening. The news spreads at once, and that makes everybody sad. On the next morning a father and his
-// daughter ask for new houses. With a yes they stay, and evening after evening some of the happiness comes back. With a no they
-// move away with their neighbours, and that hurts once more.
+// In a large town a street burns down in the night. In the morning the herald brings the news, and on the same day a father and his
+// daughter ask for new houses. When the king helps, the whole town is happy in the evening. When he does not, everybody hears
+// about it, and a fifth of the people leaves.
 const FIRE_RULES = {
-  firstDay: 20,
-  leastPeople: 40,
-  shock: -15, // happiness, on the evening of the fire
-  price: { gold: -200, wood: -60 },
-  comfort: { happiness: 4 }, // on every evening while they build
-  buildingEvenings: 3,
-  disappointment: -20, // happiness, when nobody has helped
-  leaving: { share: 0.06, least: 5, most: 40 }, // people
+  peopleFrom: 200, // only in a town with more people
+  goldShare: 0.2, leastGold: 150, // what the new houses cost
+  woodShare: 0.15, leastWood: 60,
+  joy: 15, // happiness, on the evening after a yes
+  disappointment: -15, // and after a no
+  leaving: 0.2, // of the people, after a no
+  restDays: 20,
 };
 const FIRE_FAMILY = 'fire-family';
 
 const FIRE_WORDS = {
   name: 'Jonas and Little Ida',
-  words: 'Our street has burned down, Your Majesty, and we have nowhere to sleep. New houses cost 200 gold and 60 wood. Without them we have to move away. Will you help us?',
+  begins: 'Bad news, Your Majesty! A whole street burned down in the night. The families have lost their homes, and today they come to you for help.',
+  words: 'Our street burned down in the night, Your Majesty, and we have nowhere to sleep. New houses cost {gold} gold and {wood} wood. Without them we have to move away. Will you help us?',
   thanks: 'Thank you! Ida wants to paint our new door red.',
   sorry: 'Then we pack what is left. Our neighbours come with us.',
   title: 'Fire in the town',
-  burns: 'A whole street has burned down. Everybody talks about it and is sad.',
-  helps: 'The new houses are growing. The people see that you help them.',
-  leave: 'The families left the town. Nobody understands why you did not help.',
+  helps: 'The king helped! New houses are growing, and the whole town is happy.',
+  leave: 'You did not help after the fire. Everybody heard about it, and many people left.',
 };
 
-function peopleAfterFire({ people }) {
-  const { share, least, most } = FIRE_RULES.leaving;
-  const wanted = Math.round(people * share);
-  const count = Math.min(most, Math.max(least, wanted));
-  const mayGo = Math.max(0, people - UNREST_RULES.peopleWhoStay);
-  return Math.min(count, mayGo);
+// In round numbers, so everybody can count along.
+function priceAfterFire({ gold, wood }) {
+  const { goldShare, leastGold, woodShare, leastWood } = FIRE_RULES;
+  const shareOfGold = Math.floor((gold * goldShare) / 10) * 10;
+  const shareOfWood = Math.floor(wood * woodShare);
+  return { gold: Math.max(leastGold, shareOfGold), wood: Math.max(leastWood, shareOfWood) };
 }
 
-// state: 'burns' on the first evening, 'asks' until they have been here, then 'builds' or 'leaves'
-const FIRE_EVENINGS = {
-  burns: ({ own }) => ({ own: { ...own, state: 'asks' }, change: { happiness: FIRE_RULES.shock }, line: FIRE_WORDS.burns, picture: 'fire-bad' }),
-
-  asks: ({ own }) => ({ own, change: {} }), // nobody made room for them today, so they come tomorrow
-
-  builds({ own }) {
-    const evenings = own.evenings - 1;
-    const isFirst = own.evenings === FIRE_RULES.buildingEvenings;
-    const card = isFirst ? { line: FIRE_WORDS.helps, picture: 'fire-good' } : {};
-    const next = evenings > 0 ? { ...own, evenings } : null;
-    return { own: next, change: { ...FIRE_RULES.comfort }, ...card };
-  },
-
-  leaves({ amounts }) {
-    const count = peopleAfterFire(amounts);
-    const change = sumOfChanges({ people: -count }, { happiness: FIRE_RULES.disappointment });
-    return { own: null, change, line: FIRE_WORDS.leave, picture: 'fire-bad' };
-  },
-};
+function peopleAfterFire({ people }) {
+  const wanted = Math.round(people * FIRE_RULES.leaving);
+  const mayGo = Math.max(0, people - UNREST_RULES.peopleWhoStay);
+  return Math.min(wanted, mayGo);
+}
 
 addLateVisitor(FIRE_FAMILY, { name: FIRE_WORDS.name, voice: { voice: 'ben', tone: -1 }, look: lateLook('fire') });
 
 addLateStory({
   id: 'fire',
-  restDays: 14,
+  isForEverybody: true,
+  comesFirst: true, // the herald has just said that they come today
+  restDays: FIRE_RULES.restDays,
   face: FIRE_FAMILY,
   words: FIRE_WORDS,
-  most: { price: 200 },
+  most: { price: 200 }, // whoever has more gold pays a share of it, so nobody falls deeper into debt by it
 
-  // Never while the people are unhappy anyway.
-  isReady({ day, amounts }) {
-    const { firstDay, leastPeople } = FIRE_RULES;
-    const isCalm = moodOf(amounts) === 'calm';
-    return day >= firstDay && amounts.people >= leastPeople && isCalm;
+  // Only a king who can help is asked, or a no would be no choice.
+  isReady({ amounts }) {
+    const { peopleFrom, leastGold, leastWood } = FIRE_RULES;
+    const canHelp = amounts.gold >= leastGold && amounts.wood >= leastWood;
+    return amounts.people > peopleFrom && canHelp;
   },
 
-  begin() {
-    return { state: 'burns' };
+  begin: () => ({ isNew: true }),
+
+  announces({ own }) {
+    return own.isNew ? FIRE_WORDS.begins : undefined;
   },
 
   visitorsOf({ own }) {
-    return own.state === 'asks' ? [`first:${FIRE_FAMILY}`] : [];
+    return own.isHelped === undefined ? [`${COMES_FIRST}${FIRE_FAMILY}`] : [];
   },
 
-  requestOf() {
+  requestOf({ amounts }) {
     const { words, thanks, sorry } = FIRE_WORDS;
-    return { words, thanks, sorry, change: { ...FIRE_RULES.price }, changeIfRefused: {} };
+    const { gold, wood } = priceAfterFire(amounts);
+    return { words: filled(words, { gold, wood }), thanks, sorry, change: { gold: -gold, wood: -wood }, changeIfRefused: {} };
   },
 
-  answer({ accepted }) {
-    return accepted ? { state: 'builds', evenings: FIRE_RULES.buildingEvenings } : { state: 'leaves' };
-  },
+  answer: ({ accepted }) => ({ isHelped: accepted }),
 
   evening({ amounts, own }) {
-    const tonight = FIRE_EVENINGS[own.state]({ amounts, own });
-    return { title: FIRE_WORDS.title, look: 'fire', ...tonight };
+    const { title, helps, leave } = FIRE_WORDS;
+    const { joy, disappointment } = FIRE_RULES;
+    const card = { title, look: 'fire', own: null };
+    if (own.isHelped === undefined) return { ...card, own: {}, change: {} }; // nobody made room for them today, so they come tomorrow
+    if (own.isHelped) return { ...card, change: { happiness: joy }, line: helps, picture: 'fire-good' };
+    const leaving = peopleAfterFire(amounts);
+    return { ...card, change: { people: -leaving, happiness: disappointment }, line: leave, picture: 'fire-bad' };
   },
 });

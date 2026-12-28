@@ -77,30 +77,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   });
 
-  // ---- a nice young man with a very good drawing
-  const whiteSuit = (brush) => {
-    brush(4, 10, 4, 6, P.white[4]);
-    brush(5, 10, 2, 5, P.blue[2]);
-    brush(3, 10, 1, 8, P.white[3]);
-    brush(8, 10, 1, 8, P.white[1]);
-    brush(3, 16, 6, 1, P.white[1]);
-  };
-  const risingLine = (brush) => {
-    const points = [[15, 11], [16, 10], [17, 11], [18, 9], [19, 9], [20, 8], [21, 7], [22, 6]];
-    points.forEach(([x, y]) => brush(x, y, 1, 2, P.green[2]));
-    brush(20, 6, 3, 1, P.green[2]);
-  };
-  LATE_LOOKS.macs = {
-    hair: 'gold', top: 'white', legs: 'white', raised: 'right',
-    face: (brush) => { brush(4, 3, 2, 1, P.gold[1]); brush(8, 3, 2, 1, P.gold[1]); },
-    front: (brush) => {
-      whiteSuit(brush);
-      armOut(brush, P.white);
-      paper(brush, 14, 5, 10, 9);
-      risingLine(brush);
-    },
-  };
-
   // ---- the thief: a striped shirt, and a key to every door of the castle
   const stripes = (brush) => [11, 13, 15].forEach((y) => brush(2, y, 8, 1, P.white[3]));
   const greatKey = (brush) => {

@@ -235,41 +235,54 @@ test('road: nobody comes whose family mourns, and the name counts the brothers',
 });
 
 // ---- the fire
-test('fire: a great sadness on the first evening, and with help some of it comes back', () => {
-  const king = kingdomWith('fire');
-  assert.equal(playDay(king, () => true).length, 0);
-  assert.deepEqual(giftOf(king, 'fire').change, { happiness: -15 });
-  nextDay(king, RICH);
-  const seen = king.playDay((request) => request.id === 'fire-family');
-  assert.equal(seen[0].request.id, 'fire-family', 'they are the first ones of the morning');
-  assert.equal(seen[0].after.gold, RICH.gold - 200);
-  assert.equal(seen[0].after.wood, RICH.wood - 60);
-  const comfort = [giftOf(king, 'fire').change.happiness];
-  while (ownOf(king, 'fire')) {
-    nextDay(king, { happiness: 40 });
-    playDay(king, () => true);
-    comfort.push(giftOf(king, 'fire').change.happiness);
-  }
-  assert.deepEqual(comfort, [4, 4, 4]);
+const LARGE_TOWN = { people: 300 };
+
+test('fire: on the morning on which the herald tells it, they are the first ones who come', () => {
+  const run = loadRules();
+  run("[...LATE_STORIES.keys()].filter((id) => id !== 'fire').forEach((id) => LATE_STORIES.delete(id)); GUEST_STORY_RULES.chance = 1");
+  const { late } = run('new Audience()');
+  assert.deepEqual(plain(late.prepare(30, { ...RICH, ...LARGE_TOWN })), ['fire-family']);
+  assert.deepEqual(plain(late.first), ['fire-family']);
+  assert.match(late.announcement, /street burned down/);
 });
 
-test('fire: without help people leave, and everybody is sad once more', () => {
-  const king = kingdomWith('fire');
+test('fire: with help the whole town is happy, and whoever finds no place today comes tomorrow', () => {
+  const king = kingdomWith('fire', { amounts: LARGE_TOWN });
   playDay(king, () => true);
-  nextDay(king, RICH);
-  playDay(king, () => false);
-  const { people, happiness } = giftOf(king, 'fire').change;
-  assert.equal(happiness, -20);
-  assert.ok(people <= -10 && people >= -14, String(people));
+  assert.equal(giftOf(king, 'fire'), null, 'nobody was here, so nothing happens');
+  nextDay(king, { ...RICH, ...LARGE_TOWN });
+  const before = plain(king.amounts);
+  const seen = king.playDay((request) => request.id === 'fire-family');
+  const [first] = seen;
+  assert.equal(first.request.id, 'fire-family');
+  assert.equal(first.request.change.gold, -Math.floor(before.gold / 50) * 10, 'a fifth of the gold');
+  assert.equal(first.request.change.wood, -60, 'or 15% of the wood, when that is more');
+  assert.deepEqual(giftOf(king, 'fire').change, { happiness: 15 });
+  assert.equal(giftOf(king, 'fire').picture, 'fire-good');
   assert.equal(ownOf(king, 'fire'), null);
 });
 
-test('fire: never in the first twenty days, never in an unhappy town, and at most every two weeks', () => {
-  const story = loadRules().call(null, "LATE_STORIES.get('fire')");
-  assert.equal(story.isReady({ day: 19, amounts: RICH }), false);
-  assert.equal(story.isReady({ day: 20, amounts: RICH }), true);
-  assert.equal(story.isReady({ day: 40, amounts: { ...RICH, happiness: 35 } }), false);
-  assert.ok(story.restDays >= 14);
+test('fire: without help the people are unhappy, and a fifth of them leaves', () => {
+  const king = kingdomWith('fire', { amounts: LARGE_TOWN });
+  playDay(king, () => false);
+  nextDay(king, { ...RICH, ...LARGE_TOWN });
+  playDay(king, () => false);
+  const { people, happiness } = giftOf(king, 'fire').change;
+  assert.equal(happiness, -15);
+  assert.ok(people <= -56 && people >= -66, String(people));
+  assert.equal(giftOf(king, 'fire').picture, 'fire-bad');
+  assert.equal(ownOf(king, 'fire'), null);
+});
+
+test('fire: its price, and only in a large town with a king who can pay it', () => {
+  const run = loadRules();
+  const priceOf = run('priceAfterFire');
+  assert.deepEqual(plain(priceOf({ gold: 200, wood: 70 })), { gold: 150, wood: 60 });
+  assert.deepEqual(plain(priceOf({ gold: 1234, wood: 1000 })), { gold: 240, wood: 150 });
+  const { isReady } = run("LATE_STORIES.get('fire')");
+  const town = { gold: 150, wood: 60, bread: 0, people: 201, happiness: 50 };
+  assert.equal(isReady({ amounts: town }), true);
+  [{ people: 200 }, { gold: 149 }, { wood: 59 }].forEach((less) => assert.equal(isReady({ amounts: { ...town, ...less } }), false));
 });
 
 // ---- the statues

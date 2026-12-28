@@ -1,5 +1,5 @@
-// Two guests of the late game: who drives the roaches out, with a white mask and a pot of smoke, and the old man who warns the king
-// of the winter, with a crow on his staff. A look is a list of layers from back to front, and every layer gets its own dark outline.
+// Guests of the late game: who drives the roaches out, with a white mask and a pot of smoke, the old man who warns the king of the
+// winter, with a crow on his staff, and Max Iznop, in white from head to foot, with a contract that has a red seal. A look is a list of layers from back to front, and every layer gets its own dark outline.
 // The grid is the one of late-looks.js.
 {
   const P = PALETTE;
@@ -239,5 +239,61 @@
     staff(18, 1),
     crow(14, -6),
     arm([10, 11], [17, 10], MOSS, MITTEN),
+  ]);
+
+  // ---- who borrows gold and always pays, until he does not
+  const CREAM = [P.dirt[2], P.plaster[1], P.plaster[3], P.plaster[4], P.white[4]];
+  const longCape = (brush) => { // down to his heels
+    brush(-1, 9, 5, 2, CREAM[3]);
+    brush(-3, 11, 5, 11, CREAM[2]);
+    brush(-3, 11, 2, 11, CREAM[3]);
+    brush(-4, 16, 2, 7, CREAM[3]);
+    brush(-2, 16, 4, 7, CREAM[2]);
+    brush(0, 13, 1, 10, CREAM[1]); // a fold
+    brush(-4, 22, 6, 1, CREAM[1]);
+  };
+  const whiteDoublet = (brush, pose) => {
+    legs(brush, pose, P.dirt);
+    coat(brush, CREAM, { bottom: 19, flare: 0 });
+    [11, 13].forEach((y) => brush(6, y, 1, 1, P.red[3]));
+    belt(brush, 1, 15, 10, P.red);
+    brush(1, 18, 10, 1, P.red[2]);
+  };
+  const FEATHER = ['..ww', '.www', 'wwd.', 'wd..', 'wd..'];
+  const whiteHat = (brush) => {
+    brush(3, -6, 6, 1, CREAM[3]);
+    brush(2, -5, 8, 4, CREAM[2]);
+    brush(2, -5, 3, 4, CREAM[3]);
+    brush(9, -5, 1, 4, CREAM[1]);
+    brush(2, -2, 8, 1, P.red[2]);
+    brush(-3, -1, 18, 1, CREAM[3]);
+    brush(-3, 0, 18, 1, CREAM[1]);
+    paint(brush, FEATHER, { w: P.blue[3], d: P.blue[1] }, 0, -9);
+  };
+  const macsHead = (brush, pose) => { // friendly, but he does not smile
+    face(brush, pose, T.light, { brow: P.gold[1] });
+    dots(brush, [[3, 6], [4, 6], [10, 6]], '#f4a08c');
+    brush(2, -2, 8, 1, P.gold[3]);
+    brush(1, -1, 10, 2, P.gold[3]);
+    brush(1, 1, 2, 4, P.gold[2]);
+    whiteHat(brush);
+  };
+  const contract = (brush) => {
+    brush(13, 3, 11, 2, P.plaster[3]);
+    brush(13, 4, 11, 1, P.plaster[1]);
+    brush(14, 5, 9, 14, P.plaster[4]);
+    brush(22, 5, 1, 14, P.plaster[2]);
+    [7, 9, 11, 13].forEach((y) => brush(15, y, 6, 1, P.stone[2]));
+    brush(13, 19, 11, 2, P.plaster[3]);
+    brush(13, 20, 11, 1, P.plaster[1]);
+    brush(18, 15, 3, 3, P.red[2]);
+  };
+  LATE_LOOKS.macs = lookOf('late-macs', [
+    longCape,
+    whiteDoublet,
+    macsHead,
+    hangingArm(-1, 10, CREAM, T.light),
+    contract,
+    arm([9, 11], [12, 5], CREAM, T.light),
   ]);
 }
