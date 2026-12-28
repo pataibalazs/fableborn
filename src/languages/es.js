@@ -1703,6 +1703,9 @@ learnLanguage({
     'Then I put a cloth over it, and we all go home.': 'Entonces la tapo con una tela, y todos nos vamos a casa.',
     'Rick': 'Rick',
     'The road is free': 'El camino está libre',
+    'My people work deep under the ground, Your Majesty, and it is dangerous. They want more of the gold. If not, all your deals stand still for three evenings. Do you agree?': 'Mi gente trabaja muy hondo bajo tierra, Majestad, y es peligroso. Quieren más oro. Si no, todos sus tratos se paran tres noches. ¿Está de acuerdo?',
+    'Thank you. Now they go down again, and I go first.': 'Gracias. Ahora vuelven a bajar, y yo voy delante.',
+    'Then nobody goes down. Their lives are worth more than gold.': 'Entonces no baja nadie. Sus vidas valen más que el oro.',
     // ---- end of these
   },
 });

@@ -314,9 +314,10 @@ test('strike: with a no all deals stand still for three evenings, and then they 
 test('strike: every owner of a deal has his own words, voice and look', () => {
   const run = loadRules();
   const strikers = plain(run('STRIKERS'));
-  assert.deepEqual(Object.keys(strikers).sort(), Object.keys(plain(run('MISSIONS'))).sort());
+  const owners = Object.keys(plain(run('MISSIONS')));
+  assert.deepEqual(owners.filter((id) => !(id in strikers)), []);
   assert.equal(new Set(Object.values(strikers).map(({ words }) => words)).size, Object.keys(strikers).length);
-  Object.keys(strikers).forEach((id) => {
+  owners.forEach((id) => {
     const person = run('realmVisitorsById').get(`strike-${id}`);
     assert.ok(person.name && person.voice.voice, id);
     assert.ok(run('REALM_LOOKS')[`strike-${id}`], id);

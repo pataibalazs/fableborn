@@ -1703,6 +1703,9 @@ learnLanguage({
     'Then I put a cloth over it, and we all go home.': 'Akkor letakarom, és mind hazamegyünk.',
     'Rick': 'Rick',
     'The road is free': 'Szabad az út',
+    'My people work deep under the ground, Your Majesty, and it is dangerous. They want more of the gold. If not, all your deals stand still for three evenings. Do you agree?': 'Az embereim mélyen a föld alatt dolgoznak, felség, és ez veszélyes. Több aranyat kérnek. Ha nem, három estére minden üzleted leáll. Beleegyezel?',
+    'Thank you. Now they go down again, and I go first.': 'Köszönöm. Most újra lemennek, és én megyek elöl.',
+    'Then nobody goes down. Their lives are worth more than gold.': 'Akkor senki sem megy le. Az életük többet ér az aranynál.',
     // ---- end of these
   },
 });

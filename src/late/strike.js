@@ -59,12 +59,16 @@ const STRIKERS = {
     words: 'White marble has to be polished every day, Your Majesty, and my hands hurt. I want more of the gold. If not, all your deals rest for three evenings. Do you agree?',
     thanks: 'Thank you. It will shine as on the first day.', sorry: 'Then I put a cloth over it, and we all go home.',
   },
+  'cole-digwell': {
+    words: 'My people work deep under the ground, Your Majesty, and it is dangerous. They want more of the gold. If not, all your deals stand still for three evenings. Do you agree?',
+    thanks: 'Thank you. Now they go down again, and I go first.', sorry: 'Then nobody goes down. Their lives are worth more than gold.',
+  },
 };
 
 const dealOfStriker = (visitorId) => visitorId.replace(STRIKE_VISIT, '');
 
-// Only deals that really work, and only of those who have something to say.
-const dealsWithStriker = (effects) => effects.workingMissions.filter(({ id }) => id in STRIKERS);
+// Only deals that really work, and only of those who have something to say. A mine that has fallen in has other troubles.
+const dealsWithStriker = (effects) => effects.workingMissions.filter(({ id, isCollapsed }) => id in STRIKERS && !isCollapsed);
 
 // Whoever brings a lot also wants more for himself.
 function wageFor(deal) {
@@ -73,7 +77,8 @@ function wageFor(deal) {
   return gold >= richFrom ? wageOfRich : wage;
 }
 
-Object.keys(STRIKERS).forEach((dealId) => {
+const strikersOfGame = Object.keys(STRIKERS).filter((id) => id in MISSIONS); // older games do not have every deal
+strikersOfGame.forEach((dealId) => {
   const guest = TODAYS_CAST.get(dealId) ?? STATUES[dealId];
   const usualLook = TODAYS_LOOKS[dealId] ?? lateLook(dealId);
   const { voice } = MISSION_WORDS[dealId];

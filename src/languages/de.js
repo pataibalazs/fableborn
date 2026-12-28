@@ -1703,6 +1703,9 @@ learnLanguage({
     'Then I put a cloth over it, and we all go home.': 'Dann lege ich ein Tuch darüber, und wir gehen alle heim.',
     'Rick': 'Rick',
     'The road is free': 'Die Straße ist frei',
+    'My people work deep under the ground, Your Majesty, and it is dangerous. They want more of the gold. If not, all your deals stand still for three evenings. Do you agree?': 'Meine Leute arbeiten tief unter der Erde, Majestät, und das ist gefährlich. Sie wollen mehr vom Gold. Sonst stehen alle Eure Deals drei Abende still. Einverstanden?',
+    'Thank you. Now they go down again, and I go first.': 'Danke. Jetzt gehen sie wieder hinunter, und ich gehe voran.',
+    'Then nobody goes down. Their lives are worth more than gold.': 'Dann geht niemand hinunter. Ihr Leben ist mehr wert als Gold.',
     // ---- end of these
   },
 });
