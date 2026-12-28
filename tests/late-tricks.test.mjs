@@ -267,14 +267,3 @@ test('what the dice bring is the number that was said, also in the purse of the 
   const difference = after.gold - before.gold;
   assert.equal(difference, request.luckChange ? Number(prize) : -Number(stake));
 });
-
-test('a guest of a story never takes the place of an attacker', () => {
-  const run = loadRules();
-  const audience = run('new Audience()');
-  audience.noteMood({ gold: 1000, bread: 1000, wood: 1000, people: 400, happiness: 50 });
-  const attackers = ['grumbold', 'ragnar-lothbrok', 'attila-the-hungry'];
-  const requests = attackers.map((id) => audience.introduce(audience.guestBook.requestOf(id)));
-  const withStory = audience.withPlacesFor([{ id: 'late-loan' }], requests, 30);
-  const ids = withStory.map(({ id }) => id);
-  assert.deepEqual([...ids], attackers);
-});

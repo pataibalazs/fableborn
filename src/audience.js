@@ -194,9 +194,7 @@ class Audience {
     const helpingIds = [...requests.filter(isHelping), ...newHelpers].map(({ id }) => id);
     const invitedIds = visitors.filter(({ isInvited }) => isInvited).map(({ id }) => id);
     const usualRoleOf = (id) => (helpingIds.includes(id) ? 'lasting' : this.roleOf(id)); // whoever helps is the last one to go
-    const isForStory = visitors.some((visitor) => visitor.isInvited || isLateVisitor(visitor));
-    const isAttacker = (id) => isForStory && id in EATERS; // a trap or a quest never keeps an attacker away
-    const roleOf = (id) => (invitedIds.includes(id) || isAttacker(id) ? 'taken' : usualRoleOf(id));
+    const roleOf = (id) => (invitedIds.includes(id) ? 'taken' : usualRoleOf(id));
     const isExpected = ({ id }) => requests.some((request) => request.id === id); // the admin panel can move somebody to the next day
     const isKeptCalm = this.effects.running.some(({ keepsCalm }) => keepsCalm);
     const daysSinceAnger = day - this.angryDay;
