@@ -32,7 +32,8 @@ function saidAmounts(words, good) {
   const unit = UNITS[good];
   const amount = new RegExp(`\\b(${PART}(?:[ -]${PART})*) ${unit}\\b`, 'gi');
   const matches = [...words.matchAll(amount)];
-  return matches.map((match) => numberFrom(match[1]));
+  const numbers = matches.map((match) => match[1]).filter((text) => text.toLowerCase() !== 'and'); // "gold and wood" is no number
+  return numbers.map(numberFrom);
 }
 
 const saidPrices = (words) => saidAmounts(words, 'gold');

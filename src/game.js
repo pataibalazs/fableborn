@@ -621,7 +621,8 @@ class Game {
     return known.map(({ id, change, line, evenings, title, outcome }) => {
       const { name, look } = this.audience.personOf(id);
       const { words } = pictureOfDeal(id, title);
-      const deal = { id, look, title: title ?? MISSIONS[id].title, evenings, outcome };
+      const isOnce = id === MINE.guest && outcome !== undefined; // it does not fall in every day
+      const deal = { id, look, title: title ?? MISSIONS[id].title, evenings, outcome, isOnce };
       return { name, look, accepted: true, words: line ?? words, changes: this.changesOf(change), deal };
     });
   }

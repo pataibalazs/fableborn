@@ -148,22 +148,22 @@ const MINE_PICTURES = {};
 
   const CAVE_EVENING = [[0, '#2a2458'], [10, '#44387c'], [19, '#6e5498'], [27, '#a0749c']];
 
-  // Eight people sit round one small light.
+  // Eight people sit round one small light. They sit rather high: the title of the card covers the lowest rows.
   MINE_PICTURES.bad = (layer) => {
     layer.rect(0, 0, CAVE_WIDE, CAVE_TALL, '#5a4858');
     [[4, 6, 14], [30, 2, 12], [62, 5, 16], [82, 14, 10], [14, 18, 9]].forEach(([x, y, wide]) => {
       layer.rect(x, y, wide, 5, '#665264');
       layer.rect(x, y + 5, wide, 1, '#463648');
     });
-    layer.rect(0, 42, CAVE_WIDE, 10, '#4a3a4c');
-    [[21, 0], [39, 2], [57, 4], [75, 6]].forEach(([x, index]) => cavePut(layer, caveMiner(index), x, 43, { isFlipped: x > 48 }));
-    caveSit(layer, caveMiner(1), 10, 50, PALETTE.brown);
-    caveSit(layer, caveMiner(3), 28, 50, PALETTE.brown);
-    caveSit(layer, caveMiner(5), 86, 50, PALETTE.brown, { isFlipped: true });
-    caveSit(layer, caveMiner(7), 68, 50, PALETTE.brown, { isFlipped: true });
-    caveDark(layer, [[48, 42, 56]], { most: 0.62, warmth: 0.2 });
-    caveGroundLantern(layer, 48, 50);
-    drawGlow(layer, 48, 45, 13, '255, 214, 120', 0.12);
+    layer.rect(0, 36, CAVE_WIDE, 16, '#4a3a4c');
+    [[21, 0], [39, 2], [57, 4], [75, 6]].forEach(([x, index]) => cavePut(layer, caveMiner(index), x, 37, { isFlipped: x > 48 }));
+    caveSit(layer, caveMiner(1), 10, 44, PALETTE.brown);
+    caveSit(layer, caveMiner(3), 28, 44, PALETTE.brown);
+    caveSit(layer, caveMiner(5), 86, 44, PALETTE.brown, { isFlipped: true });
+    caveSit(layer, caveMiner(7), 68, 44, PALETTE.brown, { isFlipped: true });
+    caveDark(layer, [[48, 36, 56]], { most: 0.62, warmth: 0.2 });
+    caveGroundLantern(layer, 48, 44);
+    drawGlow(layer, 48, 39, 13, '255, 214, 120', 0.12);
   };
 
   // Cole pulls the last one up from the deep.

@@ -80,6 +80,7 @@ function dealLines(deal, today) {
   if (strike) lines.push(['On strike', [strike === 1 ? '1 more evening' : `${strike} more evenings`]]);
   const [label, change, mostGold] = dealEvening(deal);
   if (isSecret) lines.push(['Each time', ['we will see tonight']]);
+  else if (deal.isBuried) lines.push(['Each time', dealChanges(MINE.fear)]); // people are still inside
   else if (deal.isCollapsed) lines.push(['Each time', [STANDS_STILL]]);
   else if (isFriendship(deal)) lines.push(['Each time', [SOMEBODY_COMES]]);
   else lines.push([label, dealChanges(change, mostGold)]);

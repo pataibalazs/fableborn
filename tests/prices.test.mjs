@@ -37,6 +37,7 @@ test('prices are read from words and from digits', () => {
 test('bread and wood are read from the words, too', () => {
   assert.deepEqual(saidAmounts('May I have 12 wood, and twenty-five loaves?', 'wood'), [12]);
   assert.deepEqual(saidAmounts('May I have 12 wood, and twenty-five loaves?', 'bread'), [25]);
+  assert.deepEqual(saidAmounts('I bring you gold and wood every evening.', 'wood'), []);
 });
 
 test('from 50 gold on the right number has to be said', () => {
