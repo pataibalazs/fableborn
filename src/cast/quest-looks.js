@@ -1,5 +1,5 @@
 // Guests of the late game: who drives the roaches out, with a white mask and a pot of smoke, the old man who warns the king of the
-// winter, with a crow on his staff, and Max Iznop, in white from head to foot, with a contract that has a red seal. A look is a list of layers from back to front, and every layer gets its own dark outline.
+// winter, with a crow on his staff, Max Iznop, in white from head to foot, with a contract that has a red seal, and the player with the dice. A look is a list of layers from back to front, and every layer gets its own dark outline.
 // The grid is the one of late-looks.js.
 {
   const P = PALETTE;
@@ -295,5 +295,65 @@
     hangingArm(-1, 10, CREAM, T.light),
     contract,
     arm([9, 11], [12, 5], CREAM, T.light),
+  ]);
+
+  // ---- who throws two dice with the king: half blue, half red, with golden diamonds, and a die on each end of his cap
+  const halves = (brush, x, y, wide, tall) => { // the light comes from the left
+    const middle = x + wide / 2;
+    brush(x, y, wide / 2, tall, P.blue[2]);
+    brush(x, y, 1, tall, P.blue[3]);
+    brush(middle - 1, y, 1, tall, P.blue[1]);
+    brush(middle, y, wide / 2, tall, P.red[2]);
+    brush(middle, y, 1, tall, P.red[3]);
+    brush(x + wide - 2, y, 2, tall, P.red[1]);
+  };
+  const playerLegs = (brush, pose) => legs(brush, pose, P.red);
+  const DIAMOND = ['.g.', 'gGg', '.g.'];
+  const playerTunic = (brush) => {
+    halves(brush, 1, 9, 10, 10);
+    brush(0, 17, 1, 2, P.blue[3]);
+    brush(11, 17, 1, 2, P.red[1]);
+    [[0, 'blue'], [4, 'blue'], [6, 'red'], [10, 'red']].forEach(([x, cloth]) => brush(x, 19, 2, 1, P[cloth][1])); // the points of the hem
+    paint(brush, DIAMOND, { g: P.gold[2], G: P.gold[4] }, 2, 12);
+    paint(brush, DIAMOND, { g: P.gold[2], G: P.gold[4] }, 7, 12);
+    belt(brush, 1, 16, 10);
+  };
+  const playerCollar = (brush) => { // golden, with points
+    brush(2, 9, 8, 2, P.gold[3]);
+    [2, 5, 8].forEach((x) => brush(x, 11, 2, 1, P.gold[2]));
+  };
+  const playerHead = (brush, pose) => {
+    face(brush, pose, T.light, { brow: P.brown[1] });
+    brush(1, 1, 2, 4, P.brown[2]);
+    brush(1, 1, 10, 1, P.brown[2]);
+  };
+  const playerCap = (brush) => {
+    brush(-2, -5, 5, 4, P.blue[2]);
+    brush(-2, -5, 5, 1, P.blue[3]);
+    brush(-4, -3, 3, 3, P.blue[2]);
+    brush(-4, -3, 1, 3, P.blue[3]);
+    brush(9, -5, 5, 4, P.red[2]);
+    brush(9, -5, 5, 1, P.red[3]);
+    brush(9, -2, 4, 1, P.red[1]);
+    brush(13, -3, 3, 3, P.red[2]);
+    brush(15, -3, 1, 3, P.red[1]);
+    brush(1, -2, 5, 3, P.blue[2]);
+    brush(1, 0, 5, 1, P.blue[1]);
+    brush(6, -2, 5, 3, P.red[2]);
+    brush(6, 0, 5, 1, P.red[1]);
+    brush(4, -6, 4, 5, P.gold[3]);
+    brush(4, -6, 1, 5, P.gold[4]);
+    brush(7, -6, 1, 5, P.gold[2]);
+  };
+  LATE_LOOKS.dice = lookOf('late-dice', [
+    playerLegs,
+    playerTunic,
+    hangingArm(-2, 10, P.blue, T.light),
+    hangingArm(11, 10, P.red, T.light),
+    playerCollar,
+    playerHead,
+    playerCap,
+    (brush) => LATE_TOOLS.die(brush, -7, 0, 3),
+    (brush) => LATE_TOOLS.die(brush, 14, 0, 4),
   ]);
 }

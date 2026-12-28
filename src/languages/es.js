@@ -1617,7 +1617,7 @@ learnLanguage({
     'Then somebody else will be rich, Your Majesty.': 'Entonces otro será rico, majestad.',
     'Somebody else found the treasure. It was under the mountain.': 'Otra persona encontró el tesoro. Estaba bajo la montaña.',
     'Somebody else found the treasure. It was beside the lake.': 'Otra persona encontró el tesoro. Estaba junto al lago.',
-    'Rollo Seven': 'Rollo Siete',
+    'Gambling Gene': 'Eugenio el Tahúr',
     'I throw two dice, Your Majesty. If they make {from} or more, you get {prize} gold. If they make less, you pay me {stake}. Do we play?': 'Tiro dos dados, majestad. Si suman {from} o más, recibe {prize} de oro. Si suman menos, me paga {stake}. ¿Jugamos?',
     'I throw two dice, Your Majesty. If they make {to} or less, you get {prize} gold. If they make more, you pay me {stake}. Do we play?': 'Tiro dos dados, majestad. Si suman {to} o menos, recibe {prize} de oro. Si suman más, me paga {stake}. ¿Jugamos?',
     'You won yesterday, so I want to play again! With {from} or more you get {prize} gold. With less you pay me {stake}. Do we throw?': '¡Ayer ganó, así que quiero la revancha! Con {from} o más recibe {prize} de oro. Con menos me paga {stake}. ¿Tiramos?',

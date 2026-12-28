@@ -1,4 +1,4 @@
-// Rollo Seven throws two dice. He says from which number on the king wins, how much, and what it costs otherwise. Some of his offers
+// Gambling Gene throws two dice. He says from which number on the king wins, how much, and what it costs otherwise. Some of his offers
 // are good for the king and some are bad, so whoever counts the chances wins in the long run. After a win he wants to play again.
 const DICE = 'late-dice';
 // The king always wins a tenth of his gold, in round numbers. The stake follows from the offer.
@@ -11,7 +11,7 @@ const DICE_OFFERS = {
 };
 
 const DICE_WORDS = {
-  name: 'Rollo Seven',
+  name: 'Gambling Gene',
   words: {
     from: 'I throw two dice, Your Majesty. If they make {from} or more, you get {prize} gold. If they make less, you pay me {stake}. Do we play?',
     to: 'I throw two dice, Your Majesty. If they make {to} or less, you get {prize} gold. If they make more, you pay me {stake}. Do we play?',

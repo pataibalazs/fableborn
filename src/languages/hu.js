@@ -1617,7 +1617,7 @@ learnLanguage({
     'Then somebody else will be rich, Your Majesty.': 'Akkor más lesz gazdag, felség.',
     'Somebody else found the treasure. It was under the mountain.': 'Valaki más találta meg a kincset. A hegy alatt volt.',
     'Somebody else found the treasure. It was beside the lake.': 'Valaki más találta meg a kincset. A tó mellett volt.',
-    'Rollo Seven': 'Hetes Rolló',
+    'Gambling Gene': 'Hazárd Jenő',
     'I throw two dice, Your Majesty. If they make {from} or more, you get {prize} gold. If they make less, you pay me {stake}. Do we play?': 'Két kockával dobok, felség. Ha az összeg {from} vagy több, {prize} aranyat kapsz. Ha kevesebb, te fizetsz nekem {stake} aranyat. Állod?',
     'I throw two dice, Your Majesty. If they make {to} or less, you get {prize} gold. If they make more, you pay me {stake}. Do we play?': 'Két kockával dobok, felség. Ha az összeg {to} vagy kevesebb, {prize} aranyat kapsz. Ha több, te fizetsz nekem {stake} aranyat. Állod?',
     'You won yesterday, so I want to play again! With {from} or more you get {prize} gold. With less you pay me {stake}. Do we throw?': 'Tegnap nyertél, felség, visszavágót kérek! Ha {from} vagy több, {prize} aranyat kapsz. Ha kevesebb, te fizetsz {stake} aranyat. Dobjak?',
