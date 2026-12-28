@@ -12,8 +12,8 @@ const CROWN_RULES = {
 };
 
 // "change" is the good offer that a yes brings at once. "takes" is a share of what the king has, but at least so much.
-// "happiness" is lost as it stands. The evening only tells what has happened, not how, so the king has to find out himself who it
-// was.
+// "happiness" is lost as it stands. The evening only tells what has happened, not how, but it always follows
+// from the offer, so the king can find out himself who it was.
 const CROWN_PEOPLE = {
   'crown-cookies': {
     name: 'Nana Crumbs', voice: { voice: 'robin', tone: -3 },
@@ -26,30 +26,30 @@ const CROWN_PEOPLE = {
   },
   'crown-broom': {
     name: 'Toby Sweep', voice: { voice: 'ben', tone: 1 },
-    words: 'A rich lady wants to buy my old broom for 180 gold, Your Majesty! She thinks that it can fly. You get half of it. May I sell it?',
-    thanks: 'Good! I hope she tries it on the ground.', sorry: 'Then I will keep sweeping with it.',
+    words: '90 gold are shining under the floor of your pantry, Your Majesty! I saw them through a crack when I was sweeping. Will you let me in? I will bring them to you.',
+    thanks: 'Good! I will bring a big sack.', sorry: 'Then I will keep looking through the crack.',
     change: { gold: 90 },
     takes: { good: 'bread', share: 0.7, least: 70 },
-    damage: 'A secret group is at work in your town. This morning there was enough bread, and now there is hardly any.',
-    again: 'The secret group was at work again. This morning there was enough bread, and now there is hardly any.',
+    damage: 'A secret group is at work in your town. The pantry is almost empty.',
+    again: 'The secret group was at work again. The pantry is almost empty.',
   },
   'crown-candles': {
     name: 'Wendy Wick', voice: { voice: 'robin', tone: 1 },
-    words: 'The storm threw a big tree against my door, Your Majesty. I had to climb out of the window! If your people take it away, all 40 logs are yours. All right?',
-    thanks: 'Thank you! I missed my door.', sorry: 'Then I will buy a longer ladder.',
-    change: { wood: 40 },
-    takes: { good: 'wood', share: 0.7, least: 100 },
-    damage: 'A secret group is at work in your town. Where the big pile of wood was, there is only an empty place.',
-    again: 'The secret group was at work again. Where the big pile of wood was, there is only an empty place.',
+    words: 'I have brought you a huge present with a red ribbon, Your Majesty! There are 100 gold on top, and the rest is a surprise. Do not open it before tonight! May I bring it in?',
+    thanks: 'Good! I will watch from a little further away.', sorry: 'Then I will open it myself. Or maybe not.',
+    change: { gold: 100 },
+    takes: { good: 'people', share: 0.2, least: 25 }, happiness: -20,
+    damage: 'A secret group is at work in your town. A bomb exploded in the castle.',
+    again: 'The secret group was at work again. A bomb exploded in the castle.',
   },
   'crown-song': {
     name: 'Melody Reed', voice: { voice: 'robin', tone: 3 },
-    words: 'My grandfather is a hundred years old today, Your Majesty, and he wants to dance with the whole town! I only need a few coins for the candles on his cake. Will you help?',
-    thanks: 'Wonderful! He already has his shoes on.', sorry: 'Then he will dance in the kitchen.',
+    words: 'My grandfather is a hundred years old today, Your Majesty, and he wants to dance with the whole town! I only need a few coins for his cake and its hundred candles. Will you help?',
+    thanks: 'Wonderful! We will light all of them at once.', sorry: 'Then he will dance in the kitchen.',
     change: { gold: -10, happiness: 10 },
-    happiness: -30,
-    damage: 'A secret group is at work in your town. People whisper behind your back, and fall silent when you look.',
-    again: 'The secret group was at work again. People whisper behind your back, and fall silent when you look.',
+    takes: { good: 'wood', share: 0.7, least: 100 }, happiness: -15,
+    damage: 'A secret group is at work in your town. A fire broke out.',
+    again: 'The secret group was at work again. A fire broke out.',
   },
   'crown-bell': {
     name: 'Tim Toller', voice: { voice: 'gus', tone: 2 },
@@ -72,30 +72,30 @@ const CROWN_PEOPLE = {
   // These three wear no sign. Only a strange word in what they say, small and in italics at the end, gives them away. Nobody explains it.
   'crown-apples': {
     name: 'Russet Rob', voice: { voice: 'gus', tone: 0 },
-    words: 'I baked so much apple bread, Your Majesty, that I cannot get into my own bed. Take 50 loaves, they are free, and I can sleep again. Shall I bring them in? _fts_',
+    words: 'I baked so much apple bread, Your Majesty, that I cannot get into my own bed. I give you 50 loaves for free! Your treasury is nice and cool. May I put them there? _fts_',
     thanks: 'Thank you! Good night!', sorry: 'Then I will sleep on the bread again.',
     change: { bread: 50 },
     takes: { good: 'gold', share: 0.5, least: 300 },
-    damage: 'A secret group is at work in your town. They count the gold again and again, but a lot of it is missing.',
-    again: 'The secret group was at work again. They count the gold again and again, but a lot of it is missing.',
+    damage: 'A secret group is at work in your town. The door of the treasury was open. A lot of gold is missing.',
+    again: 'The secret group was at work again. The door of the treasury was open. A lot of gold is missing.',
   },
   'crown-signs': {
     name: 'Sally Signpost', voice: { voice: 'robin', tone: 2 },
-    words: '15 people are standing in front of our gate, Your Majesty, and they want to live here. They work hard, but one of them plays the trumpet at night. May they come in? _fts_',
-    thanks: 'Good! I will hide the trumpet.', sorry: 'Then he will play outside the gate.',
-    change: { people: 15, happiness: -2 },
+    words: '15 people are standing in front of our gate, Your Majesty, and they want to live here. They work hard, they are only a little hungry. May they come in? _fts_',
+    thanks: 'Good! They are already laying the table.', sorry: 'Then they will nibble at the gate.',
+    change: { people: 15, bread: -5 },
     takes: { good: 'bread', share: 0.7, least: 70 },
-    damage: 'A secret group is at work in your town. The bread carts did not come home tonight.',
-    again: 'The secret group was at work again. The bread carts did not come home tonight.',
+    damage: 'A secret group is at work in your town. Almost all the bread has been eaten.',
+    again: 'The secret group was at work again. Almost all the bread has been eaten.',
   },
   'crown-news': {
     name: 'Reed Aloud', voice: { voice: 'ben', tone: -4 },
-    words: 'I wrote a story about a hen who became king, Your Majesty. Even my angry neighbour laughed! May I read it to the people in the square? It costs nothing. _fts_',
-    thanks: 'Thank you! The hen looks a bit like you.', sorry: 'Then I will read it to the hens.',
+    words: 'I wrote a story about a town where a hen is king, Your Majesty. Even my angry neighbour laughed! May I read it to the people in the square? It costs nothing. _fts_',
+    thanks: 'Thank you! I have a map of it, too.', sorry: 'Then I will read it to the hens.',
     change: { happiness: 10 },
     takes: { good: 'people', share: 0.25, least: 30 },
-    damage: 'A secret group is at work in your town. Tonight some houses are empty. Nobody lives there any more.',
-    again: 'The secret group was at work again. Tonight some houses are empty. Nobody lives there any more.',
+    damage: 'A secret group is at work in your town. Many people packed their things and moved to another town.',
+    again: 'The secret group was at work again. Many people packed their things and moved to another town.',
   },
 };
 

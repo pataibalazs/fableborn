@@ -73,7 +73,7 @@ test('what all of them offer is so good that everybody says yes, and the evening
     assert.doesNotMatch(line, /\{|somebody/i, 'he has to find out himself');
     return plain(change);
   });
-  assert.deepEqual(lost, [{ people: -20, happiness: -15 }, { bread: -140 }, { wood: -100 }, { happiness: -30 }, { happiness: -25 }, { gold: -1000 },
+  assert.deepEqual(lost, [{ people: -20, happiness: -15 }, { bread: -140 }, { people: -25, happiness: -20 }, { wood: -100, happiness: -15 }, { happiness: -25 }, { gold: -1000 },
     { gold: -1000 }, { bread: -140 }, { people: -30 }]);
 });
 
