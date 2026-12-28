@@ -43,65 +43,65 @@ const nextDay = (kingdom, amounts) => {
 };
 
 // ---- roaches
-test('roaches: whoever pays at once is done after two visits, and the evening tells the beginning and the end', () => {
-  const king = kingdomWith('roaches');
-  assert.equal(playDay(king, () => true).length, 0, 'nobody comes before the king knows about them');
-  assert.deepEqual(giftOf(king, 'roaches').change, { bread: -3, happiness: -2 });
-  assert.equal(giftOf(king, 'roaches').picture, 'roaches-bad');
-  const prices = [];
-  let days = 0;
-  while (ownOf(king, 'roaches') && days < 10) {
-    nextDay(king, RICH);
-    playDay(king, () => true).forEach(({ request }) => prices.push(-request.change.gold));
-    days += 1;
-  }
-  assert.equal(prices.length, 2, String(prices));
-  assert.deepEqual(prices, [180, 80]);
-  assert.equal(giftOf(king, 'roaches').picture, 'roaches-good');
-});
+const isExterminator = ({ request }) => request.id === 'exterminator';
+const alwaysVisits = (king, chance) => king.run(`ROACH_RULES.chanceOfVisit = ${chance}`);
 
-test('roaches: waiting makes more of them and a higher price, but never more than half of the gold', () => {
+test('roaches: every evening one loaf in five is thrown away, and one payment ends it', () => {
   const king = kingdomWith('roaches');
+  assert.match(king.audience.late.announcement, /roaches in your storeroom/);
+  alwaysVisits(king, 1);
   playDay(king, () => false);
-  const counts = [];
-  const prices = [];
-  for (let day = 0; day < 9; day += 1) {
-    nextDay(king, RICH);
-    counts.push(ownOf(king, 'roaches').count);
-    playDay(king, () => false).forEach(({ request }) => {
-      prices.push(-request.change.gold);
-      assert.match(request.words, new RegExp(`${counts.at(-1)} roaches`));
-      assert.match(request.words, new RegExp(`${-request.change.gold} gold`));
-    });
-  }
-  assert.deepEqual([...counts].sort((one, other) => one - other), counts);
-  assert.equal(counts.at(-1), 400, 'there is a most');
-  assert.equal(prices.length, 5, 'every second day');
-  assert.ok(prices[0] < prices[1] && prices.at(-1) === 800, String(prices));
-  const priceOf = king.run('priceOfExterminator');
-  assert.equal(priceOf(400, { gold: 900 }), 450);
-  assert.equal(priceOf(400, { gold: -50 }), 20, 'also a poor king can get rid of them');
+  const first = giftOf(king, 'roaches');
+  const breadBefore = king.amounts.bread - first.change.bread;
+  assert.equal(-first.change.bread, Math.ceil(breadBefore / 5));
+  assert.equal(first.change.happiness, undefined);
+  assert.equal(first.picture, 'roaches-bad');
+  assert.equal(king.audience.late.announcement, undefined, 'the herald says it once');
+  nextDay(king, RICH);
+  const [visit] = playDay(king, () => true).filter(isExterminator);
+  assert.equal(visit.request.change.gold, -500, 'a quarter of the gold');
+  assert.match(visit.request.words, /500 gold/);
+  const last = giftOf(king, 'roaches');
+  assert.equal(last.picture, 'roaches-good');
+  assert.equal(last.change.bread, undefined);
+  assert.equal(ownOf(king, 'roaches'), null);
 });
 
-test('roaches: without any bread they starve and take nothing', () => {
+test('roaches: they stay after a no, and the exterminator comes on about every second day', () => {
+  let days = 0;
+  let visits = 0;
+  for (let seed = 1; seed <= 12; seed += 1) {
+    const king = kingdomWith('roaches', { seed });
+    for (let day = 0; day < 10; day += 1) {
+      visits += playDay(king, () => false).filter(isExterminator).length;
+      days += 1;
+      assert.ok(ownOf(king, 'roaches'));
+      nextDay(king, RICH);
+    }
+  }
+  const share = visits / days;
+  assert.ok(share > 0.35 && share < 0.65, String(share));
+});
+
+test('roaches: they need a full storeroom, move on from an empty one, and a poor king pays little', () => {
   const king = kingdomWith('roaches', { amounts: { bread: 0 } });
-  let days = 0;
-  while (ownOf(king, 'roaches') && days < 10) {
-    playDay(king, () => false);
-    assert.equal(giftOf(king, 'roaches').change.bread, undefined);
-    nextDay(king, { ...RICH, bread: 0 });
-    days += 1;
-  }
-  assert.ok(days <= 4, String(days));
+  const { isReady } = king.run('LATE_STORIES').get('roaches');
+  assert.equal(isReady({ amounts: { ...RICH, bread: 200 } }), true);
+  assert.equal(isReady({ amounts: { ...RICH, bread: 60 } }), false);
+  playDay(king, () => false);
+  assert.equal(ownOf(king, 'roaches'), null);
   assert.equal(giftOf(king, 'roaches').picture, 'roaches-good');
+  const priceOf = king.run('priceOfExterminator');
+  assert.deepEqual([900, 100, -50].map((gold) => priceOf({ gold })), [220, 20, 20]);
 });
 
-test('roaches: the paper has the numbers of now and of tonight', () => {
+test('roaches: the paper has the bread of until now and of tonight', () => {
   const king = kingdomWith('roaches');
   playDay(king, () => false);
+  const thrown = -giftOf(king, 'roaches').change.bread;
   nextDay(king, RICH);
   const [paper] = plain(king.audience.late.papers(king.day, king.amounts));
-  assert.deepEqual(paper.rows.map(([, value]) => value), ['90', '3', '5', 'today']);
+  assert.deepEqual(paper.rows.map(([, value]) => value), [String(thrown), '40']);
   king.reopen();
   assert.deepEqual(plain(king.audience.late.papers(king.day, king.amounts))[0], paper, 'also after closing the page');
 });

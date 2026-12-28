@@ -64,12 +64,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
       brush(2, -3, 8, 3, P.plaster[3]);
       brush(2, -1, 8, 1, P.blue[2]);
     },
-    lateFur: (brush) => {
-      brush(0, -3, 12, 4, P.brown[2]);
-      brush(1, -4, 10, 1, P.brown[3]);
-      brush(0, 0, 12, 2, P.white[3]);
-      brush(0, 1, 3, 6, P.brown[2]);
-    },
     lateExplorer: (brush) => {
       brush(-1, 1, 14, 1, P.dirt[2]);
       brush(2, -3, 8, 4, P.dirt[3]);
@@ -80,12 +74,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
       brush(3, -3, 6, 1, P.black[1]);
       brush(2, -2, 5, 1, P.black[2]);
       brush(1, 1, 10, 1, P.black[3]);
-    },
-    lateWideBrim: (brush) => {
-      brush(-2, 0, 16, 2, P.dirt[1]);
-      brush(2, -4, 8, 4, P.dirt[2]);
-      brush(3, -4, 3, 3, P.dirt[3]);
-      brush(2, -1, 8, 1, P.gold[2]);
     },
   });
 
@@ -222,15 +210,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // ---- the old one who smells the winter
-  LATE_LOOKS.winter = {
-    build: 'old', hair: 'white', beard: 'white', top: 'dirt', legs: 'brown', hat: 'lateFur', item: 'courtCane',
-    front: (brush) => {
-      brush(2, 9, 9, 2, P.red[2]);
-      brush(3, 11, 2, 5, P.red[3]);
-    },
-  };
-
   // ---- cockroaches
   const ROACH = [
     '..........a..a',
@@ -250,7 +229,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
   const eachOutlined = (places, drawOne) => (layer) => places.forEach(([x, y]) => {
     layer.outlined((part) => drawOne(gridBrush(part, SPRITE.footX - 6, SPRITE.footY - 24, false), x, y));
   });
-  LATE_TOOLS.roachAt = roachAt;
   const hugeLoaf = (brush) => {
     brush(-10, 11, 28, 2, P.orange[4]);
     brush(-13, 13, 34, 9, P.orange[3]);
@@ -267,32 +245,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     animal(layer) {
       eachOutlined([[0, 0]], hugeLoaf)(layer);
       eachOutlined([[-14, 4], [1, 3], [-8, 15], [14, 14]], roachAt)(layer);
-    },
-  };
-
-  // ---- who drives them out: a pot full of smoke on a chain
-  const smokingPot = (brush) => {
-    [14, 15, 16].forEach((x, index) => brush(x, 13 + index, 1, 1, P.stone[3]));
-    brush(17, 15, 1, 2, P.stone[3]);
-    brush(14, 17, 7, 5, P.stone[2]);
-    brush(14, 17, 2, 5, P.stone[3]);
-    brush(15, 22, 5, 1, P.stone[1]);
-    dots(brush, [[16, 19], [18, 19]], P.orange[3]);
-    paint(brush, ['..sWWs.', '.sWWWWs', '..sWWs.', '...ss..', 'sWWs...', 'WWWWs..', 'sWWs...', '.ss....', '..sWs..', '..WWs..'], { W: P.white[3], s: P.white[2] }, 17, 6);
-  };
-  const whiteMask = (brush) => { // over nose and mouth, with two bands around the head
-    [7, 9].forEach((y) => brush(1, y, 3, 1, P.white[4]));
-    brush(4, 7, 8, 3, P.white[4]);
-    brush(6, 6, 2, 1, P.white[4]);
-    brush(9, 6, 2, 1, P.white[4]);
-    brush(5, 10, 6, 1, P.white[2]);
-    brush(5, 8, 7, 1, P.blue[4]); // a fold
-  };
-  LATE_LOOKS.exterminator = {
-    hair: 'brown', top: 'dirt', legs: 'dirt', hat: 'lateWideBrim', raised: 'right', apron: true, apronColor: 'plaster', face: whiteMask,
-    front: (brush) => {
-      smokingPot(brush);
-      armOut(brush, P.dirt);
     },
   };
 

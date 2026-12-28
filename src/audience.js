@@ -139,8 +139,7 @@ class Audience {
     if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);
     if (isTributeEnvoy(request)) return tributeRequest(request, amounts, this.tribute);
     if (isRescue(request)) return rescueRequest(request, this.effects.missionOf(MINE.guest));
-    const asked = this.late.requestOfGuest(request, day, amounts);
-    const ready = readyRequest(asked, day, amounts, this.taxDays);
+    const ready = readyRequest(request, day, amounts, this.taxDays);
     const onOpenRoad = this.late.isRoadBlocked ? withoutNewPeople(ready) : ready;
     return request.id === RIDDLES.guest ? this.withRiddleOf(day, onOpenRoad) : onOpenRoad;
   }

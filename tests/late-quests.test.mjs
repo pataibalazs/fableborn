@@ -74,49 +74,64 @@ test('people with more happiness than his win the bet, and Zark has nothing to d
   assert.deepEqual(plain(visitorsOf({ day: 26, own: { beginDay: 25, isOn: true } })), []);
 });
 
-test('the winter is announced three days before, and whoever sends for them finds the baker and the woodcutter', () => {
+test('the winter is announced three days before, and a warm storeroom has its price', () => {
   const king = withQuest('winter');
   const [first] = king.playDay(({ id }) => id === 'winter').filter(({ request }) => request.id === 'winter');
-  assert.equal(first.request.change.gold, -100);
-  assert.match(first.request.words, /about \d+ bread and \d+ wood/);
+  assert.deepEqual(plain(first.request.change), { gold: -150, wood: -40 });
+  assert.match(first.request.words, /one loaf in five/);
   nextDay(king);
   assert.deepEqual(paperOf(king).rows[0], ['It begins', 'in 2 days']);
   for (const day of [1, 2]) {
-    const seen = king.playDay(alwaysNo);
-    const sellers = seen.filter(({ request }) => ['crumbs', 'timber-tom'].includes(request.id));
-    assert.deepEqual(sellers.map(({ request }) => request.sells?.price), [2, 2], `day ${day}`);
-    assert.equal(seen.length, 7);
+    assert.equal(king.playDay(alwaysNo).length, 7, `day ${day}`);
     nextDay(king);
   }
   assert.deepEqual(paperOf(king).rows[0], ['Cold evenings left', 5]);
 });
 
-function playWinter(amounts) {
+function playWinter(bread, isPrepared) {
   const king = withQuest('winter');
-  king.playDay(alwaysNo);
+  king.playDay(({ id }) => isPrepared && id === 'winter');
   const cards = [];
   while (own(king, 'winter')) {
-    nextDay(king, { ...amounts, people: 200, happiness: 60 });
+    nextDay(king, { bread, people: 200, happiness: 60 });
     king.playDay(alwaysNo);
     cards.push(cardOf(king, 'winter'));
   }
-  return { king, cards };
+  return cards;
 }
 
-test('full stores: twice the bread, some wood, and glad people; empty ones: people leave', () => {
-  const good = playWinter({ bread: 300, wood: 300 });
-  assert.equal(good.cards.length, 7);
-  assert.deepEqual(good.cards.slice(0, 2), [null, null]);
-  const { bread, wood } = good.cards[2].change;
-  assert.ok(bread <= -10 && bread >= -12 && wood <= -8 && wood >= -10, `${bread} bread, ${wood} wood`); // about 200 people
-  assert.match(good.cards[2].line, /The winter is here/);
-  assert.equal(good.cards[3].line, undefined);
-  assert.equal(good.cards[6].picture, 'winter-good');
-  assert.equal(good.cards[6].change.happiness, 20);
-  const bad = playWinter({ bread: 0, wood: 0 });
-  assert.equal(bad.cards[6].picture, 'winter-bad');
-  assert.ok(bad.cards[6].change.people <= -40, String(bad.cards[6].change.people));
-  assert.ok(bad.cards[3].change.happiness < 0);
+test('the frost ruins a fifth of the bread, but nothing in a warm storeroom', () => {
+  const cold = playWinter(300, false);
+  assert.equal(cold.length, 7);
+  assert.deepEqual(cold.slice(0, 2), [null, null]);
+  const { bread } = cold[2].change;
+  assert.ok(bread <= -50 && bread >= -65, String(bread)); // 300 without the supper
+  assert.match(cold[2].line, /ruins one loaf in five/);
+  assert.equal(cold[3].line, undefined);
+  const warm = playWinter(300, true);
+  assert.match(warm[2].line, /storeroom is warm/);
+  assert.equal(warm[2].change.bread, undefined);
+  [cold, warm].forEach((cards) => {
+    assert.equal(cards[6].picture, 'winter-good');
+    assert.deepEqual(plain(cards[6].change), { happiness: 10 });
+  });
+});
+
+test('a fifth of the people leaves when the bread has run out in the winter', () => {
+  const hungry = playWinter(0, true);
+  assert.equal(hungry[6].picture, 'winter-bad');
+  assert.ok(hungry[6].change.people <= -35 && hungry[6].change.people >= -45, String(hungry[6].change.people));
+  assert.equal(hungry[6].change.happiness, undefined);
+});
+
+test('the paper of the winter says how much bread is enough', () => {
+  const run = loadRules(1);
+  const needed = (isPrepared) => run('breadForWinter')({ people: 200 }, { evenings: 5, isPrepared });
+  const loaves = run('loavesFor')({ people: 200 });
+  assert.equal(needed(true), loaves * 5);
+  let bread = needed(false);
+  for (let evening = 1; evening < 5; evening += 1) bread = (bread - loaves) * 0.8;
+  assert.ok(bread >= loaves - 0.01 && bread < loaves + 1, String(bread));
 });
 
 test('nobody asks for more than 24 wood in the first four days', () => {

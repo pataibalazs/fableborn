@@ -4,14 +4,13 @@ const LATE_PICTURES = {};
 {
   const P = PALETTE;
   const { width, height, ground } = DEAL_PICTURE;
-  const { ellipse, cloak, roachAt, fineKing, die } = LATE_TOOLS;
+  const { ellipse, cloak, fineKing, die } = LATE_TOOLS;
   const GLAD = { isSmiling: true };
   const TO_THE_LEFT = { isFlipped: true };
   const GLAD_TO_THE_LEFT = { isFlipped: true, isSmiling: true };
   const SAD_TO_THE_LEFT = { isFlipped: true, isTired: true };
   const KING = { id: 'late-king', hair: 'brown', top: 'red', legs: 'white', hat: 'lateGoldCrown', back: cloak(P.red) };
   const CLOUDY = { sky: P.stone[2], low: P.stone[3] };
-  const SNOWY = { sky: P.stone[3], low: P.white[1], land: ['#8fb0d8', '#b9d3ec', '#e4f0fb', '#ffffff'] };
 
   // ---- people
   const townsman = (index, more = {}) => {
@@ -24,36 +23,27 @@ const LATE_PICTURES = {};
   };
 
   // ---- places
-  const drawDay = (layer, { sky = P.blue[3], low = P.blue[4], land = P.grass } = {}) => {
+  const drawDay = (layer, { sky = P.blue[3], low = P.blue[4] } = {}) => {
     layer.rect(0, 0, width, 22, sky);
     layer.rect(0, 22, width, 25, low);
-    layer.rect(0, ground - 6, width, 11, land[2]);
-    layer.rect(0, ground - 6, width, 1, land[3]);
+    layer.rect(0, ground - 6, width, 11, P.grass[2]);
+    layer.rect(0, ground - 6, width, 1, P.grass[3]);
   };
   const drawRoad = (layer) => {
     layer.rect(0, ground - 3, width, 6, P.dirt[4]);
     layer.rect(0, ground - 3, width, 1, P.dirt[3]);
     [[8, 0], [30, 2], [51, 0], [77, 1]].forEach(([x, y]) => layer.rect(x, ground + y, 3, 1, P.dirt[3]));
   };
-  const drawSnow = (layer) => {
-    const flakes = 60;
-    for (let i = 0; i < flakes; i += 1) {
-      const x = Math.floor(noiseAt(i, 7) * width);
-      const y = Math.floor(noiseAt(i, 9) * ground);
-      layer.dot(x, y, P.white[4]);
-    }
-  };
 
   // ---- houses
   const CLEAN = { wall: P.plaster[3], shade: P.plaster[2], beam: P.wood[2], door: P.wood[1], window: P.blue[2] };
   const BURNT = { wall: P.black[2], shade: P.black[1], beam: P.black[0], door: P.black[0], window: P.black[0] };
-  const drawHouse = (layer, x, { roof = P.roof, wide = 20, tall = 14, isBurnt = false, isLit = false, hasSnow = false } = {}) => {
+  const drawHouse = (layer, x, { roof = P.roof, wide = 20, tall = 14, isBurnt = false } = {}) => {
     const { wall, shade, beam, door, window } = isBurnt ? BURNT : CLEAN;
     const top = ground - tall;
     const roofRows = isBurnt ? 4 : 9; // the rest of it is gone
     const roofColor = (row) => {
       if (isBurnt) return P.black[1];
-      if (hasSnow && row > 1) return P.white[4];
       return row % 3 === 0 ? roof[2] : roof[3];
     };
     layer.outlined((part) => {
@@ -62,7 +52,7 @@ const LATE_PICTURES = {};
       [x, x + wide / 2, x + wide - 2].forEach((left) => part.rect(left, top, 2, tall, beam));
       for (let row = 0; row < roofRows; row += 1) part.rect(x - 2 + row, top - 1 - row, wide + 4 - row * 2, 1, roofColor(row));
       part.rect(x + 4, ground - 8, 4, 8, door);
-      part.rect(x + wide - 7, top + 4, 4, 4, isLit ? P.gold[4] : window);
+      part.rect(x + wide - 7, top + 4, 4, 4, window);
     });
   };
   const drawFlames = (layer, x, bottom, size) => {
@@ -94,8 +84,6 @@ const LATE_PICTURES = {};
       part.rect(x + right + 1, y + 1, 3, 2, P.wood[4]);
     });
   });
-  const gridAt = (part, x, y) => (right, down, wide, tall, color) => part.rect(x + right, y + down, wide, tall, color);
-  const putRoach = (layer, x, y) => layer.outlined((part) => roachAt(gridAt(part, x, y), 0, 0));
 
   // ==== Macs: he pays, until he does not
   LATE_PICTURES['macs-good'] = (layer) => {
@@ -219,21 +207,6 @@ const LATE_PICTURES = {};
     });
   };
 
-  // ==== the hard winter
-  LATE_PICTURES['winter-good'] = (layer) => {
-    drawDay(layer, SNOWY);
-    drawHouse(layer, 6, { hasSnow: true, isLit: true, wide: 24 });
-    drawLogs(layer, 40);
-    putTownspeople(layer, [70, 85]);
-    drawSnow(layer);
-  };
-  LATE_PICTURES['winter-bad'] = (layer) => {
-    drawDay(layer, SNOWY);
-    drawHouse(layer, 6, { hasSnow: true, wide: 24 });
-    putTownspeople(layer, [44, 62, 80], { isTired: true }, { item: 'sack' });
-    drawSnow(layer);
-  };
-
   // ==== the workers who want more gold
   const drawWorkshop = (layer, isOpen) => layer.outlined((part) => {
     part.rect(8, 12, 34, ground - 12, P.wood[2]);
@@ -254,36 +227,6 @@ const LATE_PICTURES = {};
     drawWorkshop(layer, false);
     putFigure(layer, CROSS_PEOPLE.strong, 58, ground, TO_THE_LEFT);
     putFigure(layer, CROSS_PEOPLE.woman, 74, ground, TO_THE_LEFT);
-  };
-
-  // ==== the cockroaches in the storeroom
-  const drawStoreroom = (layer) => {
-    drawEveningRoom(layer);
-    layer.outlined((part) => {
-      [16, 30].forEach((y) => {
-        part.rect(4, y, 50, 2, P.wood[3]);
-        part.rect(4, y, 50, 1, P.wood[4]);
-      });
-      [6, 50].forEach((x) => part.rect(x, 16, 2, ground - 16, P.wood[2]));
-    });
-  };
-  const drawLoaf = (part, x, y) => {
-    part.rect(x + 1, y, 8, 1, P.orange[4]);
-    part.rect(x, y + 1, 10, 4, P.orange[3]);
-    part.rect(x, y + 4, 10, 1, P.orange[2]);
-    [x + 3, x + 6].forEach((left) => part.rect(left, y + 1, 1, 2, P.orange[2]));
-  };
-  const drawLoaves = (layer, places) => layer.outlined((part) => places.forEach(([x, y]) => drawLoaf(part, x, y)));
-  LATE_PICTURES['roaches-good'] = (layer) => {
-    drawStoreroom(layer);
-    drawLoaves(layer, [[10, 11], [23, 11], [36, 11], [10, 25], [23, 25], [36, 25], [14, 42], [30, 42]]);
-    putFigure(layer, LATE_LOOKS.exterminator, 72, ground, GLAD_TO_THE_LEFT);
-  };
-  LATE_PICTURES['roaches-bad'] = (layer) => {
-    drawStoreroom(layer);
-    drawLoaves(layer, [[36, 11], [10, 25]]);
-    [[8, 7], [22, 7], [22, 21], [36, 21], [6, 38], [24, 40], [62, 6], [80, 12]].forEach(([x, y]) => putRoach(layer, x, y));
-    putFigure(layer, LATE_LOOKS.roaches, 72);
   };
 
   // ==== the giant on the road

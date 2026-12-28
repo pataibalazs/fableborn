@@ -1,69 +1,60 @@
-// The quest of the winter: somebody warns the king three days before. On five cold evenings the people eat twice as much, and they
-// need wood for their fires. A town with full stores is happier afterwards, and from a town without them people move away.
+// The quest of the winter: somebody warns the king three days before. On five cold evenings the frost ruins one loaf in five, unless
+// the king has paid for a warm storeroom. Whoever always has enough bread for supper has happier people afterwards. When the bread
+// runs out only once, a fifth of them move away.
 const WINTER_RULES = {
   warnedBefore: 3, // days
   evenings: 5,
-  price: 100, // gold, for sending for bakers and woodcutters
-  peoplePerLog: 25, // so many need one piece of wood on an evening ...
-  logs: { least: 3, most: 12 }, // ... but never less or more than this
-  cold: { happiness: -4 }, // every evening on which something is missing
-  good: { happiness: 20 }, // when nothing was missing on any evening
-  bad: { happiness: -10, leaving: 0.25 }, // when everything was missing; with a part of it so much less
+  price: { gold: -150, wood: -40 }, // for a warm storeroom
+  ruined: 0.2, // of the bread, on every cold evening without it
+  good: { happiness: 10 },
+  leaving: 0.2, // of the people
   readyFrom: { day: 20, people: 40 },
-  sellers: ['crumbs', 'timber-tom'], // of bread and wood by the piece; whoever is sent for has a full cart
 };
 const WINTER = 'winter';
 
 const WINTER_WORDS = {
-  words: 'A cold winter comes in three days, Your Majesty! For five evenings we need about {bread} bread and {wood} wood. For 100 gold I send for bakers and woodcutters. Shall I?',
-  thanks: 'Good. They come tomorrow. Fill your stores!',
-  sorry: 'Then I hope that your stores are full. The cold comes anyway.',
+  words: 'A cold winter comes in three days, Your Majesty! On five evenings the frost ruins one loaf in five. For 150 gold and 40 wood we keep your storeroom warm. Shall we?',
+  thanks: 'Good. Then the frost takes nothing. But everybody still has to eat!',
+  sorry: 'Then the frost takes its share. I hope that you have enough bread.',
   title: 'The cold winter',
-  goalBefore: 'Fill your stores. Five cold evenings are coming.',
-  goalNow: 'On cold evenings the people eat twice as much and need wood for their fires.',
-  rows: { begins: 'It begins', left: 'Cold evenings left', bread: 'Bread', wood: 'Wood' },
+  goal: 'The bread must not run out on the five cold evenings, or one in five people leaves.',
+  rows: { begins: 'It begins', left: 'Cold evenings left', ruined: 'Bread ruined by the frost', bread: 'Bread' },
   tonight: 'tonight', tomorrow: 'tomorrow', inDays: 'in {count} days', stores: '{amount} of {needed}',
-  begun: 'The winter is here. The people need more bread, and wood for their fires.',
-  good: 'The winter is over. Nobody was cold or hungry, and the people are proud.',
-  bad: 'The winter is over. It was cold and there was too little to eat. Some left.',
+  begunWarm: 'The winter is here. Your storeroom is warm, so the frost ruins no bread.',
+  begunCold: 'The winter is here. Every evening the frost ruins one loaf in five.',
+  good: 'The winter is over. There was enough bread for everybody, and the people are proud.',
+  bad: 'The winter is over. The bread ran out, and many people left.',
 };
 
-function logsFor({ people }) {
-  const { peoplePerLog, logs } = WINTER_RULES;
-  const wanted = Math.ceil(people / peoplePerLog);
-  return clamp(wanted, logs.least, logs.most);
+function breadRuinedByFrost({ bread }, { isPrepared }) {
+  if (isPrepared) return 0;
+  const inStore = Math.max(0, bread);
+  return Math.ceil(inStore * WINTER_RULES.ruined);
 }
 
-// What so many cold evenings need: with the bread that is eaten on any evening.
-function winterNeeds(amounts, evenings) {
+// How much bread is enough until the winter is over: counted back from the last supper.
+function breadForWinter(amounts, { evenings, isPrepared }) {
   const loaves = loavesFor(amounts);
-  return { bread: loaves * 2 * evenings, wood: logsFor(amounts) * evenings };
+  const shareThatStays = isPrepared ? 1 : 1 - WINTER_RULES.ruined;
+  let needed = loaves; // of the last evening: what the frost ruins after it is no supper any more
+  for (let evening = 1; evening < evenings; evening += 1) {
+    needed = needed / shareThatStays + loaves;
+  }
+  return Math.ceil(needed);
 }
 
-// What the cold takes this evening, after the usual supper. "missing" is the share of it that nobody had.
-function coldEvening(amounts) {
-  const wanted = { bread: loavesFor(amounts), wood: logsFor(amounts) };
-  const taken = {
-    bread: Math.min(wanted.bread, Math.max(0, amounts.bread)),
-    wood: Math.min(wanted.wood, Math.max(0, amounts.wood)),
-  };
-  const breadMissing = wanted.bread > 0 ? 1 - taken.bread / wanted.bread : 0;
-  const woodMissing = 1 - taken.wood / wanted.wood;
-  return { change: { bread: -taken.bread, wood: -taken.wood }, missing: (breadMissing + woodMissing) / 2 };
+function peopleAfterHunger({ people }) {
+  const wanted = Math.round(people * WINTER_RULES.leaving);
+  const mayGo = Math.max(0, people - UNREST_RULES.peopleWhoStay);
+  return Math.min(wanted, mayGo);
 }
 
-function endOfWinter(missingInAll, change, { people }) {
-  const { evenings, good, bad } = WINTER_RULES;
-  const { title } = WINTER_WORDS;
-  if (missingInAll === 0) return { own: null, title, change: sumOfChanges(change, good), line: WINTER_WORDS.good, picture: 'winter-good' };
-  const share = missingInAll / evenings;
-  const leaving = Math.max(1, Math.round(people * bad.leaving * share));
-  const sadness = Math.round(bad.happiness * share);
-  const harm = sumOfChanges(change, { happiness: sadness, people: -leaving });
-  return { own: null, title, change: harm, line: WINTER_WORDS.bad, picture: 'winter-bad' };
+function endOfWinter(wasHungry, amounts) {
+  const { title, good, bad } = WINTER_WORDS;
+  if (!wasHungry) return { own: null, title, change: { ...WINTER_RULES.good }, line: good, picture: 'winter-good' };
+  const leaving = peopleAfterHunger(amounts);
+  return { own: null, title, change: { people: -leaving }, line: bad, picture: 'winter-bad' };
 }
-
-const areSellersComing = ({ isPrepared, beginDay, coldDay }, day) => isPrepared === true && day > beginDay && day < coldDay;
 
 function whenItBegins(days) {
   const { tonight, tomorrow, inDays } = WINTER_WORDS;
@@ -84,59 +75,50 @@ addLateStory({
     return day >= readyFrom.day && amounts.people >= readyFrom.people;
   },
 
-  begin: ({ day }) => ({ beginDay: day, coldDay: day + WINTER_RULES.warnedBefore, evenings: WINTER_RULES.evenings, missing: 0 }),
+  begin({ day }) {
+    const { warnedBefore, evenings } = WINTER_RULES;
+    return { beginDay: day, coldDay: day + warnedBefore, evenings, ruined: 0, wasHungry: false };
+  },
 
-  // Whoever has sent for them finds the baker and the woodcutter in the hall on every day before the cold.
   visitorsOf({ day, own }) {
-    if (day === own.beginDay) return [WINTER];
-    return areSellersComing(own, day) ? WINTER_RULES.sellers : [];
+    return day === own.beginDay ? [WINTER] : [];
   },
 
-  // Then they always sell by the piece, and they have as much with them as for a large town.
-  guestAsks({ request, day, own, audience }) {
-    const isSentFor = areSellersComing(own, day) && WINTER_RULES.sellers.includes(request.id);
-    if (!isSentFor) return request;
-    const { visits } = audience.guestBook.guests.get(request.id);
-    const { words, bubbles, thanks, sorry, change, sells } = visits.find((visit) => visit.sells);
-    const { inLargeTown, ...usual } = sells;
-    const fullCart = inLargeTown ? { ...usual, most: inLargeTown.most, ask: inLargeTown.ask } : usual;
-    return { ...request, words, bubbles, thanks, sorry, change, sells: fullCart };
-  },
-
-  requestOf({ amounts }) {
+  requestOf() {
     const { words, thanks, sorry } = WINTER_WORDS;
-    const needs = winterNeeds(amounts, WINTER_RULES.evenings);
-    return { words: filled(words, needs), thanks, sorry, change: { gold: -WINTER_RULES.price } };
+    return { words, thanks, sorry, change: { ...WINTER_RULES.price } };
   },
 
   // The cold comes whatever the king says.
   answer: ({ accepted, own }) => ({ ...own, isPrepared: accepted, isKnown: true }),
 
+  // The supper of this evening is over, and bread below 0 means that somebody got none.
   evening({ day, amounts, own }) {
     if (day < own.coldDay) return null;
-    const { change, missing } = coldEvening(amounts);
     const evenings = own.evenings - 1;
-    const missingInAll = own.missing + missing;
-    if (evenings === 0) return endOfWinter(missingInAll, change, amounts);
-    const next = { ...own, evenings, missing: missingInAll };
-    const tonight = missing > 0 ? sumOfChanges(change, WINTER_RULES.cold) : change;
-    const { title, begun } = WINTER_WORDS;
+    const wasHungry = own.wasHungry || amounts.bread < 0;
+    if (evenings === 0) return endOfWinter(wasHungry, amounts);
+    const ruined = breadRuinedByFrost(amounts, own);
+    const next = { ...own, evenings, wasHungry, ruined: own.ruined + ruined };
+    const { title, begunWarm, begunCold } = WINTER_WORDS;
     const isFirst = own.evenings === WINTER_RULES.evenings;
-    return isFirst ? { own: next, title, change: tonight, line: begun } : { own: next, title, change: tonight };
+    const begun = own.isPrepared ? begunWarm : begunCold;
+    const news = isFirst ? { line: begun } : {};
+    return { own: next, title, change: { bread: -ruined }, ...news };
   },
 
   quest({ day, amounts, own }) {
     if (!own.isKnown) return null;
-    const { title, goalBefore, goalNow, rows, stores } = WINTER_WORDS;
-    const needs = winterNeeds(amounts, own.evenings);
+    const { title, goal, rows: labels, stores } = WINTER_WORDS;
+    const amount = Math.round(amounts.bread);
+    const needed = breadForWinter(amounts, own);
     const isCold = day >= own.coldDay;
-    const time = isCold ? [rows.left, own.evenings] : [rows.begins, whenItBegins(own.coldDay - day)];
-    const storeOf = (good) => filled(stores, { amount: Math.round(amounts[good]), needed: needs[good] });
-    const barOf = (good) => ({ label: rows[good], value: Math.max(0, amounts[good]), of: Math.max(1, needs[good]) });
+    const time = isCold ? [labels.left, own.evenings] : [labels.begins, whenItBegins(own.coldDay - day)];
+    const bar = { label: labels.bread, value: Math.max(0, amount), of: Math.max(1, needed) };
     return {
-      title, goal: isCold ? goalNow : goalBefore,
-      rows: [time, [rows.bread, storeOf('bread')], [rows.wood, storeOf('wood')]],
-      bars: [barOf('bread'), barOf('wood')],
+      title, goal,
+      rows: [time, [labels.ruined, own.ruined], [labels.bread, filled(stores, { amount, needed })]],
+      bars: [bar],
     };
   },
 });

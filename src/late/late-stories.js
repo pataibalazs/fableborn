@@ -264,14 +264,6 @@ class LateStories {
     return { ...request, ...asked, ...said };
   }
 
-  // A usual guest can have something else to offer while a story goes on, see guestAsks() in winter.js.
-  requestOfGuest(request, day, amounts) {
-    return this.stories.reduce((asked, story) => {
-      const own = this.running[story.id];
-      return story.guestAsks?.({ ...this.world, request: asked, day, amounts, own }) ?? asked;
-    }, request);
-  }
-
   // "amounts" is what the king had before the answer.
   record(request, { day, accepted, amounts }) {
     const { id: visitorId } = request;
