@@ -1599,7 +1599,7 @@ learnLanguage({
     'That makes {sum}. You win, Your Majesty! Here is your gold.': 'Az összesen {sum}. Nyertél, felség! Itt az aranyad.',
     'That makes {sum}. This time I win! Thank you for the game.': 'Az összesen {sum}. Most én nyertem! Köszönöm a játékot.',
     'A pity! My dice were already warm.': 'Kár! Pedig már bemelegedtek a kockáim.',
-    'Trina Angle': 'Vonal Zoé',
+    'Esther Angle': 'Terv Eszter',
     'The Thief': 'A tolvaj',
     'The door of your treasury is old and weak, Your Majesty, and a thief walks around it every night! For {gold} gold and {wood} wood I build a strong one. Shall I?': 'A kincstárad ajtaja régi és gyenge, felség, és minden éjjel egy tolvaj ólálkodik körülötte! {gold} aranyból és {wood} fából építek egy erőset. Megépítsem?',
     'Your treasury still has its old door, Your Majesty, and the thief is still out there! A strong door costs {gold} gold and {wood} wood. Shall I build it now?': 'A kincstárad ajtaja még mindig a régi, felség, és a tolvaj is itt ólálkodik még! Egy erős ajtóhoz {gold} arany és {wood} fa kell. Megépítsem most?',

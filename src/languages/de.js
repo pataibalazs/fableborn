@@ -1599,7 +1599,7 @@ learnLanguage({
     'That makes {sum}. You win, Your Majesty! Here is your gold.': 'Das macht {sum}. Ihr gewinnt, Majestät! Hier ist Euer Gold.',
     'That makes {sum}. This time I win! Thank you for the game.': 'Das macht {sum}. Diesmal gewinne ich! Danke für das Spiel.',
     'A pity! My dice were already warm.': 'Schade! Meine Würfel waren schon warm.',
-    'Trina Angle': 'Linda Lineal',
+    'Esther Angle': 'Esther Winkel',
     'The Thief': 'Der Dieb',
     'The door of your treasury is old and weak, Your Majesty, and a thief walks around it every night! For {gold} gold and {wood} wood I build a strong one. Shall I?': 'Die Tür Eurer Schatzkammer ist alt und schwach, Majestät, und jede Nacht schleicht ein Dieb darum! Für {gold} Gold und {wood} Holz baue ich eine starke. Soll ich?',
     'Your treasury still has its old door, Your Majesty, and the thief is still out there! A strong door costs {gold} gold and {wood} wood. Shall I build it now?': 'Eure Schatzkammer hat noch immer die alte Tür, Majestät, und der Dieb ist noch da draußen! Eine starke Tür kostet {gold} Gold und {wood} Holz. Soll ich sie jetzt bauen?',

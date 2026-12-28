@@ -9,7 +9,7 @@ const THIEF_RULES = {
 };
 
 const THIEF_WORDS = {
-  name: 'Trina Angle',
+  name: 'Esther Angle',
   words: {
     first: 'The door of your treasury is old and weak, Your Majesty, and a thief walks around it every night! For {gold} gold and {wood} wood I build a strong one. Shall I?',
     later: 'Your treasury still has its old door, Your Majesty, and the thief is still out there! A strong door costs {gold} gold and {wood} wood. Shall I build it now?',

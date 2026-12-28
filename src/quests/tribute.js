@@ -29,7 +29,7 @@ const TRIBUTE_VISITS = [
 REALM_VISITORS.push({
   id: TRIBUTE_RULES.visitor, name: 'Envoy of the Great Kingdom', rank: 'court', voice: { voice: 'basil', tone: -2 }, visits: TRIBUTE_VISITS,
 });
-REALM_LOOKS[TRIBUTE_RULES.visitor] = { hair: 'grey', top: 'blue', legs: 'stone', hat: 'cap', capColor: 'red', item: 'scroll' }; // until the owner has picked one
+REALM_LOOKS[TRIBUTE_RULES.visitor] = LATE_LOOKS.envoy; // see cast/crest-looks.js
 IDS_OF_THE_REALM.add(TRIBUTE_RULES.visitor);
 
 const isTributeEnvoy = ({ id }) => id === TRIBUTE_RULES.visitor;
