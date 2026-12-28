@@ -11,7 +11,7 @@ const MISSIONS = plain(run('MISSIONS'));
 const START = { gold: 1000, bread: 50, wood: 50, people: 100, happiness: 50 };
 // The sculptor is in no guest book: her story asks for her, see src/late/statues.js.
 const statueOf = (id) => run('[...LATE_STORIES.values()]').find(({ face }) => face === id);
-const visitsOf = (id) => guests.get(id)?.visits ?? [statueOf(id).requestOf({ visitorId: id })];
+const visitsOf = (id) => guests.get(id)?.visits ?? [statueOf(id).requestOf({ visitorId: id, amounts: START })];
 const requestOf = (id, visit = 0) => ({ ...visitsOf(id)[visit], id });
 
 // So many evenings, or until nothing comes any more.

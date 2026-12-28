@@ -286,13 +286,13 @@ test('fire: its price, and only in a large town with a king who can pay it', () 
 });
 
 // ---- the statues
-for (const [id, visitor, price, evening] of [['statue-fine', 'sculptor-fine', 600, { gold: 20, happiness: 2 }]]) {
+for (const [id, visitor, evening] of [['statue-fine', 'sculptor-fine', { happiness: 3 }]]) {
   test(`${id}: a deal like every other one, and unhappy people pull it down`, () => {
     const king = kingdomWith(id);
     playDay(king, () => true);
     nextDay(king, RICH);
     const [signing] = playDay(king, () => true);
-    assert.equal(signing.after.gold, RICH.gold - price);
+    assert.equal(signing.after.gold, RICH.gold / 2);
     const deal = king.audience.effects.missionOf(visitor);
     assert.deepEqual(plain(deal.cost), evening);
     const row = plain(king.audience.effects.arrived.find((gift) => gift.id === visitor));
@@ -331,7 +331,7 @@ test('the sculptor only comes to a rich king with calm people', () => {
   const statue = king.run('LATE_STORIES').get('statue-fine');
   const world = () => ({ ...king.audience.late.world, amounts: RICH });
   assert.equal(statue.isReady(world()), true);
-  assert.equal(statue.isReady({ ...world(), amounts: { ...RICH, gold: 1100 } }), false, 'never more than half of the gold');
+  assert.equal(statue.isReady({ ...world(), amounts: { ...RICH, gold: 990 } }), false, 'never more than half of the gold');
 });
 
 // ---- the strike
@@ -380,10 +380,11 @@ test('strike: with a no all deals stand still for three evenings, and then they 
   assert.equal(ownOf(king, 'strike'), null);
 });
 
-test('strike: every owner of a deal has his own words, voice and look', () => {
+test('strike: every owner of a deal that brings gold has his own words, voice and look', () => {
   const run = loadRules();
   const strikers = plain(run('STRIKERS'));
-  const owners = Object.keys(plain(run('MISSIONS')));
+  const deals = Object.entries(plain(run('MISSIONS')));
+  const owners = deals.map(([id]) => id).filter((id) => id !== 'sculptor-fine'); // a statue brings no gold
   assert.deepEqual(owners.filter((id) => !(id in strikers)), []);
   assert.equal(new Set(Object.values(strikers).map(({ words }) => words)).size, Object.keys(strikers).length);
   owners.forEach((id) => {

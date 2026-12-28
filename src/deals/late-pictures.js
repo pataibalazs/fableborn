@@ -4,7 +4,7 @@ const LATE_PICTURES = {};
 {
   const P = PALETTE;
   const { width, height, ground } = DEAL_PICTURE;
-  const { ellipse, cloak, fineKing, die } = LATE_TOOLS;
+  const { ellipse, cloak, die } = LATE_TOOLS;
   const GLAD = { isSmiling: true };
   const TO_THE_LEFT = { isFlipped: true };
   const GLAD_TO_THE_LEFT = { isFlipped: true, isSmiling: true };
@@ -85,25 +85,6 @@ const LATE_PICTURES = {};
     });
   });
 
-  // ==== the thief and the treasury
-  const drawTreasury = (layer, isLocked) => layer.outlined((part) => {
-    part.rect(8, 12, 30, ground - 12, P.stone[2]);
-    part.rect(12, 16, 22, ground - 16, isLocked ? P.wood[2] : OUTLINE);
-    if (!isLocked) return;
-    [17, 23, 29].forEach((x) => part.rect(x, 16, 1, ground - 16, P.wood[1]));
-    [20, 30, 40].forEach((y) => {
-      part.rect(12, y, 22, 3, P.stone[4]);
-      [14, 31].forEach((x) => part.rect(x, y + 1, 1, 1, P.stone[0]));
-    });
-    part.rect(26, 32, 6, 7, P.gold[3]);
-    part.rect(28, 34, 2, 3, OUTLINE);
-  });
-  LATE_PICTURES['thief-good'] = (layer) => {
-    drawEveningRoom(layer, P.stone);
-    drawTreasury(layer, true);
-    putFigure(layer, LATE_LOOKS.thief, 66, ground, SAD_TO_THE_LEFT);
-  };
-
   // ==== the workers who want more gold
   const drawWorkshop = (layer, isOpen) => layer.outlined((part) => {
     part.rect(8, 12, 34, ground - 12, P.wood[2]);
@@ -153,40 +134,5 @@ const LATE_PICTURES = {};
     drawGreatDie(layer, 6, 14, 1);
     drawGreatDie(layer, 25, 30, 2);
     putFigure(layer, KING, 76, ground, SAD_TO_THE_LEFT);
-  };
-
-  // ==== who makes gold
-
-  // ==== the statue of the king
-  const drawStone = (part, x, wide) => {
-    part.rect(x, 39, wide, 8, P.stone[2]);
-    part.rect(x, 39, wide, 1, P.stone[4]);
-  };
-  const doubled = (part, x, y) => (right, down, wide, tall, color) => part.rect(x + right * 2, y + down * 2, wide * 2, tall * 2, color);
-  LATE_PICTURES['statue-fine-good'] = (layer) => {
-    drawDay(layer);
-    layer.outlined((part) => {
-      part.rect(11, 43, 26, 4, P.stone[2]);
-      part.rect(11, 43, 26, 1, P.stone[4]);
-      fineKing(doubled(part, 13, 13), 0, 0);
-    });
-    putTownspeople(layer, [54, 70, 86], GLAD_TO_THE_LEFT);
-  };
-  LATE_PICTURES['statue-fine-bad'] = (layer) => {
-    drawDay(layer, CLOUDY);
-    layer.outlined((part) => {
-      drawStone(part, 8, 26);
-      [12, 23].forEach((x) => { // two boots still stand there
-        part.rect(x, 32, 5, 7, P.gold[3]);
-        part.rect(x, 36, 8, 3, P.gold[2]);
-      });
-    });
-    layer.outlined((part) => { // and the crown lies in the grass
-      part.rect(38, 43, 14, 4, P.gold[3]);
-      part.rect(48, 43, 4, 4, P.gold[2]);
-      [38, 44, 50].forEach((x) => part.rect(x, 38, 2, 5, P.gold[3]));
-    });
-    putFigure(layer, townsman(0, { item: 'spear' }), 66, ground, TO_THE_LEFT);
-    putFigure(layer, townsman(1, { item: 'spear' }), 84, ground, TO_THE_LEFT);
   };
 }

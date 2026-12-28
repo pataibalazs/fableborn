@@ -9,7 +9,7 @@ const STRIKE_WORDS = {
   ends: 'The strike is over. From tomorrow on, your deals run again.',
 };
 
-// One for every owner of a deal.
+// One for every owner of a deal that brings gold.
 const STRIKERS = {
   'telon-pusk': {
     words: 'My data center runs day and night, Your Majesty, and that costs me more and more. I want to keep more of the gold. If not, all your deals stand still for three evenings. Yes?',
@@ -51,10 +51,6 @@ const STRIKERS = {
     words: 'My machine has to float higher, Your Majesty, and that needs more oil. I want a little more gold every evening. If not, all your deals stop for three evenings. Yes?',
     thanks: 'Up it goes! You will hear from me from above.', sorry: 'Then everything comes down now, and everybody goes home.',
   },
-  'sculptor-fine': {
-    words: 'Your statue has to be polished every day, Your Majesty, and my hands hurt. I want more of the gold. If not, all your deals rest for three evenings. Do you agree?',
-    thanks: 'Thank you. It will shine as on the first day.', sorry: 'Then I put a cloth over it, and we all go home.',
-  },
   'cole-digwell': {
     words: 'My people work deep under the ground, Your Majesty, and it is dangerous. They want more of the gold. If not, all your deals stand still for three evenings. Do you agree?',
     thanks: 'Thank you. Now they go down again, and I go first.', sorry: 'Then nobody goes down. Their lives are worth more than gold.',
@@ -75,8 +71,8 @@ function wageFor(deal) {
 
 const strikersOfGame = Object.keys(STRIKERS).filter((id) => id in MISSIONS); // older games do not have every deal
 strikersOfGame.forEach((dealId) => {
-  const guest = TODAYS_CAST.get(dealId) ?? STATUES[dealId];
-  const usualLook = TODAYS_LOOKS[dealId] ?? lateLook(dealId);
+  const guest = TODAYS_CAST.get(dealId);
+  const usualLook = TODAYS_LOOKS[dealId];
   const { voice } = MISSION_WORDS[dealId];
   addLateVisitor(`${STRIKE_VISIT}${dealId}`, { name: guest.name, rank: guest.rank, voice, look: withSign(usualLook, dealId) });
 });

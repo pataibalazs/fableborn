@@ -64,11 +64,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
       brush(2, -3, 8, 3, P.plaster[3]);
       brush(2, -1, 8, 1, P.blue[2]);
     },
-    lateExplorer: (brush) => {
-      brush(-1, 1, 14, 1, P.dirt[2]);
-      brush(2, -3, 8, 4, P.dirt[3]);
-      brush(2, -1, 8, 1, P.dirt[1]);
-    },
     lateKnitted: (brush) => {
       brush(1, -2, 10, 4, P.black[1]);
       brush(3, -3, 6, 1, P.black[1]);
@@ -220,51 +215,6 @@ const LATE_TOOLS = {}; // what the pictures in deals/late-pictures.js are drawn 
     },
   };
 
-  // ---- the sculptor
-  // The whole king in gold, with his sword held high.
-  const FINE_KING = [
-    '..y.y.y..',
-    '..yyyyy..',
-    '..Yyyyo..',
-    '..YkykO..',
-    '..Yyyyo..',
-    '...ooo...',
-    '.YYyoyoo.',
-    'YYyyyyyoo',
-    'YyYyyyo..',
-    'YyYooyo..',
-    '.yYyyyo..',
-    '.YYyoyoo.',
-    '..Yy.yo..',
-    '..Yy.yo..',
-    '.YYy.yoo.',
-  ];
-  const fineKing = (brush, x, y) => {
-    const colors = { y: P.gold[3], Y: P.gold[4], o: P.gold[2], O: P.gold[2], k: P.gold[0] };
-    paint(brush, FINE_KING, colors, x, y);
-    brush(x + 9, y + 5, 2, 3, P.gold[3]);
-    brush(x + 8, y + 3, 4, 1, P.gold[1]);
-    brush(x + 9, y - 6, 2, 9, P.white[4]);
-    brush(x + 10, y - 6, 1, 9, P.white[1]);
-  };
-  LATE_TOOLS.fineKing = fineKing;
-  HATS.latePeaked = (brush) => {
-    brush(1, -1, 10, 3, P.green[2]);
-    brush(1, -2, 8, 1, P.green[3]);
-    brush(9, 1, 5, 1, P.green[1]);
-  };
-  LATE_LOOKS['sculptor-fine'] = {
-    hair: 'gold', style: 'ponytail', top: 'green', legs: 'dirt', hat: 'latePeaked', raised: 'right', apron: true,
-    front: (brush) => {
-      brush(10, 11, 3, 3, P.green[2]);
-      brush(12, 13, 2, 2, T.light[3]);
-      brush(14, 18, 13, 6, P.stone[2]);
-      brush(14, 18, 13, 1, P.stone[4]);
-      brush(24, 19, 3, 5, P.stone[1]);
-      fineKing(brush, 15, 3);
-    },
-  };
-
   Object.entries(LATE_LOOKS).forEach(([name, look]) => { look.id = `late-${name}`; });
 }
 
@@ -279,7 +229,6 @@ const SIGN_ICONS = {
   'sven-sweatson': ['...r...', '..rr...', '..rrr..', '.rrorr.', '.roorr.', '.rogor.', '..ggo..'],
   'baron-bubbles': ['...bb..', '..b..b.', 'bb...b.', 'b.bbb..', 'bbb..b.', '..b..b.', '...bb..'],
   'al-liance': ['..bbb..', '.bbeeb.', 'beebbeb', 'beeebbb', 'bbeebeb', '.bbbeb.', '..bbb..'],
-  'sculptor-fine': ['..g.g.s', '..ggg.s', '..ggg.s', '.ggggrr', '..ggg..', '..g.g..', 'sssssss'],
   'cole-digwell': ['...s...', '..sss..', '.sgsss.', '.ssssg.', 'ssskkss', 'sgskkks', 'ssskkks'],
   'doctor-downside': ['...p...', '..ppp..', '.ppppp.', '...p...', '...p...', '.......', 'sssssss'],
 };

@@ -1,13 +1,13 @@
-// A sculptor makes a beautiful statue of the king. Visitors pay to see it, and the people are proud of it. It is a deal like all
-// the others, see quests/missions.js. But when the people are unhappy, they pull the statue down.
+// A sculptor makes a beautiful statue of the king. She takes half of the gold for it, and it brings no gold, only happiness every
+// evening. It is a deal like all the others, see quests/missions.js. But when the people are unhappy, they pull the statue down.
 const STATUE_RULES = { fallsBelow: 30, joyOfFall: 3, restDays: 40 }; // happiness, days
 
 const STATUES = {
   'sculptor-fine': {
     story: 'statue-fine', name: 'Marian Marble', voice: { voice: 'robin', tone: 1 },
-    title: 'The beautiful statue', leastGold: 1200,
-    price: { gold: -600 }, everyEvening: { gold: 20, happiness: 2 },
-    words: 'I make a big, beautiful statue of you, Your Majesty. It costs 600 gold, and visitors pay to see it every evening. But unhappy people pull statues down. Shall I make it?',
+    title: 'The beautiful statue', leastGold: 1000, // so many must be there before she comes
+    price: { share: 0.5, least: 500 }, everyEvening: { happiness: 3 },
+    words: 'I make statues like this one, Your Majesty! A big one of you costs {price} gold, and your people are happy about it every evening. But unhappy people pull statues down. Shall I make it?',
     thanks: 'Thank you. It will still stand when we are all gone.', sorry: 'Then I make a statue of another king.',
     stop: {
       words: 'Your statue has to go, Your Majesty? People come from other countries to see it, and your town is proud of it. May it stay?',
@@ -15,13 +15,19 @@ const STATUES = {
     },
     evenings: [
       'Many visitors came to see your statue. Your people are proud of it.',
-      'A family travelled for two days to see the statue. They paid gladly.',
-      'Children sat under the statue all day. The visitors brought gold.',
-      'Painters came to draw your statue, and they paid for the evening.',
+      'A family travelled for two days to see the statue. They were not disappointed.',
+      'Children sat under the statue all day. One of them wants to be a king, too.',
+      'Painters came to draw your statue. Your people watched them proudly.',
     ],
     fall: 'The people were so unhappy that they pulled your beautiful statue down.',
   },
 };
+
+// Half of the gold, in round numbers.
+function priceOfStatue({ share, least }, { gold }) {
+  const part = Math.floor((gold * share) / 10) * 10;
+  return Math.max(least, part);
+}
 
 function addStatue(id, { story, name, voice, title, leastGold, price, everyEvening, words, thanks, sorry, stop, evenings, fall }) {
   const look = lateLook(id);
@@ -37,7 +43,7 @@ function addStatue(id, { story, name, voice, title, leastGold, price, everyEveni
     restDays: STATUE_RULES.restDays,
     face: id,
     words: { title, words, thanks, sorry, stop, evenings, fall },
-    most: { price: -price.gold, goldEveryEvening: everyEvening.gold },
+    most: { price: price.least }, // whoever has more gold pays a share of it, so nobody falls deeper into debt by it
 
     isReady({ amounts, effects }) {
       const hasNone = effects.missionOf(id) === undefined;
@@ -49,13 +55,14 @@ function addStatue(id, { story, name, voice, title, leastGold, price, everyEveni
       return { state: 'asks' };
     },
 
-    visitorsOf({ own }) {
-      return own.state === 'asks' ? [id] : [];
+    visitorsOf({ amounts, own }) {
+      return own.state === 'asks' && amounts.gold >= leastGold ? [id] : [];
     },
 
-    requestOf() {
+    requestOf({ amounts }) {
       const mission = missionOf(id, 0);
-      return { words, thanks, sorry, change: { ...price }, changeIfRefused: {}, mission };
+      const gold = priceOfStatue(price, amounts);
+      return { words: filled(words, { price: gold }), thanks, sorry, change: { gold: -gold }, changeIfRefused: {}, mission };
     },
 
     // With a yes the deal begins like every other one, see Audience.begin().
