@@ -163,7 +163,7 @@ test('in the evening some leave, the card and a line say so, nothing changes in 
   const left = 100 - evening.people;
   assert.ok(left >= 9 && left <= 14, `${left} left`);
   const rows = await tab.run('game.cardOfArrivals()[0].arrivals.map(({ name, changes }) => name + changes.map(({ difference }) => " " + difference))');
-  assert.deepEqual(rows, ['Taxes 50', 'Supper -5', `People who left -${left}`]);
+  assert.deepEqual(rows, ['Taxes 10', 'Supper -5', `People who left -${left}`]);
   const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent).join(' / ')");
   assert.match(news, new RegExp(`\\b${left} people`));
   await tab.run("goOn(); step(1)");

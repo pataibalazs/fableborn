@@ -75,7 +75,8 @@ test('the window tells the truth about the evening', options, async () => {
     assert.equal(happiness < 20, promised < 0, news);
     await tab.run('audience.effects.running = []; audience.effects.paidOn = 0; game.receiveLateGifts()');
     const { gold, people } = await tab.run('stockBar.amounts()');
-    assert.deepEqual([gold, people], [150, 400 + promised]);
+    const tax = await tab.run(`taxOf({ people: 400, happiness: ${happiness} })`); // unhappy people pay less
+    assert.deepEqual([gold, people], [100 + tax, 400 + promised]);
   }
 });
 
