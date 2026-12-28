@@ -28,23 +28,19 @@ function requestWithTalk(run, id, { story, own, next = null, visit = 0, last } =
   })(${setting})`);
 }
 
-const loan = (isHonest) => ({ story: 'loan', own: { isHonest, visit: 0, comesDay: 5 } });
 const maps = (place, isRhymeKnown = false) => ({ story: 'treasure', own: { place, rhyme: 'a / b', isRhymeKnown, bought: [] } });
 
 test('every form is off, and then nobody says anything more', () => {
   const run = loadTalks();
-  assert.deepEqual(plain(run('TALK_FORMS')), { asks: false, queue: false, remembers: false });
+  assert.deepEqual(plain(run('TALK_FORMS')), { queue: false, remembers: false });
   const requests = [
-    requestWithTalk(run, 'late-loan', loan(false)),
     requestWithTalk(run, 'late-treasure-left', { ...maps('lake'), next: 'late-treasure-right' }),
     requestWithTalk(run, 'mawrice', { visit: 1, last: true }),
   ];
   requests.forEach((request) => {
-    assert.equal(request.talk, undefined);
     assert.equal(request.speakers, undefined);
   });
-  assert.equal(requests[2].change.people, -3);
-  assert.match(requests[0].words, /word of honour/);
+  assert.equal(requests[1].change.people, -3);
 });
 
 test('nobody writes down an answer while the talks are off', () => {
@@ -53,41 +49,6 @@ test('nobody writes down an answer while the talks are off', () => {
   assert.deepEqual(plain(run('audience.lastAnswers')), {});
   run("TALK_FORMS.remembers = true; audience.record(audience.introduce(audience.guestBook.requestOf('mawrice')), 5, true, 1)");
   assert.deepEqual(plain(run('audience.lastAnswers')), { mawrice: true });
-});
-
-test('the reply of Sam Straw tells whether he is honest, and his sentence does not', () => {
-  const run = loadTalks({ asks: true });
-  const honest = requestWithTalk(run, 'late-loan', loan(true));
-  const liar = requestWithTalk(run, 'late-loan', loan(false));
-  assert.equal(honest.words, liar.words);
-  honest.talk.questions.forEach(({ ask, reply }, index) => {
-    assert.equal(ask, liar.talk.questions[index].ask);
-    assert.notEqual(reply, liar.talk.questions[index].reply);
-  });
-});
-
-test('Max Zipon has questions only when he asks for a lot', () => {
-  const run = loadTalks({ asks: true });
-  const small = requestWithTalk(run, 'late-macs', { story: 'macs', own: { step: 0, comesDay: 5 } });
-  const large = requestWithTalk(run, 'late-macs', { story: 'macs', own: { step: 2, comesDay: 5 } });
-  assert.equal(small.talk, undefined);
-  assert.equal(large.talk.questions.length, 2);
-});
-
-test('after one question there is only the yes and the no, and it can have another price', () => {
-  const run = loadTalks({ asks: true });
-  const request = requestWithTalk(run, 'al-liance');
-  const usual = run('afterQuestion')(request, 0);
-  const cheaper = run('afterQuestion')(request, 1);
-  assert.equal(usual.talk, undefined);
-  assert.equal(usual.change.gold, -120);
-  assert.equal(cheaper.change.gold, -100);
-});
-
-test('Al Liance knows something about every envoy', () => {
-  const run = loadTalks();
-  const looks = plain(run('ENVOYS.map(({ look }) => look)'));
-  assert.deepEqual(Object.keys(run('ALLIANCE_TALK.first')).sort(), looks.sort());
 });
 
 test('a brother in the queue joins in, and the liar speaks of the other place', () => {
@@ -132,7 +93,7 @@ test('every sentence fits into one bubble', () => {
     if (typeof value === 'string') return [value];
     return value && typeof value === 'object' ? Object.values(value).flatMap(textsOf) : [];
   };
-  const talks = plain(run('[LOAN_TALK, MACS_TALK, SID_TALK, EVENFALL_TALK, ALLIANCE_TALK, BROTHERS_TALK, WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
+  const talks = plain(run('[BROTHERS_TALK, WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
   const tooLong = textsOf(talks).filter((text) => text.length > 180);
   assert.deepEqual(tooLong, []);
 });

@@ -277,22 +277,6 @@ class Game {
     this.decide(false);
   }
 
-  // One of the two short questions that the king may ask some guests, see quests/talks.js. It is no decision: he still says yes or no
-  // after the reply. The buttons need a calm moment again.
-  askBack(index) {
-    if (this.state !== 'asking' || this.bubble.hasMore) return;
-    const { first } = this.queue;
-    const { talk } = first.request;
-    if (!talk) return;
-    const { reply, offer = talk.offer } = talk.questions[index];
-    first.request = afterQuestion(first.request, index);
-    this.timedSeconds = 0;
-    this.shownChoice = null;
-    sound.play('button', { volume: 0.3 });
-    this.bubble.hearReply(reply, offer);
-    this.showChoice();
-  }
-
   // One of the three answers to a riddle, see quests/riddles.js. All questions together are one decision: with a wrong guess it is over
   // at once, and the last right one is the yes. After each question the buttons need a calm moment again.
   guess(index) {

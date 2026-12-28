@@ -1,130 +1,22 @@
-// Conversations: a few guests say more than one sentence to the king. There are three ways, and each of them is off until the owner of
+// Conversations: a few guests say more than one sentence to the king. There are two ways, and each of them is off until the owner of
 // the game has chosen it. A talk is never a decision of its own: the seven of a day stay seven.
-// asks: the king may ask one of two short questions before he decides. The answer is worth something: a hint, a secret, a better price.
 // queue: whoever stands behind the guest joins in, and the guest has to answer him.
 // remembers: the guest comes back and knows what the king said last time.
-const TALK_FORMS = { asks: false, queue: false, remembers: false };
+const TALK_FORMS = { queue: false, remembers: false };
 const FROM_QUEUE = 'next'; // who says a bubble: the guest himself (''), or the one behind him
 
-// ---- asks: { words, offer, questions: [{ ask, reply, change, offer }] } for a guest, or null when he has nothing to tell now.
-// "offer" stays in small letters below the reply, so nobody forgets the price.
-const LOAN_TALK = {
-  words: 'Lend me {takes} gold for new goods, Your Majesty! In {evenings} days I bring you {brings}. Will you help me?',
-  offer: '{takes} gold now, {brings} back in {evenings} days',
-  asks: ['What do you leave with me?', 'Who lent you gold before?'],
-  honest: {
-    pledges: ['My best horse, Your Majesty. I miss him already, so I will be quick!', 'My gold ring, Your Majesty. My wife will send me back for it!', 'The key of my house, Your Majesty. Without it I sleep outside!'],
-    before: 'The baker, Your Majesty. He has his gold back. Ask him, he is outside!',
-  },
-  dishonest: {
-    pledge: 'My word, Your Majesty! It is very light, so you can carry it easily.',
-    before: 'Oh, many people, Your Majesty! Sadly, all of them have moved away.',
-  },
-};
-
-function talkOfLoan({ own }) {
-  const { words, offer, asks, honest, dishonest } = LOAN_TALK;
-  const pledge = own.isHonest ? honest.pledges[own.visit] : dishonest.pledge;
-  const { before } = own.isHonest ? honest : dishonest;
-  const replies = [pledge, before];
-  const questions = asks.map((ask, index) => ({ ask, reply: replies[index] }));
-  return { words: filled(words, LOAN_RULES), offer: filled(offer, LOAN_RULES), questions };
-}
-
-const MACS_TALK = {
-  offer: '{takes} gold now, {brings} back in two days',
-  questions: [
-    { ask: 'Where is the gold from?', reply: 'From the others, Your Majesty. Every day somebody new brings me his gold, and with that I pay the old ones.' },
-    { ask: 'What if nobody new comes?', reply: '(He looks at his shoes for a long time.) Somebody always comes, Your Majesty. Until now.' },
-  ],
-};
-
-// Only the last time, when he asks for a lot.
-function talkOfMacs({ own, amounts }) {
-  if (!isLargeStep(own)) return null;
-  const { offer, questions } = MACS_TALK;
-  return { offer: filled(offer, offerOfMacs(own, amounts)), questions };
-}
-
-const SID_TALK = {
-  offer: 'Gold every evening, but the people will be angry',
-  questions: [
-    { ask: 'What do you see at night?', reply: 'Two children, Your Majesty. They paint a big monster on a board. Look at its shoes when it comes to you!' },
-    { ask: 'And if I change my mind?', reply: 'Then you close the market, Your Majesty, on any day you like. I always leave through the window.' },
-  ],
-};
-
-const EVENFALL_TALK = {
-  offer: '{price} gold for him, and his dragon has much more',
-  questions: [
-    { ask: 'When did you last win?', reply: 'On the fourth, Your Majesty, and before that on the second. On the third I stayed in bed. I had a bad feeling.' },
-    { ask: 'Are you never afraid?', reply: 'Only every other day, Your Majesty. Today I have to look at the calendar first.' },
-  ],
-};
-
-function talkOfEvenfall({ request }) {
-  const price = -request.change.gold;
-  const isSaid = price >= EXACT_PRICE_FROM;
-  const { offer, questions } = EVENFALL_TALK;
-  return { offer: isSaid ? filled(offer, { price }) : '', questions };
-}
-
-// A king can know more or pay less, but not both.
-const ALLIANCE_TALK = {
-  offer: '{price} gold, and every few days a friend comes with an offer',
-  discount: 20,
-  asks: ['Who comes first?', 'Is there a better price?'],
-  cheaper: 'For you {price}, Your Majesty! But please do not tell the other kings about it.',
-  first: { // what the next one wants, by his look
-    'desert-queen': 'A queen with spices, Your Majesty. She never smiles, but your people will.',
-    'tea-master': 'A man with hot tea for the whole town, Your Majesty. He costs little.',
-    highlander: 'A man with a lot of wood, Your Majesty. Keep a bit of gold, and close your ears.',
-    'llama-trader': 'A woman with a mountain of potatoes, Your Majesty. Her llama spits.',
-    hussar: 'A captain with hungry horses, Your Majesty. Keep some bread, he pays well for it!',
-    'mask-maker': 'A man with a mask for everybody, Your Majesty. They are not cheap.',
-    singer: 'A singer, Your Majesty. Her cousins look for a new home, so there will be more of you.',
-    drummer: 'A prince who builds drums, Your Majesty. Keep some wood, he pays well for it!',
-    northerner: 'A woman who builds a sledge for the whole town, Your Majesty. Keep some wood!',
-  },
-};
-
-function talkOfAlliance({ request, audience }) {
-  const { offer, discount, asks, cheaper, first } = ALLIANCE_TALK;
-  const price = -request.change.gold;
-  const lowPrice = price - discount;
-  const { look } = nextEnvoy(audience.effects.heard);
-  const [whoComes, howMuch] = asks;
-  const cheaperChange = { ...request.change, gold: -lowPrice };
-  return {
-    offer: filled(offer, { price }),
-    questions: [
-      { ask: whoComes, reply: first[look] },
-      { ask: howMuch, reply: filled(cheaper, { price: lowPrice }), change: cheaperChange, offer: filled(offer, { price: lowPrice }) },
-    ],
-  };
-}
-
-const QUESTION_TALKS = {
-  [LOAN]: talkOfLoan,
-  [MACS]: talkOfMacs,
-  'shady-sid': () => SID_TALK,
-  'sir-evenfall': talkOfEvenfall,
-  [DIPLOMAT]: talkOfAlliance,
-};
-
-// ---- queue: { bubbles: [{ by, words }], offer } between a guest and the one behind him, or null.
+// ---- queue: { bubbles: [{ by, words }] } between a guest and the one behind him, or null.
 // The liar has only ever been at the other place, and his answer tells it.
 const BROTHERS_TALK = {
-  offer: 'His map costs {price} gold',
   mountain: {
     doubt: 'You were never on that mountain, brother! You are even afraid of our stairs.',
-    honest: 'I was up there all day! A goat ate my hat. Do you want the map, Your Majesty?',
-    liar: 'I was up there all night! The frogs sang so nicely. Do you want the map, Your Majesty?',
+    honest: 'I was up there all day! A goat ate my hat. My map costs {price} gold, Your Majesty. Do you want it?',
+    liar: 'I was up there all night! The frogs sang so nicely. My map costs {price} gold, Your Majesty. Do you want it?',
   },
   lake: {
     doubt: 'You were never at that lake, brother! You do not even wash.',
-    honest: 'I was there all night! The frogs sang so nicely. Do you want the map, Your Majesty?',
-    liar: 'I was there all day! A goat ate my hat. Do you want the map, Your Majesty?',
+    honest: 'I was there all night! The frogs sang so nicely. My map costs {price} gold, Your Majesty. Do you want it?',
+    liar: 'I was there all day! A goat ate my hat. My map costs {price} gold, Your Majesty. Do you want it?',
   },
 };
 
@@ -136,22 +28,21 @@ function talkOfBrothers({ request, own }) {
   const { doubt, honest, liar } = BROTHERS_TALK[place];
   const answer = own.place === place ? honest : liar;
   const price = -request.change.gold;
-  return { bubbles: [{ by: FROM_QUEUE, words: doubt }, { by: '', words: answer }], offer: filled(BROTHERS_TALK.offer, { price }) };
+  return { bubbles: [{ by: FROM_QUEUE, words: doubt }, { by: '', words: filled(answer, { price }) }] };
 }
 
 // The watchman is awake when all the others sleep, so he knows what this guest really wants.
 const WATCHMAN_TALK = {
-  offer: '{gold} gold now, and he gets a third of your taxes for twenty evenings',
   warning: 'I saw this lord here last night, Your Majesty. He measured your throne with a string!',
-  answer: 'I just like beautiful chairs, Your Majesty. So, do we agree?',
+  answer: 'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?',
 };
 
 function talkAboutNoble({ request, own }) {
   const isFirstVisit = own.rights.length === 0;
   if (!isFirstVisit) return null;
-  const { offer, warning, answer } = WATCHMAN_TALK;
+  const { warning, answer } = WATCHMAN_TALK;
   const { gold } = request.change;
-  return { bubbles: [{ by: FROM_QUEUE, words: warning }, { by: '', words: answer }], offer: filled(offer, { gold }) };
+  return { bubbles: [{ by: FROM_QUEUE, words: warning }, { by: '', words: filled(answer, { gold }) }] };
 }
 
 // First whoever stands before the king, then who has to be behind him.
@@ -194,15 +85,6 @@ function memoryOfMountain({ request, wasYes }) {
 const MEMORY_TALKS = { 'bridget-again': memoryOfBride, mawrice: memoryOfMountain };
 
 // ---- the request with its talk
-function withQuestions(request, world) {
-  const talkOf = QUESTION_TALKS[request.id];
-  const talk = TALK_FORMS.asks && talkOf ? talkOf(world) : null;
-  if (!talk) return request;
-  const { words, offer, questions } = talk;
-  const said = words ? spokenWords(words) : {};
-  return { ...request, ...said, talk: { offer, questions } };
-}
-
 function withVoiceFromQueue(request, world) {
   const talkOf = QUEUE_TALKS[request.id]?.[world.next?.id];
   const talk = TALK_FORMS.queue && talkOf ? talkOf(world) : null;
@@ -210,7 +92,7 @@ function withVoiceFromQueue(request, world) {
   const own = bubblesOf(request);
   const others = talk.bubbles.map(({ words }) => words);
   const speakers = [...own.map(() => ''), ...talk.bubbles.map(({ by }) => by)];
-  return { ...request, bubbles: [...own, ...others], speakers, offer: talk.offer };
+  return { ...request, bubbles: [...own, ...others], speakers };
 }
 
 function withMemory(request, { audience }) {
@@ -229,16 +111,8 @@ function withTalk(request, { audience, amounts, next }) {
   const story = isLateVisitor(request) ? audience.late.storyOfVisitor(request.id) : undefined;
   const own = story && audience.late.running[story.id];
   const world = { request, own, amounts, audience, next };
-  const withKing = withQuestions(request, world);
-  const withOther = withVoiceFromQueue(withKing, world);
+  const withOther = withVoiceFromQueue(request, world);
   return withMemory(withOther, world);
-}
-
-// The king has asked. After that there is only the yes and the no.
-function afterQuestion(request, index) {
-  const { talk, ...others } = request;
-  const { change = request.change } = talk.questions[index];
-  return { ...others, change };
 }
 
 // Only of those who can speak about it later: { id: true } after a yes.

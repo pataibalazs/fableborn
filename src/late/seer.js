@@ -1,12 +1,12 @@
 // Blind Odile sees who comes tomorrow. For her price she says one half-hidden sentence, and on the next day somebody comes who is
-// never here without her. Everybody of seer-guests.js has two truths, and only her sentence tells which one it is this time.
+// never here without her. Everybody of seer-guests.js has two truths, and her sentence tells which one it is this time.
 const SEER = 'late-seer';
 const SEER_RULES = { price: 60, leastGold: 200, restDays: 8 };
 const SEER_GUEST = 'late-seen-'; // before the id of somebody whom she has seen
 const SEER_KNOWS = 'seer-has-seen-'; // among the facts: who has been here already
 
 // Only these can come. Without anybody she stays at home. The owner of the game decides about each of them.
-const SEER_APPROVED = [];
+const SEER_APPROVED = ['well', 'prisoner', 'cup', 'oak', 'field', 'bread'];
 
 const SEER_WORDS = {
   name: 'Blind Odile',
@@ -19,6 +19,13 @@ const SEER_WORDS = {
 };
 
 const seenVisitor = (guest) => `${SEER_GUEST}${guest}`;
+const FALSE_TWIN = '-false'; // behind the id and the look of somebody who only looks like the real one
+
+function visitorOfTruth({ guest, truth }) {
+  const { hasTwin = false } = SEEN_GUESTS[guest];
+  const isTwin = hasTwin && truth === 1;
+  return isTwin ? `${seenVisitor(guest)}${FALSE_TWIN}` : seenVisitor(guest);
+}
 
 // Nobody comes a second time before all the others were here. Then it begins again.
 function chooseSeenGuest(facts) {
@@ -43,11 +50,9 @@ function seerRequest({ guest, truth, visit }) {
   return { words: filled(words[visit], { price }), thanks, sorry, riddle: prophecy, change: { gold: -price }, changeIfRefused: {} };
 }
 
-// Her sentence stays in sight while the guest stands there.
-function seenRequest({ guest, truth }) {
-  const { words, thanks, sorry, change, truths } = SEEN_GUESTS[guest];
-  const { prophecy } = truths[truth];
-  return { words, thanks, sorry, note: prophecy, change: { ...change }, changeIfRefused: {} };
+function seenRequest({ guest }) {
+  const { words, thanks, sorry, change } = SEEN_GUESTS[guest];
+  return { words, thanks, sorry, change: { ...change }, changeIfRefused: {} };
 }
 
 function answerOfSeer({ visitorId, accepted, day, own, facts }) {
@@ -60,16 +65,18 @@ function answerOfSeer({ visitorId, accepted, day, own, facts }) {
 function visitorsOfSeer({ day, own }) {
   if (own.comesDay === undefined) return [SEER];
   const isDecided = own.isAccepted !== undefined;
-  return !isDecided && day >= own.comesDay ? [seenVisitor(own.guest)] : [];
+  return !isDecided && day >= own.comesDay ? [visitorOfTruth(own)] : [];
 }
 
 // In the evening everybody sees what the sentence has meant. What a guest takes is never more than there is.
-function eveningOfSeer({ amounts, own }) {
-  const { guest, truth, isAccepted } = own;
+function eveningOfSeer({ day, amounts, own }) {
+  const { guest, truth, isAccepted, comesDay } = own;
   if (isAccepted === undefined) return null;
-  const { truths } = SEEN_GUESTS[guest];
+  const { truths, waits = 0 } = SEEN_GUESTS[guest];
+  const isTooEarly = !isAccepted && day < comesDay + waits;
+  if (isTooEarly) return { own, change: {} };
   const { yes, no } = truths[truth];
-  const { change = {}, share, line } = isAccepted ? yes : no;
+  const { change = {}, share, line, picture = `seen-${guest}-${truth + 1}` } = isAccepted ? yes : no;
   const shared = Object.entries(share ?? {}).map(([key, { part, most }]) => [key, -Math.min(most, Math.round(Math.max(0, amounts[key]) * part))]);
   const whole = { ...change, ...Object.fromEntries(shared) };
   const isThere = ([key, amount]) => key === 'happiness' || amount > 0 || amounts[key] > 0;
@@ -77,13 +84,14 @@ function eveningOfSeer({ amounts, own }) {
     const isTaken = amount < 0 && key !== 'happiness';
     return [key, isTaken ? Math.max(amount, -amounts[key]) : amount];
   });
-  const visitorId = seenVisitor(guest);
-  return { own: null, visitorId, change: Object.fromEntries(possible), line, picture: `seen-${guest}-${truth + 1}` };
+  const visitorId = visitorOfTruth(own);
+  return { own: null, visitorId, change: Object.fromEntries(possible), line, picture };
 }
 
 addLateVisitor(SEER, { name: SEER_WORDS.name, voice: { voice: 'tilda', tone: -3 }, look: lateLook('seer') });
-Object.entries(SEEN_GUESTS).forEach(([guest, { name, rank, voice }]) => {
+Object.entries(SEEN_GUESTS).forEach(([guest, { name, rank, voice, hasTwin = false }]) => {
   addLateVisitor(seenVisitor(guest), { name, rank, voice, look: lateLook(`seen-${guest}`) });
+  if (hasTwin) addLateVisitor(`${seenVisitor(guest)}${FALSE_TWIN}`, { name, rank, voice, look: lateLook(`seen-${guest}${FALSE_TWIN}`) });
 });
 addLateStory({
   id: 'seer',

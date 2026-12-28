@@ -1,5 +1,6 @@
 // Whom Blind Odile can see, see seer.js. Everybody asks for the same thing on every visit, but there are two truths: in the first
-// one a yes is right, in the second one a no. "change" is what a yes costs at once, "yes" and "no" are what the evening brings.
+// one a yes is right, in the second one a no. With "hasTwin" somebody else comes in the second one, and
+// after a no the evening comes so many days later as "waits" says. "change" is what a yes costs at once, "yes" and "no" are what the evening brings.
 // "share" takes a part of what is there, but never more than "most".
 const SEEN_GUESTS = {
   chest: {
@@ -36,20 +37,21 @@ const SEEN_GUESTS = {
       },
     ],
   },
+  // A trap: the water is always bad, however well she praises it. Both sentences say so.
   well: {
-    name: 'Willa Waters', rank: 'common', voice: { voice: 'robin', tone: 3 }, change: { gold: -120, wood: -30 },
-    words: 'The water of the great well tastes of iron, Your Majesty! Shall we fill it in and dig a new one? That takes 120 gold and 30 wood.',
-    thanks: 'We begin to dig at once, Your Majesty!', sorry: 'Then I hope that the water is good.',
+    name: 'Willa Waters', rank: 'common', voice: { voice: 'robin', tone: 3 }, change: { gold: -60 },
+    words: 'I found a new spring in the forest, Your Majesty! Its water shines like glass and makes people strong. For 60 gold I bring it into the town. Shall I?',
+    thanks: 'Tonight everybody can drink it, Your Majesty!', sorry: 'What a pity. I have never seen such clear water.',
     truths: [
       {
-        prophecy: 'It shines like glass and sends many to bed. / Thirst waits for a new spring.',
-        yes: { change: { happiness: 8 }, line: 'The old well was poisoned. Thanks to the new one nobody is ill.' },
-        no: { change: { happiness: -12 }, share: { people: { part: 0.15, most: 60 } }, line: 'The well was poisoned. Many people became ill and moved away.' },
+        prophecy: 'It shines like glass and sends many to bed. / Not every thirst is worth a drink.',
+        yes: { change: { happiness: -8 }, share: { people: { part: 0.1, most: Infinity } }, line: 'The water of the new spring was poisoned. Many people died.', picture: 'seen-well-1' },
+        no: { line: 'A deer drank from the new spring and died. The water was poisoned.', picture: 'seen-well-2' },
       },
       {
-        prophecy: 'A rusty nail in the bucket / is no poison yet.',
-        yes: { line: 'Only the bucket was rusty. The old well was as good as the new one.' },
-        no: { line: 'Only the bucket was rusty. The water of the well is good.' },
+        prophecy: 'No bird sings where it comes from, / and no frog sits beside it.',
+        yes: { change: { happiness: -8 }, share: { people: { part: 0.1, most: Infinity } }, line: 'The water of the new spring was poisoned. Many people died.', picture: 'seen-well-1' },
+        no: { line: 'A deer drank from the new spring and died. The water was poisoned.', picture: 'seen-well-2' },
       },
     ],
   },
@@ -104,8 +106,9 @@ const SEEN_GUESTS = {
       },
     ],
   },
+  // Two ladies who look nearly the same: only the first one was really sent by the queen, the other one brings poison.
   cup: {
-    name: 'Lady Cornelia', rank: 'noble', voice: { voice: 'queen', tone: 1 }, change: {},
+    name: 'Lady Cornelia', rank: 'noble', voice: { voice: 'queen', tone: 1 }, change: {}, hasTwin: true,
     words: 'The queen of the north sends you this golden cup, Your Majesty. Let us drink from it together, to peace! Do you drink?',
     thanks: 'To your health, Your Majesty!', sorry: 'I will tell my queen, Your Majesty.',
     truths: [
@@ -138,7 +141,9 @@ const SEEN_GUESTS = {
       },
     ],
   },
+  // Whoever waits hears nothing on the same evening: the whole harvest is told one day later.
   field: {
+    waits: 1,
     name: 'Kate Scythe', rank: 'common', voice: { voice: 'robin', tone: 0 }, change: {},
     words: 'The wheat is only half ripe, Your Majesty. If we cut it today, we get half of it. If we wait one more day, we get it all. Shall we cut it today?',
     thanks: 'Everybody to the field, quickly!', sorry: 'Then we wait until the morning.',
@@ -155,8 +160,9 @@ const SEEN_GUESTS = {
       },
     ],
   },
+  // Two men with a cart who look nearly the same: the bread of the first one is good, that of the other one never is.
   bread: {
-    name: 'Ignatius Gift', rank: 'common', voice: { voice: 'gus', tone: 3 }, change: {},
+    name: 'Ignatius Gift', rank: 'common', voice: { voice: 'gus', tone: 3 }, change: {}, hasTwin: true,
     words: 'A whole cart of bread, Your Majesty, and I do not want anything for it! At home nobody needs it any more. Do you take it?',
     thanks: 'Enjoy it, Your Majesty! I must go home.', sorry: 'Then I go on with my cart.',
     truths: [

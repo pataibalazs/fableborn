@@ -34,10 +34,8 @@ class SpeechBubble {
     this.refuseButton = root.querySelector('.refuse');
     this.thirdButton = root.querySelector('.third');
     this.guessButtons = [...root.querySelectorAll('.guess')]; // three answers of somebody who asks a riddle
-    this.kingAsks = root.querySelector('.king-asks'); // two questions of the king, for some guests
     this.whyNot = root.querySelector('.why-not');
     this.comesLater = root.querySelector('.comes-later');
-    this.heardNote = root.querySelector('.heard-note');
     this.dice = new DiceThrow(root.querySelector('.dice'));
     this.counter = new PieceCounter(root.querySelector('.pieces'), (accepted) => (accepted ? this.acceptButton : this.refuseButton).click());
     this.announcer = document.getElementById('announcer');
@@ -71,7 +69,6 @@ class SpeechBubble {
     this.answers.hidden = false;
     this.showButtons();
     this.comesLater.hidden = true;
-    this.showNote(request.note);
     this.dice.close();
     this.counter.close();
     this.answers.classList.remove('is-given');
@@ -126,12 +123,6 @@ class SpeechBubble {
     return this.bubbleIndex < this.bubbles.length - 1;
   }
 
-  // What the king has heard before and may want to read again now, in small letters.
-  showNote(note = '') {
-    this.heardNote.textContent = translated(note).replace(LINE_END, '\n');
-    this.heardNote.hidden = note === '';
-  }
-
   // The answers come with the last bubble.
   showButtons() {
     const { hasMore } = this;
@@ -146,27 +137,6 @@ class SpeechBubble {
     this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
     if (questions) this.nameGuesses(questions.answers[questions.done]);
     if (hasMore) this.whyNot.hidden = true;
-    this.showQuestions();
-  }
-
-  // The two questions of the king stand above his answers until he has asked one of them.
-  showQuestions() {
-    const { talk } = this.visitor.request;
-    const canAsk = !this.hasMore && talk !== undefined;
-    this.kingAsks.hidden = !canAsk;
-    if (!canAsk) return;
-    const faces = this.kingAsks.querySelectorAll('.face');
-    talk.questions.forEach(({ ask }, index) => { faces[index].textContent = translated(ask); });
-  }
-
-  // What the guest says to a question of the king. The price stays there in small letters.
-  hearReply(reply, offer) {
-    this.resized(() => {
-      this.makeRoomFor([]);
-      this.showQuestions();
-      this.showNote(offer);
-      this.say(reply, 'ask', VOICE_DELAY);
-    });
   }
 
   // The next bubble of the same person.
@@ -177,8 +147,6 @@ class SpeechBubble {
     sound.play('button', { volume: 0.3 });
     this.showButtons();
     this.showSpeaker();
-    const { offer } = this.visitor.request;
-    if (offer && !this.hasMore) this.showNote(offer);
     this.say(words, 'ask', VOICE_DELAY);
   }
 
@@ -273,8 +241,6 @@ class SpeechBubble {
     chosen.classList.add('is-chosen');
     const sayLastWords = () => this.resized(() => {
       this.answers.hidden = true;
-      this.kingAsks.hidden = true;
-      this.showNote();
       this.counter.close();
       this.whyNot.hidden = true;
       this.makeRoomFor([]);

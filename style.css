@@ -176,8 +176,6 @@ body {
 .answer.guess { --edge: #4b3a78; --face: #e6e0f7; --face-shade: #c2b6e6; --letters: #33265c; }
 .answer.guess[hidden] { display: none; }
 /* what the king may ask before he decides: flatter than his answers, and as light as paper */
-.king-asks { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--p)); }
-.king-asks[hidden] { display: none; }
 .answer.king-ask { --edge: #a5793f; --face: #fdf1da; --face-shade: #ecd3a6; --letters: #5a3a1e; font-size: 1.62em; }
 .king-ask .face { height: calc(6 * var(--p)); }
 /* instead of all answers, while somebody has more to say */
@@ -198,8 +196,6 @@ body {
 .why-not[hidden] { display: none; }
 /* after a yes: which goods come later, and when */
 /* a rhyme that the king has heard before, and the dice of a player: 9 squares each */
-.heard-note { padding-left: .7em; border-left: var(--p) solid #e5aa56; font-size: 1.6em; line-height: 1.25; font-weight: 600; font-style: italic; white-space: pre-line; opacity: .8; }
-.heard-note[hidden] { display: none; }
 .dice { display: flex; justify-content: center; gap: calc(3 * var(--p)); }
 .dice[hidden] { display: none; }
 .dice svg { display: block; width: calc(13 * var(--p)); height: calc(13 * var(--p)); shape-rendering: crispEdges; }
@@ -309,7 +305,7 @@ body {
   .summary-list b { font-size: 3.2em; }
   .change { font-size: 2.6em; }
   .bubble :is(.words, .words-room) { font-size: 2.75em; }
-  .why-not, .comes-later, .heard-note { font-size: 2.4em; }
+  .why-not, .comes-later { font-size: 2.4em; }
   .answer { font-size: 2.7em; }
   .face { height: calc(10 * var(--p)); }
 }

@@ -105,14 +105,11 @@ test('the right map brings 700 gold, the wrong one an empty hole, and both toget
   });
 });
 
-test('the gossip comes first, her rhyme stays readable beside both brothers, and only for those who have paid', () => {
+test('the gossip comes first, and both brothers follow her', () => {
   const { visits } = playStory('treasure', (request, id) => id === 'late-gossip', { own: TREASURE('lake', 2) });
   assert.deepEqual(visits.map(({ visitorId }) => visitorId), ['late-gossip', MAPS.mountain, MAPS.lake]);
-  const [gossip, ...brothers] = visits;
+  const [gossip] = visits;
   assert.match(gossip.request.riddle, /boots/);
-  brothers.forEach(({ request }) => assert.equal(request.note, gossip.request.riddle));
-  const { visits: unpaid } = playStory('treasure', alwaysNo, { own: TREASURE('lake') });
-  unpaid.slice(1).forEach(({ request }) => assert.equal(request.note, undefined));
 });
 
 test('every place has at least three rhymes with two lines, and none of them names the place', () => {

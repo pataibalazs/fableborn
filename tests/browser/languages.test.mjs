@@ -145,8 +145,8 @@ test('long words on the buttons have room, also beside a third button and on a d
       game.startAsking(); step(0.1); talkOver();
       audience.begin(audience.guestBook.requestOf('telon-pusk'), game.day); places.update(0.05);
     }`);
-    const letters = await tab.run("[...document.querySelectorAll('.answer-key')].filter((key) => key.offsetWidth > 0).length");
-    assert.equal(letters, 0, id);
+    const tooLong = await tab.run("[...document.querySelectorAll('.answers .face')].filter((face) => face.offsetWidth > 0 && face.scrollWidth > face.clientWidth).map((face) => face.textContent)");
+    assert.deepEqual(tooLong, [], id);
     await tab.run("document.querySelector('#deals-button').click()");
     await tab.until("places.now === 'deals' && !places.veil.isActive");
     await tab.run("document.querySelector('.deal-end').click()");

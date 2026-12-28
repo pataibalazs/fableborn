@@ -1,7 +1,7 @@
-// The three kinds of conversations in the real page, see src/quests/talks.js. They are switched on here only.
+// The conversations in the real page, see src/quests/talks.js. They are switched on here only.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assertNoProblems, options, pressKey, useBrowser } from './realm-page.mjs';
+import { assertNoProblems, options, useBrowser } from './realm-page.mjs';
 
 const tools = useBrowser();
 
@@ -20,33 +20,6 @@ const beginWith = (tab, { id, next, story, own }) => tab.run(`{
   step(1);
 }`);
 const isShown = (tab, selector) => tab.run(`document.querySelector('${selector}').offsetParent !== null`);
-const loan = { id: 'late-loan', next: 'late-watchman', story: 'loan', own: { isHonest: true, visit: 0, comesDay: 1 } };
-
-test('nobody can ask anything while the talks are off', options, async () => {
-  const tab = await tools.open();
-  await beginWith(tab, loan);
-  assert.equal(await isShown(tab, '.king-asks'), false);
-  await pressKey(tab, '1', 'Digit1', '1');
-  assert.equal(await tab.run('game.state'), 'asking');
-  await assertNoProblems(tab);
-});
-
-test('the king asks with a key, the price stays in sight, and it is no decision', options, async () => {
-  const tab = await tools.open();
-  await tab.run('TALK_FORMS.asks = true');
-  await beginWith(tab, loan);
-  const before = await tab.run('game.decisions');
-  assert.equal(await isShown(tab, '.king-asks'), true);
-  await pressKey(tab, '1', 'Digit1', '1');
-  assert.match(await tab.run("document.querySelector('.words').textContent"), /My best horse/);
-  assert.match(await tab.run("document.querySelector('.heard-note').textContent"), /400 gold now, 550 back/);
-  assert.equal(await isShown(tab, '.king-asks'), false);
-  assert.equal(await isShown(tab, '#accept'), true);
-  assert.equal(await tab.run('game.decisions'), before);
-  await tab.run('step(1); game.answer(true); step(1)');
-  assert.equal(await tab.run('game.decisions'), before + 1);
-  await assertNoProblems(tab);
-});
 
 test('whoever stands behind joins in under his own name', options, async () => {
   const tab = await tools.open();

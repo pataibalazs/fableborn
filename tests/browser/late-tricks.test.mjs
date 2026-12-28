@@ -23,11 +23,10 @@ const guestOf = (story, own, guest) => `
   talkOver();
   step(1);
 `;
-const noteNow = (tab) => tab.run("(() => { const note = document.querySelector('.heard-note'); return note.hidden ? '' : note.textContent; })()");
 const isRiddleShown = (tab) => tab.run('speechBubble.isRiddle');
 
 for (const [name, size] of Object.entries({ wide: SIZES.wide, upright: SIZES.upright })) {
-  test(`the rhyme waits for the king, and both brothers bring it back, also after a reload (${name})`, options, async () => {
+  test(`the rhyme waits for the king, and it is known after a reload (${name})`, options, async () => {
     const tab = await page.open(size);
     await tab.run(guestOf('treasure', NO_MAP_YET, 'late-gossip'));
     await tab.run("game.answer(true); step(4); wholeBubble()");
@@ -42,22 +41,9 @@ for (const [name, size] of Object.entries({ wide: SIZES.wide, upright: SIZES.upr
     await reopen(tab);
     const isKnown = await tab.run('audience.late.running.treasure.isRhymeKnown');
     assert.equal(isKnown, true);
-    const memory = await tab.run('({ ...audience.late.running.treasure })');
-    for (const brother of ['late-treasure-left', 'late-treasure-right']) {
-      await tab.run(guestOf('treasure', memory, brother));
-      const note = await noteNow(tab);
-      assert.match(note, /cherries/);
-    }
     assertNoProblems(tab);
   });
 }
-
-test('a king who did not pay for the gossip sees no rhyme at the brothers', options, async () => {
-  const tab = await page.open();
-  await tab.run(guestOf('treasure', NO_MAP_YET, 'late-treasure-left'));
-  assert.equal(await noteNow(tab), '');
-  assertNoProblems(tab);
-});
 
 test('the dice roll first, stop on the saved throw, and only then the gold comes', options, async () => {
   const tab = await page.open();

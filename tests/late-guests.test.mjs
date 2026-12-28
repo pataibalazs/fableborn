@@ -118,14 +118,18 @@ test('without the ants the robbers take a part of the gold, but never more than 
 const seen = (guest, truth) => ({ guest, truth, visit: 0 });
 const valueOf = ({ gold, bread, wood, people, happiness }) => gold + bread * 3 + wood * 3 + people * 10 + happiness * 10;
 
-test('Odile stays at home until somebody of her guests is approved', () => {
-  assert.equal(run('SEER_APPROVED').length, 0);
+test('Odile sees only the approved guests, and without them she stays at home', () => {
+  const approved = run('SEER_APPROVED');
+  assert.deepEqual([...approved], ['well', 'prisoner', 'cup', 'oak', 'field', 'bread']);
+  assert.equal(storyOf('seer').isReady({ amounts: USUAL }), true);
+  const all = approved.splice(0);
   assert.equal(storyOf('seer').isReady({ amounts: USUAL }), false);
+  approved.push(...all);
 });
 
 test('there are ten guests, and for each of them her sentence tells the right answer', () => {
   assert.equal(GUESTS.length, 10);
-  GUESTS.forEach((guest) => {
+  GUESTS.filter((guest) => guest !== 'well').forEach((guest) => {
     const worth = [0, 1].map((truth) => [true, false].map((answer) => {
       const decide = (request, visitorId) => (visitorId === 'late-seer' ? true : answer);
       return valueOf(playStory('seer', decide, { own: seen(guest, truth) }));
@@ -136,12 +140,40 @@ test('there are ten guests, and for each of them her sentence tells the right an
   });
 });
 
-test('the foreseen guest comes on the next day, says the same in both truths, and her sentence stands beside it', () => {
+test('the new spring is always poisoned, and a tenth of the people die', () => {
+  [0, 1].forEach((truth) => {
+    const amounts = { ...USUAL, people: 200 };
+    const own = (isAccepted) => ({ ...seen('well', truth), isAccepted });
+    const { change } = storyOf('seer').evening({ day: 3, amounts, own: own(true) });
+    assert.deepEqual({ ...change }, { happiness: -8, people: -20 });
+    assert.deepEqual({ ...storyOf('seer').evening({ day: 3, amounts, own: own(false) }).change }, {});
+  });
+});
+
+test('the false lady and the false baker only look like the real ones', () => {
+  const nameOf = ({ visitorId }) => run('realmVisitorsById').get(visitorId).name;
+  ['cup', 'bread'].forEach((guest) => {
+    const [real, twin] = [0, 1].map((truth) => playStory('seer', alwaysYes, { own: seen(guest, truth) }).visits[1]);
+    assert.deepEqual([real.visitorId, twin.visitorId], [`late-seen-${guest}`, `late-seen-${guest}-false`]);
+    assert.equal(real.request.words, twin.request.words);
+    assert.equal(nameOf(real), nameOf(twin));
+  });
+});
+
+test('whoever waits for the wheat hears of it one day later, and not before', () => {
+  const own = { ...seen('field', 1), comesDay: 4, isAccepted: false };
+  const eveningOf = (day) => storyOf('seer').evening({ day, amounts: USUAL, own });
+  const first = eveningOf(4);
+  const second = eveningOf(5);
+  assert.deepEqual([first.own, first.line], [own, undefined]);
+  assert.deepEqual([second.own, second.change.bread], [null, 90]);
+});
+
+test('the foreseen guest comes on the next day and says the same in both truths', () => {
   GUESTS.forEach((guest) => {
     const [first, second] = [0, 1].map((truth) => playStory('seer', alwaysYes, { own: seen(guest, truth) }).visits);
     assert.deepEqual(first.map(({ day, visitorId }) => [day, visitorId]), [[1, 'late-seer'], [2, `late-seen-${guest}`]]);
     assert.equal(first[1].request.words, second[1].request.words);
-    assert.equal(first[1].request.note, first[0].request.riddle);
     assert.notEqual(first[0].request.riddle, second[0].request.riddle);
     assert.equal(first[0].request.change.gold, -60);
   });
@@ -166,7 +198,7 @@ function kingdomWith(ids, { seed = 3, amounts = USUAL, firstDay = 1 } = {}) {
   const own = loadRules(seed);
   const others = [...own('LATE_STORIES').keys()].filter((id) => !ids.includes(id));
   others.forEach((id) => own('LATE_STORIES').delete(id));
-  own('SEER_APPROVED').push(...GUESTS);
+  own('SEER_APPROVED').splice(0, Infinity, ...GUESTS);
   Object.assign(own('GUEST_STORY_RULES'), { chance: 1, firstDay });
   return new TestKingdom({ seed, amounts, run: own });
 }
@@ -219,12 +251,12 @@ test('a trap can begin although a guest came yesterday, and at least four days l
 test('nobody whom Odile sees comes twice before all the others were here', () => {
   const facts = new Set();
   const { begin, answer } = storyOf('seer');
-  run('SEER_APPROVED').push(...GUESTS);
+  const approved = run('SEER_APPROVED').splice(0, Infinity, ...GUESTS);
   const came = Array.from({ length: 10 }, (_, index) => {
     const own = begin({ facts });
     answer({ visitorId: 'late-seer', accepted: true, day: index, own, facts });
     return own.guest;
   });
   assert.equal(new Set(came).size, 10);
-  run('SEER_APPROVED').length = 0;
+  run('SEER_APPROVED').splice(0, Infinity, ...approved);
 });

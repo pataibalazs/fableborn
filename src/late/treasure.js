@@ -53,14 +53,13 @@ function gossipRequest({ rhyme }) {
 }
 
 // Whoever has one map already pays more for the other, so nobody gets rich by buying both.
-function mapRequest(place, { isRhymeKnown, rhyme, bought }) {
+function mapRequest(place, { bought }) {
   const { brothers, thanks, sorry } = TREASURE_WORDS;
   const { words, again } = brothers[place];
   const isSecond = bought.length > 0;
   const price = isSecond ? TREASURE_RULES.secondMap : TREASURE_RULES.map;
   const said = filled(isSecond ? again.words : words, { price });
-  const request = { words: said, thanks, sorry, change: { gold: -price }, changeIfRefused: {} };
-  return isRhymeKnown ? { ...request, note: rhyme } : request;
+  return { words: said, thanks, sorry, change: { gold: -price }, changeIfRefused: {} };
 }
 
 function answerAboutTreasure({ visitorId, accepted, own }) {

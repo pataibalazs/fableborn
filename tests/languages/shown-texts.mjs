@@ -110,7 +110,7 @@ function textsOfLateStories() {
 
 // The conversations with some guests, see quests/talks.js.
 function textsOfTalks() {
-  const tables = plain(run('[LOAN_TALK, MACS_TALK, SID_TALK, EVENFALL_TALK, ALLIANCE_TALK, BROTHERS_TALK, WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
+  const tables = plain(run('[BROTHERS_TALK, WATCHMAN_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
   return tables.flatMap(allTexts);
 }
 
