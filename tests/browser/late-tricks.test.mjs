@@ -25,7 +25,6 @@ const guestOf = (story, own, guest) => `
 `;
 const noteNow = (tab) => tab.run("(() => { const note = document.querySelector('.heard-note'); return note.hidden ? '' : note.textContent; })()");
 const isRiddleShown = (tab) => tab.run('speechBubble.isRiddle');
-const goldShown = (tab) => tab.run("document.querySelector('#stock').textContent");
 
 for (const [name, size] of Object.entries({ wide: SIZES.wide, upright: SIZES.upright })) {
   test(`the rhyme waits for the king, and both brothers bring it back, also after a reload (${name})`, options, async () => {
@@ -63,15 +62,28 @@ test('a king who did not pay for the gossip sees no rhyme at the brothers', opti
 test('the dice roll first, stop on the saved throw, and only then the gold comes', options, async () => {
   const tab = await page.open();
   await tab.run(guestOf('dice', DICE, 'late-dice'));
-  assert.match(await goldShown(tab), /1000/);
-  await tab.run('game.answer(true); step(0.5)');
-  const isDiceHidden = await tab.run("document.querySelector('.dice').hidden");
-  assert.equal(isDiceHidden, false);
-  assert.doesNotMatch(await goldShown(tab), /1250/, 'nobody knows the throw yet');
-  await tab.run('step(1.8); speechBubble.update(3)');
-  const thanks = await tab.run('speechBubble.root.textContent');
-  assert.match(thanks, /That makes 9\. You win/);
-  await tab.run('step(3)');
-  assert.match(await goldShown(tab), /1250/);
+  // In one go, because the clock of the page runs on between two questions to it.
+  const { atFirst, rolling, still, atLast } = await tab.run(`(() => {
+    const now = () => ({
+      gold: document.querySelector('#stock').textContent,
+      isDiceShown: !document.querySelector('.dice').hidden,
+      words: speechBubble.root.textContent,
+    });
+    const atFirst = now();
+    game.answer(true);
+    step(0.5);
+    const rolling = now();
+    step(1.8);
+    speechBubble.update(3);
+    const still = now();
+    step(3);
+    const atLast = now();
+    return { atFirst, rolling, still, atLast };
+  })()`);
+  assert.match(atFirst.gold, /1000/);
+  assert.equal(rolling.isDiceShown, true);
+  assert.doesNotMatch(rolling.gold, /1250/, 'nobody knows the throw yet');
+  assert.match(still.words, /That makes 9\. You win/);
+  assert.match(atLast.gold, /1250/);
   assertNoProblems(tab);
 });
