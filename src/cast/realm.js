@@ -8,12 +8,12 @@ const REALM_VISITORS = [
     visits: [
       {
         words: 'You owe gold, Your Majesty! Let me collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?',
-        again: 'You owe gold again, so I am back! A tax brings you {gold} gold, but your people have just paid, so they will be angry. Shall I do it?',
+        again: 'You owe gold again! That is why I am back. A tax brings you {gold} gold, but your people have just paid, so they will be angry. Shall I do it?',
         thanks: 'I must run fast. They throw turnips at me.', sorry: 'Your people are glad. Your purse stays empty.',
       },
       {
-        words: 'You owe gold, Your Majesty! I collect the taxes. I can knock on every door! By supper your people pay you {gold} gold, but they will be less happy. Shall I go?',
-        again: 'You owe gold again! I collect the taxes. I can knock on every door! By supper your people pay you {gold} gold, but they have just paid, so they will be angry. Shall I go?',
+        words: 'You owe gold, Your Majesty! I can collect the taxes and knock on every door! By supper your people pay you {gold} gold, but they will be less happy. Shall I go?',
+        again: 'You owe gold again! I can collect the taxes and knock on every door! By supper your people pay you {gold} gold, but they have just paid, so they will be angry. Shall I go?',
         thanks: 'I knock with my hand. If nobody opens, I use my foot.', sorry: 'Then I go home. Nobody opens the door there, either.',
       },
       {
@@ -32,8 +32,8 @@ const REALM_VISITORS = [
         thanks: 'Bless you all! One coin each, please.', sorry: 'What a pity. Now I have so much pepper.',
       },
       {
-        words: 'You owe gold, Your Majesty! I collect the taxes. My letter asks your people for {gold} gold, all for you. But they will be less happy. May I send it?',
-        again: 'You owe gold again! I collect the taxes. My letter asks your people for {gold} gold, all for you. But they have just paid, so they will be angry. May I send it?',
+        words: 'You owe gold, Your Majesty! I wrote a tax letter. It asks your people for {gold} gold, all for you. But they will be less happy. May I send it?',
+        again: 'You owe gold again! I wrote a tax letter. It asks your people for {gold} gold, all for you. But they have just paid, so they will be angry. May I send it?',
         thanks: 'I drew a flower on the letter. Maybe that helps.', sorry: 'Then I send only the flower.',
       },
       {

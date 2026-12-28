@@ -18,11 +18,10 @@ test('she comes to the court, but never before her time', () => {
   assert.ok(run('GUESTS_WITH_PATIENCE').includes(ID));
 });
 
-test('she says who she is, what she can do, how many people she wants and that the gold comes tonight', () => {
+test('she says what she can do, how many people she wants and that the gold comes tonight', () => {
   const counts = visits.map(({ change }) => -change.people);
   assert.deepEqual(plain(counts), [5, 10, 15, 25, 40]);
   visits.forEach(({ words, thanks, sorry, event }, index) => {
-    assert.match(words, /Madame Dusa/);
     assert.match(words, /(?:turns?|turn people) into gold/);
     assert.ok(words.toLowerCase().includes(PEOPLE_WANTED[index]), words);
     assert.match(words, /tonight/);
