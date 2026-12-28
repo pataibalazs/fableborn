@@ -69,7 +69,8 @@ test('every picture of the late evenings can be drawn', options, async () => {
   const broken = await tab.run(`(() => {
     const canDraw = (name) => {
       const layer = new PixelLayer(96, 52);
-      try { LATE_PICTURES[name](layer); return true; } catch (error) { return false; }
+      const owner = { look: LATE_LOOKS.macs }; // the end of a deal shows whose deal it was
+      try { LATE_PICTURES[name](layer, owner); return true; } catch (error) { return false; }
     };
     return Object.keys(LATE_PICTURES).filter((name) => !canDraw(name)).join();
   })()`);
