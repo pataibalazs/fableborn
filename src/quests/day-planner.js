@@ -11,6 +11,9 @@ const PLACE_REST = 5; // days; those who open a place come sooner, until all pla
 const FIRST_BIG = { least: 4, most: 6 }; // the day of the first one
 // On the first day of a new kingdom somebody early brings so much gold: a player sees at once that a yes can pay as well.
 const FIRST_GOLD = { least: 30, most: 100, places: { first: 1, last: 3 } }; // the second to the fourth guest
+// A new kingdom has little wood, so whoever needs a lot of it to build something comes a few days later.
+// Only a day that somebody has planned by hand stays as it is.
+const EARLY_DAYS = { last: 4, mostWood: 24 };
 const DAYS_AFTER_NO = 8;
 const REST_AFTER_STORY = 14; // days; whoever has told everything lets the others come first
 // Their own rest instead, in days: they have few words, but every kingdom needs what they bring. Without Woody's logs the
@@ -50,6 +53,13 @@ class DayPlanner {
   mayCome(id) {
     const { comesToCourt = true } = this.settingsOf(id);
     return comesToCourt && !this.isGone(id) && !this.isBusy(id);
+  }
+
+  isTooEarlyFor(id, day) {
+    const { visits } = this.settingsOf(id);
+    const { change = {} } = visits[this.visitIndexOf(id)];
+    const { wood = 0 } = change;
+    return day <= EARLY_DAYS.last && -wood > EARLY_DAYS.mostWood;
   }
 
   visitIndexOf(id) {
@@ -215,7 +225,7 @@ class DayPlanner {
     const hasRoomForAnimal = this.hasRoomForAnimal(day, guests);
     return this.members.filter((id) => {
       const { role: ownRole, isAnimal } = this.settingsOf(id);
-      if (ownRole !== role || away.includes(id) || !this.mayCome(id)) return false;
+      if (ownRole !== role || away.includes(id) || !this.mayCome(id) || this.isTooEarlyFor(id, day)) return false;
       const { lastPlanned } = this.history.get(id);
       const restDays = isAnimal ? ANIMAL_DAYS - 1 : 1; // so an animal is never there twice in the days that are counted
       const isRested = lastPlanned < day - restDays;
@@ -385,7 +395,7 @@ class DayPlanner {
 
   // With so few guests somebody sometimes comes two days in a row, so that no day is too short.
   anybodyFor(day, away) {
-    const free = this.members.filter((id) => this.mayCome(id) && !away.includes(id) && this.isBack(id, day));
+    const free = this.members.filter((id) => this.mayCome(id) && !away.includes(id) && this.isBack(id, day) && !this.isTooEarlyFor(id, day));
     if (free.length === 0) return undefined;
     const lastDays = free.map((id) => this.history.get(id).lastPlanned);
     const longestAgo = Math.min(...lastDays);

@@ -249,7 +249,7 @@ function withoutCountdown(gift) {
 }
 
 // A deal rests when the king has ended it, and during a strike. Then it brings nothing and costs nothing.
-const isResting = ({ isStopping, strike = 0 }) => isStopping === true || strike > 0;
+const isResting = ({ isStopping, isCollapsed, strike = 0 }) => Boolean(isStopping || isCollapsed || strike > 0);
 
 function afterRest(effect) {
   const { strike, ...others } = effect;

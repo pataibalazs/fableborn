@@ -118,7 +118,8 @@ class Audience {
     this.effects.endMourning(request.id);
     this.noteMood(amounts);
     if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);
-    const ready = readyRequest(request, day, amounts, this.taxDays);
+    const asked = this.late.requestOfGuest(request, day, amounts);
+    const ready = readyRequest(asked, day, amounts, this.taxDays);
     return this.late.isRoadBlocked ? withoutNewPeople(ready) : ready;
   }
 
@@ -140,11 +141,13 @@ class Audience {
     return { ...guest, name: this.guestBook.nameOf(id, isDeadOneMeant), look: this.guestBook.lookOf(id, carries) };
   }
 
-  // The same for a row of the evening. That of a trap or a quest says itself who it is.
+  // The same for a row of the evening. That of a trap or a quest says itself who it is: "look" is somebody of the kingdom, or the
+  // name of a look.
   personOfGift(gift) {
     if (!gift.isLate) return this.personOf(gift.id);
     const { title, look } = gift;
-    return { name: title, look: REALM_LOOKS[look] ?? lateLook(look) };
+    const person = this.personOf(look) ?? { look: lateLook(look) };
+    return { name: title, look: person.look };
   }
 
   roleOf(id) {
@@ -184,7 +187,7 @@ class Audience {
     if (isLateVisitor({ id })) return { id };
     if (!guests.has(id) || !planner.mayCome(id)) return null;
     const request = this.introduce(this.guestBook.requestOf(id));
-    return { id, request };
+    return { id, request, isInvited: true };
   }
 
   withFirstOnes(requests) {
@@ -206,7 +209,9 @@ class Audience {
     const isHelping = (request) => goodsInNeed(this.amounts).some((good) => bringsHelp(request, good));
     const newHelpers = visitors.filter(({ isHelp }) => isHelp);
     const helpingIds = [...requests.filter(isHelping), ...newHelpers].map(({ id }) => id);
-    const roleOf = (id) => (helpingIds.includes(id) ? 'lasting' : this.roleOf(id)); // whoever helps is the last one to go
+    const invitedIds = visitors.filter(({ isInvited }) => isInvited).map(({ id }) => id);
+    const usualRoleOf = (id) => (helpingIds.includes(id) ? 'lasting' : this.roleOf(id)); // whoever helps is the last one to go
+    const roleOf = (id) => (invitedIds.includes(id) ? 'taken' : usualRoleOf(id));
     const isExpected = ({ id }) => requests.some((request) => request.id === id); // the admin panel can move somebody to the next day
     const isKeptCalm = this.effects.running.some(({ keepsCalm }) => keepsCalm);
     const daysSinceAnger = day - this.angryDay;
