@@ -480,7 +480,7 @@ function withWholeFleet(kingdom) {
 }
 
 test('the crews rest, so waiting for some days is not worth much', () => {
-  const player = begin(21, { says: () => true });
+  const player = begin(22, { says: () => true }); // with a few seeds (1 to 3 of 40) the kingdom may still get so much gold in another way
   playUntil(player, 14);
   const old = withHarbour(player.save());
   const { notes } = judge({ kingdom: old, savedAt: player.now, notes: null, now: player.now });

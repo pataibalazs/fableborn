@@ -1679,7 +1679,6 @@ learnLanguage({
     'No quest today, Your Majesty.': 'Heute keine Quest, Majestät.',
     'This is how it stands today, Your Majesty.': 'So steht es heute, Majestät.',
     'You': 'Du',
-    'Your rival': 'Dein Gegner',
     'King Hops': 'König Hopfen',
     'I am King Hops from the next village! I give a huge party every night. I bet 500 gold: in five days my people are happier than yours. Do you dare?': 'Ich bin König Hopfen aus dem Nachbardorf! Jeden Abend gebe ich ein riesiges Fest. Ich wette 500 Gold: In fünf Tagen sind meine Leute froher als deine. Traust du dich?',
     'Ha! Listen tonight, and you will hear our drums!': 'Ha! Hör heute Abend hin, dann hörst du unsere Trommeln!',

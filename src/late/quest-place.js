@@ -20,24 +20,27 @@ ICONS.quests = {
   },
 };
 
-// One line of the paper that is as full as the number says: { label, value, of, isRival }.
+// One line of the paper that is as full as the number says: { label, value, of, isRival }. Without a label the line is wider.
 function questBar({ label, value, of, isRival = false }) {
   const row = document.createElement('div');
-  const name = document.createElement('span');
   const track = document.createElement('i');
   const fill = document.createElement('b');
   const share = clamp(value / of, 0, 1);
   row.className = isRival ? 'quest-bar is-rival' : 'quest-bar';
   row.setAttribute('aria-hidden', 'true'); // the numbers stand in the lines, too
-  name.textContent = translated(label);
   fill.style.width = `${share * 100}%`;
   track.append(fill);
-  row.append(name, track);
+  if (label) {
+    const name = document.createElement('span');
+    name.textContent = translated(label);
+    row.append(name);
+  }
+  row.append(track);
   return row;
 }
 
 // "rival" is the number of somebody who wants to be better.
-function questBars({ value, of, rival, label = 'You', rivalLabel = 'Your rival' }) {
+function questBars({ value, of, rival, label, rivalLabel }) {
   const own = questBar({ label, value, of });
   if (rival === undefined) return [own];
   const other = questBar({ label: rivalLabel, value: rival, of, isRival: true });

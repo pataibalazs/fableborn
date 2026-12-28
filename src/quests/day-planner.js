@@ -12,6 +12,7 @@ const FIRST_BIG = { least: 4, most: 6 }; // the day of the first one
 // On the first day of a new kingdom somebody early brings so much gold: a player sees at once that a yes can pay as well.
 const FIRST_GOLD = { least: 30, most: 100, places: { first: 1, last: 3 } }; // the second to the fourth guest
 // A new kingdom has little wood, so whoever needs a lot of it to build something comes a few days later.
+// Only a day that somebody has planned by hand stays as it is.
 const EARLY_DAYS = { last: 4, mostWood: 24 };
 const DAYS_AFTER_NO = 8;
 const REST_AFTER_STORY = 14; // days; whoever has told everything lets the others come first
@@ -379,7 +380,7 @@ class DayPlanner {
 
   // A day that is too short is filled, also when somebody cannot come.
   useDay(day, ids) {
-    const coming = ids.filter((id) => !this.isBusy(id) && !this.isTooEarlyFor(id, day));
+    const coming = ids.filter((id) => !this.isBusy(id));
     const planned = coming.slice(0, this.dayLength);
     planned.forEach((id) => this.markPlanned(id, day));
     return this.fillDay(day, planned, planned);
