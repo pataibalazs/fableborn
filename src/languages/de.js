@@ -1601,7 +1601,7 @@ learnLanguage({
     'A pity! My dice were already warm.': 'Schade! Meine Würfel waren schon warm.',
     'Nana Crumbs': 'Oma Krümel',
     'I baked for a big wedding, Your Majesty, but the bride RAN AWAY! Now I am sitting on 40 loaves. You can have them all for a few coins. Shall I bring them in?': 'Ich habe für eine große Hochzeit gebacken, Majestät, aber die Braut ist WEGGELAUFEN! Jetzt sitze ich auf 40 Broten. Alle zusammen für ein paar Münzen. Soll ich sie bringen?',
-    'A rich lady wants to buy my old broom for 180 gold, Your Majesty! She thinks that it can FLY. You get half of it. May I sell it?': 'Eine reiche Dame gibt 180 Gold für meinen alten Besen, Majestät! Sie glaubt, dass er FLIEGT. Die Hälfte gehört dir. Darf ich ihn verkaufen?',
+    'A rich lady wants to buy my old broom for 180 gold, Your Majesty! She thinks that it can FLY. You get half of it. May I sell it?': 'Eine reiche Dame gibt 180 Gold für meinen alten Kehrbesen, Majestät! Sie glaubt, dass er FLIEGT. Die Hälfte gehört dir. Darf ich ihn verkaufen?',
     'Good! I hope she tries it on the ground.': 'Gut! Hoffentlich probiert sie ihn am Boden aus.',
     'Then I will keep sweeping with it.': 'Dann fege ich weiter damit.',
     'My grandfather is a HUNDRED years old today, Your Majesty, and he wants to dance with the whole town! I only need a few coins for the candles on his cake. Will you help?': 'Mein Großvater wird heute HUNDERT, Majestät, und er will mit der ganzen Stadt tanzen! Mir fehlen nur ein paar Münzen für die vielen Kerzen auf der Torte. Hilfst du?',
