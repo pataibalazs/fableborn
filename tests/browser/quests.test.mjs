@@ -62,3 +62,17 @@ test('button and papers fit on a narrow phone in every language', options, async
   }
   assertNoProblems(tab);
 });
+
+// A picture with a mistake would only be seen on the evening on which it is needed.
+test('every picture of the late evenings can be drawn', options, async () => {
+  const tab = await page.open();
+  const broken = await tab.run(`(() => {
+    const canDraw = (name) => {
+      const layer = new PixelLayer(96, 52);
+      try { LATE_PICTURES[name](layer); return true; } catch (error) { return false; }
+    };
+    return Object.keys(LATE_PICTURES).filter((name) => !canDraw(name)).join();
+  })()`);
+  assert.equal(broken, '');
+  assertNoProblems(tab);
+});

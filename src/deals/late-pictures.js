@@ -86,33 +86,6 @@ const LATE_PICTURES = {};
   });
 
   // ==== Macs: he pays, until he does not
-  LATE_PICTURES['macs-good'] = (layer) => {
-    drawEveningRoom(layer);
-    drawCoins(layer, 8, 4);
-    putFigure(layer, KING, 46, ground, GLAD);
-    putFigure(layer, LATE_LOOKS.macs, 78, ground, GLAD_TO_THE_LEFT);
-  };
-  LATE_PICTURES['macs-bad'] = (layer) => {
-    drawEveningOutside(layer);
-    drawPictureMoon(layer, 84, 10, 5);
-    drawHouse(layer, 10, { wide: 38, tall: 24 });
-    layer.outlined((part) => { // the window is wide open, and he left through it
-      part.rect(34, 27, 12, 12, OUTLINE);
-      part.rect(31, 26, 3, 14, P.wood[3]);
-      part.rect(46, 26, 3, 14, P.wood[3]);
-      part.rect(33, 39, 14, 2, P.wood[4]);
-    });
-    layer.outlined((part) => { // sheets, knotted together
-      part.rect(38, 39, 3, 5, P.white[3]);
-      part.rect(39, 43, 3, 4, P.white[2]);
-      part.rect(37, 42, 5, 2, P.white[4]);
-    });
-    dropCoins(layer, [[52, 43], [64, 44], [78, 42]]);
-    layer.outlined((part) => { // the very good drawing
-      part.rect(84, 41, 10, 7, P.plaster[4]);
-      part.line(86, 46, 91, 42, P.green[2]);
-    });
-  };
 
   // ==== the thief and the treasury
   const drawTreasury = (layer, isLocked) => layer.outlined((part) => {
@@ -140,21 +113,6 @@ const LATE_PICTURES = {};
   };
 
   // ==== the fire
-  LATE_PICTURES['fire-good'] = (layer) => {
-    drawDay(layer);
-    drawHouse(layer, 6);
-    drawHouse(layer, 34, { roof: P.blue });
-    putFigure(layer, LATE_LOOKS.fire, 76, ground, GLAD);
-  };
-  LATE_PICTURES['fire-bad'] = (layer) => {
-    drawEveningOutside(layer);
-    drawHouse(layer, 6, { isBurnt: true });
-    drawHouse(layer, 34, { isBurnt: true });
-    drawFlames(layer, 16, 32, 15);
-    drawFlames(layer, 44, 33, 19);
-    drawFlames(layer, 50, 33, 12);
-    putFigure(layer, LATE_LOOKS.fire, 76, ground, SAD_TO_THE_LEFT);
-  };
 
   // ==== the treasure of the two brothers
   const drawHole = (layer) => {
