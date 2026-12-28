@@ -70,8 +70,8 @@
       brush(1, -3, 5, 1, P.green[3]);
       brush(9, -6, 2, 5, P.red[3]);
     },
-    guestBaker: (brush) => {
-      brush(1, -1, 10, 2, P.white[3]);
+    guestBaker: (brush, { capColor = 'white' }) => {
+      brush(1, -1, 10, 2, P[capColor][3]);
       brush(0, -5, 12, 4, P.white[4]);
       brush(8, -5, 4, 4, P.white[2]);
     },
@@ -355,17 +355,31 @@
     brush(x + 1, y - 1, 4, 1, P.orange[4]);
     brush(x, y + 2, 6, 1, P.orange[2]);
   };
+  const LOAVES = [[13, 8], [20, 8], [17, 5]];
+  const breadCart = (brush) => {
+    LOAVES.forEach(([x, y]) => loaf(brush, x, y));
+    brush(12, 11, 16, 7, P.wood[3]);
+    brush(12, 11, 16, 1, P.wood[4]);
+    brush(12, 17, 16, 1, P.wood[1]);
+    brush(13, 18, 2, 5, P.wood[2]);
+    brush(21, 18, 6, 6, P.wood[1]);
+    brush(23, 20, 2, 2, P.gold[3]);
+  };
+  const BAKER = { build: 'round', hair: 'orange', top: 'white', legs: 'stone', hat: 'guestBaker', raised: 'right', apron: true };
   LATE_LOOKS['seen-bread'] = {
-    build: 'round', hair: 'orange', top: 'white', legs: 'stone', hat: 'guestBaker', raised: 'right', apron: true,
+    ...BAKER,
     front: (brush) => {
       armOut(brush, P.white);
-      [[13, 8], [20, 8], [17, 5]].forEach(([x, y]) => loaf(brush, x, y));
-      brush(12, 11, 16, 7, P.wood[3]);
-      brush(12, 11, 16, 1, P.wood[4]);
-      brush(12, 17, 16, 1, P.wood[1]);
-      brush(13, 18, 2, 5, P.wood[2]);
-      brush(21, 18, 6, 6, P.wood[1]);
-      brush(23, 20, 2, 2, P.gold[3]);
+      breadCart(brush);
+    },
+  };
+  // The false one gives mouldy bread. Only two small things tell: a green spot on one loaf, and the blue band of his hat.
+  LATE_LOOKS['seen-bread-false'] = {
+    ...BAKER, capColor: 'blue',
+    front: (brush) => {
+      armOut(brush, P.white);
+      breadCart(brush);
+      brush(22, 8, 2, 2, P.green[2]);
     },
   };
 

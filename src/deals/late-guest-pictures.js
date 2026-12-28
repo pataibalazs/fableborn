@@ -205,25 +205,85 @@
     dropCoins(layer, [[76, 43]]);
   };
 
-  const drawWell = (layer, x, waterColor) => layer.outlined((part) => {
-    [x, x + 21].forEach((post) => part.rect(post, 18, 3, 18, P.wood[3]));
-    part.rect(x - 3, 14, 30, 4, P.roof[3]);
-    part.rect(x + 1, 11, 22, 3, P.roof[2]);
-    part.rect(x - 2, 34, 28, 13, P.stone[3]);
-    [38, 42].forEach((y) => part.rect(x - 2, y, 28, 1, P.stone[1]));
-    part.rect(x, 33, 24, 2, waterColor);
-    part.rect(x + 11, 18, 1, 8, P.plaster[2]);
-    part.rect(x + 8, 25, 7, 6, P.wood[4]);
+  // ---- the poisoned spring: what comes out of it shines green
+  const POISON = [P.leaf[2], P.leaf[3], P.leaf[4]];
+  const drawFountain = (layer, x) => {
+    const [deep, bright, shining] = POISON;
+    layer.outlined((part) => {
+      part.rect(x + 15, 22, 5, 16, P.stone[3]);
+      part.rect(x + 18, 22, 2, 16, P.stone[2]);
+      part.rect(x + 8, 20, 19, 4, P.stone[3]);
+      part.rect(x + 8, 20, 19, 1, bright);
+      part.rect(x, 37, 35, 10, P.stone[3]);
+      part.rect(x, 37, 35, 2, P.stone[4]);
+      part.rect(x + 31, 39, 4, 8, P.stone[2]);
+      part.rect(x + 2, 35, 31, 3, bright);
+      part.rect(x + 2, 37, 31, 1, deep);
+    });
+    layer.rect(x + 16, 13, 3, 7, bright);
+    layer.rect(x + 17, 12, 1, 8, shining);
+    [x + 8, x + 25].forEach((left) => {
+      layer.rect(left, 23, 2, 12, bright);
+      layer.rect(left, 23, 1, 12, shining);
+    });
+    [[5, 35], [13, 36], [22, 35], [29, 36]].forEach(([right, y]) => layer.rect(x + right, y, 3, 1, shining));
+  };
+  const drawBirch = (layer, x) => layer.outlined((part) => {
+    part.rect(x, 0, 5, 42, P.white[3]);
+    part.rect(x + 4, 0, 1, 42, P.white[1]);
+    for (let y = 4; y < 40; y += 9) {
+      part.rect(x, y, 2, 1, P.black[1]);
+      part.rect(x + 3, y + 5, 2, 1, P.black[1]);
+    }
   });
+  const drawSpring = (layer) => {
+    const [deep, bright, shining] = POISON;
+    layer.outlined((part) => {
+      part.rect(6, 28, 12, 17, P.stone[2]);
+      part.rect(10, 24, 11, 14, P.stone[3]);
+      part.rect(10, 24, 11, 2, P.stone[4]);
+      part.rect(6, 43, 36, 5, deep);
+      part.rect(8, 43, 33, 3, bright);
+    });
+    layer.rect(16, 30, 3, 14, bright);
+    layer.rect(17, 30, 1, 14, shining);
+    [[11, 44], [23, 43], [31, 45]].forEach(([x, y]) => layer.rect(x, y, 5, 1, shining));
+  };
+  // It lies on its side with closed eyes, the head to the water.
+  const drawLyingDeer = (layer, x) => {
+    const { brown, plaster } = P;
+    layer.outlined((part) => { // the antlers
+      const branches = [[13, 27, 2, 11], [9, 29, 4, 2], [8, 26, 2, 4], [15, 31, 5, 2], [19, 27, 2, 5]];
+      branches.forEach(([right, y, wide, tall]) => part.rect(x + right, y, wide, tall, plaster[1]));
+    });
+    layer.outlined((part) => { // the body and the folded legs
+      part.rect(x + 18, 35, 24, 11, brown[3]);
+      part.rect(x + 20, 34, 20, 1, brown[4]);
+      part.rect(x + 20, 43, 22, 3, plaster[2]);
+      [[23, 37], [29, 36], [35, 38], [31, 40]].forEach(([right, y]) => part.rect(x + right, y, 2, 1, plaster[3]));
+      part.rect(x + 41, 36, 3, 4, plaster[3]);
+      [18, 34].forEach((right) => part.rect(x + right, 46, 10, 2, brown[2]));
+    });
+    layer.outlined((part) => { // the neck, the head on the grass, and an ear
+      part.rect(x + 13, 37, 8, 7, brown[3]);
+      part.rect(x + 6, 38, 11, 9, brown[3]);
+      part.rect(x, 41, 7, 6, brown[4]);
+      part.rect(x, 41, 2, 3, brown[0]);
+      part.rect(x + 15, 35, 5, 3, brown[2]);
+      part.rect(x + 7, 42, 4, 1, OUTLINE);
+    });
+  };
   LATE_PICTURES['seen-well-1'] = (layer) => {
     drawDay(layer, CLOUDY);
-    drawWell(layer, 8, P.leaf[3]);
-    drawBed(layer, 58, townsman(2));
+    drawFountain(layer, 4);
+    putFigure(layer, townsman(0, { skin: 'green' }), 50, ground, SAD_TO_THE_LEFT);
+    drawBed(layer, 68, townsman(2, { skin: 'green' }));
   };
   LATE_PICTURES['seen-well-2'] = (layer) => {
-    drawDay(layer);
-    drawWell(layer, 8, P.blue[4]);
-    putTownspeople(layer, [50, 68, 86], GLAD_TO_THE_LEFT);
+    drawDay(layer, { sky: P.leaf[0], low: P.leaf[1], land: P.leaf });
+    [27, 50, 88].forEach((x) => drawBirch(layer, x));
+    drawSpring(layer);
+    drawLyingDeer(layer, 46);
   };
 
   const drawTownWall = (layer) => layer.outlined((part) => {

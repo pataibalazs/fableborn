@@ -138,15 +138,95 @@
       CHILDREN.filter(({ peeksAt }) => peeksAt !== undefined).forEach((child) => smallHead(brush, pose, child));
     });
   };
-  // The real one looks just the same, with small feet and all. Only that there is no wood around it, and that its eye blinks.
-  const withoutBoard = (draw, { up = 4 } = {}) => figure((brush, pose) => {
-    const squares = aboveTheBoard(painted(draw, pose), up);
-    CHILDREN.forEach((child) => smallLegs(brush, pose, child));
-    squares.forEach(([x, y, color]) => brush(x, y, 1, 1, color));
-    CHILDREN.filter(({ peeksAt }) => peeksAt !== undefined).forEach((child) => smallHead(brush, pose, child));
-  });
   TODAYS_LOOKS['horrible-beast'] = sawnOut(oneEye(P.green));
-  TODAYS_LOOKS['horrible-beast real'] = withoutBoard(oneEye(P.green));
+
+  // The real one: green, with one eye and four horns like the painted one, but nobody stands behind it. It leans on its fists, it
+  // blinks, and its mouth stays closed over two teeth.
+  const HIDE = P.green;
+  const HORN = P.plaster;
+  const toneOf = (light) => {
+    if (light > 0.78) return 4;
+    if (light > 0.3) return 3;
+    return light > -0.45 ? 2 : 1;
+  };
+  // A round part of the body. The light comes from above and from the left, and "shadow" makes all of it darker.
+  const heavyPart = (brush, { x, y, wide, high, ramp = HIDE, shadow = 0 }) => {
+    for (let down = -high; down <= high; down += 1) {
+      const share = (down / (high + 0.5)) ** 2;
+      const half = Math.round(wide * Math.sqrt(1 - share));
+      for (let right = -half; right <= half; right += 1) {
+        const light = -(right / wide) * 0.5 - (down / high) * 0.85;
+        const tone = Math.max(1, toneOf(light) - shadow);
+        brush(x + right, y + down, 1, 1, ramp[tone]);
+      }
+    }
+  };
+  // From the root to the tip it gets thinner and bends to one side.
+  const bentHorn = (brush, x, y, tall, bend) => {
+    for (let step = 0; step < tall; step += 1) {
+      const done = step / tall;
+      const left = x + Math.round(bend * done * done * tall);
+      const wide = Math.max(1, Math.round(4 * (1 - done)));
+      const isRoot = step < 2;
+      brush(left, y - step, wide, 1, isRoot ? HORN[1] : HORN[3]);
+      brush(left + wide - 1, y - step, 1, 1, isRoot ? HORN[0] : HORN[2]);
+    }
+  };
+  const beastClaws = (brush, x, places) => places.forEach((right) => {
+    brush(x + right, 22, 2, 2, HORN[3]);
+    brush(x + right + 1, 23, 1, 1, HORN[1]);
+  });
+  const beastArm = (brush, x, shadow) => {
+    const inner = shadow ? x : x + 2;
+    heavyPart(brush, { x: inner, y: -1, wide: shadow ? 7 : 8, high: 9, shadow });
+    heavyPart(brush, { x, y: 10, wide: 5, high: 9, shadow });
+    heavyPart(brush, { x, y: 18, wide: 6, high: 4, shadow });
+    beastClaws(brush, x - 5, [0, 4, 8]);
+  };
+  const beastEye = (brush, pose, x, y) => {
+    brush(x - 1, y - 1, 12, 8, HIDE[0]);
+    if (pose.eyesClosed) {
+      brush(x, y, 10, 6, HIDE[2]);
+      brush(x, y + 4, 10, 1, HIDE[0]);
+    } else {
+      brush(x, y, 10, 6, P.gold[4]);
+      brush(x, y + 5, 10, 1, P.gold[2]);
+      brush(x + 4, y, 6, 6, P.red[2]);
+      brush(x + 5, y + 1, 4, 4, P.red[3]);
+      brush(x + 6, y, 2, 6, OUTLINE);
+      brush(x + 5, y + 1, 1, 1, P.white[4]);
+    }
+    brush(x - 2, y - 3, 12, 1, HIDE[3]); // the brow lies heavy on it
+    brush(x - 2, y - 2, 14, 2, HIDE[2]);
+    brush(x, y, 12, 1, HIDE[1]);
+  };
+  const beastMouth = (brush, pose) => {
+    brush(5, -2, 11, pose.mouthOpen ? 3 : 1, HIDE[0]);
+    [6, 13].forEach((x) => {
+      brush(x, -4, 2, 3, P.white[3]);
+      brush(x, -5, 1, 1, P.white[3]);
+    });
+  };
+  const beastSkin = (brush) => [[-12, -5], [-9, 0], [-13, 6], [-4, 3], [21, -5], [22, 5]].forEach(([x, y]) => {
+    brush(x, y, 2, 1, HIDE[3]);
+    brush(x + 1, y + 1, 2, 1, HIDE[1]);
+  });
+  const realBeast = (brush, pose) => {
+    [-2, 7].forEach((x) => {
+      brush(x, 16, 7, 7, HIDE[1]);
+      beastClaws(brush, x, [0, 3, 6]);
+    });
+    heavyPart(brush, { x: 5, y: 6, wide: 13, high: 12 });
+    heavyPart(brush, { x: 7, y: 9, wide: 7, high: 7, ramp: P.leaf, shadow: 1 });
+    beastArm(brush, 21, 1);
+    beastArm(brush, -11, 0);
+    [[0, -15, 7, -0.5], [5, -17, 8, -0.2], [11, -17, 8, 0.2], [16, -15, 7, 0.5]].forEach(([x, y, tall, bend]) => bentHorn(brush, x, y, tall, bend));
+    heavyPart(brush, { x: 9, y: -8, wide: 10, high: 9 });
+    beastEye(brush, pose, 6, -11);
+    beastMouth(brush, pose);
+    beastSkin(brush);
+  };
+  TODAYS_LOOKS['horrible-beast real'] = figure(realBeast);
 
   // ==== people ====
   const person = ({ skin = T.light, hair = P.brown, cloth, legsOf = P.dirt, arms, clothes, onHead, beard, extra, behind, chin = 6, isBald, lashes, mouth }) => figure((brush, pose, legs) => {

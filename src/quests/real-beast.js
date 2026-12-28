@@ -1,5 +1,5 @@
 // The Horrible Beast is two children behind a painted board. Whoever has sent them away twice meets the real one once: it says the
-// same, but nobody whispers behind it, and it looks the same, only that there is no wood around it. It really eats people when it gets
+// same, but nobody whispers behind it, and it looks alive: heavy, on its fists, and with no wood around it. It really eats people when it gets
 // no gold.
 const REAL_BEAST = {
   guest: 'horrible-beast',
