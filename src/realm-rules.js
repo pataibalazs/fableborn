@@ -16,7 +16,7 @@ const HAPPINESS_RULES = {
   yes: { villager: 6, funny: 6, trade: 1, lasting: 2 }, // a joke pays in happiness
   yesToHappy: { share: 0.2, least: 1 }, // so much of the step for a yes is left from the average on
   hunger: 5, // lost every morning while there is less than no bread
-  gettingUsed: { share: 0.35, least: 1 }, // so much of what stands above the average is gone every morning: people get used to good things
+  everyNight: 5, // lost every night, because people get used to good things, but never below the average
 };
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
 
@@ -266,11 +266,11 @@ function giftsOfRealm(amounts, breadToCome = 0) {
 }
 
 // ---- the night
-// People get used to good things: a part of the happiness above the average melts in the night.
+// People get used to good things: every night the same step is gone, until the average is reached.
 function happinessThatMelts({ happiness }) {
-  const above = happiness - HAPPINESS_RULES.average;
-  if (above <= 0) return 0;
-  return stepFor(above, HAPPINESS_RULES.gettingUsed);
+  const { average, everyNight } = HAPPINESS_RULES;
+  const above = Math.max(0, happiness - average);
+  return Math.min(everyNight, above);
 }
 
 // Why the people are less happy in the morning: { melted, hungry }

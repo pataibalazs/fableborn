@@ -11,6 +11,7 @@ const DEALS = ['shady-sid', 'adam-wondra', 'sven-sweatson', 'baron-bubbles'];
 function kingdomWith(id, { seed = 1, day = 30, amounts = {}, deals = [] } = {}) {
   const run = loadRules(seed);
   run('LATE_RULES.richFrom = Infinity');
+  run('Object.assign(CROWN_RULES, { richFrom: Infinity, lastQuietDay: Infinity })');
   run('TRIBUTE_RULES.leastPurse = Infinity'); // his soldiers would take gold in between
   run('GUEST_STORY_RULES.firstDay = Infinity');
   const kingdom = new TestKingdom({ seed, day: 1, amounts: { ...RICH, ...amounts }, run });
@@ -108,13 +109,7 @@ test('roaches: the paper has the bread of until now and of tonight', () => {
 
 // ---- the closed road
 const FIGHTERS = ['sir-osbert-rustwick', 'sir-cedric-clatterby', 'sir-evenfall', 'sir-oddbright', 'monky'];
-// The secret group can come on any day after the 20th, and it has nothing to do with the road.
-const isOfCrown = ({ request }) => request.id.startsWith('crown-');
-
-function fightersIn(visits) {
-  const others = visits.filter((visit) => !isOfCrown(visit));
-  return others.map(({ request }) => request.id.replace('fight-', ''));
-}
+const fightersIn = (visits) => visits.map(({ request }) => request.id.replace('fight-', ''));
 
 test('road: the herald tells it on the first morning and on no other one', () => {
   const king = kingdomWith('blocker');

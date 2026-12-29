@@ -5,8 +5,6 @@ import { TestKingdom, loadRules } from '../realm/kingdom.mjs';
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const RICH = { gold: 2000, bread: 200, wood: 100, people: 100, happiness: 60 };
-const RESTED = { late: { hasTrapRested: () => true } };
-const TOO_SOON = { late: { hasTrapRested: () => false } };
 
 function groupWith(luck) {
   const run = loadRules(1);
@@ -25,7 +23,7 @@ test('the herald warns on the morning after damage, and he does not say what the
   const warning = story.announces({ own: morning });
   assert.match(warning, /secret group[^]*secret sign[^]*talk strangely/);
   assert.doesNotMatch(warning, /crown|scarf|fts/i);
-  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH, audience: RESTED })), []);
+  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH })), []);
   const { own: later } = story.evening({ own: morning, amounts: RICH });
   assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
 });
@@ -37,19 +35,20 @@ test('after more damage he warns again, also when it was the last of them', () =
   const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
   assert.match(line, /^The secret group was at work again\. Angry people are standing /);
   assert.match(story.announces({ own: morning }), /struck again/);
-  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH, audience: RESTED })), []);
+  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH })), []);
   assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');
 });
 
-test('they come one by one, each of them once, and never right after another trap', () => {
+test('they come one by one, each of them once', () => {
   const { story, people } = groupWith(0);
   let own = { left: people, strikes: 0 };
+  let day = 9;
   const seen = [];
   while (own) {
-    assert.deepEqual(plain(story.visitorsOf({ day: 9, own, amounts: RICH, audience: TOO_SOON })), []);
-    const [visitorId] = story.visitorsOf({ day: 9, own, amounts: RICH, audience: RESTED });
+    const [visitorId] = story.visitorsOf({ day, own, amounts: RICH });
     seen.push(visitorId);
-    own = story.answer({ visitorId, accepted: false, own });
+    own = story.answer({ visitorId, accepted: false, day, own });
+    day += 4;
   }
   assert.deepEqual(seen, people);
   assert.equal(people.length, 9);
@@ -77,13 +76,26 @@ test('what all of them offer is so good that everybody says yes, and the evening
     { gold: -1000 }, { bread: -140 }, { people: -30 }]);
 });
 
+test('to a rich king one of them comes every two to four days, to everybody else every three to five', () => {
+  const daysUntilNext = (gold, luck) => {
+    const { story, people } = groupWith(luck);
+    const amounts = { ...RICH, gold };
+    const own = story.answer({ visitorId: people[0], accepted: false, day: 30, own: { left: people, strikes: 0 } });
+    const comes = (day) => plain(story.visitorsOf({ day, own, amounts })).length === 1;
+    return [31, 32, 33, 34, 35, 36].find(comes) - 30;
+  };
+  const lucks = [0, 0.5, 0.99];
+  assert.deepEqual(lucks.map((luck) => daysUntilNext(601, luck)), [2, 3, 4]);
+  assert.deepEqual(lucks.map((luck) => daysUntilNext(600, luck)), [3, 4, 5]);
+});
+
 test('they come to a king with more than 600 gold, and after the 20th day to everybody', () => {
   const { story, people } = groupWith(0);
   const own = { left: people, strikes: 0 };
   const isTime = (day, gold) => {
     const amounts = { ...RICH, gold };
     const isReady = story.isReady({ day, amounts });
-    const comes = plain(story.visitorsOf({ day, own, amounts, audience: RESTED })).length === 1;
+    const comes = plain(story.visitorsOf({ day, own, amounts })).length === 1;
     assert.equal(isReady, comes);
     return comes;
   };

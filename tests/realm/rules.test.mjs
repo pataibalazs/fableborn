@@ -107,14 +107,15 @@ test('between the ends of the scale every yes to everybody can be seen', () => {
   });
 });
 
-test('people get used to good things: a part of what stands above the average melts in the night, and never more', () => {
+test('people get used to good things: every night takes five, but never below the average', () => {
   const morningAfter = (happiness) => rules.amountsOfMorning({ ...RICH, happiness }).happiness;
-  assert.equal(morningAfter(90), 76);
+  assert.equal(morningAfter(90), 85);
+  assert.equal(morningAfter(53), 50);
   assert.equal(morningAfter(51), 50);
   assert.equal(morningAfter(50), 50);
   assert.equal(morningAfter(40), 40);
   const hungry = rules.amountsOfMorning({ ...RICH, bread: -1, happiness: 90 });
-  assert.ok(hungry.happiness < 76, 'the hungry are less happy still');
+  assert.equal(hungry.happiness, 80, 'without bread it is five more');
 });
 
 test('calm, grumbling and unrest begin exactly where they should, however many people there are', () => {

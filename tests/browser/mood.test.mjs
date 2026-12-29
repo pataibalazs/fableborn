@@ -80,18 +80,14 @@ test('the window tells the truth about the evening', options, async () => {
   }
 });
 
-test('the window says how much of the joy the night takes', options, async () => {
+test('the window always tells the rule of the night, with the numbers of the rules', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
-  for (const [happiness, isTold] of [[70, true], [51, true], [50, false], [30, false]]) {
-    await setAmounts(tab, { people: 100, happiness, bread: 50 });
-    await openWindow(tab);
-    const [text, isHidden] = await tab.run("(() => { const { textContent, hidden } = document.querySelector('.mood-melt'); return [textContent, hidden]; })()");
-    await tab.click('#mood-close');
-    const morning = await tab.run('amountsOfMorning(stockBar.amounts()).happiness');
-    assert.equal(isHidden, !isTold);
-    assert.equal(Number(text.match(/\d+/)?.[0] ?? 0), happiness - morning);
-  }
+  await openWindow(tab);
+  const text = await tab.run("document.querySelector('.mood-melt').textContent");
+  const { average, everyNight, hunger } = await tab.run('HAPPINESS_RULES');
+  const numbers = text.match(/\d+/g).map(Number);
+  assert.deepEqual(numbers, [everyNight, average, hunger]);
 });
 
 test('the other four numbers have a window, too', options, async () => {

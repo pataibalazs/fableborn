@@ -6,8 +6,9 @@
 const CROWN_RULES = {
   richFrom: 600, // gold; they come to a king who has more ...
   lastQuietDay: 20, // ... and after this day to everybody
-  chance: 0.35, // that one of them comes on a day, when the last trap is long enough ago
-  restDays: 40, // after all of them have been here
+  daysBetween: { rich: 3, others: 4 }, // from one of them to the next one ...
+  wobble: 1, // ... but it can be a day more or less, so nobody can count the days
+  restDays: 20, // after all of them have been here
   step: 5, // everything is taken in round numbers
 };
 
@@ -112,6 +113,22 @@ function isTimeForCrown({ day, amounts }) {
   return amounts.gold > richFrom || day > lastQuietDay;
 }
 
+// -1, 0 or 1: how much later than usual the next one comes.
+function drawnDelay() {
+  const { wobble } = CROWN_RULES;
+  const count = 2 * wobble + 1;
+  return Math.floor(Math.random() * count) - wobble;
+}
+
+// They come more often to a rich king. "lastDay" is the day on which one of them stood before him.
+function hasCrownRested({ day, amounts, own }) {
+  const { richFrom, daysBetween } = CROWN_RULES;
+  const { lastDay, delay = 0 } = own;
+  if (lastDay === undefined) return true;
+  const usual = amounts.gold > richFrom ? daysBetween.rich : daysBetween.others;
+  return day - lastDay >= usual + delay;
+}
+
 // In the order in which they come. Nobody can know it.
 function shuffledPeople() {
   const people = Object.keys(CROWN_PEOPLE);
@@ -145,7 +162,7 @@ Object.entries(CROWN_PEOPLE).forEach(([id, { name, voice }]) => {
 
 addLateStory({
   id: 'crown',
-  isTrapEachTime: true,
+  isAloneOnItsDay: true,
   beginsByItself: true, // they do not wait until the king is rich enough for the other traps
   restDays: CROWN_RULES.restDays,
   words: { ...CROWN_WORDS, people: CROWN_PEOPLE },
@@ -161,12 +178,12 @@ addLateStory({
   },
 
   // On the day of a warning nobody of them comes.
-  visitorsOf({ day, own, amounts, audience }) {
+  visitorsOf({ day, own, amounts }) {
     const { left, hasStruck } = own;
     const [next] = left;
     const isTheirTime = next !== undefined && !hasStruck && isTimeForCrown({ day, amounts });
-    const mayCome = isTheirTime && audience.late.hasTrapRested(day);
-    return mayCome && Math.random() < CROWN_RULES.chance ? [next] : [];
+    const comes = isTheirTime && hasCrownRested({ day, amounts, own });
+    return comes ? [next] : [];
   },
 
   requestOf({ visitorId }) {
@@ -174,22 +191,24 @@ addLateStory({
     return { words, thanks, sorry, change, changeIfRefused: {} };
   },
 
-  answer({ visitorId, accepted, own }) {
+  answer({ visitorId, accepted, day, own }) {
     const { strikes } = own;
     const left = own.left.filter((id) => id !== visitorId);
-    if (accepted) return { left, strikes, tricked: visitorId };
-    return left.length > 0 ? { left, strikes } : null;
+    const next = { left, strikes, lastDay: day, delay: drawnDelay() };
+    if (accepted) return { ...next, tricked: visitorId };
+    return left.length > 0 ? next : null;
   },
 
   evening({ own, amounts }) {
-    const { left, strikes, tricked } = own;
+    const { left, strikes, lastDay, delay, tricked } = own;
+    const calm = { left, strikes, lastDay, delay };
     if (!tricked) {
-      const next = left.length > 0 ? { left, strikes } : null;
+      const next = left.length > 0 ? calm : null;
       return { own: next, change: {} };
     }
     const isFirst = strikes === 0;
     const { change, line } = damageOfCrown(tricked, amounts, isFirst);
-    const next = { left, strikes: strikes + 1, hasStruck: true };
+    const next = { ...calm, strikes: strikes + 1, hasStruck: true };
     return { own: next, change, line, title: CROWN_WORDS.title, look: UNKNOWN_FACE, picture: CROWN_PICTURE };
   },
 });

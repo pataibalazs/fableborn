@@ -116,7 +116,6 @@ class LateStories {
     this.beginThoseByThemselves(day, amounts);
     const stillWaiting = this.waiting.filter((name) => this.isStillWanted(name));
     const [firstGroups, otherGroups] = this.groupsOf(day, amounts);
-    this.noteTraps(day);
     const waitingGroups = stillWaiting.map((name) => [name]);
     const [coming, later] = this.shareOut([...firstGroups, ...waitingGroups, ...otherGroups]);
     const hasRoom = coming.length < LATE_RULES.visitorsADay;
@@ -129,11 +128,10 @@ class LateStories {
     return everybody.map(visitorNamed);
   }
 
-  // Every visitor of a story with "isTrapEachTime" counts like the beginning of a new story, so no other trap comes beside him.
-  noteTraps(day) {
+  // A story with "isAloneOnItsDay" has days of its own, but no new trap begins beside its visitor.
+  get isDayTaken() {
     const comingIds = Object.keys(this.expected);
-    const isTrap = (id) => this.storyOfVisitor(id)?.isTrapEachTime === true;
-    if (comingIds.some(isTrap)) this.lastBegin = day;
+    return comingIds.some((id) => this.storyOfVisitor(id)?.isAloneOnItsDay === true);
   }
 
   hasTrapRested(day) {
@@ -233,7 +231,8 @@ class LateStories {
 
   mayBegin(day, { gold }) {
     const { richFrom, chance } = LATE_RULES;
-    return gold > richFrom && this.hasTrapRested(day) && Math.random() < chance;
+    const isDayFree = this.hasTrapRested(day) && !this.isDayTaken;
+    return gold > richFrom && isDayFree && Math.random() < chance;
   }
 
   isReady(story, day, amounts) {
