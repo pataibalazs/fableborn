@@ -35,7 +35,7 @@ test('a new player has no name, and nothing of the Google account is taken for i
 });
 
 test('letters of every language, digits, spaces, - and \' are fine', async () => {
-  const names = ['Ab', 'Árvíztűrő Tükörfúrógép', 'Королевство 7', '王国', 'ممלכה', 'राज्य', 'مملكة الشمس', 'ประเทศไทย', "Rock 'n' Roll", "'s-Hertogenbosch", 'a'.repeat(24), '7 - 7'];
+  const names = ['Ab', 'Árvíztűrő Tükörfúrógép', 'Королевство 7', '王国', '\u05de\u05de\u05dc\u05db\u05d4', 'राज्य', 'مملكة الشمس', 'ประเทศไทย', "Rock 'n' Roll", "'s-Hertogenbosch", 'a'.repeat(24), '7 - 7'];
   for (const name of names) {
     await forgetName();
     const { status, body } = await nameIt(ada, name);
@@ -54,6 +54,39 @@ test('nothing invisible, no other signs, not too short and not too long', async 
     assert.equal(status, 400, JSON.stringify(name));
   }
   assert.equal(await nameOf(ada), null);
+});
+
+test('nobody takes the name of the game or of those who look after it, also not with letters that look like it', async () => {
+  const names = [
+    'Admin', 'ADMIN', 'The Admins', 'Adm1n', 'Admın', 'Ádmin', 'Admln', 'Adrnin', 'A d m i n', 'Ad-min', 'xXAdminXx', '4dm1n', 'ᴀᴅᴍɪɴ', 'Админ', 'αδμιν',
+    'Moderator', 'M0derator', 'Moderátor', 'Mod erator', 'Модератор', 'FableBorn', 'Fable Born', 'fab1eb0rn', 'Fáblebörn Team',
+  ];
+  for (const name of names) {
+    const { status, body } = await nameIt(ada, name);
+    assert.deepEqual([status, body.trouble], [400, 'kingdom_name_reserved'], name);
+  }
+  for (const name of ['Badminton', 'Road Mine', 'Land of Minas', 'Modern Rat', 'Fabel', 'Born Free', 'Mediterran 1', 'Админка'.slice(4)]) {
+    await forgetName();
+    assert.equal((await nameIt(ada, name)).status, 200, name);
+  }
+});
+
+test('all letters of a name come from one alphabet', async () => {
+  for (const name of ['Ad\u0430', '\u0410da', 'Αvalon', 'Королевство X', 'Ada 王国', 'Ada\u05d0']) {
+    const { status, body } = await nameIt(ada, name);
+    assert.deepEqual([status, body.trouble], [400, 'kingdom_name_mixed'], name);
+  }
+  for (const name of ['日本のおうこく', '東京タワー', '한국 王国', 'Królestwo Łódź']) {
+    await forgetName();
+    assert.equal((await nameIt(ada, name)).status, 200, name);
+  }
+});
+
+test('a name from before these rules stays, also when it is sent again', async () => {
+  await database.postgres.query("INSERT INTO public.kingdom_names (player_id, name, name_key) VALUES ($1, 'Admin Ад', 'admin ад')", [ada.user.id]);
+  assert.equal(await nameOf(ada), 'Admin Ад');
+  assert.deepEqual((await nameIt(ada, 'Admin Ад')).body, { kingdomName: 'Admin Ад' });
+  assert.equal((await nameIt(ben, 'Admin Ад')).status, 400);
 });
 
 test('capital letters, more spaces and other forms of the same letters make no new name', async () => {

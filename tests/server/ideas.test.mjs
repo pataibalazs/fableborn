@@ -63,7 +63,7 @@ test('a nickname is chosen once, and nobody else gets it', async () => {
   assert.equal((await read(ada)).body.reader.name, 'Ada the Second');
   const copy = await post(ben, 'Me too', 'ADA THE SECOND');
   assert.equal(copy.body.trouble, 'name_taken');
-  for (const name of ['B', 'x'.repeat(21), 'ben@example.com', '<b>Ben</b>', 'Аda', 'Admin', 'a.d.m.i.n', 'ａｄｍｉｎ', 'The Moderator', ' . ', 'Be\u202en', 7, {}]) {
+  for (const name of ['B', 'x'.repeat(21), 'ben@example.com', '<b>Ben</b>', 'Аda', 'Admin', 'a.d.m.i.n', 'ａｄｍｉｎ', 'The Moderator', 'Adm1n', 'Admın', 'Ádmin', 'Adrnin', 'M0derator', 'FableBorn', 'Fable Born', ' . ', 'Be\u202en', 7, {}]) {
     assert.equal((await post(ben, 'Me too', name)).status, 400, String(name));
   }
   assert.equal((await post(ben, 'Me too', 'Őrült Benő')).status, 201);
@@ -176,6 +176,22 @@ test('words are cleaned and limited, and script stays a text', async () => {
   assert.equal((await reply(ada, idea.id + 100, 'x')).status, 404);
   const towers = (await reply(ada, idea.id, `a${'\u0301\u0302'.repeat(40)}`)).body.answer.words;
   assert.equal([...towers.normalize('NFD')].length <= 4, true);
+});
+
+test('an idea has twenty lines at the most, and letters that nobody can see are no words', async () => {
+  const lines = (count) => Array.from({ length: count }, (_, i) => `line ${i}`).join('\n');
+  assert.equal((await post(ada, lines(20), 'Ada')).status, 201);
+  const tooLong = await post(ada, lines(21));
+  assert.deepEqual([tooLong.status, tooLong.body.error], [400, 'These are 21 lines. 20 is the most.']);
+  for (const words of ['\u3164', '\u2800', '\u3164\n\u2800 \u200b', '\u115f\uffa0']) assert.equal((await post(ada, words)).status, 400, JSON.stringify(words));
+  assert.equal((await post(ada, '\u2803\u2817')).status, 201, 'real braille');
+});
+
+test('a nickname from before a new rule can be kept', async () => {
+  const { id } = (await post(ada, 'More hens', 'Ada')).body.idea;
+  await database.postgres.exec("UPDATE public.idea_names SET name = 'Adm1n'");
+  assert.deepEqual((await send(changeName, 'PUT', ada, { name: 'Adm1n' })).body, { name: 'Adm1n' });
+  assert.equal((await send(editIdea, 'PUT', ada, { id, words: 'Fewer hens' })).status, 200);
 });
 
 test('pages follow each other, by age and by votes, with what is done at the end', async () => {
