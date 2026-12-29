@@ -4,10 +4,10 @@ import { deleteAccount } from '../../lib/account.mjs';
 import { readIdeas, voteForIdea, writeAnswer, writeIdea } from '../../lib/ideas.mjs';
 import { nameKingdom } from '../../lib/kingdom-name.mjs';
 import { whoAmI } from '../../lib/login.mjs';
-import { readSave, writeSave } from '../../lib/saves.mjs';
+import { playTurn } from '../../lib/kingdom.mjs';
 import { FakeSupabase, addPlayer, call, cookieFrom, makeDatabase, makeRequest, makeServices, makeUser } from './helpers.mjs';
 
-const TABLES = ['saves', 'idea_names', 'ideas', 'idea_answers', 'idea_votes', 'idea_uses', 'ranking', 'kingdom_names'];
+const TABLES = ['saves', 'kingdoms', 'idea_names', 'ideas', 'idea_answers', 'idea_votes', 'idea_uses', 'ranking', 'kingdom_names'];
 let database;
 let services;
 let ada;
@@ -31,7 +31,8 @@ const isSignedIn = async ({ cookie }) => (await call(whoAmI, makeRequest('/api/m
 async function fill(players) {
   const ids = [];
   for (const [index, player] of players.entries()) {
-    await send(writeSave, 'PUT', player, { kingdom: { version: 2, day: index + 1 }, savedAt: 1766571000000, baseSavedAt: null });
+    await send(playTurn, 'POST', player, {});
+    await database.call('write_save', { player: player.user.id, new_kingdom: { version: 2, day: index + 1 }, new_saved_at: 1766571000000, base_saved_at: null });
     await send(nameKingdom, 'PUT', player, { kingdomName: `Kingdom ${index}` });
     const { body } = await send(writeIdea, 'POST', player, { words: `Idea ${index}`, name: `Player ${index}` });
     ids.push(body.idea.id);
@@ -55,17 +56,17 @@ async function countRows(player) {
 
 test('everything of the player is gone, and nothing of anybody else', async () => {
   await fill([ada, ben]);
-  assert.deepEqual(await countRows(ada), { saves: 1, idea_names: 1, ideas: 1, idea_answers: 2, idea_votes: 2, idea_uses: 3, ranking: 1, kingdom_names: 1 });
+  assert.deepEqual(await countRows(ada), { saves: 1, kingdoms: 1, idea_names: 1, ideas: 1, idea_answers: 2, idea_votes: 2, idea_uses: 3, ranking: 1, kingdom_names: 1 });
   const answer = await remove(ada);
   assert.deepEqual([answer.status, answer.body], [200, { user: null }]);
   assert.equal(cookieFrom(answer.cookies), '');
   assert.equal(answer.cookies.some((cookie) => cookie.startsWith('__Host-king=;')), true);
-  assert.deepEqual(await countRows(ada), { saves: 0, idea_names: 0, ideas: 0, idea_answers: 0, idea_votes: 0, idea_uses: 0, ranking: 0, kingdom_names: 0 });
+  assert.deepEqual(await countRows(ada), { saves: 0, kingdoms: 0, idea_names: 0, ideas: 0, idea_answers: 0, idea_votes: 0, idea_uses: 0, ranking: 0, kingdom_names: 0 });
   assert.equal((await database.postgres.query('SELECT 1 FROM auth.users WHERE id = $1', [ada.user.id])).rows.length, 0);
   // Ben loses only the answer and the vote that belonged to Ada's idea
-  assert.deepEqual(await countRows(ben), { saves: 1, idea_names: 1, ideas: 1, idea_answers: 1, idea_votes: 1, idea_uses: 3, ranking: 1, kingdom_names: 1 });
+  assert.deepEqual(await countRows(ben), { saves: 1, kingdoms: 1, idea_names: 1, ideas: 1, idea_answers: 1, idea_votes: 1, idea_uses: 3, ranking: 1, kingdom_names: 1 });
   assert.equal(await isSignedIn(ben), true);
-  assert.equal((await send(readSave, 'GET', ben)).status, 200);
+  assert.equal((await send(playTurn, 'POST', ben, {})).status, 200);
   const { ideas } = (await call(readIdeas, makeRequest('/api/ideas'), services)).body;
   assert.deepEqual(ideas.map(({ words, votes, answerCount }) => [words, votes, answerCount]), [['Idea 1', 1, 1]]);
 });

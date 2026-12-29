@@ -15,6 +15,7 @@ create table public.kingdoms (
   gold bigint not null, -- these three are for the ranking, and the same as in the state
   people bigint not null,
   day bigint not null,
+  first_save json, -- the save that it was made from, as it was then, whatever still happens to public.saves; for bringing it back
   asked_since timestamptz not null default now(), -- the minute in which the requests are counted, and how many they are
   asks int not null default 0,
   begun_at timestamptz not null default now(),
@@ -50,9 +51,10 @@ create function public.begin_kingdom(player uuid, new_seed text, new_state text,
 language plpgsql volatile security invoker set search_path = ''
 as $$
 begin
-  insert into public.kingdoms (player_id, seed, state, is_from_first_game, is_changed_by_admin, gold, people, day)
+  insert into public.kingdoms (player_id, seed, state, is_from_first_game, first_save, is_changed_by_admin, gold, people, day)
   values (
     player, new_seed, decode(new_state, 'base64'), from_first_game,
+    (select saves.kingdom from public.saves where saves.player_id = player),
     (numbers ->> 'isChanged')::boolean, (numbers ->> 'gold')::bigint, (numbers ->> 'people')::bigint, (numbers ->> 'day')::bigint
   )
   on conflict (player_id) do nothing;
