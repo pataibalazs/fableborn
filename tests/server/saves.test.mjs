@@ -1,11 +1,12 @@
 // Nobody can save from outside any more, and a page of the first game that was left open cannot spoil anything.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import * as door from '../../api/save.mjs';
+import * as door from '../../api/turn.mjs';
 import { playTurn } from '../../lib/kingdom.mjs';
 import { readSave, refuseSave } from '../../lib/saves.mjs';
 import { requireSameOrigin } from '../../lib/http.mjs';
 import { FakeSupabase, addPlayer, call, makeDatabase, makeRequest, makeServices } from './helpers.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 const [{ kingdom: OLD_KINGDOM }] = JSON.parse(await readFile(new URL('./older-kingdoms.json', import.meta.url), 'utf8'));
@@ -50,7 +51,14 @@ test('a page of the first game hears of a newer game and of an ended session in 
     assert.deepEqual(body.kingdom, { version: 3, day: 1 });
     assert.equal(Number.isSafeInteger(body.savedAt), true);
   }
-  assert.deepEqual(Object.keys(door).sort(), ['GET', 'PUT']);
+  assert.deepEqual(Object.keys(door).sort(), ['GET', 'POST', 'PUT']);
+  const settings = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  assert.equal(settings.rewrites.find(({ source }) => source === '/api/save').destination, '/api/turn');
+});
+
+test('there are not more functions than the plan of the site allows', () => {
+  const functions = readdirSync(new URL('../../api/', import.meta.url), { recursive: true }).filter((name) => name.endsWith('.mjs'));
+  assert.ok(functions.length <= 12, `${functions.length} functions`);
 });
 
 test('the save that a kingdom was made from can be brought back, also when somebody has written over it', async () => {

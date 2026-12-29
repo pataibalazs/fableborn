@@ -29,6 +29,7 @@
     { "source": "/:page(play|characters|news|ideas|privacy|admin.html)", "has": [{ "type": "host", "value": "king-game-beta.vercel.app" }], "destination": "https://fableborn.vercel.app/:page", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/api/save", "destination": "/api/turn" },
     { "source": "/play", "destination": "/index.html" },
     { "source": "/characters", "destination": "/characters.html" },
     { "source": "/news", "destination": "/news.html" },
