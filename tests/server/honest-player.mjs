@@ -104,9 +104,11 @@ export class HonestPlayer {
     stock.changeTo(afterGifts);
   }
 
+  // Whoever belongs to a trap or a quest gets his words and his price from his story (src/late).
   readRequest(request) {
-    const { realm } = this.game;
+    const { game: { realm }, audience } = this;
     const amounts = this.stock.amounts();
+    if (audience.late) return audience.readyRequest(request, this.day, amounts);
     return realm ? realm.readyRequest(request, this.day, amounts) : request;
   }
 
@@ -141,7 +143,10 @@ export class HonestPlayer {
       const count = audience.countOf(this.day + 1);
       const ofTomorrow = this.queue.slice(0, count);
       const later = this.queue.slice(count);
-      const coming = audience.makeRoomFor(visitors, ofTomorrow, this.day + 1);
+      const tomorrow = this.day + 1;
+      const coming = audience.late // then it is also decided who comes because of a trap or a quest
+        ? audience.prepareDay(visitors, ofTomorrow, tomorrow)
+        : audience.makeRoomFor(visitors, ofTomorrow, tomorrow);
       this.queue = [...coming, ...later];
     }
     audience.storybook.takeNews();
