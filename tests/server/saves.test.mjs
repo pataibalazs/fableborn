@@ -40,12 +40,13 @@ test('nothing that is sent there changes anything, whatever it is', async () => 
     { kingdom: richer, savedAt: 200, baseSavedAt: 100 }, { kingdom: richer, savedAt: 200, baseSavedAt: 1, isChosen: true }, { kingdom: richer, savedAt: 200, baseSavedAt: null },
     { kingdom: { version: 2, day: 1 }, savedAt: Date.now(), baseSavedAt: 100, isChosen: true }, {}, '{not json', { kingdom: { ...richer, words: 'x'.repeat(70 * 1024) } },
   ];
-  for (const body of bodies) assert.equal((await write(body)).status, 409);
+  for (const body of bodies) assert.equal((await write(body)).status, 401);
   assert.equal(await everything(), before);
 });
 
-test('a page of the first game hears of a newer game in both answers, and that stops it', async () => {
-  for (const { body } of [await read(), await read(null), await write({})]) {
+test('a page of the first game hears of a newer game and of an ended session in both answers, so it stops and loads itself again', async () => {
+  for (const { status, body } of [await read(), await read(null), await write({})]) {
+    assert.equal(status, 401);
     assert.deepEqual(body.kingdom, { version: 3, day: 1 });
     assert.equal(Number.isSafeInteger(body.savedAt), true);
   }
