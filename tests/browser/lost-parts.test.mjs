@@ -1,0 +1,59 @@
+// When a part of the game does not arrive nobody plays without it: a window asks for the page again, and the kingdom stays as it was.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { gameFile, gameScripts } from '../load-game.mjs';
+import { pause } from './browser.mjs';
+import { options, useBrowser, whenReady } from './realm-page.mjs';
+
+const page = useBrowser();
+const KEY = 'king-game-kingdom';
+const OLD_SAVES = JSON.parse(readFileSync(gameFile('tests/old-saves.json'), 'utf8'));
+const TEXT = JSON.stringify(Object.values(OLD_SAVES).find(({ day }) => day > 1));
+const WINDOW = "document.querySelector('.lost-window')";
+const ONE_OF_EACH_KIND = ['src/languages/language.js', 'src/palette.js', 'src/quests/effects.js', 'src/late/strike.js', 'src/album/window.js', 'src/save.js', 'src/gate.js', 'src/start.js', 'src/main.js', 'src/account.js'];
+
+async function openWithout(address, languages = '') {
+  const tab = await page.browser.newPage({ languages });
+  page.tabs.push(tab);
+  await tab.goTo(`${page.server.address}/privacy.html`);
+  await tab.run(`localStorage.setItem('${KEY}', ${JSON.stringify(TEXT)})`);
+  await tab.send('Network.enable');
+  await tab.send('Network.setBlockedURLs', { urls: [`*${address}`] });
+  await tab.goTo(`${page.server.address}/play`);
+  return tab;
+}
+
+test('without one of its scripts the game does not begin, and the page asks to be loaded again', options, async () => {
+  const known = gameScripts('src/start.js');
+  for (const address of ONE_OF_EACH_KIND) {
+    const isLoadedLater = ['src/main.js', 'src/account.js'].includes(address);
+    assert.ok(isLoadedLater || known.includes(address), address);
+    const tab = await openWithout(address);
+    await tab.until(`${WINDOW}?.open`, 5).catch(() => assert.fail(`no window without ${address}`));
+    await tab.press('Escape');
+    await tab.press('Escape');
+    await tab.until(`${WINDOW}.open`, 2).catch(() => assert.fail(`the window can be closed without ${address}`));
+    if (address !== 'src/account.js') assert.equal(await tab.run("typeof game === 'undefined'"), true, address);
+    if (address !== 'src/account.js') assert.equal(await tab.run(`localStorage.getItem('${KEY}')`), TEXT, address);
+    await tab.close();
+  }
+});
+
+test('the button loads the page again, and then everything is there', options, async () => {
+  const tab = await openWithout('src/quests/effects.js');
+  await tab.until(`${WINDOW}?.open`);
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/lost.png`);
+  await tab.send('Network.setBlockedURLs', { urls: [] });
+  await tab.waitForLoad(() => tab.click('.lost-window button'));
+  await whenReady(tab);
+  await pause(100);
+  assert.equal(await tab.run(WINDOW), null);
+  assert.equal(await tab.run('game.day'), JSON.parse(TEXT).day);
+});
+
+test('it speaks the language of the player', options, async () => {
+  const tab = await openWithout('src/quests/effects.js', 'hu-HU,hu');
+  await tab.until(`${WINDOW}?.open`);
+  assert.match(await tab.run(`${WINDOW}.innerText`), /Valami hiányzik[^]*Újratöltés/);
+});
