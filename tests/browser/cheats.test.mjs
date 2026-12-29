@@ -76,6 +76,13 @@ test('what the page knows names nobody who comes later than the three in the que
   await tab.until(IS_ASKING, 20);
   const { kingdom } = await stateOf();
   const [, , , ...later] = kingdom.queue.map(({ id }) => id);
-  const known = await tab.run('JSON.stringify([distantKingdom.view, audience.view, audience.guestBook.requests.map(({ id }) => id), game.queue.visitors.map(({ request }) => request.id), Object.values(localStorage)])');
+  // The guest book of the page has a day of its own, made by the chance of this browser. It is never used and says nothing about the real
+  // one, so it is left out: two windows with the same kingdom have two different ones.
+  const known = await tab.run('JSON.stringify([distantKingdom.view, audience.view, game.queue.visitors.map(({ request }) => request.id), Object.values(localStorage)])');
   later.forEach((id) => assert.ok(!known.includes(`"${id}"`), id));
+  const ownPlan = 'audience.guestBook.requests.map(({ id }) => id).join()';
+  const one = await tab.run(ownPlan);
+  await tab.reload();
+  await tab.until(IS_ASKING, 20);
+  assert.notEqual(await tab.run(ownPlan), one);
 });

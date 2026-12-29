@@ -58,6 +58,7 @@ before(async () => { if (CHROME) browser = await openBrowser(); });
 beforeEach(async () => {
   if (!CHROME) return;
   site = await startWholeSite();
+  await beginOrdinary('Ada');
   tab = await openAs('Ada');
 });
 afterEach(async () => {
@@ -66,6 +67,20 @@ afterEach(async () => {
   await site.close();
 });
 after(() => browser?.close());
+
+// The first guest is one who takes both a yes and a no. Chance decides who comes, so the kingdom begins again until it is so.
+async function beginOrdinary(name) {
+  const { cookie } = await site.signIn(name);
+  const headers = { 'Content-Type': 'application/json', Origin: site.address, Cookie: cookie };
+  const isOrdinary = ({ sells, third, questions, choice }) => !sells && !third && !questions && choice.canAccept && choice.canRefuse;
+  for (let i = 0; i < 100; i += 1) {
+    const response = await fetch(`${site.address}/api/turn`, { method: 'POST', headers, body: '{}' });
+    const { view } = await response.json();
+    if (isOrdinary(view.guest)) return;
+    await site.database.postgres.exec('DELETE FROM kingdoms');
+  }
+  throw new Error('nobody ordinary has come');
+}
 
 async function openAs(name, page = null) {
   const opened = page ?? await browser.newPage();
@@ -229,7 +244,7 @@ test('a session that ends in the middle of the game is told, and after the sign-
   const { token } = await site.signIn('Ada');
   const putCookie = (value) => tab.send('Network.setCookie', { name: 'try-player', value, url: `${site.address}/`, httpOnly: true });
   await putCookie('nobody');
-  await tab.run('sayAll(); game.answer(false)');
+  await tab.run('{ takeTurn(1).catch(() => {}); }'); // no answer comes, and then the page begins again
   await tab.until("document.querySelector('#gate-title').textContent === 'You were signed out' && document.querySelector('.gate-window').open");
   assert.equal(Number((await serverRow()).turn), before.turn, 'nothing has happened without a sign-in');
   await putCookie(token);
