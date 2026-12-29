@@ -10,6 +10,7 @@ const CROWN_RULES = {
   wobble: 1, // ... but it can be a day more or less, so nobody can count the days
   restDays: 20, // after all of them have been here
   step: 5, // everything is taken in round numbers
+  mostOfPeople: 0.5, // a small town never loses more than half of its people, or it would be the end of it
 };
 
 // "change" is the good offer that a yes brings at once. "takes" is a share of what the king has, but at least so much.
@@ -137,12 +138,13 @@ function shuffledPeople() {
   return tickets.map(({ id }) => id);
 }
 
-// Never more than there is, and never more than a trap may take of the gold.
+// Never more than there is, never more than a trap may take of the gold, and never more than half of the people.
 function lostToCrown({ good, share, least }, amounts) {
-  const { step } = CROWN_RULES;
+  const { step, mostOfPeople } = CROWN_RULES;
   const part = Math.floor((amounts[good] * share) / step) * step;
   const wanted = Math.max(least, part);
   if (good === 'gold') return takenFromPurse(amounts, wanted);
+  if (good === 'people') return Math.min(wanted, Math.floor(amounts.people * mostOfPeople));
   return Math.min(wanted, Math.max(0, amounts[good]));
 }
 

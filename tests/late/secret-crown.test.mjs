@@ -110,11 +110,12 @@ test('the joy that they promise is given whole, also to happy people', () => {
   assert.equal(joyOf({ ...request, isWholeJoy: false }), 2, 'any other guest gives less to them');
 });
 
-test('a poor king never loses more than he has, and at most half of his gold', () => {
+test('a poor king never loses more than he has, and at most half of his gold and of his people', () => {
   const { run } = groupWith(0);
   const lostOf = (id, amounts) => plain(run('damageOfCrown')(id, { ...RICH, ...amounts }).change);
   assert.deepEqual(lostOf('crown-apples', { gold: 120 }), { gold: -60 });
   assert.deepEqual(lostOf('crown-goat', { bread: 7 }), { bread: -7 });
+  assert.deepEqual(lostOf('crown-hiding', { people: 45 }), { people: -22 });
 });
 
 test('whoever wears no scarf says a strange word in italics, and nobody else of them does', () => {
