@@ -4,7 +4,10 @@
   "buildCommand": null,
   "installCommand": "npm ci --omit=dev",
   "regions": ["fra1"],
-  "functions": { "api/**/*.mjs": { "maxDuration": 15 } },
+  "functions": {
+    "api/turn.mjs": { "maxDuration": 15, "includeFiles": "{index.html,src/**/*.js,lib/kingdom/*.js}" },
+    "api/**/*.mjs": { "maxDuration": 15 }
+  },
   "routes": [
     { "src": "^/$", "has": [{ "type": "host", "value": "king-game-beta.vercel.app" }], "status": 307, "headers": { "Location": "https://fableborn.vercel.app/" } },
     {
