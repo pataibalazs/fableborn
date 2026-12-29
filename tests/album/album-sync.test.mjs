@@ -98,7 +98,7 @@ test('a kingdom that begins again without the button gets the one of the account
   assert.deepEqual(phone.names, ['a-quiet-stranger']);
 });
 
-test('a restart begins the account again as well, also when another device has played on, and nobody comes back into the book', async () => {
+test('a restart begins the account again as well, when another device has played on only after a question, and nobody comes back into the book', async () => {
   const { server, home, phone } = await twoDevices();
   home.meet('a-quiet-stranger');
   await home.sync('Anna');
@@ -106,8 +106,8 @@ test('a restart begins the account again as well, also when another device has p
   phone.meet('chestnut');
   await phone.sync('Anna'); // the phone is ahead now
   home.restart();
-  await home.sync('Anna');
-  assert.equal(home.asked, 0);
+  await home.sync('Anna', 'local');
+  assert.equal(home.asked, 1);
   assert.equal(server.saves.get('Anna').kingdom.decisions, 0);
   assert.deepEqual([home.names, server.facesOf('Anna')], [[], []]);
   await phone.sync('Anna', 'remote');
@@ -116,6 +116,53 @@ test('a restart begins the account again as well, also when another device has p
   await home.sync('Anna'); // from here on everything goes on as usual
   await phone.sync('Anna');
   assert.deepEqual([phone.names, phone.asked], [['chestnut'], 0]);
+});
+
+test('after a restart nobody is asked while the account still has what this browser knows', async () => {
+  const { server, home } = await twoDevices();
+  home.meet('a-quiet-stranger');
+  await home.sync('Anna');
+  home.restart();
+  await home.sync('Anna');
+  assert.equal(home.asked, 0);
+  assert.equal(server.saves.get('Anna').kingdom.decisions, 0);
+  assert.deepEqual([home.names, server.facesOf('Anna')], [[], []]);
+});
+
+test('after a restart the kingdom of the other device stays until the player has chosen, and can be taken', async () => {
+  const { server, home, phone } = await twoDevices();
+  home.meet('a-quiet-stranger');
+  await home.sync('Anna');
+  home.restart();
+  await phone.sync('Anna');
+  phone.meet('chestnut');
+  await phone.sync('Anna');
+  const { decisions } = server.saves.get('Anna').kingdom;
+  await home.sync('Anna', 'later');
+  assert.deepEqual([home.asked, server.saves.get('Anna').kingdom.decisions], [1, decisions]);
+  await home.sync('Anna', 'remote');
+  assert.deepEqual([home.asked, home.run('kingdom.decisions')], [1, decisions]);
+  await home.sync('Anna');
+  assert.equal(home.asked, 0, 'the restart is forgotten');
+  assert.deepEqual(home.names, BOTH);
+});
+
+test('a kingdom of the account that cannot be read is never written over, and the player hears about it', async () => {
+  const { server, home, phone } = await twoDevices();
+  home.meet('a-quiet-stranger');
+  await home.sync('Anna');
+  const save = server.saves.get('Anna');
+  save.kingdom.taxDays = [0];
+  const before = JSON.stringify(save);
+  const newDevice = new Device({ server });
+  newDevice.meet('chestnut');
+  phone.restart();
+  home.meet('chestnut');
+  for (const device of [newDevice, phone, home]) {
+    await device.sync('Anna', 'local');
+    assert.deepEqual([device.warned, device.asked], [1, 0]);
+    assert.equal(JSON.stringify(server.saves.get('Anna')), before);
+  }
 });
 
 test('a restart of one player leaves the account of another one alone', async () => {

@@ -71,10 +71,11 @@ function chooseKingdom({ local, remote, link }) {
 
 // ---- the kingdom of the account and the one of this browser
 class KingdomSync {
-  constructor(user, askPlayer, onSignedOut = () => {}) {
+  constructor(user, askPlayer, onSignedOut = () => {}, onUnreadable = () => {}) {
     this.owner = `${user.name} ${user.picture}`; // stays in this browser, only to notice another player
     this.askPlayer = askPlayer;
     this.onSignedOut = onSignedOut; // the session has ended, by itself or in another window
+    this.onUnreadable = onUnreadable; // the account has a kingdom that this page cannot open
     this.isBusy = false;
     this.isOver = false; // signed out, or the player decides later
     this.isDeleted = false; // the account is gone, and nothing about it is remembered any more
@@ -104,11 +105,17 @@ class KingdomSync {
     localStorage.setItem(ACCOUNT_KEY, text);
   }
 
-  // Whether the player has started the game again here since the last upload. Then the account begins again as well, also when
-  // another device has played on in the meantime.
+  // Whether the player has started the game again here since the last upload. Then the account begins again as well.
   get isRestarted() {
     const link = this.readLink();
     return link !== null && link.owner === this.owner && link.isRestarted === true;
+  }
+
+  // Whether the account still has the save that this browser has seen or sent last. Otherwise another device has played on.
+  isKnownHere(remote) {
+    if (!remote) return true;
+    const { base, sentAt } = this.readLink();
+    return [base, sentAt].includes(remote.savedAt);
   }
 
   // The link as chooseKingdom() wants it. When the answer to the last upload was lost, its time says that it arrived.
@@ -161,20 +168,24 @@ class KingdomSync {
       this.isOver = true; // a newer game has saved it; this page is an old one
       return;
     }
-    const usableRemote = remote && isKingdom(remote.kingdom) ? remote : null;
+    if (remote && !isKingdom(remote.kingdom)) {
+      this.isOver = true; // whatever is wrong with it, it is never written over
+      this.onUnreadable();
+      return;
+    }
     const base = remote ? remote.savedAt : null;
     const { local } = this;
     if (!local) return; // never write over a kingdom that cannot be seen
     if (this.isRestarted) {
-      await this.upload(base, { isChosen: true });
+      await this.settleRestart(remote, base);
       return;
     }
     const link = this.linkFor(remote);
-    const choice = chooseKingdom({ local, remote: usableRemote, link });
+    const choice = chooseKingdom({ local, remote, link });
     const remoteAlbum = remote?.kingdom.album;
     const isOwnAlbum = !link || link.isSameOwner || (remote !== null && link.base === base);
     if (choice === 'ask') {
-      await this.ask(usableRemote, base, { remoteAlbum, isOwnAlbum });
+      await this.ask(remote, base, { remoteAlbum, isOwnAlbum });
       return;
     }
     const isAccountKnown = remote !== null && link !== null && link.base === base; // then its book is in this one already, unless the admin panel took something out
@@ -182,7 +193,14 @@ class KingdomSync {
     if (!isAccountKnown || isBookMissing) this.settleAlbum(remoteAlbum, isOwnAlbum);
     const isAlbumAhead = choice === 'nothing' && remote !== null && album.hasMoreThan(remoteAlbum);
     if (choice === 'upload' || isAlbumAhead) await this.upload(base);
-    if (choice === 'adopt') this.adopt(usableRemote);
+    if (choice === 'adopt') this.adopt(remote);
+  }
+
+  // The new kingdom goes over the old one without a question, but not over what another device has done since then. Each of
+  // the two kingdoms keeps its own book then.
+  async settleRestart(remote, base) {
+    if (this.isKnownHere(remote)) await this.upload(base, { isChosen: true });
+    else await this.ask(remote, base, { remoteAlbum: remote.kingdom.album, isOwnAlbum: false, isNewBook: true });
   }
 
   // Whichever kingdom is kept, a player's own books of faces become one. The book of somebody else is not mixed in.
@@ -192,10 +210,11 @@ class KingdomSync {
     saveKingdom();
   }
 
-  async ask(remote, base, { remoteAlbum, isOwnAlbum }) {
+  async ask(remote, base, { remoteAlbum, isOwnAlbum, isNewBook = false }) {
     const answer = await this.askPlayer({ local: this.local, remote });
     const isAnswered = answer === 'local' || answer === 'remote';
-    if (isAnswered) this.settleAlbum(remoteAlbum, isOwnAlbum || answer === 'local');
+    const staysAlone = isNewBook && answer === 'local';
+    if (isAnswered && !staysAlone) this.settleAlbum(remoteAlbum, isOwnAlbum || answer === 'local');
     if (answer === 'local') await this.upload(base, { isChosen: true });
     if (answer === 'remote' && remote) this.adopt(remote);
     if (answer === 'remote' && !remote) this.beginNew();
@@ -442,7 +461,8 @@ class Account {
   beginSync() {
     const askPlayer = (kingdoms) => this.askPlayer(kingdoms);
     const onSignedOut = () => { this.isSignedOut = true; };
-    this.sync = new KingdomSync(this.user, askPlayer, onSignedOut);
+    const onUnreadable = () => places.announce('Your account\'s kingdom does not open now. It stays safe there.');
+    this.sync = new KingdomSync(this.user, askPlayer, onSignedOut, onUnreadable);
     hallInput.askFirst = () => this.askToSignInAgain();
     this.sync.look();
     setInterval(() => this.sendWhileSeen(), SYNC_EVERY * 1000);

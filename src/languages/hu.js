@@ -1252,6 +1252,7 @@ learnLanguage({
     'Sign in': 'Bejelentkezés',
     'Signing in did not work': 'Nem sikerült bejelentkezni',
     'Signing in is not possible now. Your kingdom is safe here.': 'Most nem lehet bejelentkezni. A királyságod itt biztonságban van.',
+    'Your account\'s kingdom does not open now. It stays safe there.': 'A fiókod királysága most nem nyílik meg. Ott biztonságban van.',
     'On this device': 'Ezen az eszközön',
     'In your account': 'A fiókodban',
     'You have two kingdoms. Which one do you want to keep? The other one will be gone.': 'Két királyságod van. Melyiket tartod meg? A másik eltűnik.',

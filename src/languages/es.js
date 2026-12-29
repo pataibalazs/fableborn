@@ -1252,6 +1252,7 @@ learnLanguage({
     'Sign in': 'Iniciar sesión',
     'Signing in did not work': 'No se pudo iniciar sesión',
     'Signing in is not possible now. Your kingdom is safe here.': 'Ahora no se puede iniciar sesión. Tu reino está a salvo aquí.',
+    'Your account\'s kingdom does not open now. It stays safe there.': 'El reino de tu cuenta no se abre ahora. Allí está a salvo.',
     'On this device': 'En este dispositivo',
     'In your account': 'En tu cuenta',
     'You have two kingdoms. Which one do you want to keep? The other one will be gone.': 'Tienes dos reinos. ¿Cuál quieres conservar? El otro desaparecerá.',

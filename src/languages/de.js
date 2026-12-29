@@ -1252,6 +1252,7 @@ learnLanguage({
     'Sign in': 'Anmelden',
     'Signing in did not work': 'Anmelden hat nicht geklappt',
     'Signing in is not possible now. Your kingdom is safe here.': 'Anmelden geht jetzt nicht. Dein Königreich ist hier sicher.',
+    'Your account\'s kingdom does not open now. It stays safe there.': 'Das Königreich in deinem Konto öffnet sich gerade nicht. Dort ist es sicher.',
     'On this device': 'Auf diesem Gerät',
     'In your account': 'In deinem Konto',
     'You have two kingdoms. Which one do you want to keep? The other one will be gone.': 'Du hast zwei Königreiche. Welches willst du behalten? Das andere ist dann weg.',
