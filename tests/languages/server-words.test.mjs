@@ -17,7 +17,7 @@ const bubblesOf = rules.run('bubblesOf');
 // Whatever has more than one word, wherever it stands.
 function sentencesIn(value, key = '') {
   if (NEVER_SHOWN.includes(key)) return [];
-  if (typeof value === 'string') return value.includes(' ') ? [value] : [];
+  if (typeof value === 'string') return value.includes(' ') ? bubblesOf({ words: value }) : []; // the herald can have two bubbles
   if (!value || typeof value !== 'object') return [];
   const isList = Array.isArray(value);
   return Object.entries(value).flatMap(([name, part]) => sentencesIn(part, isList ? key : name));
