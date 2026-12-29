@@ -37,7 +37,7 @@ function sendJson(response, status, value, headers = {}) {
 }
 
 // world.meddle(request) can return { status, delay, isLost }: what goes wrong with a request before or after the server has worked.
-export async function startWholeSite({ port = 0, moreHandlers = {} } = {}) {
+export async function startWholeSite({ port = 0, moreHandlers = {}, players = PLAYERS } = {}) {
   const database = await makeDatabase();
   const supabase = new FakeSupabase();
   const sessions = new Map(); // our cookie -> the one that the server knows
@@ -48,7 +48,7 @@ export async function startWholeSite({ port = 0, moreHandlers = {} } = {}) {
 
   async function signIn(name, { kingdomName = `${name} Land` } = {}) {
     const email = `${name.toLowerCase()}@example.com`;
-    const known = users.get(name);
+    const known = await isStillHere(users.get(name)) ? users.get(name) : null;
     const session = known ? addAgain(known) : await addPlayer(services, makeUser({ email, name, createdAt: new Date().toISOString() }));
     const { user } = session;
     const token = randomUUID();
@@ -56,6 +56,12 @@ export async function startWholeSite({ port = 0, moreHandlers = {} } = {}) {
     sessions.set(token, session);
     if (!known && kingdomName) await database.postgres.query("INSERT INTO kingdom_names (player_id, name, name_key) VALUES ($1, $2, $3)", [user.id, kingdomName, kingdomName.toLowerCase()]);
     return { token, user, cookie: `${COOKIE}=${token}` };
+  }
+
+  // Whoever has deleted the account begins as somebody new.
+  async function isStillHere(user) {
+    const { rows } = await database.postgres.query('SELECT 1 FROM auth.users WHERE id = $1', [user?.id ?? null]);
+    return rows.length > 0;
   }
 
   // The same player on another device.
@@ -68,7 +74,7 @@ export async function startWholeSite({ port = 0, moreHandlers = {} } = {}) {
   async function sendGoogle(url, response) {
     const name = url.searchParams.get('as');
     if (!name) {
-      const links = PLAYERS.map((player) => `<p><a href="/api/auth/google?as=${player}">${player}</a></p>`);
+      const links = players.map((player) => `<p><a href="/api/auth/google?as=${player}">${player}</a></p>`);
       response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       response.end(`<h1>Who are you?</h1>${links.join('')}`);
       return;
