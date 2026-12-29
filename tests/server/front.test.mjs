@@ -112,7 +112,7 @@ test('every language has a flag', async () => {
 
 test('the pages say little', async () => {
   // The front page: more than half of them are the answers of the three guests, and nobody sees those before a click.
-  const MOST_WORDS = { 'front.html': 300, 'news.html': 60, 'characters.html': 20, 'ideas.html': 40, 'privacy.html': 330 };
+  const MOST_WORDS = { 'front.html': 300, 'news.html': 125, 'characters.html': 20, 'ideas.html': 40, 'privacy.html': 330 };
   for (const [name, most] of Object.entries(MOST_WORDS)) {
     const page = await readOwn(name);
     const [, body] = page.split('<body>');

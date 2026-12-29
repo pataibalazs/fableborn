@@ -45,6 +45,9 @@ a { color: inherit; }
 .head nav a:hover { text-decoration: underline 2px; text-underline-offset: 6px; }
 
 /* ---- the first view. Everything in it is placed from the middle of the picture, counted in its squares. */
+/* What is new: small, in the row of the crown. */
+.head .fresh { padding: 5px 14px; box-shadow: inset 0 0 0 var(--p) var(--soft); color: var(--cream); font-size: 17px; line-height: 1.25; text-decoration: none; white-space: nowrap; }
+.head .fresh:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 var(--p) var(--cream); }
 .night { position: relative; height: max(100dvh, 222 * var(--p) + var(--more) + 104px); overflow: hidden; background: var(--night); }
 .picture { position: absolute; bottom: calc(var(--more) - 28 * var(--p)); left: calc(50% - 400 * var(--p)); width: calc(800 * var(--p)); max-width: none; height: auto; }
 /* The light of the throne gets brighter once, and then nothing moves any more. */
@@ -140,6 +143,8 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
   .head { padding-block: 24px; }
   .sit, .last { font-size: 30px; }
   :is(.sit, .last) .face { min-width: 192px; min-height: 60px; padding-inline: 24px; } /* a long one, "Back to day 123", still fits */
+  .head { gap: 0 20px; }
+  .head .fresh { padding-inline: 10px; font-size: 15px; }
   .head nav { display: none; } /* both links stand at the foot of the page */
   .story ol, .shots { grid-template-columns: minmax(0, 1fr); }
 }

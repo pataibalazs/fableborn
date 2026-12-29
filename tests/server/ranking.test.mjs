@@ -41,7 +41,7 @@ async function addKingdom(player, name, { gold = 150, people = 15, day = 1 } = {
   assert.equal((await nameIt(player, name)).status, 200);
 }
 
-// ---- the first game: its server has judged every save, and whoever wanted has joined with a nickname
+// ---- the first game: its server has judged every save, and every kingdom with a name was in its ranking
 function playedUntil(day, seed) {
   const game = openGame(seed);
   const played = new HonestPlayer(game, { now: Date.now() - 6 * HOUR });
@@ -55,11 +55,11 @@ async function save(player, kingdom, savedAt, baseSavedAt = null) {
   assert.equal(await database.call('write_judged_save', values), true);
 }
 
-async function addToFirstGame(player, nickname, day, seed) {
+async function addToFirstGame(player, name, day, seed) {
   const played = playedUntil(day, seed);
   const kingdom = played.save();
   await save(player, kingdom, played.now);
-  assert.deepEqual(await database.call('join_ranking', { player: player.user.id, new_name: nickname, result: null, most: 300 }), {});
+  assert.equal((await nameIt(player, name)).status, 200);
   return { played, kingdom, savedAt: played.now };
 }
 
@@ -91,14 +91,13 @@ test('a kingdom from the first game is not in the new ranking, and a new beginni
   const { played } = await addToFirstGame(ada, 'Nick', 5, 1);
   const { turn, view } = await play(ada);
   assert.equal(view.day, 5);
-  await nameIt(ada, 'Ada Land');
   const { body } = await lookAs(ada);
   assert.deepEqual([body.people, body.gold, body.mine.trouble], [[], [], 'old']);
   const oldEntry = { place: 1, name: 'Nick', amount: played.stock.amounts().people, day: 5, isMine: true };
   assert.deepEqual(body.firstGame.people, [oldEntry]);
   await play(ada, { turn, action: { type: 'restart' } });
   const { body: later } = await lookAs(ada);
-  assert.deepEqual([later.people.map(({ name, day }) => [name, day]), later.mine.trouble], [[['Ada Land', 1]], null]);
+  assert.deepEqual([later.people.map(({ name, day }) => [name, day]), later.mine.trouble], [[['Nick', 1]], null]);
   assert.deepEqual(later.firstGame.people, [oldEntry], 'the memory stays');
 });
 
@@ -113,14 +112,19 @@ test('nothing that is done now changes the ranking of the first game', async () 
   await addToFirstGame(ada, 'Nick', 4, 2);
   const { firstGame } = (await look()).body;
   assert.equal(firstGame.gold.length, 1);
-  await addToFirstGame(ben, 'Ben', 4, 7); // he has left it again
-  await database.call('leave_ranking', { player: ben.user.id });
   const { turn, view } = await play(ada);
   await play(ada, { turn, action: { type: 'answer', accepted: view.guest?.choice.canAccept ?? false, isConfirmed: true } });
-  await nameIt(ada, 'Ada Land');
-  await nameIt(ben, 'Ben Land');
   await play(ben);
+  await nameIt(ben, 'Ben Land');
   assert.deepEqual((await look()).body.firstGame, firstGame);
+});
+
+test('the first game remembers everybody who was in its last ranking, also without a nickname', async () => {
+  await addToFirstGame(ada, 'Ada Land', 4, 2);
+  await addToFirstGame(ben, 'Ben Land', 5, 7);
+  const { firstGame } = (await look()).body;
+  const names = firstGame.people.map(({ name }) => name);
+  assert.deepEqual(names.sort(), ['Ada Land', 'Ben Land']);
 });
 
 test('the judge of the first game: what cannot be real or has the mark of the panel is not in it', async () => {

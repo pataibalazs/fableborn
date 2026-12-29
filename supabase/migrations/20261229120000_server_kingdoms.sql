@@ -114,7 +114,7 @@ as $$
 $$;
 
 -- { people, gold } for everybody; "mine" only for somebody who is signed in, and "hidden" only for an admin. "firstGame" is the ranking
--- of the first game as it was in its last moment, with the nicknames of those who had joined. Nothing writes into it any more.
+-- of the first game as it was in its last moment, with the names of the kingdoms. Nothing writes into it any more.
 create or replace function public.find_kingdom_rankings(reader uuid, with_hidden boolean, most int) returns jsonb
 language sql stable security invoker set search_path = ''
 as $$
@@ -135,6 +135,18 @@ as $$
        from public.ranking join public.kingdom_names on kingdom_names.player_id = ranking.player_id where ranking.is_hidden),
       '[]'::jsonb) end
   );
+$$;
+
+-- The closed ranking is the one that the first game showed last: every kingdom that has a name and that its judge found real.
+create or replace function public.ranked_kingdoms(by_gold boolean) returns table (player_id uuid, name text, amount bigint, day bigint, place bigint)
+language sql stable security invoker set search_path = ''
+as $$
+  with shown as (
+    select ranking.player_id, kingdom_names.name, case when by_gold then ranking.gold else ranking.people end as amount, ranking.day
+    from public.ranking join public.kingdom_names on kingdom_names.player_id = ranking.player_id
+    where not ranking.is_hidden and ranking.trouble is null and ranking.gold is not null
+  )
+  select shown.player_id, shown.name, shown.amount, shown.day, rank() over (order by shown.amount desc, shown.day) from shown;
 $$;
 
 -- ---- the same two locks as on the saves
