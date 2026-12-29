@@ -244,11 +244,12 @@ class LateStories {
     return isRested && story.isReady({ ...this.world, day, amounts });
   }
 
-  // What the herald has to say on this morning, or undefined.
+  // What the herald has to say on this morning, or undefined. When two things have happened he says one after the other.
   get announcement() {
     const { stories } = this;
     const said = stories.map((story) => story.announces?.({ ...this.world, own: this.running[story.id] }));
-    return said.find((words) => words !== undefined);
+    const news = said.filter((words) => words !== undefined);
+    return news.length > 0 ? news.join(NEXT_BUBBLE) : undefined;
   }
 
   // ---- before the king

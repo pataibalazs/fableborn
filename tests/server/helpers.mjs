@@ -89,6 +89,7 @@ export class FakeSupabase {
     this.asked = [];
     this.isGoogleOn = true;
     this.isDown = false;
+    this.isBusy = false; // too many have asked
     this.database = null; // where a deleted user disappears as well
     this.send = (address, options = {}) => this.answer(new URL(address), options);
   }
@@ -97,6 +98,7 @@ export class FakeSupabase {
     const path = url.pathname.replace('/auth/v1/', '');
     this.asked.push(path);
     if (this.isDown) return new Response('{}', { status: 503 });
+    if (this.isBusy) return new Response('{}', { status: 429 });
     const bearer = new Headers(headers).get('authorization')?.replace('Bearer ', '');
     if (path === 'settings') return Response.json({ external: { google: this.isGoogleOn } });
     if (path === 'token') return this.giveSession(url.searchParams.get('grant_type'), JSON.parse(body));

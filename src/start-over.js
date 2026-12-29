@@ -44,8 +44,10 @@ class StartOver {
     kingdomSave.startOver();
   }
 
+  // Until the server has answered nothing can be pressed: an answer to the guest who still stands there would go to the new kingdom.
   async restartDistantly() {
     this.button.disabled = true;
+    playGate.show({ title: 'One moment', words: MESSENGER_WORDS.slow }, []);
     await distantKingdom.messenger.send({ type: 'restart' });
     location.reload();
   }

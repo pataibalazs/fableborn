@@ -168,10 +168,13 @@ test('signing out ends the session here and at Supabase, only from our own page'
 
 test('when Supabase does not answer nobody is signed out by mistake', async () => {
   const { cookie } = await addPlayer(services);
-  supabase.isDown = true;
-  const answer = await me(cookie);
-  assert.equal(answer.status, 503);
-  assert.equal(answer.cookies.length, 0);
+  for (const trouble of ['isDown', 'isBusy']) {
+    supabase[trouble] = true;
+    const answer = await me(cookie);
+    supabase[trouble] = false;
+    assert.equal(answer.status, 503, trouble);
+    assert.equal(answer.cookies.length, 0);
+  }
 });
 
 test('signing in is off without the settings, and while Google is off in Supabase; then the way leads back to our page', async () => {

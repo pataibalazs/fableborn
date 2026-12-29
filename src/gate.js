@@ -1,7 +1,7 @@
 // Nobody plays without a sign-in and a name for the kingdom. Until the server has said who is there a window lies over the
 // game, so nothing in it can be pressed; for whoever may play it stays invisible. This is a rule of the game and no lock:
 // everything that counts is checked by the server.
-const GATE_TIMES = { quiet: 1200, patience: 10000, shortPatience: 3000 }; // milliseconds
+const GATE_TIMES = { quiet: 1200, patience: 10000, shortPatience: 10000 }; // milliseconds
 const GOOGLE_PATH = '/api/auth/google';
 const GATE_WORDS = {
   waiting: { title: 'One moment', words: 'The guard is looking for your name.' },

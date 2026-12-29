@@ -222,6 +222,21 @@ test('the game begins again on the server when the player wants it', options, as
   assert.deepEqual(await tab.run('[game.day, game.decisions, album.metCount()]'), [1, 0, 0]);
 });
 
+test('until the new game is there nobody can answer the guest of the old one', options, async () => {
+  await tab.run('takeTurn(1)');
+  await tab.run("goTo('asking')");
+  site.meddle = ({ text }) => (text.includes('restart') ? { delay: 1500 } : null);
+  await tab.run('sayAll(); game.marker = true; startOver.restart()');
+  await pause(300);
+  assert.equal(await tab.run("document.querySelector('dialog[open]:modal') !== null && document.querySelector('dialog[open]:modal').matches('.gate-window')"), true);
+  await tab.press('a');
+  await tab.press('d');
+  await tab.press('Escape');
+  await tab.until("typeof game === 'object' && !game.marker", 15);
+  await ready();
+  assert.deepEqual(await tab.run('[game.day, game.decisions]'), [1, 0]);
+});
+
 test('a deal that the king ends is over on the paper at once, and on the server', options, async () => {
   await site.database.postgres.exec('UPDATE kingdoms SET asks = -100000');
   for (let i = 1; await tab.run('audience.effects.missions.filter(({ isStopping }) => !isStopping).length === 0'); i += 1) {

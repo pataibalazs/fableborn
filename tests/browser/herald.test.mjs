@@ -61,3 +61,18 @@ test('when the page is opened again in the morning, he says it again', options, 
   assert.equal(await tab.run('game.state'), 'announcing');
   assertNoProblems(tab);
 });
+
+test('when two things have happened he says one after the other', options, async () => {
+  const tab = await page.open();
+  await tab.run(`goTo('asking'); finishDay(false); audience.late.running.blocker = ${BLOCKER}; audience.late.running.roaches = { isNew: true };
+    game.goToSleep(); goTo('announcing'); step(8); 0`);
+  const first = await lookAtBubble(tab);
+  await tab.run('game.goOn(); step(8); 0');
+  const second = await lookAtBubble(tab);
+  assert.match(first.words, /huge man stands on the road/);
+  assert.match(second.words, /roaches in your storeroom/);
+  assert.deepEqual([first.buttons, second.buttons], [['continue'], ['continue']]);
+  await tab.run('game.goOn(); 0');
+  await tab.until("game.state !== 'announcing'");
+  assertNoProblems(tab);
+});

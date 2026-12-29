@@ -257,11 +257,13 @@ class Game {
   // The guest has more to say: his next bubble. After it the buttons need a calm moment again, see hall-input.js.
   goOn() {
     const { bubble } = this;
-    if (this.state === 'announcing') this.endAnnouncement();
-    if (this.state !== 'asking' || !bubble.hasMore) return;
+    const isAnnouncing = this.state === 'announcing';
+    if (isAnnouncing && !bubble.hasMore) this.endAnnouncement();
+    const isSpeaking = isAnnouncing || this.state === 'asking';
+    if (!isSpeaking || !bubble.hasMore) return;
     bubble.resized(() => {
       bubble.goOn();
-      this.showChoice();
+      if (!isAnnouncing) this.showChoice();
     });
     this.timedSeconds = 0;
   }

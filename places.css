@@ -57,8 +57,8 @@ body.is-away { touch-action: none; } /* the whole page takes the finger for the 
 @media (max-aspect-ratio: 1/1) {
   .sound-row h3, .sound-switch { font-size: 2.8em; }
   .home { right: auto; left: calc(19vw + 1em); top: auto; bottom: calc(100% + 1em); width: 8em; font-size: 2.4em; }
-  .toast { top: calc(100% + .6em); left: calc(19vw + 50vw); font-size: 2.6em; transform: translate(-50%, 1.5em); } /* under the picture, it must not cover the bubble */
-  .messenger-line { top: calc(100% + .6em); bottom: auto; left: calc(19vw + 50vw); max-width: 26em; font-size: 2.6em; }
+  .toast { top: calc(100% + .6em); left: calc(19vw + 50vw); box-sizing: border-box; width: max-content; max-width: 94vw; font-size: 2.6em; white-space: normal; text-align: center; transform: translate(-50%, 1.5em); } /* under the picture, it must not cover the bubble */
+  .messenger-line { top: calc(100% + .6em); bottom: auto; left: calc(19vw + 50vw); box-sizing: border-box; max-width: min(26em, 94vw); font-size: 2.6em; }
   .hurry-hint { left: calc(19vw + 44vw); font-size: 2.6em; }
   .start-over-row { flex-wrap: wrap; }
   .start-over-hint { order: 3; flex-basis: 100%; font-size: 2.5em; text-align: left; }

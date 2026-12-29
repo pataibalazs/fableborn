@@ -90,8 +90,8 @@
   :is([data-place='deals'], [data-place='quests']) .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
   :is([data-place='deals'], [data-place='quests']) .toast { left: calc(19vw + 50vw); }
   /* the board of the picture is too small for a finger, so the papers hang below it */
-  .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: calc(36dvh - 2.5em); background: #e5aa56; }
-  .place-quests .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: calc(36dvh - 2.5em); background: #a53a50; }
+  .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #e5aa56; }
+  .place-quests .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #a53a50; }
   .place-quests .deal-list { align-content: start; }
   .deal-list { grid-template-columns: minmax(0, 1fr); }
   .deal-bust { width: 14em; }

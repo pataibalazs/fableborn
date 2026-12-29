@@ -236,7 +236,7 @@ test('with the last guest of the day the owner is the first one of tomorrow', op
   await tab.run(START);
   await tab.run("while (game.decisionsWanted - game.decisions > 1) { game.decide(false); goTo('asking'); }");
   // The secret group comes to a king with more than 600 gold, and one of them could stand before everybody else.
-  await tab.run("game.stopMission('shady-sid'); finishDay(false); setStock({ gold: 500 }); goOn()");
+  await tab.run("game.stopMission('shady-sid'); finishDay(false); setStock({ gold: 500 }); Math.random = () => 0.99; goOn()"); // no attack by chance
   assert.equal((await firstNow(tab)).id, 'stop-shady-sid');
   assert.equal(await tab.run("finishDay(false).length"), 7);
   assertNoProblems(tab);
@@ -284,4 +284,24 @@ test('a deal that is not paid says so on its card, and in the list when its pict
   await pause(900);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/unpaid-card.png`);
   assertNoProblems(tab);
+});
+
+test('on an upright phone the whole board can be seen, down to the button of the last deal', options, async () => {
+  const words = "[...document.querySelectorAll('.toast, .messenger-line')].map((line) => { const { left, right } = line.getBoundingClientRect(); return [left, right]; })";
+  for (const [width, height] of [[360, 668], [390, 664], [390, 844], [412, 915]]) {
+    const tab = await page.open({ width, height, isPhone: true });
+    await tab.run(START);
+    await tab.run("document.querySelector('.toast').textContent = 'Neues Siegel in der Halle der Trophäen: Nein, nein und auch nein'");
+    const [[left, right]] = await tab.run(words);
+    assert.ok(left >= 0 && right <= width, `the line goes from ${left} to ${right} of ${width}`);
+    await openRoom(tab);
+    const button = await tab.run(`(() => {
+      const board = document.querySelector('.place-deals .deal-board');
+      board.scrollTop = board.scrollHeight;
+      const { top, bottom } = [...board.querySelectorAll('.deal-end')].at(-1).getBoundingClientRect();
+      return { top, bottom };
+    })()`);
+    assert.ok(button.top > 0 && button.bottom <= height, `${width} x ${height}: the button ends at ${button.bottom}`);
+    assertNoProblems(tab);
+  }
 });

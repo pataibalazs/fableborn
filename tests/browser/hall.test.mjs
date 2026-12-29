@@ -155,6 +155,7 @@ test('a tap shows the whole sentence, and after an answer it brings the next gue
   assert.equal(await tab.run("game.queue.first.request.name"), first);
   const stockAfter = await tab.run('stockBar.amounts()');
   await tab.run('step(0.5)');
+  await tab.run('game.wisdomLeft = null'); // some say one thing more after their thanks, and the next tap leads to that
   await tab.clickAt(HALL);
   assert.equal(await tab.run('game.queue.first.request.name'), second);
   const seconds = await tab.run("(() => { let i = 0; while (game.state !== 'asking' && i < 200) { step(0.05); i += 1; } return i / 20; })()");
