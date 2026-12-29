@@ -37,6 +37,7 @@ test('nothing runs at first, and the board says so', options, async () => {
 
 test('an ended deal rests, its owner comes next and wants to sign again, and after a no it stays ended and costs nothing', options, async () => {
   const tab = await page.open();
+  await tab.run('Object.keys(EATERS).forEach((id) => { delete EATERS[id]; })'); // an attacker keeps his place, and then the owner comes after him
   await tab.run(START);
   await tab.until("document.querySelector('#deals-button').dataset.count === '2'"); // written with the next frame
   await openRoom(tab);
@@ -234,7 +235,8 @@ test('with the last guest of the day the owner is the first one of tomorrow', op
   const tab = await page.open();
   await tab.run(START);
   await tab.run("while (game.decisionsWanted - game.decisions > 1) { game.decide(false); goTo('asking'); }");
-  await tab.run("game.stopMission('shady-sid'); finishDay(false); goOn()");
+  // The secret group comes to a king with more than 600 gold, and one of them could stand before everybody else.
+  await tab.run("game.stopMission('shady-sid'); finishDay(false); setStock({ gold: 500 }); goOn()");
   assert.equal((await firstNow(tab)).id, 'stop-shady-sid');
   assert.equal(await tab.run("finishDay(false).length"), 7);
   assertNoProblems(tab);
@@ -261,5 +263,25 @@ test('the mine can be closed while people are inside, and that costs them at onc
   assert.equal(await tab.run('audience.effects.missionOf(MINE.guest) === undefined'), true, 'then the deal can be ended as well');
   assert.equal(await tab.run('stockBar.amounts().people'), 52);
   await leaveRoom(tab);
+  assertNoProblems(tab);
+});
+
+test('a deal that is not paid says so on its card, and in the list when its picture is hidden', options, async () => {
+  const tab = await page.open();
+  await tab.run(`goTo('asking'); setStock({ gold: -200, people: 5, happiness: 50, bread: 50 });
+    ['barnaby-bugg', 'doctor-downside'].forEach((id) => { const [visit] = audience.guestBook.guests.get(id).visits; audience.begin({ ...visit, id }, game.day); });
+    audience.effects.hidePicture('doctor-downside');
+    audience.effects.endDay(game.day, stockBar.amounts(), []);`);
+  const [card, ...others] = await tab.run('game.cardsOfDeals()');
+  assert.equal(others.length, 0);
+  assert.deepEqual([card.words, card.changes], ['There is not enough to pay for this. It rests tonight.', []]);
+  await tab.run('newsCards.open(1, [...game.cardOfArrivals(), ...game.cardsOfDeals()], game.summary.sky)');
+  const row = await tab.run("document.querySelector('.news-arrivals').innerText");
+  assert.match(row, /Doctor Downside[^]*not paid, it rests/);
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/unpaid-row.png`);
+  await tab.run('newsCards.showNext()');
+  assert.match(await tab.run("document.querySelector('#news-cards').innerText"), /not enough to pay for this/);
+  await pause(900);
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/unpaid-card.png`);
   assertNoProblems(tab);
 });

@@ -74,6 +74,20 @@ test('a code is worth nothing in another browser, a second time, or without the 
   assert.equal(again.headers.get('location'), `${ORIGIN}/play?login=failed`);
 });
 
+test('a wrong or missing code signs nobody out who is signed in already', async () => {
+  const { cookie } = await comeBack(await begin());
+  const other = await begin();
+  const both = `${cookie}; ${other.cookie}`;
+  for (const [query, sent] of [['?code=wrong', both], ['', both], ['?code=wrong', cookie], ['?error=server_error', cookie]]) {
+    const answer = await call(finishLogin, makeRequest(`/api/auth/callback${query}`, { cookie: sent }), services);
+    assert.equal(answer.headers.get('location'), `${ORIGIN}/play?login=failed`, query);
+    const changed = answer.cookies.filter((text) => /^__Host-king(\.\d+)?=/.test(text));
+    assert.deepEqual(changed, [], `the session is not touched, ${query}`);
+    const { body } = await me(cookie);
+    assert.equal(body.user?.name, 'Ada King', query);
+  }
+});
+
 test('an answer without a code and a cancelled sign-in lead back to the game', async () => {
   const { cookie } = await begin('/api/auth/google?from=admin');
   const finish = async (query) => (await call(finishLogin, makeRequest(`/api/auth/callback${query}`, { cookie }), services)).headers.get('location');

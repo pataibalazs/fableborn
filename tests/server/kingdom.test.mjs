@@ -237,6 +237,19 @@ test('whom the king cannot refuse he cannot refuse, and what he cannot pay he ca
   await refusesAll(dear.turn, [{ type: 'answer', accepted: true, isConfirmed: true }]);
 });
 
+test('a deal that the king cannot pay in full rests on that evening on the server as well', async () => {
+  await open();
+  const { state } = await rowOf();
+  const deal = { id: 'doctor-downside', left: { gold: -100 }, evenings: 9, cost: { gold: -100 }, isMission: true, isOpen: true, atOnce: {}, soFar: {} };
+  const poor = { ...state.stock, gold: -190 }; // nobody lends him more than 200, and his taxes are smaller than the price
+  await writeState({ ...state, stock: poor, decisions: state.guests.counts[1] - 1, effects: { ...state.effects, running: [deal] } });
+  const { turn, view } = await open();
+  const action = view.guest.sells || view.guest.choice.canRefuse ? { type: 'answer', accepted: false, isConfirmed: true } : { type: 'answer', accepted: true, isConfirmed: true };
+  const { body } = await send({ turn, action });
+  const row = body.view.evening.arrived.find(({ id }) => id === deal.id);
+  assert.deepEqual([row.isUnpaid, row.change], [true, {}]);
+});
+
 // ---- the guests of a date
 test('the guests of today come, and nobody can see those of tomorrow', async () => {
   const planned = COMING.slice(0, 7);

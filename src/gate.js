@@ -17,6 +17,8 @@ const NAME_RULE = '2 to 24 letters or numbers. Spaces, - and \' are fine too.';
 const NAME_TROUBLES = {
   kingdom_name_taken: 'Another kingdom already has this name.',
   kingdom_name_too_soon: 'You changed it less than a day ago. Come back tomorrow.',
+  kingdom_name_reserved: 'Please choose another name.',
+  kingdom_name_mixed: 'Please use only one alphabet.',
   too_many: 'That was enough for today. Come back tomorrow.',
 };
 const NO_ANSWER = 'This did not get through. Please try again.';

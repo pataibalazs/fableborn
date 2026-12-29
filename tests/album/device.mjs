@@ -92,13 +92,14 @@ export class Device {
   async sync(player, answer = 'later') {
     this.save();
     this.asked = 0;
+    this.warned = 0; // how often the player heard that the account's kingdom cannot be read
     const askPlayer = async () => {
       this.asked += 1;
       return answer;
     };
     for (let turn = 0; turn < 3; turn += 1) {
       const KingdomSync = this.run('KingdomSync'); // of the page that is open now
-      const sync = new KingdomSync({ name: player, picture: '' }, askPlayer);
+      const sync = new KingdomSync({ name: player, picture: '' }, askPlayer, () => {}, () => { this.warned += 1; });
       this.server.player = player;
       await sync.look();
       if (!this.isReloading) return;

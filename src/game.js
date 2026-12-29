@@ -52,6 +52,7 @@ class Game {
     this.audience = audience;
     this.storybook = audience.storybook;
     this.onAnswer = () => {}; // (request, accepted), after everything about an answer is known
+    this.onProgress = () => {}; // after every answer, every right guess, and every step from the evening to the next morning: it is saved now
     this.onConflict = (conflict, signAnyway) => signAnyway(); // ({ newcomer, rivals }, signAnyway), before a yes that ends other deals
     this.onMorningNews = () => {}; // (line), when the doors open and the people are less happy than in the evening
     this.newsOfMorning = '';
@@ -326,6 +327,7 @@ class Game {
     sound.answer(true);
     this.king.nod();
     this.bubble.askNext(asks[this.questionsDone], answers[this.questionsDone]);
+    this.onProgress();
   }
 
   // The first yes opens the field for the number, the second one buys so many.
@@ -358,6 +360,7 @@ class Game {
     const answered = answeredGuest({ request, accepted, isForced: !canRefuse });
     this.today.push(answered);
     this.callCollector();
+    this.onProgress();
   }
 
   // What everybody sees and hears of an answer. "now" and "promise" are what settleAnswer() has returned.
@@ -489,6 +492,7 @@ class Game {
   // The day is over. First the news come up one after the other, then the results. Without news the results come at once.
   openNews() {
     this.receiveLateGifts();
+    this.onProgress();
     const cards = [...this.cardsOfToday(), ...this.cardsOfLuck(), ...this.cardsOfLateStories(), ...this.cardOfArrivals(), ...this.cardsOfDeals()];
     this.goods.finish();
     this.lasting.showNightSky();
@@ -576,7 +580,7 @@ class Game {
     const isInTheList = (gift) => {
       if (hasPicture(gift) || isLateCard(gift)) return false;
       if (gift.isLate) return !isEmptyChange(gift.change);
-      if (gift.isDeal) return !isEmptyChange(gift.change);
+      if (gift.isDeal) return !isEmptyChange(gift.change) || gift.isUnpaid;
       return !gift.line && !withOwnCard.includes(gift.id);
     };
     const inTheList = arrived.filter(isInTheList);
@@ -586,9 +590,9 @@ class Game {
     const ofGuests = known.filter((gift) => !isGiftOfRealm(gift));
     const ofGuestsInOrder = largestFirst(ofGuests);
     const arrivals = [...ofRealm, ...ofGuestsInOrder].map((gift) => {
-      const { id, change, evenings } = gift;
+      const { id, change, evenings, isUnpaid } = gift;
       const { name, look } = this.audience.personOfGift(gift);
-      return { name, look, accepted: id !== LEAVERS, evenings, changes: this.changesOf(change) };
+      return { name, look, accepted: id !== LEAVERS, evenings, isUnpaid, changes: this.changesOf(change) };
     });
     return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];
   }
@@ -689,6 +693,7 @@ class Game {
     this.summary.close();
     sound.play('button');
     sound.fallNight();
+    this.onProgress();
   }
 
   prepareTomorrow() {
@@ -754,6 +759,7 @@ class Game {
     this.startDay();
     this.morningGoods = this.stock.changeTo(nextMorning); // the joy of yesterday is smaller
     sound.breakDay();
+    this.onProgress();
   }
 
   // It gets light outside, new houses rise, then the hall lights up and shows what became richer.

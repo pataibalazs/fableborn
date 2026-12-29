@@ -62,7 +62,7 @@ function readGuests(game) {
     const amounts = [gold, people, price].flatMap(({ visits, again }) => [...visits, again]);
     if (amounts.some((amount) => amount > 0)) entries.push([id, { gold, people, price }]);
   });
-  entries.push(...readEnvoys(game), ...readLateStories(game));
+  entries.push(...readEnvoys(game), ...readLateStories(game), ...readCrown(game));
   return Object.fromEntries(entries);
 }
 
@@ -85,6 +85,23 @@ function readLateStories(game) {
   const always = (amount = 0) => ({ visits: [], again: amount });
   const paying = storiesOf(game).filter(({ most }) => most);
   return paying.map(({ id, most }) => [`late-${id}`, { gold: always(most.gold), people: always(most.people), price: always(most.price) }]);
+}
+
+// The secret group (src/late/secret-crown.js). Each of its people comes once in every round and makes one offer.
+const CROWN_STORY = 'crown';
+
+function readCrown(game) {
+  const people = readOrNull(game, 'CROWN_PEOPLE') ?? {};
+  return Object.entries(people).map(([id, { change }]) => {
+    const visitor = { visits: [{ change }] };
+    return [id, { gold: gainsOf(visitor, 'gold'), people: gainsOf(visitor, 'people'), price: pricesOf(visitor) }];
+  });
+}
+
+// Whose visits can be read from a story itself: { story: [visitor, ...] }.
+function readStoryVisitors(game) {
+  const ids = readCrown(game).map(([id]) => id);
+  return { [CROWN_STORY]: ids };
 }
 
 // What such a story brings for ever.
@@ -132,15 +149,15 @@ function readLeastGold(game) {
   return limits?.gold ?? 0;
 }
 
-// Who gives a part of the gold that the king has, and how many days pass between two of his visits. What he gives at least stands
-// with the guests.
+// Who gives a part of the gold that the king has, "most" at the most, and how many days pass between two of his visits. What he gives
+// at least stands with the guests.
 function readPurseGift(game) {
   const gift = readOrNull(game, 'GIFT_FOR_ANSWERS');
   if (!gift) return null;
-  const { guest, share } = gift;
+  const { guest, share, most } = gift;
   const { guests } = new game.GuestBook();
   const { days } = guests.get(guest);
-  return { guest, share, days };
+  return { guest, share, most, days };
 }
 
 // ---- what the end of every day brings by itself (src/realm-rules.js)
@@ -178,6 +195,7 @@ export function readNumbers() {
   return {
     start: { gold: start.gold, people: start.people },
     guests: readGuests(game),
+    storyVisitors: readStoryVisitors(game),
     mornings: readMornings(game),
     storyBest: readStoryBest(game),
     fishPerDay,
