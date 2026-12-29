@@ -60,7 +60,7 @@ test('what all of them offer is so good that everybody says yes, and the evening
     const atOnce = Object.values(plain(story.requestOf({ visitorId }).change));
     const gains = atOnce.filter((amount) => amount > 0);
     const costs = atOnce.filter((amount) => amount < 0);
-    assert.ok(gains.length === 1 && gains[0] >= 10 && gains[0] <= 120, `${visitorId} brings much, but no more than other guests now and then`);
+    assert.ok(gains.length === 1 && gains[0] >= 10 && gains[0] <= 50, `${visitorId} brings something nice, but never more than 50`);
     assert.ok(costs.every((amount) => amount >= -10), `${visitorId} costs next to nothing`);
     const own = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
     const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
