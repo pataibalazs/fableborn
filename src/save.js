@@ -67,6 +67,7 @@ const SAVE_EXAMPLE = {
   magic: maybe({ effect: '' }), // only while the picture is strange
   riddle: (value) => value === undefined || isRiddle(value), // only while the Dark One stands there
   lastAnswers: maybe(listed(false)), // only of guests who remember them, see quests/talks.js
+  called: maybe(['']), // only while somebody waits whom an admin has called, see src/panel/kingdom.js
   taxDays: maybe([wholeFrom(1)]), // older kingdoms do not have these two
   angryDay: maybe(wholeFrom(0)),
   happinessScale: maybe(wholeFrom(1)), // where the scale of the happiness ends; older kingdoms have none, see withHappiness()
@@ -207,7 +208,8 @@ function packWaiting(request) {
   return { id };
 }
 
-function packAudience({ guestBook, storybook, effects, late, tribute, magic, riddle, lastAnswers, day, place, taxDays, angryDay }, queue) {
+function packAudience({ guestBook, storybook, effects, late, tribute, magic, riddle, lastAnswers, called, day, place, taxDays, angryDay }, queue) {
+  const stillCalled = [...new Set(called)].filter((calledId) => queue.some(({ id }) => id === calledId));
   const { planner, requests, guestCounts, plannedDay, morningGifts } = guestBook;
   return {
     queue: queue.map(packWaiting),
@@ -217,6 +219,7 @@ function packAudience({ guestBook, storybook, effects, late, tribute, magic, rid
     tribute: { ...tribute },
     ...(magic && { magic }),
     ...(riddle && { riddle }),
+    ...(stillCalled.length > 0 && { called: stillCalled }),
     ...(Object.keys(lastAnswers).length > 0 && { lastAnswers }),
     taxDays, angryDay,
     guests: {
@@ -245,14 +248,14 @@ const VISITS_ABOUT_DEALS = /^(stop|revenge|plea)-/;
 const guestOfOldVisit = ({ id = '' }) => id.replace(VISITS_ABOUT_DEALS, '');
 const isAboutOldDeal = ({ id = '' }) => VISITS_ABOUT_DEALS.test(id) && !isKnownDeal({ id: guestOfOldVisit({ id }) });
 
-function unpackAudience(audience, { queue, stories, guests, effects, late, tribute = createTribute(), magic = null, riddle = null, lastAnswers = {}, taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
+function unpackAudience(audience, { queue, stories, guests, effects, late, tribute = createTribute(), magic = null, riddle = null, lastAnswers = {}, called = [], taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
   const { guestBook, storybook } = audience;
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
   audience.late.unpack(late);
   audience.tribute = { ...createTribute(), ...tribute };
-  Object.assign(audience, { magic, riddle, lastAnswers: { ...lastAnswers }, taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
+  Object.assign(audience, { magic, riddle, lastAnswers: { ...lastAnswers }, called: [...called], taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);
   if (wasCollectorHere) audience.collectorDay = day;
   const requestOf = (request) => {

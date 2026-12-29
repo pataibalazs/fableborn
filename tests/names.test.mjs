@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { gameFile, gameScripts } from './load-game.mjs';
 
 const DECLARATION = /^(?:const|let|class|function|async function) (\w+)/gm;
-const PANEL = ['things', 'kingdom', 'parts', 'guests', 'window'].map((name) => `src/panel/${name}.js`); // see account.js
+const PANEL = ['things', 'kingdom', 'distant-kingdom', 'parts', 'guests', 'window'].map((name) => `src/panel/${name}.js`); // see account.js
 const STARTED_LATER = ['src/main.js', 'src/account.js', ...PANEL]; // see start.js
 
 // The names that more than one of these files declares.

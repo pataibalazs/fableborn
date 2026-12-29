@@ -6,6 +6,7 @@
   "regions": ["fra1"],
   "functions": {
     "api/turn.mjs": { "maxDuration": 15, "includeFiles": "{index.html,src/**/*.js,lib/kingdom/*.js}" },
+    "api/admin/kingdom.mjs": { "maxDuration": 15, "includeFiles": "{index.html,src/**/*.js,lib/kingdom/*.js}" },
     "api/**/*.mjs": { "maxDuration": 15 }
   },
   "routes": [

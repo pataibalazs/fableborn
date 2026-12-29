@@ -11,7 +11,7 @@ class PanelGuests {
   build() {
     const { kingdom } = this.panel;
     const { name, words } = kingdom.nextRequest;
-    const isTomorrow = kingdom.dayOfPlace(kingdom.nextPlace) > kingdom.game.day;
+    const isTomorrow = kingdom.isNextTomorrow;
     const next = panelElement('p', 'panel-next');
     const when = isTomorrow ? 'First tomorrow: ' : 'Next in the hall: ';
     const field = panelElement('input', 'panel-field panel-search');
@@ -60,7 +60,7 @@ class PanelGuests {
     if (!isOpen) return row;
     const picture = faceCanvas(guest, true);
     const list = panelElement('div', 'panel-visits');
-    const nextIndex = kingdom.planner.visitIndexOf(id);
+    const nextIndex = kingdom.nextVisitOf(id);
     list.append(...visits.map((visit, i) => this.buildVisit(guest, i, i === nextIndex)));
     const open = panelElement('div', 'panel-guest-more');
     open.append(panelPicture(picture), list);

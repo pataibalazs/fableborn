@@ -16,6 +16,7 @@ create table public.kingdoms (
   people bigint not null,
   day bigint not null,
   first_save json, -- the save that it was made from, as it was then, whatever still happens to public.saves; for bringing it back
+  before_panel bytea, -- the state before the admin panel changed something, for "Put everything back"
   asked_since timestamptz not null default now(), -- the minute in which the requests are counted, and how many they are
   asks int not null default 0,
   begun_at timestamptz not null default now(),
@@ -70,11 +71,32 @@ as $$
 begin
   update public.kingdoms
   set turn = kingdoms.turn + 1, earlier_state = kingdoms.state, state = decode(new_state, 'base64'), last_action = new_action, last_reply = new_reply,
+      before_panel = case when new_seed is null then kingdoms.before_panel end,
       seed = coalesce(new_seed, kingdoms.seed), is_from_first_game = kingdoms.is_from_first_game and new_seed is null, updated_at = now(),
       is_changed_by_admin = (numbers ->> 'isChanged')::boolean, gold = (numbers ->> 'gold')::bigint, people = (numbers ->> 'people')::bigint, day = (numbers ->> 'day')::bigint
   where kingdoms.player_id = player and kingdoms.turn = known_turn;
   return found;
 end;
+$$;
+
+-- ---- the admin panel. It is a turn as well, so nothing else can be answered at the same moment. "is_back": the state is that copy.
+create function public.change_with_panel(player uuid, known_turn bigint, new_state text, numbers jsonb, is_back boolean) returns boolean
+language plpgsql volatile security invoker set search_path = ''
+as $$
+begin
+  update public.kingdoms
+  set turn = kingdoms.turn + 1, earlier_state = kingdoms.state, state = decode(new_state, 'base64'), last_action = null, last_reply = null, updated_at = now(),
+      before_panel = case when is_back then null else coalesce(kingdoms.before_panel, kingdoms.state) end,
+      is_changed_by_admin = (numbers ->> 'isChanged')::boolean, gold = (numbers ->> 'gold')::bigint, people = (numbers ->> 'people')::bigint, day = (numbers ->> 'day')::bigint
+  where kingdoms.player_id = player and kingdoms.turn = known_turn;
+  return found;
+end;
+$$;
+
+create function public.find_panel_copy(player uuid) returns text
+language sql stable security invoker set search_path = ''
+as $$
+  select encode(kingdoms.before_panel, 'base64') from public.kingdoms where kingdoms.player_id = player;
 $$;
 
 -- ---- the ranking. From now on it shows only kingdoms that began on the server, with the numbers of now; nobody has to judge whether
@@ -122,10 +144,14 @@ grant select, insert, update, delete on table public.kingdoms to service_role;
 revoke all on function
   public.open_kingdom(uuid, int),
   public.begin_kingdom(uuid, text, text, boolean, jsonb),
-  public.take_turn(uuid, bigint, text, text, text, text, jsonb)
+  public.take_turn(uuid, bigint, text, text, text, text, jsonb),
+  public.change_with_panel(uuid, bigint, text, jsonb, boolean),
+  public.find_panel_copy(uuid)
 from public, anon, authenticated, service_role;
 grant execute on function
   public.open_kingdom(uuid, int),
   public.begin_kingdom(uuid, text, text, boolean, jsonb),
-  public.take_turn(uuid, bigint, text, text, text, text, jsonb)
+  public.take_turn(uuid, bigint, text, text, text, text, jsonb),
+  public.change_with_panel(uuid, bigint, text, jsonb, boolean),
+  public.find_panel_copy(uuid)
 to service_role;

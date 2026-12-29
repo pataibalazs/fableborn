@@ -299,3 +299,53 @@ test('a kingdom of the first game that cannot be read is told, and a new one beg
   assert.equal(await page.run('game.day'), 1);
   await page.close();
 });
+
+// ---- the admin panel, where the server makes the changes
+const panelKey = (name) => `.admin-panel [data-key="${name}"]`;
+async function openPanelAs(name) {
+  await openAs(name, tab);
+  await tab.run('openAdminPanel()');
+  await tab.until("document.querySelector('.admin-panel')?.open");
+}
+
+test('an admin changes his kingdom on the server, plays on with it and puts it back', options, async () => {
+  await openPanelAs('Admin');
+  const before = await tab.run('({ gold: stockBar.amountOf("gold"), day: game.day, queue: audience.view.queue })');
+  await tab.click(panelKey('gold+1000'));
+  await tab.until("AdminPanel.only.kingdom.amounts().gold === 1150 && !AdminPanel.only.isBusy");
+  await tab.click(panelKey('day+7'));
+  await tab.until('AdminPanel.only.kingdom.day === 8 && !AdminPanel.only.isBusy');
+  await tab.click('[data-panel-page=guests]');
+  await tab.click(panelKey('guest-henny-penny'));
+  await tab.click(panelKey('visit-henny-penny-1'));
+  await tab.until("document.querySelector('.panel-next').textContent.includes('Henny Penny')");
+  await tab.click('[data-panel-page=faces]');
+  await tab.click(panelKey('animals-all'));
+  await tab.until("album.membersOf('animals').every(({ id }) => album.faceOf(id) !== null)");
+  await tab.waitForLoad(() => tab.click('#panel-close'));
+  await ready();
+  assert.deepEqual(await tab.run('[game.day, stockBar.amountOf("gold"), game.queue.visitors[1].request.id]'), [8, 1150, 'henny-penny']);
+  await tab.run('takeTurn(3)');
+  await tab.run("goTo('asking')");
+  assert.equal(await tab.run('game.queue.first.request.id'), 'henny-penny');
+  await tab.run('openAdminPanel()');
+  await tab.until("document.querySelector('.admin-panel')?.open");
+  await tab.click(panelKey('back'));
+  await tab.until('performance.now() - AdminPanel.only.askedAt > 450');
+  await tab.waitForLoad(() => tab.click(panelKey('back')));
+  await ready();
+  assert.deepEqual(await tab.run('({ gold: stockBar.amountOf("gold"), day: game.day, queue: audience.view.queue })'), before);
+  assert.deepEqual(tab.problems, []);
+});
+
+test('a player who opens the panel from the console gets nothing from the server', options, async () => {
+  const answers = await tab.run(`(async () => {
+    const send = (body) => askServer('/api/admin/kingdom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const looked = await send({});
+    const changed = await send({ turn: 0, commands: [['setGood', 'gold', 99999]] });
+    await openAdminPanel();
+    return [looked.status, changed.status, Boolean(document.querySelector('.admin-panel').open)];
+  })()`);
+  assert.deepEqual(answers, [403, 403, false]);
+  assert.equal(Number((await serverRow()).turn), 0);
+});

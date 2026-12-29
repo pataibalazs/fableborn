@@ -1,5 +1,5 @@
 // The admin panel: a window in the look of the book of faces. account.js loads it for admins only, but it could not do any
-// harm to others: it knows nothing but the kingdom of this browser, see kingdom.js.
+// harm to others: it changes nothing but the kingdom of whoever plays here, see kingdom.js and distant-kingdom.js.
 const PANEL_STYLE = 'panel.css';
 const PANEL_GOODS_STEPS = [10, 100, 1000];
 const PANEL_DAY_STEPS = [1, 7];
@@ -12,7 +12,9 @@ class AdminPanel {
   }
 
   constructor() {
-    this.kingdom = new PanelKingdom({ game, places, audience, stockBar });
+    const parts = { game, places, audience, stockBar };
+    this.kingdom = distantKingdom ? new DistantPanelKingdom({ ...parts, messenger: distantKingdom.messenger }) : new PanelKingdom(parts);
+    this.isBusy = false; // a change is on its way to the server
     this.guests = new PanelGuests(this);
     this.pages = {
       kingdom: { title: 'Kingdom', build: () => this.buildKingdom() },
@@ -82,6 +84,7 @@ class AdminPanel {
     if (this.dialog.open) return;
     if (!this.hasStyle) await this.loadStyle();
     this.hasStyle = true;
+    await this.kingdom.open();
     this.say('');
     this.showPage();
     this.dialog.showModal();
@@ -122,14 +125,17 @@ class AdminPanel {
   }
 
   // ---- changing something
-  change(run, words = '') {
+  async change(run, words = '') {
+    if (this.isBusy) return;
+    this.isBusy = true;
     try {
-      this.kingdom.change(run);
+      await this.kingdom.change(run);
       this.say(words);
     } catch (problem) {
       console.error(problem);
       this.say('That did not work.');
     }
+    this.isBusy = false;
     this.showPage();
     sound.play('button');
   }
@@ -141,7 +147,7 @@ class AdminPanel {
   // ---- the way back
   showWayBack() {
     const { copy } = this.kingdom;
-    const isMarked = kingdomSave.panelChanges > 0;
+    const isMarked = this.kingdom.panelChanges > 0;
     const story = isMarked ? 'The copy from before is gone, because its tab was closed.' : 'Nothing is changed yet.';
     this.askedAt = 0;
     this.status.textContent = this.words || (copy ? 'Changed with the panel.' : story);
@@ -170,7 +176,7 @@ class AdminPanel {
     const { kingdom } = this;
     const goodsRows = STOCK_ITEMS.map((item) => this.goodRow(item));
     const dayRow = panelAmount({
-      key: 'day', title: 'Day', amount: game.day, steps: PANEL_DAY_STEPS, limits: { least: 1, most: PANEL_LIMITS.day },
+      key: 'day', title: 'Day', amount: kingdom.day, steps: PANEL_DAY_STEPS, limits: { least: 1, most: PANEL_LIMITS.day },
       onSet: (day) => this.change(() => kingdom.setDay(day)),
     });
     return [
@@ -180,7 +186,7 @@ class AdminPanel {
   }
 
   goodRow({ key, label }) {
-    const amounts = stockBar.amounts();
+    const amounts = this.kingdom.amounts();
     const limits = panelLimitsOf(key);
     const note = key === 'happiness' ? `From ${limits.least} to ${limits.most}. ${HAPPINESS_RULES.average} is average.` : '';
     return panelAmount({

@@ -20,7 +20,7 @@ function playerPicture(isSignedIn) {
 }
 
 // Only admins load it, see src/panel. It changes nothing but the kingdom of this browser.
-const PANEL_SCRIPTS = ['src/panel/things.js', 'src/panel/kingdom.js', 'src/panel/parts.js', 'src/panel/guests.js', 'src/panel/window.js'];
+const PANEL_SCRIPTS = ['src/panel/things.js', 'src/panel/kingdom.js', 'src/panel/distant-kingdom.js', 'src/panel/parts.js', 'src/panel/guests.js', 'src/panel/window.js'];
 async function openAdminPanel() {
   try {
     if (typeof AdminPanel === 'undefined') {

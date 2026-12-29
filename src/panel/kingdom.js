@@ -1,5 +1,6 @@
 // What the admin panel does to a kingdom: always with the game's own state, so the result is what play would have added.
-// It only knows the kingdom of this browser. The window is in window.js.
+// This one changes the kingdom of this browser. When the server counts, it does the same there, see distant-kingdom.js and
+// lib/kingdom/panel-on-server.js. The window is in window.js.
 const PANEL_LIMITS = { goods: 999999999, day: 9999 }; // what the left edge and the field on a phone have room for
 // PANEL_COPY (account.js) holds the kingdom before the first change, for as long as the tab is open.
 
@@ -21,6 +22,29 @@ class PanelKingdom {
     this.storybook = audience.storybook;
     this.guests = this.guestBook.guests;
     this.hasNewThings = false; // the hall still looks as before
+  }
+
+  // ---- what the window shows
+  async open() {}
+
+  get day() {
+    return this.game.day;
+  }
+
+  get panelChanges() {
+    return kingdomSave.panelChanges;
+  }
+
+  amounts() {
+    return this.stockBar.amounts();
+  }
+
+  nextVisitOf(id) {
+    return this.planner.visitIndexOf(id);
+  }
+
+  get isNextTomorrow() {
+    return this.dayOfPlace(this.nextPlace) > this.game.day;
   }
 
   // ---- every change goes through here
@@ -207,7 +231,7 @@ class PanelKingdom {
 
   get nextRequest() {
     const { request } = this.game.queue.visitors[this.nextPlace];
-    return readyRequest(request, this.game.day, this.stockBar.amounts()); // with the numbers of now
+    return readyRequest(request, this.game.day, this.amounts()); // with the numbers of now
   }
 
   // Why a visit cannot be heard now, or an empty text.
@@ -222,6 +246,7 @@ class PanelKingdom {
   // The tax collector and the angry villagers are not in the guest book. They stay and only step back.
   callNext(id, index) {
     const { queue } = this.game;
+    this.audience.called.push(id);
     const { requests } = this.guestBook;
     const place = queue.visitors.findIndex(({ request }, i) => i >= this.nextPlace && !isOfTheRealm(request));
     this.prepareVisit(id, index);

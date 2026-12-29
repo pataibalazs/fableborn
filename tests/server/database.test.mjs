@@ -21,6 +21,7 @@ const STATEMENTS = [
   'SELECT public.find_kingdom_rankings(null, true, 10)', "SELECT public.hide_kingdom('Eve', true)",
   'SELECT * FROM public.kingdoms', 'DELETE FROM public.kingdoms', `SELECT public.open_kingdom('${PLAYER}', 60)`,
   `SELECT public.begin_kingdom('${PLAYER}', repeat('a', 64), '', false, null)`, `SELECT public.take_turn('${PLAYER}', 0, '', '', '', null, null)`,
+  `SELECT public.change_with_panel('${PLAYER}', 0, '', null, false)`, `SELECT public.find_panel_copy('${PLAYER}')`,
   'SELECT public.mark_idea(1, true, true)', 'SELECT public.mark_answer(1, true)', `SELECT public.use_up('${PLAYER}', 'idea', 5)`, `SELECT public.name_trouble('${PLAYER}', 'Eve')`,
 ];
 let postgres;

@@ -41,7 +41,7 @@ class Messenger {
   inLine(run) {
     this.waiting += 1;
     const answered = this.last.then(run);
-    this.last = answered.then(() => { this.waiting -= 1; });
+    this.last = answered.catch(() => {}).then(() => { this.waiting -= 1; }); // only the admin panel can fail
     return answered;
   }
 
@@ -71,12 +71,12 @@ class Messenger {
   }
 
   // Never fails. Without an answer the status is 0.
-  async ask(message) {
+  async ask(message, path = TURN_PATH) {
     const giveUp = new AbortController();
     const timer = setTimeout(() => giveUp.abort(), MESSENGER_TIMES.patience);
     const headers = { 'Content-Type': 'application/json' };
     try {
-      return await askServer(TURN_PATH, { method: 'POST', headers, body: JSON.stringify(message), keepalive: true, signal: giveUp.signal });
+      return await askServer(path, { method: 'POST', headers, body: JSON.stringify(message), keepalive: true, signal: giveUp.signal });
     } catch {
       return { status: 0, body: null };
     } finally {

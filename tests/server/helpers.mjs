@@ -36,6 +36,8 @@ const CALLS = {
   hide_kingdom: ['wanted_name', 'hidden'],
   open_kingdom: ['player', 'most_per_minute'],
   begin_kingdom: ['player', 'new_seed', 'new_state', 'from_first_game', 'numbers'],
+  change_with_panel: ['player', 'known_turn', 'new_state', 'numbers', 'is_back'],
+  find_panel_copy: ['player'],
   take_turn: ['player', 'known_turn', 'new_state', 'new_action', 'new_reply', 'new_seed', 'numbers'],
   find_day_plans: ['first_day', 'last_day'],
   write_day_plans: ['days'],

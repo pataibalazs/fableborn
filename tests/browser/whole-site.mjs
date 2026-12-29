@@ -8,6 +8,7 @@ import { deleteAccount } from '../../lib/account.mjs';
 import { nameKingdom } from '../../lib/kingdom-name.mjs';
 import { playTurn } from '../../lib/kingdom.mjs';
 import { whoAmI } from '../../lib/login.mjs';
+import { usePanel } from '../../lib/panel.mjs';
 import { readPlans, writePlans } from '../../lib/plans.mjs';
 import { hideRanked, readRankings } from '../../lib/ranking.mjs';
 import { sendFile } from './browser.mjs';
@@ -15,6 +16,7 @@ import { sendFile } from './browser.mjs';
 const HANDLERS = {
   '/api/me': { GET: whoAmI, PUT: nameKingdom, DELETE: deleteAccount },
   '/api/turn': { POST: playTurn },
+  '/api/admin/kingdom': { POST: usePanel },
   '/api/admin/plan': { GET: readPlans, PUT: writePlans },
   '/api/ranking': { GET: readRankings, PATCH: hideRanked },
 };

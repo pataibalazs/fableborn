@@ -16,6 +16,7 @@ class Audience {
     this.day = 1; // of the next one who joins the queue
     this.place = 0;
     this.returning = []; // those who stood in the queue when the game was closed
+    this.called = []; // the ids of those whom an admin has called into the queue, although they do not come to the king any more
     this.magic = null; // { effect }: the picture is strange until the last decision of the day
     this.riddle = null; // what the Dark One asks today, until he has got his answer, see quests/riddles.js
     this.collectorDay = 0; // the last day on which the tax collector stood before the king
@@ -491,7 +492,7 @@ class Audience {
   // Whether somebody is on the way who does not belong to the guests of today.
   get isExpectingOthers() {
     const { guests, requests } = this.guestBook;
-    const isOther = (request) => !isOfTheRealm(request) && !guests.get(request.id)?.comesToCourt;
+    const isOther = ({ id }) => !isOfTheRealm({ id }) && !this.called.includes(id) && !guests.get(id)?.comesToCourt;
     return this.returning.some(isOther) || requests.some(isOther);
   }
 
