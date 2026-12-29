@@ -24,8 +24,6 @@ function answerFor(request) {
     return { body: { user: null } };
   }
   if (pathname === '/api/me') return { body: { loginReady: true, user: USER } };
-  if (pathname === '/api/save' && request.method === 'GET') return { body: { kingdom: null, savedAt: null } };
-  if (pathname === '/api/save') return { body: { savedAt: Date.now() } };
   return { body: { guests: null } };
 }
 

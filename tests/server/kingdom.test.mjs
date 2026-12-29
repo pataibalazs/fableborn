@@ -32,6 +32,17 @@ const send = (body, options = {}) => call(playTurn, makeRequest('/api/turn', { m
 const open = async (options) => (await send({}, options)).body;
 const planFor = (date, guests) => database.call('write_day_plans', { days: { [date]: guests } });
 
+// A new kingdom whose first guest only wants to hear yes or no. Chance decides who comes first, so it begins again until it is so.
+async function openOrdinary() {
+  const isOrdinary = ({ sells, third, questions, choice }) => !sells && !third && !questions && choice.canAccept && choice.canRefuse;
+  for (let i = 0; i < 100; i += 1) {
+    const seen = await open();
+    if (isOrdinary(seen.view.guest)) return seen;
+    await database.postgres.query('DELETE FROM kingdoms WHERE player_id = $1', [user.id]);
+  }
+  throw new Error('nobody ordinary has come');
+}
+
 async function rowOf(id = user.id) {
   await database.postgres.exec('UPDATE kingdoms SET asks = 0');
   const { rows } = await database.postgres.query('SELECT * FROM kingdoms WHERE player_id = $1', [id]);
@@ -122,7 +133,7 @@ test('a save that cannot be read is not lost: nothing begins until the player wa
 
 // ---- turns
 test('an answer counts once: sent again it brings the same reply, and another one is too late', async () => {
-  const { turn, view } = await open();
+  const { turn, view } = await openOrdinary();
   const action = { type: 'answer', accepted: view.guest.choice.canAccept, isConfirmed: true };
   const first = await send({ turn, action });
   assert.equal(first.status, 200);
@@ -137,7 +148,7 @@ test('an answer counts once: sent again it brings the same reply, and another on
 });
 
 test('of two answers at the same moment only one counts', async () => {
-  const { turn, view } = await open();
+  const { turn, view } = await openOrdinary();
   const accepted = view.guest.choice.canAccept;
   const answers = await Promise.all([true, false].map((isConfirmed) => send({ turn, action: { type: 'answer', accepted, isConfirmed } })));
   assert.deepEqual(answers.map(({ status }) => status).sort(), [200, 409]);
@@ -158,7 +169,7 @@ test('whoever asks again gets the same luck', async () => {
 });
 
 test('the state before the last turn is kept', async () => {
-  const { turn, view } = await open();
+  const { turn, view } = await openOrdinary();
   const { state } = await rowOf();
   await send({ turn, action: { type: 'answer', accepted: view.guest.choice.canAccept, isConfirmed: true } });
   const { earlier_state: earlier } = await rowOf();
@@ -197,17 +208,15 @@ async function refusesAll(turn, actions) {
 }
 
 test('what the king cannot do is refused', async () => {
-  const { turn } = await open();
+  const { turn } = await openOrdinary();
   const nonsense = [{ type: 'sleep' }, { type: 'welcome' }, { type: 'constructor' }, { type: '__proto__' }, { type: 5 }, 'sleep', [], { type: 'answer' }, { type: 'answer', accepted: 'yes' }, { type: 'answer', accepted: { a: 1 } },
     { type: 'guess', index: 0 }, { type: 'third' }, { type: 'buy', count: 1 }, { type: 'stop', deal: 'telon-pusk' }, { type: 'stop', deal: '__proto__' }, { type: 'hide', deal: 'monky' }];
-  const { view } = await open();
-  assert.ok(!view.guest.sells && !view.guest.third && !view.guest.questions, 'an ordinary guest');
   await refusesAll(turn, nonsense);
   for (const wrong of [undefined, null, -1, 0.5, '0']) assert.equal((await send({ turn: wrong, action: { type: 'sleep' } })).status, 400);
 });
 
 test('numbers that the king sends along change nothing', async () => {
-  const { turn, view } = await open();
+  const { turn, view } = await openOrdinary();
   const { state } = await rowOf();
   const plain = { type: 'answer', accepted: false, isConfirmed: true };
   const withGifts = { ...plain, stock: { gold: 1e9 }, change: { gold: 1e9 }, day: 90, amounts: { gold: 1e9 } };
@@ -238,14 +247,13 @@ test('whom the king cannot refuse he cannot refuse, and what he cannot pay he ca
 });
 
 test('a deal that the king cannot pay in full rests on that evening on the server as well', async () => {
-  await open();
+  await openOrdinary();
   const { state } = await rowOf();
   const deal = { id: 'doctor-downside', left: { gold: -100 }, evenings: 9, cost: { gold: -100 }, isMission: true, isOpen: true, atOnce: {}, soFar: {} };
   const poor = { ...state.stock, gold: -190 }; // nobody lends him more than 200, and his taxes are smaller than the price
   await writeState({ ...state, stock: poor, decisions: state.guests.counts[1] - 1, effects: { ...state.effects, running: [deal] } });
-  const { turn, view } = await open();
-  const action = view.guest.sells || view.guest.choice.canRefuse ? { type: 'answer', accepted: false, isConfirmed: true } : { type: 'answer', accepted: true, isConfirmed: true };
-  const { body } = await send({ turn, action });
+  const { turn } = await open();
+  const { body } = await send({ turn, action: { type: 'answer', accepted: false } });
   const row = body.view.evening.arrived.find(({ id }) => id === deal.id);
   assert.deepEqual([row.isUnpaid, row.change], [true, {}]);
 });

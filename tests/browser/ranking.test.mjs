@@ -33,10 +33,6 @@ function changeRanking(method, body) {
 function answerFor(request, body) {
   const { pathname, searchParams } = new URL(request.url, 'http://localhost');
   if (pathname === '/api/me') return { status: world.meStatus, body: { loginReady: world.loginReady, user: world.user } };
-  if (pathname === '/api/save') {
-    if (request.method === 'PUT') world.saves.push(body);
-    return { body: request.method === 'GET' ? { kingdom: null, savedAt: null } : { savedAt: body.savedAt } };
-  }
   if (pathname !== '/api/ranking') return { body: { guests: null } };
   if (request.method !== 'GET') return changeRanking(request.method, body);
   if (world.isDown) return { status: 500, body: { error: 'Something went wrong' } };
@@ -55,7 +51,7 @@ before(async () => {
 });
 beforeEach(() => {
   const user = { name: 'Realname', picture: null, isAdmin: false };
-  world = { meStatus: 200, loginReady: true, user, name: 'Wanda', isHidden: false, trouble: null, firstGame: { people: [], gold: [] }, hidden: [], changes: [], saves: [], isDown: false, isEmpty: false };
+  world = { meStatus: 200, loginReady: true, user, name: 'Wanda', isHidden: false, trouble: null, firstGame: { people: [], gold: [] }, hidden: [], changes: [], isDown: false, isEmpty: false };
 });
 afterEach(async () => {
   await openTab?.send('Page.close');
@@ -123,19 +119,6 @@ test('whoever is not ranked is told why in one line', options, async () => {
     await openWindow(tab, BUTTON, WINDOW);
     await tab.until(`document.querySelector('${WINDOW} ${FOOT}').textContent.match(${words})`);
   }
-});
-
-test('opening the ranking sends the kingdom as it is now', options, async () => {
-  const tab = await openRanking();
-  const [first] = world.saves;
-  assert.equal(first.isChosen, false);
-  await tab.run(`document.querySelector('${WINDOW}').close()`);
-  await tab.run('window.realNow = Date.now; Date.now = () => window.realNow() + 60000; stockBar.apply({ gold: 3 })');
-  await openWindow(tab, BUTTON, WINDOW);
-  await tab.until(`document.querySelector('${WINDOW} .ranking-row')`);
-  const last = world.saves.at(-1);
-  assert.equal(world.saves.length, 2);
-  assert.equal(last.kingdom.stock.gold, first.kingdom.stock.gold + 3);
 });
 
 test('the ranking of the first game can still be looked at, and nobody can change anything in it', options, async () => {

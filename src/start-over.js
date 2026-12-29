@@ -40,7 +40,6 @@ class StartOver {
       return;
     }
     album.forgetEverybody();
-    noteRestart();
     forgetPanelCopy();
     kingdomSave.startOver();
   }

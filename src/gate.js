@@ -11,7 +11,6 @@ const GATE_WORDS = {
   naming: { title: 'Name your kingdom', words: 'Everybody can read this name in the ranking. Do not use your real name.' },
   renaming: { title: 'Another name for your kingdom', words: 'Everybody can read it in the ranking. Do not use your real name. You can change it once a day.' },
 };
-const SAFE_HERE = 'Your kingdom is safe in this browser.';
 const LOGIN_FAILED = 'That did not work. Please try once more.';
 const NAME_RULE = '2 to 24 letters or numbers. Spaces, - and \' are fine too.';
 const NAME_TROUBLES = {
@@ -30,18 +29,6 @@ function isGateNeeded({ protocol, hostname }) {
   const isBareNumber = /^[\d.]+$/.test(hostname) || hostname.startsWith('[');
   const isOwnComputer = hostname === 'localhost' || isBareNumber;
   return isFromServer && !isOwnComputer;
-}
-
-// The day of the kingdom in this browser, or null when nobody has done anything in it yet.
-function playedDay() {
-  try {
-    const text = localStorage.getItem(SAVE_KEY);
-    const { version, day, decisions } = JSON.parse(text);
-    const isPlayed = day > 1 || decisions > 0;
-    return version === SAVE_VERSION && isPlayed ? day : null;
-  } catch {
-    return null; // no storage, or nothing in it
-  }
 }
 
 // What the server says: { loginReady, user: null | { name, picture, isAdmin, kingdomName } }. Null when it does not answer.
@@ -158,11 +145,8 @@ class PlayGate {
 
   // ---- what can be missing; each of them ends with a new answer of the server
   async tellTrouble() {
-    const isKingdomHere = playedDay() !== null;
-    const { title, words } = GATE_WORDS.stuck;
-    const allWords = isKingdomHere ? `${translated(words)} ${translated(SAFE_HERE)}` : words;
     const { row, pressed } = this.makeStep('Try again');
-    this.show({ title, words: allWords }, [row]);
+    this.show(GATE_WORDS.stuck, [row]);
     await pressed;
     this.shutQuietly();
     return askWhoPlays(GATE_TIMES.patience);
@@ -192,11 +176,8 @@ class PlayGate {
 
   greetingFor(isPlaying) {
     if (isPlaying) return GATE_WORDS.signedOut;
-    const day = playedDay();
-    const known = { title: `Day ${day} is waiting`, words: 'Sign in, and the kingdom in this browser goes on.' };
-    const greeting = day === null ? GATE_WORDS.newcomer : known;
     const hasFailed = this.takeFailure();
-    return hasFailed ? { ...greeting, words: LOGIN_FAILED } : greeting;
+    return hasFailed ? { ...GATE_WORDS.newcomer, words: LOGIN_FAILED } : GATE_WORDS.newcomer;
   }
 
   // The server sends the player back to ?login=failed when it did not work. It is told once.

@@ -58,7 +58,6 @@ class PanelKingdom {
     const kingdom = { ...copy, savedAt: Date.now() };
     const text = JSON.stringify(kingdom);
     localStorage.setItem(SAVE_KEY, text);
-    notePutBack();
     kingdomSave.isOff = true;
     sessionStorage.removeItem(PANEL_COPY);
     location.reload();

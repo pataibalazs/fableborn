@@ -28,7 +28,6 @@ class HallInput {
     this.isTooSoon = false; // the press that is just being handled
     this.listen();
     this.isLeftBehind = () => false; // true when another window has played on; then this one begins again, see main.js
-    this.askFirst = () => false; // true when something else has to be settled before the night, see account.js
   }
 
   listen() {
@@ -97,7 +96,7 @@ class HallInput {
 
   goToSleep() {
     const isReady = this.game.stateTime >= this.summary.secondsToButton;
-    if (this.isTooSoon || !isReady || this.isLeftBehind() || this.askFirst()) return;
+    if (this.isTooSoon || !isReady || this.isLeftBehind()) return;
     this.game.goToSleep();
   }
 

@@ -109,7 +109,6 @@ class RankingWindow {
     this.show(RANKING_WORDS.loading);
     this.dialog.showModal();
     sound.play('panel');
-    await this.account.sendKingdom(); // so the player's own numbers are those of now
     await this.load();
   }
 

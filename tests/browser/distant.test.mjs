@@ -99,7 +99,7 @@ test('the page shows what the server counts, day after day, and the same after i
     await tab.run("goTo('asking', 'summary')");
     const before = await tab.run('seenNow()');
     await tab.reload();
-    await tab.until("typeof game === 'object' && ['asking', 'summary', 'news'].includes(game.state)", 20);
+    await tab.until("typeof game === 'object' && ['asking', 'announcing', 'summary', 'news'].includes(game.state)", 20);
     await tab.run(HELP);
     await tab.run("goTo('asking', 'summary')");
     assert.deepEqual(await tab.run('seenNow()'), before);
@@ -107,6 +107,20 @@ test('the page shows what the server counts, day after day, and the same after i
   assert.ok(['answer', 'sleep'].every((kind) => kinds.has(kind)), [...kinds].join());
   assert.ok(await tab.run('game.day') > 10);
   assert.deepEqual(tab.problems, []);
+});
+
+test('a deal that would end another one shows both, although the server does not say that it is a deal', options, async () => {
+  await tab.run('sayAll()');
+  await tab.run(`{
+    const { view } = audience;
+    const { first } = game.queue;
+    Object.assign(view.guest, { rivals: ['sven-sweatson'], sells: undefined, questions: undefined, choice: { ...view.guest.choice, canAccept: true } });
+    first.request = { ...first.request, id: 'telon-pusk', sells: undefined, questions: undefined, mission: undefined };
+    game.answer(true);
+  }`);
+  const names = await tab.run("['.conflict-left', '.conflict-right'].map((side) => conflictWindow.dialog.querySelector(`${side} canvas + figcaption`).firstChild.textContent)");
+  assert.deepEqual(names, ['Sven Sweatson', 'Telon Pusk']);
+  assert.equal(await tab.run('conflictWindow.dialog.open'), true);
 });
 
 test('while the answer is on its way the guest stands there and nothing can be pressed', options, async () => {
@@ -198,6 +212,21 @@ test('a deal that the king ends is over on the paper at once, and on the server'
   await tab.reload();
   await tab.until("typeof game === 'object' && typeof PANEL_SCRIPTS === 'object'");
   assert.equal(await tab.run(`audience.effects.missionOf('${id}')?.isStopping ?? true`), true);
+});
+
+test('a session that ends in the middle of the game is told, and after the sign-in the same guest stands there', options, async () => {
+  await tab.run('takeTurn(1)');
+  const before = await tab.run("goTo('asking').then(() => seenNow())");
+  const { token } = await site.signIn('Ada');
+  const putCookie = (value) => tab.send('Network.setCookie', { name: 'try-player', value, url: `${site.address}/`, httpOnly: true });
+  await putCookie('nobody');
+  await tab.run('sayAll(); game.answer(false)');
+  await tab.until("document.querySelector('#gate-title').textContent === 'You were signed out' && document.querySelector('.gate-window').open");
+  assert.equal(Number((await serverRow()).turn), before.turn, 'nothing has happened without a sign-in');
+  await putCookie(token);
+  await tab.waitForLoad(() => tab.run("document.querySelector('.gate-window .answer').click()"));
+  await ready();
+  assert.deepEqual(await tab.run('seenNow()'), before);
 });
 
 test('the marks of new faces are gone on every device once the book was open', options, async () => {

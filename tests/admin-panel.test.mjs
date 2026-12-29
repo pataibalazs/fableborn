@@ -1,7 +1,7 @@
 // What the admin panel offers, and the mark that it leaves in a save. The panel itself is tested in tests/browser.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Device, SaveServer } from './album/device.mjs';
+import { Device } from './album/device.mjs';
 import { loadGame } from './load-game.mjs';
 import { openPage } from './open-page.mjs';
 
@@ -82,51 +82,4 @@ test('an untouched kingdom has no mark, and a mark stays when the page is opened
   device.open();
   device.save();
   assert.equal(device.saved.panelChanges, 1);
-});
-
-test('the account and the other device keep the mark', async () => {
-  const server = new SaveServer();
-  const home = new Device({ server });
-  const phone = new Device({ server });
-  await home.sync('Anna');
-  await phone.sync('Anna');
-  changeWithPanel(home);
-  await home.sync('Anna');
-  assert.equal(server.saves.get('Anna').kingdom.panelChanges, 1);
-  await phone.sync('Anna');
-  assert.equal(phone.saved.panelChanges, 1);
-  phone.meet('a-quiet-stranger');
-  await phone.sync('Anna');
-  assert.equal(server.saves.get('Anna').kingdom.panelChanges, 1);
-});
-
-test('a face that the panel took out does not come back from the account', async () => {
-  const server = new SaveServer();
-  const home = new Device({ server });
-  home.meet('a-quiet-stranger');
-  home.meet('chestnut');
-  await home.sync('Anna');
-  changeWithPanel(home, "album.records.faces.delete('chestnut')");
-  await home.sync('Anna');
-  assert.deepEqual(home.names, ['a-quiet-stranger']);
-  assert.deepEqual(server.facesOf('Anna'), ['a-quiet-stranger']);
-  home.open();
-  await home.sync('Anna');
-  assert.deepEqual(home.names, ['a-quiet-stranger']);
-});
-
-test('taking the kingdom of the account forgets the copy, because it belongs to another one', async () => {
-  const server = new SaveServer();
-  const home = new Device({ server });
-  const phone = new Device({ server });
-  await home.sync('Anna');
-  await phone.sync('Anna');
-  home.meet('a-quiet-stranger');
-  await home.sync('Anna');
-  const removed = [];
-  phone.run('var sessionStorage = null');
-  phone.run('(storage) => { sessionStorage = storage; }')({ removeItem: (key) => removed.push(key) });
-  await phone.sync('Anna');
-  assert.deepEqual(phone.names, ['a-quiet-stranger']);
-  assert.deepEqual(removed, ['king-game-before-panel']);
 });

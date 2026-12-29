@@ -18,17 +18,10 @@ let browser;
 let server;
 let openTab = null;
 let user = null; // whoever is signed in
-let accountSave = null; // what the account keeps: { kingdom, savedAt }
 
-function answerFor(request, body) {
+function answerFor(request) {
   const { pathname } = new URL(request.url, 'http://localhost');
   if (pathname === '/api/me') return { body: { loginReady: true, user } };
-  if (pathname === '/api/save' && request.method === 'GET') return { body: accountSave ?? { kingdom: null, savedAt: null } };
-  if (pathname === '/api/save') {
-    const { kingdom, savedAt } = body;
-    accountSave = { kingdom, savedAt };
-    return { body: { savedAt } };
-  }
   return { body: { guests: null } };
 }
 
@@ -39,7 +32,6 @@ before(async () => {
 });
 beforeEach(() => {
   user = { name: 'Test Player', picture: null, isAdmin: true };
-  accountSave = null;
 });
 // A page that is left sends its kingdom to the account, and the next test must not get it.
 afterEach(async () => {
@@ -380,7 +372,6 @@ test('everything can be put back, with two taps, and the mark goes too', options
   assert.equal(otherFleet.ships.length, oneFleet.ships.length);
   assert.ok(other >= one);
   assert.equal(await tab.run('sessionStorage.getItem(PANEL_COPY)'), null);
-  assert.ok(!('panelChanges' in accountSave.kingdom), 'the account has it too');
   assert.deepEqual(realProblems(tab), []);
 });
 
@@ -396,26 +387,5 @@ test('putting back does not wash a kingdom that had the mark before', options, a
   await isReady(tab);
   await tab.run('saveKingdom()');
   assert.deepEqual(await tab.run("[stockBar.amountOf('gold'), JSON.parse(localStorage.getItem(SAVE_KEY)).panelChanges]"), [160, 1]);
-  assert.deepEqual(realProblems(tab), []);
-});
-
-test('the account keeps the mark, and gives nothing back that the panel took out', options, async () => {
-  const tab = await openGame();
-  await tab.run('game.decide(false); saveKingdom()'); // a no is always possible
-  await tab.reload();
-  await isReady(tab);
-  await openPanel(tab);
-  await turnTo(tab, 'faces');
-  const [face] = await tab.run('[...album.records.faces.keys()]');
-  await tab.click(key(`face-${face}`));
-  await closePanel(tab);
-  await tab.reload();
-  await isReady(tab);
-  await tab.until('kingdomSave.panelChanges === 1');
-  const end = Date.now() + 5000;
-  while (accountSave?.kingdom.panelChanges !== 1 && Date.now() < end) await pause(50);
-  assert.equal(accountSave.kingdom.panelChanges, 1);
-  assert.deepEqual(Object.keys(accountSave.kingdom.album.faces), []);
-  assert.equal(await tab.run('album.records.faces.size'), 0);
   assert.deepEqual(realProblems(tab), []);
 });

@@ -291,7 +291,7 @@ class Game {
 
   // The yes would end other deals at once, so the king is asked again, see conflict-window.js. With a no nothing has happened yet.
   askAboutConflict(request, rivals) {
-    const newcomer = dealSignedBy(request);
+    const newcomer = missionGuestOf(request); // who has rivals wants to sign something
     const signAnyway = () => {
       const isStillAsked = this.state === 'asking' && this.queue.first.request === request;
       if (isStillAsked && this.choice.canAccept) this.decide(true);

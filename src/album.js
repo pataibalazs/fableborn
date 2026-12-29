@@ -20,30 +20,10 @@ class Album {
     return packRecords(this.records);
   }
 
-  // The book of the same player from another device.
-  unite(packed) {
-    const others = readRecords(packed);
-    this.records = uniteRecords(this.records, others);
-    this.sealQuietly();
-    this.onChange();
-  }
-
-  // The book of another player, or an empty one.
-  replace(packed) {
-    this.records = readRecords(packed);
-    this.sealQuietly();
-    this.onChange();
-  }
-
-  // Only the moment stays, so that no other device brings the old faces back.
+  // Only the moment stays.
   forgetEverybody() {
     this.records = { ...emptyRecords(), since: Date.now() };
     this.onChange();
-  }
-
-  hasMoreThan(packed) {
-    const others = readRecords(packed);
-    return hasMoreRecords(this.records, others);
   }
 
   // ---- meeting somebody. Returns the seals that were earned with it.

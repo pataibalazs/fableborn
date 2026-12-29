@@ -1,15 +1,11 @@
 // The window before the game, under a real name as on the live address: nobody plays without a sign-in and a named kingdom.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
-import { gameFile } from '../load-game.mjs';
 import { CHROME, openBrowser, pause, startServer } from './browser.mjs';
 
 const options = { skip: CHROME ? false : 'no Chrome on this computer' };
 const SIZES = [{ width: 1400, height: 788 }, { width: 844, height: 390, dots: 2 }, { width: 390, height: 844, dots: 2 }, { width: 320, height: 568, dots: 2 }];
 const GATE = '.gate-window';
-const OLD_SAVES = JSON.parse(readFileSync(gameFile('tests/old-saves.json'), 'utf8'));
-const OLD_SAVE = Object.values(OLD_SAVES).find(({ day }) => day > 1);
 const TITLE = `document.querySelector('#gate-title').textContent`;
 const IS_SEEN = `document.querySelector('${GATE}').open && !document.querySelector('${GATE}').classList.contains('is-quiet')`;
 const IS_PLAYING = `typeof game === 'object' && !document.querySelector('${GATE}').open && document.querySelector('#day').textContent !== ''`;
@@ -41,12 +37,6 @@ function answerFor(request, body) {
     world.user = null;
     return { body: { user: null } };
   }
-  if (pathname === '/api/save' && !world.user) return { status: 401, body: { error: 'Please sign in first' } };
-  if (pathname === '/api/save' && request.method === 'GET') return { body: world.save };
-  if (pathname === '/api/save') {
-    world.save = { kingdom: body.kingdom, savedAt: body.savedAt };
-    return { body: { savedAt: body.savedAt } };
-  }
   return { body: { guests: null } };
 }
 
@@ -56,7 +46,7 @@ before(async () => {
 });
 beforeEach(async () => {
   if (!CHROME) return;
-  world = { loginReady: true, user: null, isDown: false, delay: 0, namings: [], signIns: 0, save: { kingdom: null, savedAt: null } };
+  world = { loginReady: true, user: null, isDown: false, delay: 0, namings: [], signIns: 0 };
   server = await startServer(answerFor);
 });
 afterEach(async () => {
@@ -68,10 +58,8 @@ after(() => browser?.close());
 
 const makeUser = (kingdomName) => ({ name: 'Realname', picture: null, isAdmin: false, kingdomName });
 
-async function open({ size = SIZES[0], save = null, path = '/play', address = server.liveAddress, before: code = '' } = {}) {
-  const text = JSON.stringify(JSON.stringify(save));
-  const putSave = save ? `if (!localStorage.getItem('king-game-kingdom')) localStorage.setItem('king-game-kingdom', ${text});` : '';
-  const tab = await browser.newPage({ ...size, before: `${code}\n${putSave}` });
+async function open({ size = SIZES[0], path = '/play', address = server.liveAddress, before: code = '' } = {}) {
+  const tab = await browser.newPage({ ...size, before: code });
   openTab = tab;
   await tab.goTo(`${address}${path}`);
   return tab;
@@ -165,9 +153,9 @@ test('whoever is signed in and has a name does not see the window at all', optio
 
 test('without a server there is a clear sentence, and "Try again" goes on', options, async () => {
   world.isDown = true;
-  const tab = await open({ save: OLD_SAVE });
+  const tab = await open();
   await tab.until(IS_SEEN);
-  assert.match(await words(tab), /not possible right now.*Your kingdom is safe in this browser/s);
+  assert.match(await words(tab), /not possible right now/);
   await press(tab);
   await tab.until(`${TITLE} === 'The gate is stuck'`);
   Object.assign(world, { isDown: false, loginReady: false }); // Google is off
@@ -175,7 +163,7 @@ test('without a server there is a clear sentence, and "Try again" goes on', opti
   await tab.until(`${TITLE} === 'The gate is stuck' && ${IS_SEEN}`);
   world.loginReady = true;
   await press(tab);
-  await tab.until(`${TITLE} === 'Day ${OLD_SAVE.day} is waiting'`);
+  await tab.until(`${TITLE} === 'The throne is yours'`);
   world.isDown = true;
   await press(tab);
   await tab.until(`${TITLE} === 'The gate is stuck'`);
@@ -213,9 +201,6 @@ test('the kingdom gets a name before the first guest gets an answer', options, a
   await press(tab, '.answer');
   await tab.until(IS_PLAYING);
   assert.deepEqual(world.namings, ['Taken', '?!', 'Wandaland']);
-  const end = Date.now() + 5000;
-  while (!world.save.kingdom && Date.now() < end) await pause(50);
-  assert.equal(world.save.kingdom.day, 1);
 });
 
 test('the wrong account can be left before it has a name', options, async () => {
@@ -224,99 +209,6 @@ test('the wrong account can be left before it has a name', options, async () => 
   await tab.until(`${TITLE} === 'Name your kingdom'`);
   await press(tab, 'footer button');
   await tab.until(`${TITLE} === 'The throne is yours'`);
-});
-
-test('a kingdom that was played here without an account goes into the account', options, async () => {
-  const tab = await open({ save: OLD_SAVE });
-  await tab.until(`${TITLE} === 'Day ${OLD_SAVE.day} is waiting' && ${IS_SEEN}`);
-  world.user = makeUser('Wanda');
-  await tab.reload();
-  await tab.until(IS_PLAYING);
-  const end = Date.now() + 8000;
-  while (!world.save.kingdom && Date.now() < end) await pause(50);
-  assert.equal(world.save.kingdom.day, OLD_SAVE.day);
-  assert.equal(await tab.run('game.day'), OLD_SAVE.day);
-});
-
-test('beside another kingdom in the account the player chooses', options, async () => {
-  world.user = makeUser('Wanda');
-  world.save = { kingdom: { ...OLD_SAVE, day: OLD_SAVE.day + 1, guests: { ...OLD_SAVE.guests, day: OLD_SAVE.guests.day } }, savedAt: 1 };
-  const other = { ...OLD_SAVE, savedAt: Date.now() };
-  const tab = await open({ save: other });
-  await tab.until("[...document.querySelectorAll('dialog[open] h2')].some((title) => title.textContent === 'Two kingdoms')", 15);
-  assert.equal(await tab.run(`localStorage.getItem('king-game-kingdom') !== null`), true);
-});
-
-const HELP = `
-  var step = (seconds) => { for (let i = 0; i < seconds * 20; i += 1) places.update(1 / 20); };
-  var goTo = (state) => {
-    for (let i = 0; i < 4000 && game.state !== state; i += 1) {
-      if (game.state === 'news') game.skipNews(); // the cards of the evening
-      if (game.state === 'announcing') game.goOn(); // the herald of the morning
-      places.update(1 / 20);
-    }
-    return game.state;
-  };
-  var playUntilEvening = () => {
-    while (!game.isDayOver) {
-      goTo('asking');
-      game.decide(!game.choice.canRefuse);
-      step(0.1);
-    }
-    return goTo('summary');
-  };`;
-
-// "Next day" comes in the time of the page, not in that of the game.
-async function letTheButtonCome(tab) {
-  await tab.run('step(10)');
-  await tab.run("Promise.all(document.querySelector('#next-day').getAnimations().map((motion) => motion.finished)).then(() => true)");
-}
-
-// Signed in and in the evening, but the session has ended and the server has said so.
-async function openSignedOutEvening() {
-  world.user = makeUser('Wanda');
-  const tab = await open();
-  await tab.until(`${IS_PLAYING} && !document.querySelector('#account').hidden`);
-  await tab.until('localStorage.getItem("king-game-account") !== null');
-  await tab.run(HELP);
-  world.user = null;
-  await tab.run("goTo('asking'); game.decide(!game.choice.canRefuse); step(3); saveKingdom();");
-  await tab.run("document.dispatchEvent(new Event('visibilitychange')); window.realNow = Date.now; Date.now = () => realNow() + 20000; window.dispatchEvent(new Event('focus'))");
-  await pause(500);
-  assert.equal(await tab.run(IS_PLAYING), true, 'nobody is disturbed in the middle of the day');
-  assert.equal(await tab.run('playUntilEvening()'), 'summary');
-  await letTheButtonCome(tab);
-  return tab;
-}
-
-test('a sign-in that runs out is asked for again in the evening, and nothing is lost', options, async () => {
-  const tab = await openSignedOutEvening();
-  await tab.click('#next-day');
-  await tab.until(`${TITLE} === 'You were signed out' && ${IS_SEEN}`);
-  assert.equal(await tab.run('game.state'), 'summary');
-  const decisions = await tab.run('game.decisions');
-  assert.equal(await tab.run('JSON.parse(localStorage.getItem(SAVE_KEY)).decisions'), decisions);
-  world.user = makeUser('Wanda');
-  await tab.waitForLoad(() => press(tab)); // signed in again in another window: the page begins again
-  await tab.until(IS_PLAYING);
-  const end = Date.now() + 8000;
-  while (world.save.kingdom?.decisions !== decisions && Date.now() < end) await pause(50);
-  assert.equal(world.save.kingdom.decisions, decisions);
-  assert.equal(await tab.run('game.decisions'), decisions);
-});
-
-test('when nobody can sign in then, the game goes on and asks in the next evening', options, async () => {
-  const tab = await openSignedOutEvening();
-  world.isDown = true;
-  await tab.click('#next-day');
-  await tab.until("game.state !== 'summary'");
-  assert.equal(await tab.run(`document.querySelector('${GATE}').open`), false);
-  await tab.until("document.querySelector('#toast').textContent.includes('Your kingdom is safe here')", 15);
-  world.isDown = false;
-  assert.equal(await tab.run("goTo('asking'), playUntilEvening()"), 'summary');
-  await letTheButtonCome(tab);
-  await tab.click('#next-day');
-  await tab.until(`${TITLE} === 'You were signed out' && ${IS_SEEN}`);
 });
 
 test('the name stands in the account window and can be changed there', options, async () => {

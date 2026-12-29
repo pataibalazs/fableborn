@@ -139,7 +139,7 @@ function textsOfRooms() {
   const about = Object.entries(constant('ABOUT_CHARACTERS')).map(([, text]) => text);
   const tables = ['MOOD_WORDS', 'RANKING_WORDS', 'FIRST_GAME_WORDS', 'START_OVER_WORDS', 'TROPHY_WORDS', 'GATE_WORDS', 'NAME_TROUBLES', 'MESSENGER_WORDS', 'OLD_KINGDOM_WORDS', 'PARROT_WORDS'].flatMap((name) => allTexts(constant(name)));
   const paperOfTribute = allTexts(constant('TRIBUTE_PAPER'));
-  const single = ['ARRIVALS_TITLE', 'SAFE_HERE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_DEALS', 'NO_QUESTS', 'EVERY_EVENING', 'START_ANEW'].map(constant);
+  const single = ['ARRIVALS_TITLE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_DEALS', 'NO_QUESTS', 'EVERY_EVENING', 'START_ANEW'].map(constant);
   const labels = ['STOCK_ITEMS', 'RANKINGS'].flatMap((name) => constant(name).map(({ label }) => label));
   const places = Object.values(constant('PLACES')).map(({ title }) => title);
   const groups = Object.values(constant('ALBUM_GROUPS')).map(({ title }) => title);
