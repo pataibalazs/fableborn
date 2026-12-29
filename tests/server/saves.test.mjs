@@ -79,6 +79,12 @@ test('wrong and too large saves are refused', async () => {
   ];
   for (const body of wrong) assert.equal((await write(body)).status, 400, JSON.stringify(body));
   assert.equal((await write('{not json')).status, 400);
+  const withWords = (words) => ({ ...good, kingdom: { ...KINGDOM, stories: { news: [words] } } });
+  const withKey = { ...good, kingdom: { ...KINGDOM, facts: { 'a\u0000b': 1 } } };
+  for (const body of [withWords('a\u0000b'), withWords('x\ud800y'), withWords('\udc00'), withKey]) {
+    const { status, body: answer } = await write(body);
+    assert.deepEqual([status, answer.error], [400, 'There are broken letters in this kingdom']);
+  }
   const large = { ...good, kingdom: { ...KINGDOM, words: 'x'.repeat(70 * 1024) } };
   assert.equal((await write(large)).status, 413);
 });
