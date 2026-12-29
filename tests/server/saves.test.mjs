@@ -85,6 +85,8 @@ test('wrong and too large saves are refused', async () => {
     const { status, body: answer } = await write(body);
     assert.deepEqual([status, answer.error], [400, 'There are broken letters in this kingdom']);
   }
+  const harmless = withWords('\\u0000 \\ud800 \u{1f451} \\');
+  assert.equal((await write(harmless)).status, 200, 'only a text about such letters');
   const large = { ...good, kingdom: { ...KINGDOM, words: 'x'.repeat(70 * 1024) } };
   assert.equal((await write(large)).status, 413);
 });
