@@ -24,6 +24,7 @@ class AlbumWindow {
     this.pageElement = dialog.querySelector('.album-page');
     this.page = 'village';
     this.toPaint = []; // pictures that are still missing on the open page
+    this.onSeen = () => {};
     this.tabs = this.buildTabs(dialog.querySelector('.album-tabs'));
     const icon = drawIcon('album');
     button.innerHTML = pictureOf(icon);
@@ -74,7 +75,9 @@ class AlbumWindow {
   // Whatever was new has been seen now.
   putAway() {
     this.toPaint = [];
+    const { hasNews } = this.album;
     this.album.markAllSeen();
+    if (hasNews) this.onSeen();
     sound.play('button');
   }
 

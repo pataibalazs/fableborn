@@ -12,13 +12,29 @@ const dayView = new DayView(dayElement);
 const newsCards = new NewsCards(document.getElementById('news-cards'));
 const daySummary = new DaySummary(summaryElement);
 const goods = new GoodsFlight(document.getElementById('goods'), stockBar);
-const audience = new Audience();
-const saved = kingdomSave.read();
-if (saved) {
-  stockBar.set(saved.stock);
-  unpackAudience(audience, saved);
+const hallParts = { bubble: speechBubble, stock: stockBar, goods, newsCards, summary: daySummary, dayView };
+
+// The kingdom of this browser, or a new one.
+function openOwnKingdom() {
+  const own = new Audience();
+  const known = kingdomSave.read();
+  if (known) {
+    stockBar.set(known.stock);
+    unpackAudience(own, known);
+  }
+  return { saved: known, audience: own, game: new Game(roomCanvas, { ...hallParts, audience: own, saved: known }) };
 }
-const game = new Game(roomCanvas, { bubble: speechBubble, stock: stockBar, goods, newsCards, summary: daySummary, dayView, audience, saved });
+
+// The one that the server counts, see distant-court.js. This browser saves nothing of it.
+function showDistantKingdom({ messenger, view, album: faces }) {
+  kingdomSave.isOff = true;
+  album.open({ album: faces });
+  stockBar.set(view.stock);
+  const told = new DistantAudience(view);
+  return { saved: null, audience: told, game: new DistantGame(roomCanvas, { ...hallParts, audience: told, messenger }) };
+}
+
+const { saved, audience, game } = distantKingdom ? showDistantKingdom(distantKingdom) : openOwnKingdom();
 sound.speakers = () => game.queue.visitors.map(({ request }) => request);
 
 const settingsWindow = new SettingsWindow(document.getElementById('wardrobe'));
@@ -44,9 +60,10 @@ const hallInput = new HallInput(document.querySelector('.stage'), { game, places
 
 // ---- The book of faces notes everybody who gets an answer. A new seal is only a line of news.
 const albumWindow = new AlbumWindow(document.getElementById('album'), document.getElementById('album-button'), album);
-game.onAnswer = (request, accepted) => {
-  const isStoryEnd = isStoryOver(request, accepted, audience.guestBook);
-  const visit = { id: request.id, day: game.day, accepted, isStoryOver: isStoryEnd };
+albumWindow.onSeen = () => distantKingdom?.messenger.send({ type: 'readAlbum' });
+// "told" is the visit as the server has noted it.
+game.onAnswer = (request, accepted, told = null) => {
+  const visit = told ?? { id: request.id, day: game.day, accepted, isStoryOver: isStoryOver(request, accepted, audience.guestBook) };
   const earnedSeals = album.meet(visit);
   earnedSeals.forEach(({ title }) => places.announce(`New royal seal in your book: ${title}`));
   const gift = accepted && trophyBroughtBy(request.id, audience.guestBook.planner.history);
@@ -54,6 +71,7 @@ game.onAnswer = (request, accepted) => {
 };
 
 game.onMorningNews = (line) => places.announce(line);
+game.onDealsChanged = () => { if (places.now === 'deals') places.room.write(); };
 
 // ---- Everything is saved now and then, and when the page is hidden or closed.
 let untilSave = 0;
@@ -65,6 +83,7 @@ function packKingdom() {
 }
 function saveKingdom() {
   untilSave = SAVE_EVERY;
+  if (kingdomSave.isOff) return;
   const kingdom = packKingdom();
   kingdomSave.write(kingdom);
 }

@@ -60,6 +60,7 @@ class PlayGate {
   constructor(stage) {
     this.isNeeded = isGateNeeded(location);
     this.isShut = false; // the window comes back until somebody may play
+    this.firstAnswer = new Promise((resolve) => { this.hearFirst = resolve; }); // of the server, null without one
     this.title = makeElement('h2', '');
     this.title.id = 'gate-title';
     this.title.tabIndex = -1; // it gets the focus when there is nothing to write, so no button looks as if it was chosen
@@ -89,10 +90,14 @@ class PlayGate {
   // Ends when somebody may play, with what the server knows about him. Without a sign-in only two others get through: a game
   // on one's own computer, and with "isPlaying" somebody who was signed out in the middle and cannot sign in now.
   async pass({ isPlaying = false } = {}) {
-    if (!location.protocol.startsWith('http')) return null;
+    if (!location.protocol.startsWith('http')) {
+      this.hearFirst(null);
+      return null;
+    }
     if (this.isNeeded) this.shutQuietly();
     const patience = isPlaying ? GATE_TIMES.shortPatience : GATE_TIMES.patience;
     let who = await askWhoPlays(patience);
+    this.hearFirst(who);
     while (!this.isWelcome(who)) {
       const canSignIn = who?.loginReady === true;
       const isNameless = Boolean(who?.user);
@@ -159,6 +164,16 @@ class PlayGate {
     await pressed;
     this.shutQuietly();
     return askWhoPlays(GATE_TIMES.patience);
+  }
+
+  // The kingdom of the first game cannot be read. Returns whether the player wants a new one.
+  async askAboutOldKingdom(words, newWords) {
+    const again = this.makeStep('Try again');
+    const anew = this.makeStep(newWords);
+    this.show(words, [again.row, anew.row]);
+    const isNewWanted = await Promise.race([again.pressed.then(() => false), anew.pressed.then(() => true)]);
+    this.open();
+    return isNewWanted;
   }
 
   // Google is a page of its own, and the way back leads to a new beginning of this one.

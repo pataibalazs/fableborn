@@ -349,9 +349,21 @@ class Game {
   // "guess" is the number of the button after a riddle.
   decide(accepted, guess = null) {
     if (this.state !== 'asking') return;
+    const { request } = this.queue.first;
+    const { canRefuse } = this.choice;
+    const { audience, day } = this;
+    const settled = settleAnswer(audience, { request, accepted, day, decisions: this.decisions + 1, amounts: this.stock.amounts() });
+    this.showAnswer({ accepted, guess, ...settled });
+    this.onAnswer(request, accepted);
+    const answered = answeredGuest({ request, accepted, isForced: !canRefuse });
+    this.today.push(answered);
+    this.callCollector();
+  }
+
+  // What everybody sees and hears of an answer. "now" and "promise" are what settleAnswer() has returned.
+  showAnswer({ accepted, guess, now, promise }) {
     const visitor = this.queue.first;
     const { request } = visitor;
-    const { canRefuse } = this.choice;
     this.state = 'reacting';
     this.decisions += 1;
     this.showDay();
@@ -364,8 +376,6 @@ class Game {
     sound.answer(isFriendly);
     if (isFriendly) this.king.nod();
     else this.king.shakeHead();
-    const { audience, day, decisions } = this;
-    const { now, promise } = settleAnswer(audience, { request, accepted, day, decisions, amounts: this.stock.amounts() });
     const differences = this.stock.apply(now);
     this.bubble.reply(accepted, REACTION_DELAY, promise, guess);
     const showWhatCame = () => {
@@ -374,10 +384,6 @@ class Game {
     };
     if (isThrowing) Object.assign(this, { afterThrow: showWhatCame, throwLeft: throwSeconds });
     else showWhatCame();
-    this.onAnswer(request, accepted);
-    const answered = answeredGuest({ request, accepted, isForced: !canRefuse });
-    this.today.push(answered);
-    this.callCollector();
     if (accepted && request.isLast) sound.play('storyend', { volume: 0.3, delay: 1 });
   }
 
@@ -676,16 +682,20 @@ class Game {
   goToSleep() {
     if (this.state !== 'summary') return;
     if (this.debtLine) this.storybook.facts.add(DEBT_IS_KNOWN); // not before he has had time to read it
-    const { audience, queue, day } = this;
-    const requests = queue.visitors.map(({ request }) => request);
-    const coming = inviteForTomorrow(audience, { requests, day, amounts: this.stock.amounts() });
-    queue.replaceRequests(coming);
+    this.prepareTomorrow();
     this.state = 'night';
     this.nightLeft = NIGHT_SECONDS;
     this.storybook.takeNews();
     this.summary.close();
     sound.play('button');
     sound.fallNight();
+  }
+
+  prepareTomorrow() {
+    const { audience, queue, day } = this;
+    const requests = queue.visitors.map(({ request }) => request);
+    const coming = inviteForTomorrow(audience, { requests, day, amounts: this.stock.amounts() });
+    queue.replaceRequests(coming);
   }
 
   update(delta) {

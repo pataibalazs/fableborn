@@ -6,7 +6,7 @@ const MAGIC_FRAME = 1 / 25; // seconds
 const MAGIC_STRIP = 2; // rows or columns that move together
 const MAGIC_FADE = 0.8; // seconds
 const MAGIC_STILL_MOMENT = 2; // seconds
-const MAGIC_STATES = ['entering', 'announcing', 'arriving', 'asking', 'reacting']; // in the evening the king is himself again
+const MAGIC_STATES = ['entering', 'announcing', 'arriving', 'asking', 'sending', 'reacting']; // in the evening the king is himself again
 
 // Waves in the rows. What leaves on one side comes in on the other.
 function drawFunkyWaves(context, picture, time) {

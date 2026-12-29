@@ -35,10 +35,20 @@ class StartOver {
 
   restart() {
     clearTimeout(this.timer);
+    if (distantKingdom) {
+      this.restartDistantly();
+      return;
+    }
     album.forgetEverybody();
     noteRestart();
     forgetPanelCopy();
     kingdomSave.startOver();
+  }
+
+  async restartDistantly() {
+    this.button.disabled = true;
+    await distantKingdom.messenger.send({ type: 'restart' });
+    location.reload();
   }
 
   reset() {

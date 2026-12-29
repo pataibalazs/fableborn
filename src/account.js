@@ -424,7 +424,7 @@ class Account {
     if (!hasAccounts) return;
     this.showButton();
     this.tellFailure();
-    if (user) this.beginSync();
+    if (user && !distantKingdom) this.beginSync();
   }
 
   showButton() {
@@ -472,7 +472,7 @@ class Account {
 
   // Never fails, and does not take long: the ranking can be looked at without it.
   async sendKingdom() {
-    if (!this.user) return;
+    if (!this.sync) return;
     const patience = new Promise((resolve) => { setTimeout(resolve, RANKING_PATIENCE); });
     await Promise.race([this.sync.sendNow(), patience]);
   }
@@ -550,15 +550,16 @@ class Account {
   }
 
   async deleteAccount() {
-    const wasOver = this.sync.isOver;
-    this.sync.isOver = true; // nothing more is sent, also from now on
+    const sync = this.sync ?? {}; // there is none when the server keeps the kingdom, see distant-court.js
+    const wasOver = sync.isOver;
+    sync.isOver = true; // nothing more is sent, also from now on
     let isSignedOut = false; // in another window, or the session has ended: then nothing was deleted now
     try {
       const { status } = await sendToServer('/api/me', 'DELETE', {});
       isSignedOut = status === 401;
       if (status !== 200 && !isSignedOut) throw new Error('refused');
     } catch {
-      this.sync.isOver = wasOver;
+      sync.isOver = wasOver;
       places.announce('Deleting did not work');
       return;
     }
@@ -569,8 +570,8 @@ class Account {
       places.announce('You were signed out. Sign in again to delete.');
       return;
     }
-    this.sync.isDeleted = true;
-    this.sync.forgetLink();
+    sync.isDeleted = true;
+    this.sync?.forgetLink();
     const buttons = [{ value: null, button: makeAnswer('Close') }];
     await this.window.open({ title: 'Your account is deleted', words: 'Your kingdom is still here, in this browser.', buttons });
     this.leave();
@@ -584,7 +585,7 @@ class Account {
   // The kingdom stays in this browser as well.
   async signOut() {
     saveKingdom();
-    await this.sync.sendNews();
+    await this.sync?.sendNews();
     try {
       const { status } = await sendToServer('/api/auth/logout', 'POST', {});
       if (status !== 200) throw new Error('refused');
@@ -592,7 +593,7 @@ class Account {
       places.announce('Signing out did not work');
       return;
     }
-    this.sync.isOver = true;
+    if (this.sync) this.sync.isOver = true;
     this.user = null;
     this.showButton();
     this.leave();

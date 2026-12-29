@@ -56,7 +56,7 @@ test('a whole sign-in ends with a session in cookies that no script can read, wi
   const content = Buffer.from(values.join(''), 'base64url').toString();
   assert.equal(/ada/i.test(content), false);
   const answerOfMe = await me(cookie);
-  assert.deepEqual(answerOfMe.body, { loginReady: true, user: { name: 'Ada King', picture: 'https://lh3.googleusercontent.com/a/x', isAdmin: false, kingdomName: null } });
+  assert.deepEqual(answerOfMe.body, { loginReady: true, isCountedHere: true, user: { name: 'Ada King', picture: 'https://lh3.googleusercontent.com/a/x', isAdmin: false, kingdomName: null } });
   assert.equal(answerOfMe.headers.get('cache-control'), 'no-store');
 });
 
@@ -170,7 +170,7 @@ test('signing in is off without the settings, and while Google is off in Supabas
       const answer = await call(handle, makeRequest(path), off);
       assert.deepEqual([answer.status, answer.headers.get('location')], [302, `${page}?login=failed`]);
     }
-    assert.deepEqual((await call(whoAmI, makeRequest('/api/me'), off)).body, { loginReady: false, user: null });
+    assert.deepEqual((await call(whoAmI, makeRequest('/api/me'), off)).body, { loginReady: false, isCountedHere: true, user: null });
   }
 });
 

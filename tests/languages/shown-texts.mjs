@@ -6,7 +6,7 @@ import { gameFile, loadGame } from '../load-game.mjs';
 const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html', 'news.html', 'ideas.html'];
 const CODE_WITH_TEXTS = [
   'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'goods-window', 'conflict-window', 'hurry-hint', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
-  'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'late/quest-place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main', 'ideas/server', 'ideas/words-form', 'ideas/nickname', 'ideas/post', 'ideas/page',
+  'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'late/quest-place', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main', 'distant-court', 'ideas/server', 'ideas/words-form', 'ideas/nickname', 'ideas/post', 'ideas/page',
 ].map((name) => `src/${name}.js`);
 const CODE_OF_PAGES = ['front/front.js'];
 // What the server says when something does not work is shown on the page Tell the king.
@@ -23,7 +23,7 @@ const NEEDS_NO_WORDS = /^[^a-z]*$|^.$|^FableBorn$|^Fable$|^Born$/i;
 const MOST_BROTHERS = 11; // of a knight, with himself; the last name is for all later ones
 const SAMPLE = '7'; // in the place of a value
 
-const run = loadGame({ last: 'src/ranking.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], more: [...MORE_FILES, 'src/gate.js'], before: 'var BACKGROUND = {};' });
+const run = loadGame({ last: 'src/ranking.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], more: [...MORE_FILES, 'src/gate.js', 'src/distant-court.js'], before: 'var BACKGROUND = {};' });
 const plain = (value) => JSON.parse(JSON.stringify(value ?? null));
 const constant = (name) => plain(run(name));
 const allTexts = (value) => {
@@ -137,9 +137,9 @@ function textsOfTheRealm() {
 function textsOfRooms() {
   const titled = ['ROYAL_SEALS', 'TROPHY_GIFTS'].flatMap((name) => constant(name).flatMap(({ title, words }) => [title, words]));
   const about = Object.entries(constant('ABOUT_CHARACTERS')).map(([, text]) => text);
-  const tables = ['MOOD_WORDS', 'RANKING_WORDS', 'START_OVER_WORDS', 'TROPHY_WORDS', 'GATE_WORDS', 'NAME_TROUBLES', 'PARROT_WORDS'].flatMap((name) => allTexts(constant(name)));
+  const tables = ['MOOD_WORDS', 'RANKING_WORDS', 'START_OVER_WORDS', 'TROPHY_WORDS', 'GATE_WORDS', 'NAME_TROUBLES', 'MESSENGER_WORDS', 'OLD_KINGDOM_WORDS', 'PARROT_WORDS'].flatMap((name) => allTexts(constant(name)));
   const paperOfTribute = allTexts(constant('TRIBUTE_PAPER'));
-  const single = ['ARRIVALS_TITLE', 'SAFE_HERE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_DEALS', 'NO_QUESTS', 'EVERY_EVENING'].map(constant);
+  const single = ['ARRIVALS_TITLE', 'SAFE_HERE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_DEALS', 'NO_QUESTS', 'EVERY_EVENING', 'START_ANEW'].map(constant);
   const labels = ['STOCK_ITEMS', 'RANKINGS'].flatMap((name) => constant(name).map(({ label }) => label));
   const places = Object.values(constant('PLACES')).map(({ title }) => title);
   const groups = Object.values(constant('ALBUM_GROUPS')).map(({ title }) => title);

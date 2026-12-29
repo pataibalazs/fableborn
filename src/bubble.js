@@ -71,8 +71,7 @@ class SpeechBubble {
     this.comesLater.hidden = true;
     this.dice.close();
     this.counter.close();
-    this.answers.classList.remove('is-given');
-    this.answers.querySelectorAll('.is-chosen').forEach((button) => button.classList.remove('is-chosen'));
+    this.release();
     sound.play('panel', { volume: 0.4 });
     if (hasMark) sound.play(request.mark, { volume: 0.4, delay: 0.1 });
     this.say(this.bubbles[0], 'ask', delay);
@@ -227,6 +226,19 @@ class SpeechBubble {
     const emblemName = RANK_EMBLEMS[rank];
     this.root.dataset.rank = rank;
     this.emblem.innerHTML = emblemName ? pixelSvg(emblemName) : '';
+  }
+
+  // A button is down, and no other one can be pressed until reply() or release().
+  press(name, guess = null) {
+    const usualButton = { accept: this.acceptButton, refuse: this.refuseButton, third: this.thirdButton }[name];
+    const chosen = guess === null ? usualButton : this.guessButtons[guess];
+    this.answers.classList.add('is-given');
+    chosen.classList.add('is-chosen');
+  }
+
+  release() {
+    this.answers.classList.remove('is-given');
+    this.answers.querySelectorAll('.is-chosen').forEach((button) => button.classList.remove('is-chosen'));
   }
 
   // The chosen button stays down while the king nods, then come the last words, and a small line when something comes later.

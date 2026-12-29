@@ -62,9 +62,22 @@ function realHeaders() {
   return Object.fromEntries(pairs);
 }
 
+// Sends the file that belongs to an address, or a 404.
+const HEADERS_OF_FILES = realHeaders();
+export function sendFile(pathname, response) {
+  const wanted = fileFor(pathname);
+  const file = gameFile(normalize(wanted));
+  if (!file.startsWith(ROOT) || !existsSync(file)) {
+    response.writeHead(404);
+    response.end();
+    return;
+  }
+  response.writeHead(200, { ...HEADERS_OF_FILES, 'Content-Type': FILE_TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+  response.end(readFileSync(file));
+}
+
 // api(request, body) returns { status, body, delay } for an address under /api/, or nothing for a 404.
 export async function startServer(api = () => null) {
-  const headers = realHeaders();
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
     if (pathname.startsWith('/api/')) {
@@ -77,15 +90,7 @@ export async function startServer(api = () => null) {
       response.end(JSON.stringify(answer?.body ?? { error: 'not found' }));
       return;
     }
-    const wanted = fileFor(pathname);
-    const file = gameFile(normalize(wanted));
-    if (!file.startsWith(ROOT) || !existsSync(file)) {
-      response.writeHead(404);
-      response.end();
-      return;
-    }
-    response.writeHead(200, { ...headers, 'Content-Type': FILE_TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
-    response.end(readFileSync(file));
+    sendFile(pathname, response);
   });
   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
   const { port } = server.address();

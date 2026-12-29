@@ -10,6 +10,11 @@ function hasPictureOfYes({ id, isWedding }) {
   return !isOtherVisit && PARTY_GUESTS.includes(id);
 }
 
+// How somebody looks who waits in the hall. A villager is made by chance, so nobody knows it of him: then it is undefined.
+function usualLookOf({ guestBook }, { id, carries }) {
+  return isOfTheRealm({ id }) ? REALM_LOOKS[id] : guestBook.lookOf(id, carries);
+}
+
 // ---- before an answer
 // What the first one in the queue says now. "next" is the request of the one behind him, or null when nobody else comes today.
 function askedRequest(audience, { request, next, day, amounts }) {

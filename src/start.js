@@ -12,10 +12,23 @@ function loadScript(path) {
 const playGate = new PlayGate(document.querySelector('.stage'));
 const whoPlays = playGate.pass();
 
+// Whoever may play plays on the server, see distant-court.js. For everybody else the hall is only a picture behind the gate, and
+// the page begins again when he has come in. On one's own computer without a server the game counts here.
+async function openKingdom() {
+  const who = await playGate.firstAnswer;
+  const mayPlay = playGate.isWelcome(who);
+  if (who?.isCountedHere && mayPlay && who.user) {
+    await openDistantKingdom(playGate);
+    return;
+  }
+  whoPlays.then((player) => { if (player?.isCountedHere && player.user) location.reload(); });
+  if (DayPlan.hasServer) await dayPlanOpened;
+}
+
 // Begins the game as soon as today's guests are known, see day-plan.js. So nobody in the hall has to be swapped later.
 // Signing in comes last, because it needs the kingdom that main.js has opened.
 async function beginGame() {
-  if (DayPlan.hasServer) await dayPlanOpened;
+  await openKingdom();
   await loadScript('src/main.js');
   await loadScript('src/account.js');
 }

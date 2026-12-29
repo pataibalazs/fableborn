@@ -19,6 +19,13 @@ body.is-away { touch-action: none; } /* the whole page takes the finger for the 
   transform: translate(-50%, -4em); opacity: 0; transition: transform .35s var(--spring), opacity .2s; pointer-events: none;
 }
 .toast.toast.is-open { transform: translate(-50%, 0); opacity: 1; }
+/* what the messenger to the castle has to say, only while an answer takes long, see src/distant-court.js */
+.messenger-line {
+  position: absolute; z-index: 5; bottom: .8em; left: 50%; width: max-content; max-width: 30em; padding: .5em 1.1em .4em; font-size: 1.7em; line-height: 1.1; font-weight: 800; text-align: center;
+  color: #fff6de; background: #4a3570; box-shadow: inset 0 var(--p) #6b4f9c, inset 0 calc(-1 * var(--p)) #33234f, 0 0 0 var(--p) #1d1230;
+  transform: translate(-50%, 5em); opacity: 0; transition: transform .35s var(--spring), opacity .2s; pointer-events: none;
+}
+.messenger-line.is-open { transform: translate(-50%, 0); opacity: 1; }
 /* once on the second day, on the free floor below the feet of the guests, see src/hurry-hint.js */
 .hurry-hint {
   position: absolute; z-index: 1; bottom: .75em; left: 40%; font-size: 1.7em; line-height: 1.1; font-weight: 700; white-space: nowrap; color: #fff6de; text-shadow: 0 .08em #1d1230, 0 0 .3em #1d1230;
@@ -51,6 +58,7 @@ body.is-away { touch-action: none; } /* the whole page takes the finger for the 
   .sound-row h3, .sound-switch { font-size: 2.8em; }
   .home { right: auto; left: calc(19vw + 1em); top: auto; bottom: calc(100% + 1em); width: 8em; font-size: 2.4em; }
   .toast { top: calc(100% + .6em); left: calc(19vw + 50vw); font-size: 2.6em; transform: translate(-50%, 1.5em); } /* under the picture, it must not cover the bubble */
+  .messenger-line { top: calc(100% + .6em); bottom: auto; left: calc(19vw + 50vw); max-width: 26em; font-size: 2.6em; }
   .hurry-hint { left: calc(19vw + 44vw); font-size: 2.6em; }
   .start-over-row { flex-wrap: wrap; }
   .start-over-hint { order: 3; flex-basis: 100%; font-size: 2.5em; text-align: left; }
