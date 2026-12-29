@@ -187,6 +187,14 @@ test('a visitor about a mission takes the next place that is not taken by the re
   assert.deepEqual([next.place, next.leaving.id], [2, 'chestnut']);
 });
 
+test('nobody who comes about a deal takes the place of an attacker', () => {
+  const [attacker] = Object.keys(run('EATERS'));
+  const request = (id) => ({ id, name: id });
+  const next = run('withVisitorNext')([request('bumbles'), request(attacker), request('chestnut')], 'stop-shady-sid', 1);
+  assert.deepEqual([next.place, next.leaving.id], [2, 'chestnut']);
+  assert.equal(run('withVisitorNext')([request('bumbles'), request(attacker)], 'stop-shady-sid', 1), null);
+});
+
 test('a save keeps the mission, and that its owner is on the way', async () => {
   const page = await openPage();
   page.audience.begin(requestOf('telon-pusk'), 1);
