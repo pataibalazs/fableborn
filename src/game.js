@@ -52,6 +52,7 @@ class Game {
     this.audience = audience;
     this.storybook = audience.storybook;
     this.onAnswer = () => {}; // (request, accepted), after everything about an answer is known
+    this.onProgress = () => {}; // after every answer, every right guess, and every step from the evening to the next morning: it is saved now
     this.onConflict = (conflict, signAnyway) => signAnyway(); // ({ newcomer, rivals }, signAnyway), before a yes that ends other deals
     this.onMorningNews = () => {}; // (line), when the doors open and the people are less happy than in the evening
     this.newsOfMorning = '';
@@ -330,6 +331,7 @@ class Game {
     sound.answer(true);
     this.king.nod();
     this.bubble.askNext(asks[this.questionsDone], answers[this.questionsDone]);
+    this.onProgress();
   }
 
   // The first yes opens the field for the number, the second one buys so many.
@@ -389,6 +391,7 @@ class Game {
     this.noteAnswer({ request, accepted, isForced: !canRefuse });
     this.callCollector();
     if (accepted && request.isLast) sound.play('storyend', { volume: 0.3, delay: 1 });
+    this.onProgress();
   }
 
   // Whoever owes gold after an answer has the tax collector before him next.
@@ -533,6 +536,7 @@ class Game {
   // The day is over. First the news come up one after the other, then the results. Without news the results come at once.
   openNews() {
     this.receiveLateGifts();
+    this.onProgress();
     const cards = [...this.cardsOfToday(), ...this.cardsOfLuck(), ...this.cardsOfLateStories(), ...this.cardOfArrivals(), ...this.cardsOfDeals()];
     this.goods.finish();
     this.lasting.showNightSky();
@@ -733,6 +737,7 @@ class Game {
     this.summary.close();
     sound.play('button');
     sound.fallNight();
+    this.onProgress();
   }
 
   // Debts bring the tax collector, unrest brings angry villagers, and Al Liance brings friends. They stand in the queue before it is saved as the one
@@ -807,6 +812,7 @@ class Game {
     this.startDay();
     this.morningGoods = this.stock.changeTo(nextMorning); // the joy of yesterday is smaller
     sound.breakDay();
+    this.onProgress();
   }
 
   // It gets light outside, new houses rise, then the hall lights up and shows what became richer.

@@ -28,7 +28,12 @@ gearButton.addEventListener('click', () => settingsWindow.open());
 const moodWindow = new MoodWindow(document.getElementById('mood'), stockBar);
 const goodsWindow = new GoodsWindow(document.getElementById('goods-window'), stockBar);
 const conflictWindow = new ConflictWindow(document.getElementById('conflict'), audience);
-game.onConflict = (conflict, goOn) => conflictWindow.ask(conflict, goOn);
+game.onConflict = (conflict, goOn) => {
+  const goOnIfNewest = () => {
+    if (!lookForNewerKingdom()) goOn();
+  };
+  conflictWindow.ask(conflict, goOnIfNewest);
+};
 const nameTips = new NameTips(document.querySelector('.stage'));
 const soundButton = new SoundButton(document.getElementById('sound'));
 
@@ -55,7 +60,7 @@ game.onAnswer = (request, accepted) => {
 
 game.onMorningNews = (line) => places.announce(line);
 
-// ---- Everything is saved now and then, and when the page is hidden or closed.
+// ---- Everything is saved now and then, at once after whatever the king has done, and when the page is hidden or closed.
 let untilSave = 0;
 let lastMoment = Date.now();
 function packKingdom() {
@@ -68,13 +73,20 @@ function saveKingdom() {
   const kingdom = packKingdom();
   kingdomSave.write(kingdom);
 }
+game.onProgress = saveKingdom;
 
-// When somebody has played on in another window, this one begins again with what was saved there.
+// When somebody has played on in another window, this one begins again with what was saved there, and until then nobody gets an
+// answer here. Tells whether that is so.
+let isBeginningAgain = false;
 function lookForNewerKingdom() {
-  if (!kingdomSave.isOutdated) return;
+  if (isBeginningAgain) return true;
+  if (!kingdomSave.isOutdated) return false;
+  isBeginningAgain = true;
   kingdomSave.isOff = true;
   location.reload();
+  return true;
 }
+hallInput.isLeftBehind = lookForNewerKingdom;
 
 const magicView = new MagicView(document.getElementById('magic'), roomCanvas);
 let previousTime = performance.now();
