@@ -11,6 +11,10 @@ create table public.kingdoms (
   last_action text, -- what the king did last, and what came of it: whoever asks for the same again gets the same answer
   last_reply text,
   is_from_first_game boolean not null, -- it began in the first game, where the browser counted and could be changed
+  is_changed_by_admin boolean not null, -- with the admin panel
+  gold bigint not null, -- these three are for the ranking, and the same as in the state
+  people bigint not null,
+  day bigint not null,
   asked_since timestamptz not null default now(), -- the minute in which the requests are counted, and how many they are
   asks int not null default 0,
   begun_at timestamptz not null default now(),
@@ -41,48 +45,66 @@ end;
 $$;
 
 -- The first kingdom of a player. When two windows begin at the same moment only one of them does, and both open the same one.
--- "result" is what judge() in lib/ranking-rules.mjs says about it, or null.
-create function public.begin_kingdom(player uuid, new_seed text, new_state text, from_first_game boolean, result jsonb) returns boolean
+-- "numbers" are { gold, people, day, isChanged } of the state.
+create function public.begin_kingdom(player uuid, new_seed text, new_state text, from_first_game boolean, numbers jsonb) returns boolean
 language plpgsql volatile security invoker set search_path = ''
 as $$
 begin
-  insert into public.kingdoms (player_id, seed, state, is_from_first_game)
-  values (player, new_seed, decode(new_state, 'base64'), from_first_game)
+  insert into public.kingdoms (player_id, seed, state, is_from_first_game, is_changed_by_admin, gold, people, day)
+  values (
+    player, new_seed, decode(new_state, 'base64'), from_first_game,
+    (numbers ->> 'isChanged')::boolean, (numbers ->> 'gold')::bigint, (numbers ->> 'people')::bigint, (numbers ->> 'day')::bigint
+  )
   on conflict (player_id) do nothing;
-  if not found then return false; end if;
-  if result is not null then perform public.note_ranking(player, result); end if;
-  return true;
+  return found;
 end;
 $$;
 
 -- One step of the game, written only over the turn that it began with: of two answers to the same guest the first one counts. Says
--- whether it was written. A kingdom that begins again gets a new seed, otherwise "new_seed" is null. "result" as above.
-create function public.take_turn(player uuid, known_turn bigint, new_state text, new_action text, new_reply text, new_seed text, result jsonb) returns boolean
+-- whether it was written. A kingdom that begins again gets a new seed, otherwise "new_seed" is null. "numbers" as above.
+create function public.take_turn(player uuid, known_turn bigint, new_state text, new_action text, new_reply text, new_seed text, numbers jsonb) returns boolean
 language plpgsql volatile security invoker set search_path = ''
 as $$
 begin
   update public.kingdoms
   set turn = kingdoms.turn + 1, earlier_state = kingdoms.state, state = decode(new_state, 'base64'), last_action = new_action, last_reply = new_reply,
-      seed = coalesce(new_seed, kingdoms.seed), is_from_first_game = kingdoms.is_from_first_game and new_seed is null, updated_at = now()
+      seed = coalesce(new_seed, kingdoms.seed), is_from_first_game = kingdoms.is_from_first_game and new_seed is null, updated_at = now(),
+      is_changed_by_admin = (numbers ->> 'isChanged')::boolean, gold = (numbers ->> 'gold')::bigint, people = (numbers ->> 'people')::bigint, day = (numbers ->> 'day')::bigint
   where kingdoms.player_id = player and kingdoms.turn = known_turn;
-  if not found then return false; end if;
-  if result is not null then perform public.note_ranking(player, result); end if;
-  return true;
+  return found;
 end;
 $$;
 
--- ---- the ranking stays as it is. Only "isSaved" has to know the kingdoms of the server as well.
+-- ---- the ranking. From now on it shows only kingdoms that began on the server, with the numbers of now; nobody has to judge whether
+-- they can be real. "is_hidden" still stands in public.ranking, so whom an admin has hidden before stays hidden.
+create or replace function public.named_kingdoms(by_gold boolean) returns table (player_id uuid, name text, amount bigint, day bigint, place bigint)
+language sql stable security invoker set search_path = ''
+as $$
+  with shown as (
+    select kingdoms.player_id, kingdom_names.name, case when by_gold then kingdoms.gold else kingdoms.people end as amount, kingdoms.day
+    from public.kingdoms join public.kingdom_names on kingdom_names.player_id = kingdoms.player_id
+    where not kingdoms.is_from_first_game and not kingdoms.is_changed_by_admin
+      and not exists (select 1 from public.ranking where ranking.player_id = kingdoms.player_id and ranking.is_hidden)
+  )
+  select shown.player_id, shown.name, shown.amount, shown.day, rank() over (order by shown.amount desc, shown.day) from shown;
+$$;
+
+-- { people, gold } for everybody; "mine" only for somebody who is signed in, and "hidden" only for an admin. "firstGame" is the ranking
+-- of the first game as it was in its last moment, with the nicknames of those who had joined. Nothing writes into it any more.
 create or replace function public.find_kingdom_rankings(reader uuid, with_hidden boolean, most int) returns jsonb
 language sql stable security invoker set search_path = ''
 as $$
   select jsonb_build_object(
     'people', public.find_named(false, reader, most),
     'gold', public.find_named(true, reader, most),
+    'firstGame', jsonb_build_object('people', public.find_ranked(false, reader, most), 'gold', public.find_ranked(true, reader, most)),
     'mine', case when reader is null then null else jsonb_build_object(
       'name', public.find_kingdom_name(reader),
       'isHidden', exists (select 1 from public.ranking where ranking.player_id = reader and ranking.is_hidden),
-      'isSaved', exists (select 1 from public.saves where saves.player_id = reader) or exists (select 1 from public.kingdoms where kingdoms.player_id = reader),
-      'trouble', (select ranking.trouble from public.ranking where ranking.player_id = reader)
+      'trouble', (
+        select case when kingdoms.is_changed_by_admin then 'marked' when kingdoms.is_from_first_game then 'old' end
+        from public.kingdoms where kingdoms.player_id = reader
+      )
     ) end,
     'hidden', case when with_hidden then coalesce(
       (select jsonb_agg(kingdom_names.name order by kingdom_names.name_key)

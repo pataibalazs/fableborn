@@ -32,6 +32,8 @@
 .ranking-words:has(+ [hidden]) { padding-bottom: 1em; }
 .ranking-foot { flex: none; display: grid; justify-items: start; gap: .8em; padding: 1em 1.9em 1.6em; }
 .ranking-hint { font-size: 1.6em; line-height: 1.3; font-weight: 600; color: #6d5361; }
+.ranking-memory { flex: none; padding: .2em 1.9em 1.4em; }
+.ranking-memory .account-link { font-size: 1.6em; }
 .ranking-hidden .account-link { font-size: 1em; }
 
 @media (min-aspect-ratio: 1/1) {
@@ -47,4 +49,5 @@
   .ranking-words { font-size: 2.7em; }
   .ranking-hint { font-size: 2.3em; }
   .ranking-row .account-link { font-size: 2em; }
+  .ranking-memory .account-link { font-size: 2.3em; }
 }

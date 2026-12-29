@@ -1,5 +1,5 @@
-// The two rankings: who has most people, and who has most gold. Every kingdom is in them, under its own name. The server
-// takes the numbers from the save it has, see lib/ranking.mjs.
+// The two rankings: who has most people, and who has most gold. Every kingdom that began on the server is in them, under its own
+// name and with the numbers that the server has counted, see lib/ranking.mjs. Those of the first game are closed: a memory.
 const RANKINGS = [
   { key: 'people', label: 'People' },
   { key: 'gold', label: 'Gold' },
@@ -13,10 +13,14 @@ const RANKING_WORDS = {
   loading: 'Counting...',
   failed: 'The ranking cannot be read right now. Try again later.',
   empty: 'Nobody is in the ranking yet.',
-  unsaved: 'Your kingdom will be here as soon as it is saved in your account.',
   marked: 'This kingdom was changed with the admin panel, so it is not ranked. A new kingdom will be.',
-  impossible: 'This kingdom has wrong numbers, so it is not ranked.',
+  old: 'This kingdom began in the first game, so it is not ranked. A new kingdom will be.',
   hidden: 'An admin has taken your kingdom out of the ranking.',
+};
+const FIRST_GAME_WORDS = {
+  show: 'Ranking of the first game',
+  leave: 'Back to the ranking of now',
+  about: 'This is how the first game ended. It stays like this.',
 };
 function podiumPicture() {
   const { gold } = PALETTE;
@@ -39,6 +43,7 @@ class RankingWindow {
     this.account = account;
     this.chosen = RANKINGS[0].key;
     this.rankings = null;
+    this.isFirstGame = false; // whether the closed one is shown
     this.isBusy = false;
     this.build();
     button.innerHTML = podiumPicture();
@@ -62,11 +67,25 @@ class RankingWindow {
     this.words = makeElement('p', 'ranking-words');
     this.words.setAttribute('role', 'status');
     this.foot = makeElement('footer', 'ranking-foot');
-    this.dialog.append(top, tabRow, this.list, this.words, this.foot);
+    this.memory = this.makeMemory();
+    this.dialog.append(top, tabRow, this.list, this.words, this.foot, this.memory);
     this.dialog.addEventListener('click', (event) => {
       if (event.target === this.dialog) this.dialog.close(); // a tap on the dark area around the window
     });
     document.querySelector('.stage').append(this.dialog);
+  }
+
+  // The way to the closed ranking and back.
+  makeMemory() {
+    const place = makeElement('footer', 'ranking-memory');
+    this.memoryButton = makeLinkButton(FIRST_GAME_WORDS.show);
+    this.memoryButton.addEventListener('click', () => {
+      this.isFirstGame = !this.isFirstGame;
+      this.show();
+      sound.play('button');
+    });
+    place.append(this.memoryButton);
+    return place;
   }
 
   makeTab({ key, label }) {
@@ -86,6 +105,7 @@ class RankingWindow {
 
   async open() {
     this.rankings = null;
+    this.isFirstGame = false;
     this.show(RANKING_WORDS.loading);
     this.dialog.showModal();
     sound.play('panel');
@@ -103,6 +123,7 @@ class RankingWindow {
       this.show(note);
     } catch {
       this.rankings = null;
+      this.isFirstGame = false;
       this.show(RANKING_WORDS.failed);
     }
   }
@@ -113,12 +134,14 @@ class RankingWindow {
       const isChosen = tab.dataset.ranking === this.chosen;
       tab.setAttribute('aria-pressed', String(isChosen));
     });
-    const entries = this.rankings ? this.rankings[this.chosen] : [];
+    const shown = this.isFirstGame ? this.rankings.firstGame : this.rankings;
+    const entries = shown ? shown[this.chosen] : [];
     const rows = entries.map((entry, i) => this.makeRow(entry, i));
     this.list.replaceChildren(...rows);
     this.list.hidden = rows.length === 0;
     const isEmpty = this.rankings !== null && rows.length === 0;
     this.showFoot();
+    this.showMemory();
     this.say(note || (isEmpty ? RANKING_WORDS.empty : ''));
   }
 
@@ -139,7 +162,7 @@ class RankingWindow {
     row.classList.toggle('is-mine', isMine);
     row.classList.toggle('is-further-down', index === PLACES_AT_FIRST);
     row.append(placeText, nameText, dayText, amountText);
-    if (this.isAdmin) row.append(this.makeHideButton(name, true));
+    if (this.isAdmin && !this.isFirstGame) row.append(this.makeHideButton(name, true));
     return row;
   }
 
@@ -148,8 +171,19 @@ class RankingWindow {
     return Boolean(this.rankings?.hidden);
   }
 
+  // Only when somebody is in the closed one.
+  showMemory() {
+    const { firstGame } = this.rankings ?? {};
+    const hasMemory = Boolean(firstGame) && firstGame.people.length > 0;
+    const { show, leave } = FIRST_GAME_WORDS;
+    this.memoryButton.textContent = translated(this.isFirstGame ? leave : show);
+    this.memory.hidden = !hasMemory;
+  }
+
   showFoot() {
-    const parts = this.rankings ? this.makeFoot() : [];
+    const about = [makeElement('p', 'ranking-hint', translated(FIRST_GAME_WORDS.about))];
+    const ofNow = this.rankings ? this.makeFoot() : [];
+    const parts = this.isFirstGame ? about : ofNow;
     this.foot.replaceChildren(...parts);
     this.foot.hidden = parts.length === 0;
   }
@@ -162,10 +196,9 @@ class RankingWindow {
   }
 
   // Why the own kingdom is not in the list.
-  makeReason({ isHidden, isSaved, trouble }) {
+  makeReason({ isHidden, trouble }) {
     const reason = isHidden ? 'hidden' : trouble;
-    const isWaiting = !reason && !isSaved;
-    const text = isWaiting ? RANKING_WORDS.unsaved : RANKING_WORDS[reason];
+    const text = RANKING_WORDS[reason];
     return text ? [makeElement('p', 'ranking-hint', translated(text))] : [];
   }
 

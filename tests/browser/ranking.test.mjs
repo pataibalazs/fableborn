@@ -41,11 +41,11 @@ function answerFor(request, body) {
   if (request.method !== 'GET') return changeRanking(request.method, body);
   if (world.isDown) return { status: 500, body: { error: 'Something went wrong' } };
   const isPersonal = searchParams.has('me');
-  const { name, isHidden, isSaved, trouble } = world;
-  const mine = isPersonal ? { name, isHidden, isSaved, trouble } : null;
+  const { name, isHidden, trouble, firstGame } = world;
+  const mine = isPersonal ? { name, isHidden, trouble } : null;
   const hidden = isPersonal && world.user.isAdmin ? world.hidden : null;
   const lists = world.isEmpty ? { people: [], gold: [] } : { people: entriesOf('people'), gold: entriesOf('gold') };
-  return { body: { ...lists, mine, hidden } };
+  return { body: { ...lists, firstGame, mine, hidden } };
 }
 
 before(async () => {
@@ -55,7 +55,7 @@ before(async () => {
 });
 beforeEach(() => {
   const user = { name: 'Realname', picture: null, isAdmin: false };
-  world = { meStatus: 200, loginReady: true, user, name: 'Wanda', isSaved: true, isHidden: false, trouble: null, hidden: [], changes: [], saves: [], isDown: false, isEmpty: false };
+  world = { meStatus: 200, loginReady: true, user, name: 'Wanda', isHidden: false, trouble: null, firstGame: { people: [], gold: [] }, hidden: [], changes: [], saves: [], isDown: false, isEmpty: false };
 });
 afterEach(async () => {
   await openTab?.send('Page.close');
@@ -116,7 +116,7 @@ test('whoever is not ranked is told why in one line', options, async () => {
   world.trouble = 'marked';
   const tab = await openRanking();
   assert.match(await textOf(tab, FOOT), /^This kingdom was changed with the admin panel, so it is not ranked\. A new kingdom will be\.$/);
-  const later = [[{ trouble: 'impossible' }, /has wrong numbers/], [{ isHidden: true, trouble: 'impossible' }, /^An admin has taken/], [{ isHidden: false, trouble: null, isSaved: false }, /as soon as it is saved/]];
+  const later = [[{ trouble: 'old' }, /began in the first game/], [{ isHidden: true }, /^An admin has taken/]];
   for (const [change, words] of later) {
     Object.assign(world, change);
     await tab.run(`document.querySelector('${WINDOW}').close()`);
@@ -136,6 +136,23 @@ test('opening the ranking sends the kingdom as it is now', options, async () => 
   const last = world.saves.at(-1);
   assert.equal(world.saves.length, 2);
   assert.equal(last.kingdom.stock.gold, first.kingdom.stock.gold + 3);
+});
+
+test('the ranking of the first game can still be looked at, and nobody can change anything in it', options, async () => {
+  const winner = { place: 1, name: 'Old King', amount: 777, day: 90, isMine: false };
+  world.user.isAdmin = true;
+  world.firstGame = { people: [winner], gold: [{ ...winner, amount: 55 }] };
+  const MEMORY = '.ranking-memory button';
+  const tab = await openRanking();
+  assert.equal(await textOf(tab, MEMORY), 'Ranking of the first game');
+  await tab.click(`${WINDOW} ${MEMORY}`);
+  assert.deepEqual([await countOf(tab, ROW), await textOf(tab, `${ROW} .ranking-name`), await textOf(tab, `${ROW} .ranking-amount`)], [1, 'Old King', '777']);
+  assert.match(await textOf(tab, FOOT), /^This is how the first game ended/);
+  assert.equal(await countOf(tab, `${ROW} button`), 0);
+  await tab.click(`${WINDOW} [data-ranking="gold"]`);
+  assert.equal(await textOf(tab, `${ROW} .ranking-amount`), '55');
+  await tab.click(`${WINDOW} ${MEMORY}`);
+  assert.equal(await countOf(tab, ROW), 11);
 });
 
 test('an admin hides an entry and shows it again', options, async () => {
@@ -176,6 +193,7 @@ test('without accounts everybody can look', options, async () => {
 test('the button finds its place in every size, and the window fits', options, async () => {
   for (const size of SIZES) {
     world.trouble = 'marked';
+    world.firstGame = { people: entriesOf('people'), gold: entriesOf('gold') };
     const tab = await openRanking(size);
     const troubles = await tab.run(`(() => {
       const nodes = [...document.querySelectorAll('.gear:not([hidden]), .day, .stock')];
@@ -185,7 +203,7 @@ test('the button finds its place in every size, and the window fits', options, a
       const outside = boxes.filter(([, box]) => isOut(box)).map(([name]) => name);
       const crossing = boxes.flatMap(([name, box], i) => boxes.slice(i + 1).filter(([, other]) => isOver(box, other)).map(([other]) => name + ' over ' + other));
       const dialog = document.querySelector('${WINDOW}');
-      const parts = [dialog, ...dialog.querySelectorAll('.wardrobe-top, .ranking-tabs, .ranking-foot, .answer')];
+      const parts = [dialog, ...dialog.querySelectorAll('.wardrobe-top, .ranking-tabs, .ranking-foot, .ranking-memory, .answer')];
       const cut = parts.filter((part) => { const box = part.getBoundingClientRect(); return isOut(box) || box.bottom > innerHeight + 1; }).map((part) => part.className);
       return [...outside, ...crossing, ...cut];
     })()`);

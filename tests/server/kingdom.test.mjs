@@ -137,8 +137,9 @@ test('an answer counts once: sent again it brings the same reply, and another on
 });
 
 test('of two answers at the same moment only one counts', async () => {
-  const { turn } = await open();
-  const answers = await Promise.all([true, false].map((accepted) => send({ turn, action: { type: 'answer', accepted, isConfirmed: true } })));
+  const { turn, view } = await open();
+  const accepted = view.guest.choice.canAccept;
+  const answers = await Promise.all([true, false].map((isConfirmed) => send({ turn, action: { type: 'answer', accepted, isConfirmed } })));
   assert.deepEqual(answers.map(({ status }) => status).sort(), [200, 409]);
   assert.equal((await open()).turn, turn + 1);
   const { state } = await rowOf();
@@ -258,13 +259,17 @@ test('a day that has not begun yet gets the guests of the date once, also when t
 });
 
 // ---- the ranking
-test('the ranking hears of a kingdom when it begins and every night', async () => {
-  const lineOf = async () => (await database.postgres.query('SELECT gold, people, day, trouble FROM ranking WHERE player_id = $1', [user.id])).rows[0];
+test('the numbers for the ranking are those of the kingdom after every turn', async () => {
+  const isSame = async () => {
+    const { gold, people, day, state } = await rowOf();
+    assert.deepEqual([Number(gold), Number(people), Number(day)], [Math.floor(state.stock.gold), state.stock.people, state.day]);
+  };
   await open();
-  assert.deepEqual(await lineOf(), { gold: 150, people: 15, day: 1, trouble: null });
-  now += 60 * 60 * 1000;
-  const { view } = await playUntil(({ day }) => day === 2);
-  assert.deepEqual(await lineOf(), { gold: Math.floor(view.stock.gold), people: view.stock.people, day: 2, trouble: null });
+  await isSame();
+  for (const days of [2, 3]) {
+    await playUntil(({ day, decisions }) => day === days && decisions === 2);
+    await isSame();
+  }
 });
 
 // ---- what leaves the server
