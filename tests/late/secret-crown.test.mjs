@@ -30,10 +30,10 @@ test('the herald warns on the morning after damage, and he does not say what the
 
 test('after more damage he warns again, also when it was the last of them', () => {
   const { story } = groupWith(0);
-  const visitorId = 'crown-bell';
+  const visitorId = 'crown-truth';
   const tricked = story.answer({ visitorId, accepted: true, own: { left: [visitorId], strikes: 1 } });
   const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
-  assert.match(line, /^The secret group was at work again\. Angry people are standing /);
+  assert.match(line, /^The secret group was at work again\. Everybody told the truth today\./);
   assert.match(story.announces({ own: morning }), /struck again/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH })), []);
   assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');
@@ -72,8 +72,8 @@ test('what all of them offer is so good that everybody says yes, and the evening
     assert.doesNotMatch(line, /\{|somebody/i, 'he has to find out himself');
     return plain(change);
   });
-  assert.deepEqual(lost, [{ people: -20, happiness: -15 }, { bread: -140 }, { people: -25, happiness: -20 }, { wood: -100, happiness: -15 }, { happiness: -25 }, { gold: -1000 },
-    { gold: -1000 }, { bread: -140 }, { people: -30 }]);
+  assert.deepEqual(lost, [{ people: -40, happiness: -15 }, { people: -35 }, { people: -30, happiness: -25 }, { wood: -100, happiness: -15 }, { gold: -1000 }, { bread: -160 },
+    { gold: -1000 }, { bread: -160 }, { happiness: -30 }]);
 });
 
 test('to a rich king one of them comes every two to four days, to everybody else every three to five', () => {
@@ -102,11 +102,19 @@ test('they come to a king with more than 600 gold, and after the 20th day to eve
   assert.deepEqual([isTime(5, 600), isTime(5, 601), isTime(20, 50), isTime(21, 50)], [false, true, false, true]);
 });
 
+test('the joy that they promise is given whole, also to happy people', () => {
+  const { run, story } = groupWith(0);
+  const joyOf = (request) => plain(run('changeOfAnswer')(request, true, 'trade', { ...RICH, happiness: 70 })).happiness;
+  const request = story.requestOf({ visitorId: 'crown-duck' });
+  assert.equal(joyOf(request), 10);
+  assert.equal(joyOf({ ...request, isWholeJoy: false }), 2, 'any other guest gives less to them');
+});
+
 test('a poor king never loses more than he has, and at most half of his gold', () => {
   const { run } = groupWith(0);
   const lostOf = (id, amounts) => plain(run('damageOfCrown')(id, { ...RICH, ...amounts }).change);
   assert.deepEqual(lostOf('crown-apples', { gold: 120 }), { gold: -60 });
-  assert.deepEqual(lostOf('crown-broom', { bread: 7 }), { bread: -7 });
+  assert.deepEqual(lostOf('crown-goat', { bread: 7 }), { bread: -7 });
 });
 
 test('whoever wears no scarf says a strange word in italics, and nobody else of them does', () => {

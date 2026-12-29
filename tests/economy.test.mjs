@@ -110,11 +110,13 @@ test('prices still mean something on day 60, and nearly two decisions a day are 
   assert.ok(aDay >= 1.5, `${aDay} dilemmas a day`);
 });
 
-test('a careful king has no trouble, but has to say no now and then', () => {
-  playAll('careful').forEach(({ decisions, evenings }, i) => {
+test('a careful king has next to no trouble, but has to say no now and then', () => {
+  const careful = playAll('careful');
+  const stuckEvenings = careful.flatMap(({ evenings }) => evenings.filter(isStuck));
+  assert.ok(stuckEvenings.length <= 3, `${stuckEvenings.length} evenings in all kingdoms`); // the secret group can bring one
+  careful.forEach(({ decisions, evenings }, i) => {
     const debts = evenings.filter(isInDebt);
     assert.ok(debts.length <= 5, `kingdom ${i + 1} has ${debts.length} evenings with a debt`);
-    assert.ok(!evenings.some(isStuck), `kingdom ${i + 1}`);
     const refused = decisions.filter(({ accepted }) => !accepted);
     assert.ok(refused.length >= DAYS / 7, `kingdom ${i + 1} refuses only ${refused.length} times`);
   });

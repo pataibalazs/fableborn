@@ -161,11 +161,12 @@ const IDS_OF_THE_REALM = new Set([TAX_COLLECTOR, ANGRY_VILLAGERS]); // and those
 const isOfTheRealm = ({ id }) => IDS_OF_THE_REALM.has(id);
 
 // Everything that an answer changes. After a no it is only what stands with the visit. The happiness after a yes follows from the
-// role, but some guests and the visitors of the realm know it themselves.
+// role, but some guests and the visitors of the realm know it themselves. With "isWholeJoy" all of it is given, however happy the people are.
 function changeOfAnswer(request, accepted, role, amounts) {
   if (!accepted) return { ...request.changeIfRefused };
   const { change } = request;
-  if (isOfTheRealm(request) || sellsJoy(change)) return { ...change };
+  const isAsItStands = isOfTheRealm(request) || request.isWholeJoy || sellsJoy(change);
+  if (isAsItStands) return { ...change };
   const happiness = happinessOfYes(role, amounts, change?.happiness);
   return { ...change, happiness };
 }

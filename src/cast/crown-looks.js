@@ -29,11 +29,11 @@
 
   const MEMBERS = {
     'crown-cookies': { build: 'old', hair: 'grey', style: 'bun', top: 'green', skirt: true }, // an old lady
-    'crown-broom': { hair: 'brown', top: 'plaster', legs: 'blue' }, // a young man
-    'crown-candles': { hair: 'orange', style: 'ponytail', top: 'blue', skirt: true }, // a young woman
+    'crown-hiding': { hair: 'brown', top: 'plaster', legs: 'blue' }, // a young man
+    'crown-duck': { hair: 'orange', style: 'ponytail', top: 'blue', skirt: true }, // a young woman
     'crown-song': { hair: 'brown', skin: 'brown', style: 'long', top: 'teal', skirt: true }, // a woman with long hair
-    'crown-bell': { build: 'round', hair: 'grey', style: 'bald', top: 'blue', legs: 'black' }, // a stout older man
-    'crown-letters': { hair: 'gold', top: 'green', legs: 'brown', hat: 'beret', capColor: 'brown', face: shortBeard }, // a man with a cap
+    'crown-sheep': { build: 'round', hair: 'grey', style: 'bald', top: 'blue', legs: 'black' }, // a stout older man
+    'crown-cheese': { hair: 'gold', top: 'green', legs: 'brown', hat: 'beret', capColor: 'brown', face: shortBeard }, // a man with a cap
   };
   Object.entries(MEMBERS).forEach(([name, look]) => {
     const front = look.build === 'old' ? LOW_SCARF : USUAL_SCARF;
@@ -43,8 +43,8 @@
   // Nothing on them is strange, only a word that they say.
   const MOST_SECRET = {
     'crown-apples': { build: 'round', hair: 'brown', top: 'gold', legs: 'brown', hat: 'straw' }, // a stout farmer
-    'crown-signs': { hair: 'brown', skin: 'tan', style: 'braids', top: 'green', skirt: true }, // a young woman with braids
-    'crown-news': { build: 'old', hair: 'grey', top: 'plaster', legs: 'black' }, // an old man
+    'crown-goat': { hair: 'brown', skin: 'tan', style: 'braids', top: 'green', skirt: true }, // a young woman with braids
+    'crown-truth': { build: 'old', hair: 'grey', top: 'plaster', legs: 'black' }, // an old man
   };
   Object.entries(MOST_SECRET).forEach(([name, look]) => {
     LATE_LOOKS[name] = { ...look, id: `late-${name}` };
