@@ -103,7 +103,7 @@ class Game {
   startDay(day = this.day + 1, morning = this.stock.amounts(), decisions = 0) {
     this.day = day;
     this.decisions = decisions;
-    this.today = []; // everybody who has got an answer today, see noteAnswer()
+    this.today = []; // everybody who has got an answer today, see answeredGuest()
     this.decisionsWanted = this.audience.countOf(day);
     this.morningStock = morning;
     this.lasting.renew(day);
@@ -237,8 +237,8 @@ class Game {
   startAsking() {
     const { first, second } = this.queue;
     const amounts = this.stock.amounts();
-    const ready = this.audience.readyRequest(first.request, this.day, amounts);
-    first.request = withTalk(ready, { audience: this.audience, amounts, next: second?.request ?? null });
+    const next = second?.request ?? null;
+    first.request = askedRequest(this.audience, { request: first.request, next, day: this.day, amounts });
     this.questionsDone = first.request.questions?.done ?? 0;
     this.state = 'asking';
     this.raiseBubbleOver(first);
@@ -247,14 +247,10 @@ class Game {
     this.showChoice();
   }
 
-  // Which answers are possible now. Refusing always is, only the tax collector sometimes leaves no choice.
+  // Which answers are possible now.
   get choice() {
     const { request } = this.queue.first;
-    const whyNoYes = whyNotPayable(request.change, this.stock.amounts());
-    const canAccept = whyNoYes === '';
-    const canRefuse = !request.isForced;
-    const whyNot = canRefuse ? whyNoYes : REALM_WORDS.forced;
-    return { canAccept, canRefuse, whyNot };
+    return choiceOf(request, this.stock.amounts());
   }
 
   // The guest has more to say: his next bubble. After it the buttons need a calm moment again, see hall-input.js.
@@ -368,10 +364,8 @@ class Game {
     sound.answer(isFriendly);
     if (isFriendly) this.king.nod();
     else this.king.shakeHead();
-    const role = this.audience.roleOf(request.id);
-    const change = changeOfAnswer(request, accepted, role, this.stock.amounts());
-    const { now, later } = partsOfAnswer(request, accepted, change);
-    const promise = accepted ? promiseOf(request, later) : null;
+    const { audience, day, decisions } = this;
+    const { now, promise } = settleAnswer(audience, { request, accepted, day, decisions, amounts: this.stock.amounts() });
     const differences = this.stock.apply(now);
     this.bubble.reply(accepted, REACTION_DELAY, promise, guess);
     const showWhatCame = () => {
@@ -380,13 +374,9 @@ class Game {
     };
     if (isThrowing) Object.assign(this, { afterThrow: showWhatCame, throwLeft: throwSeconds });
     else showWhatCame();
-    this.audience.effects.begin(request.id, later);
-    if (accepted) this.audience.begin(request, this.day);
-    if (request.isThird) this.audience.beginThird(request);
-    this.audience.beginMagic(request, accepted);
-    this.audience.record(request, this.day, accepted, this.decisions);
     this.onAnswer(request, accepted);
-    this.noteAnswer({ request, accepted, isForced: !canRefuse });
+    const answered = answeredGuest({ request, accepted, isForced: !canRefuse });
+    this.today.push(answered);
     this.callCollector();
     if (accepted && request.isLast) sound.play('storyend', { volume: 0.3, delay: 1 });
   }
@@ -402,68 +392,28 @@ class Game {
     if (!isSame) queue.replaceWaiting(coming);
   }
 
-  // Keeps what the evening needs: { id, accepted }, isForced when the king had no choice, and only for something that takes place
-  // in the evening also the line for it.
-  noteAnswer({ request, accepted, isForced }) {
-    const { id } = request;
-    const answered = { id, accepted };
-    if (request.carries) answered.carries = request.carries;
-    if (isForced) answered.isForced = true;
-    this.today.push(answered);
-    if (!accepted || !hasPictureOfYes(request)) return;
-    answered.news = request.news.yes;
-    answered.outcome = 'yes';
-  }
-
-  // The king has ended a deal, see deals/place.js. It rests at once, and its owner comes angrily and wants to sign it again.
-  // If nobody can come any more, it is simply over.
+  // The king has ended a deal, see deals/place.js and endDeal() in court.js.
   stopMission(guestId) {
-    const { effects } = this.audience;
-    if (effects.missionOf(guestId)?.isCollapsed) {
-      this.closeFallenMine(guestId);
-      return;
+    const { queue, audience, day } = this;
+    const isHeard = ['arriving', 'asking', 'reacting'].includes(this.state); // somebody stands before the king already
+    const isEvening = ['evening', 'news', 'summary', 'night'].includes(this.state);
+    const waitingToday = this.decisionsWanted - this.decisions + (this.state === 'reacting' ? 1 : 0);
+    const requests = queue.visitors.map(({ request }) => request);
+    const places = { requests, from: isHeard ? 1 : 0, placesToday: isEvening ? 0 : waitingToday, day };
+    const { requests: coming, loss } = endDeal(audience, guestId, places);
+    if (loss) {
+      const differences = this.stock.apply(loss);
+      this.stock.showChanges(differences);
     }
-    effects.askToStop(guestId);
-    if (guestId === DIPLOMAT) this.audience.sendEnvoysHome();
-    const isComing = this.callNext(STOP_VISIT, guestId);
-    if (!isComing) effects.stop(guestId);
-  }
-
-  // Whoever is still inside is lost at once. When nobody is there any more, the deal is simply over.
-  closeFallenMine(guestId) {
-    const { effects } = this.audience;
-    const isMinerComing = this.queue.visitors.some(({ request }) => isRescue(request));
-    const loss = effects.closeMineOnPeople(isMinerComing);
-    if (!loss) {
-      effects.stop(guestId);
-      return;
-    }
-    const differences = this.stock.apply(loss);
-    this.stock.showChanges(differences);
+    if (coming === requests) return;
+    queue.replaceRequests(coming);
+    if (this.state === 'arriving') queue.stepForward();
   }
 
   // He asks for help at this moment, so the king answers him and closes nothing behind his back.
   get isMinerHere() {
     const isSomebodyHere = ['asking', 'reacting'].includes(this.state);
     return isSomebodyHere && isRescue(this.queue.first.request);
-  }
-
-  // Somebody comes about a mission: as the next one, instead of the guest who would have been next. Tells whether that works.
-  callNext(kind, guestId) {
-    const { queue, audience } = this;
-    const { planner, guests } = audience.guestBook;
-    const isHeard = ['arriving', 'asking', 'reacting'].includes(this.state); // somebody stands before the king already
-    const requests = queue.visitors.map(({ request }) => request);
-    const next = withVisitorNext(requests, `${kind}${guestId}`, isHeard ? 1 : 0);
-    if (!next) return false;
-    const { place, leaving } = next;
-    const waitingToday = this.decisionsWanted - this.decisions + (this.state === 'reacting' ? 1 : 0);
-    const isEvening = ['evening', 'news', 'summary', 'night'].includes(this.state);
-    const isTomorrow = isEvening || place >= waitingToday;
-    if (guests.has(leaving.id)) planner.forget(leaving.id, isTomorrow ? this.day + 1 : this.day);
-    queue.replaceRequests(next.requests);
-    if (this.state === 'arriving') queue.stepForward();
-    return true;
   }
 
   // The dice roll first: until they lie still nobody knows who has won.
@@ -726,29 +676,16 @@ class Game {
   goToSleep() {
     if (this.state !== 'summary') return;
     if (this.debtLine) this.storybook.facts.add(DEBT_IS_KNOWN); // not before he has had time to read it
-    this.inviteForTomorrow();
+    const { audience, queue, day } = this;
+    const requests = queue.visitors.map(({ request }) => request);
+    const coming = inviteForTomorrow(audience, { requests, day, amounts: this.stock.amounts() });
+    queue.replaceRequests(coming);
     this.state = 'night';
     this.nightLeft = NIGHT_SECONDS;
     this.storybook.takeNews();
     this.summary.close();
     sound.play('button');
     sound.fallNight();
-  }
-
-  // Debts bring the tax collector, unrest brings angry villagers, and Al Liance brings friends. They stand in the queue before it is saved as the one
-  // of tomorrow, so nobody gets rid of them by closing the page.
-  inviteForTomorrow() {
-    const { audience, queue } = this;
-    const tomorrow = this.day + 1;
-    const becauseOfState = realmVisitorsAfter(this.stock.amounts());
-    const { effects } = audience;
-    const visitors = [...becauseOfState, ...effects.angryOwnersOfTomorrow(), ...effects.minersOfTomorrow(), ...effects.envoysOfTomorrow()];
-    const requests = queue.visitors.map(({ request }) => request);
-    const guestCount = audience.countOf(tomorrow);
-    const ofTomorrow = requests.slice(0, guestCount);
-    const later = requests.slice(guestCount);
-    const coming = audience.prepareDay(visitors, ofTomorrow, tomorrow);
-    queue.replaceRequests([...coming, ...later]);
   }
 
   update(delta) {

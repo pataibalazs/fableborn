@@ -21,9 +21,3 @@ const OUTCOME_PICTURES = {
 
 // The drawing for it, or undefined. Evenings that an older version has saved do not know their outcome.
 const outcomePicture = (id, outcome) => OUTCOME_PICTURES[id]?.[outcome];
-
-// Whether the yes to this request comes with the picture 'yes'. That of Isabella Rose is only for her wedding.
-function hasPictureOfYes({ id, isWedding }) {
-  const isOtherVisit = id === WEDDING.guest && !isWedding;
-  return !isOtherVisit && outcomePicture(id, 'yes') !== undefined;
-}

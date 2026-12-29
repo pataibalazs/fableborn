@@ -126,7 +126,7 @@ class DealsPlace extends BoardPlace {
   }
 
   // An ended deal cannot be ended again, and nobody gets rid of the miner who is coming. But the king can close the mine while people
-  // are still inside, see closeFallenMine() in game.js.
+  // are still inside, see closeFallenMine() in court.js.
   endButton({ id, isStopping, isAsking, isBuried }, title) {
     const canClose = isBuried === true && !this.game.isMinerHere;
     const isWaiting = isAsking === true && !canClose;
