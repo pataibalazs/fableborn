@@ -1,5 +1,6 @@
 // Remembers the kingdom in this browser: the stock, the day, the queue, the stories and everything in the harbour.
 const SAVE_KEY = 'king-game-kingdom';
+const DAMAGED_KEY = 'king-game-damaged'; // a kingdom that could not be read any more
 const SAVE_VERSION = 2; // goes up when older saves cannot be used any more; they are left out then
 const SAVE_EVERY = 5; // seconds
 
@@ -112,6 +113,28 @@ function withTown(saved) {
   return { ...saved, leastTown };
 }
 
+// After "Start a new kingdom" only the book of faces is there, see startOver().
+function isOnlyBook(text) {
+  try {
+    const saved = JSON.parse(text);
+    return isObject(saved) && saved.day === undefined && saved.stock === undefined;
+  } catch {
+    return false;
+  }
+}
+
+// A new kingdom is written over this text soon. Somebody may still be able to repair it, so it is kept, and of two the longer one:
+// more has happened in it.
+function putAside(text) {
+  if (text === null || isOnlyBook(text)) return;
+  try {
+    const known = localStorage.getItem(DAMAGED_KEY) ?? '';
+    if (text.length > known.length) localStorage.setItem(DAMAGED_KEY, text);
+  } catch {
+    // there is no room for it
+  }
+}
+
 const kingdomSave = {
   isOff: false, // no saving, for example while a demo plays
   text: null, // what this window has read or written last
@@ -122,11 +145,15 @@ const kingdomSave = {
       this.text = localStorage.getItem(SAVE_KEY);
       const saved = JSON.parse(this.text);
       album.open(saved); // also when the kingdom itself cannot be used any more
-      if (!isKingdom(saved)) return null;
+      if (!isKingdom(saved)) {
+        putAside(this.text);
+        return null;
+      }
       this.panelChanges = saved.panelChanges ?? 0;
       const converted = withHappiness(saved);
       return withTown(converted);
     } catch {
+      putAside(this.text);
       return null;
     }
   },
