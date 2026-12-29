@@ -117,6 +117,39 @@ function dealOfEvening({ isMission, title, isQuiet, reopened }) {
   return deal;
 }
 
+// ---- deals that cost something
+const UNPAID_WORDS = {
+  card: 'There is not enough to pay for this. It rests tonight.', // instead of what its owner says
+  row: 'not paid, it rests', // in the list of the evening, when the king does not want to see the picture
+};
+
+const isPrice = ({ change }) => PRICE_GOODS.some((key) => (change[key] ?? 0) < 0);
+
+// What brings something comes first, and the deals that cost something are the last ones, so the king can pay for them with all he has.
+function inOrderOfPaying(parts) {
+  const placeOf = (part) => {
+    if (!isPrice(part) && !part.isUnpaid) return 0;
+    return part.isDeal ? 2 : 1;
+  };
+  return [...parts].sort((one, other) => placeOf(one) - placeOf(other));
+}
+
+// The deals that rest on this evening because the king cannot pay all that they cost, as in the hall. "parts" are in the order of paying.
+function unpaidDeals(parts, amounts) {
+  const unpaid = [];
+  parts.reduce((before, part) => {
+    const isMissing = part.isDeal && missingGoodFor(part.change, before) !== undefined;
+    if (isMissing) unpaid.push(part.id);
+    return isMissing ? before : amountsAfter(before, part.change);
+  }, amounts);
+  return unpaid;
+}
+
+function unpaidPart(effect) {
+  const deal = dealOfEvening(effect);
+  return { id: effect.id, change: {}, evenings: eveningsLeftOf(effect), ...deal, isUnpaid: true, line: UNPAID_WORDS.card };
+}
+
 // What costs something goes on until its last evening, and a deal without an end until the king ends it.
 function isStillRunning({ left, evenings, cost, isOpen }) {
   const hasMore = !isEmptyChange(left) || cost !== undefined || isOpen === true;
@@ -268,7 +301,7 @@ class RunningEffects {
     this.paidOn = NO_EVENING;
     this.isRoadClosed = false; // on this evening nobody new can come, see late/blocker.js
     this.turnedAway = 0; // how many wanted to come on such an evening
-    this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; { isDeal, title, isQuiet } of a mission, and "outcome" of what could end in several ways
+    this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; { isDeal, title, isQuiet, isUnpaid } of a mission, and "outcome" of what could end in several ways
     this.heard = {}; // how often each envoy has been here, see envoys.js; the ranking counts what they brought
   }
 
@@ -439,7 +472,7 @@ class RunningEffects {
     const isFallen = ({ id }) => fallen.some((mine) => mine.id === id);
     const working = open.filter((effect) => !(effect.isMission && isFallen(effect)));
     const today = working.map((effect) => withIllness(effect, withPresents));
-    const parts = today.map((effect) => {
+    const partsWhenPaid = today.map((effect) => {
       const next = afterEvening(effect);
       const deal = dealOfEvening(effect);
       const part = { id: effect.id, change: partOfEvening(effect), evenings: eveningsLeftOf(next), ...deal };
@@ -448,7 +481,13 @@ class RunningEffects {
       const line = lineOfEvening(effect, this.heard, lastGifts);
       return line ? { ...part, line } : part;
     });
+    const partsOfMine = badEvenings.map(({ part }) => part);
+    const inOrder = inOrderOfPaying([...partsWhenPaid, ...partsOfMine]);
+    const unpaid = unpaidDeals(inOrder, withPresents);
+    const isUnpaid = ({ id, isMission }) => isMission === true && unpaid.includes(id);
+    const parts = partsWhenPaid.map((part, index) => (isUnpaid(today[index]) ? unpaidPart(today[index]) : part));
     const nextOnes = today.map((effect, index) => {
+      if (isUnpaid(effect)) return effect;
       const next = afterEvening(effect);
       const { change } = parts[index];
       return effect.isMission ? { ...next, soFar: sumOfChanges(effect.soFar ?? {}, change) } : next;
@@ -462,7 +501,7 @@ class RunningEffects {
     const partsOfRest = stillResting.flatMap(({ part }) => (part ? [part] : []));
     this.running = [...goingOn.map(withSafeEvenings), ...fallen, ...restingOnes];
     const usualParts = parts.filter((part, index) => !isSilentEvening(today[index]));
-    const told = [...usualParts, ...badEvenings.map(({ part }) => part), ...partsOfRest];
+    const told = inOrderOfPaying([...usualParts, ...partsOfMine, ...partsOfRest]);
     return told.reduce((before, gift) => this.receive(before, gift), withPresents);
   }
 

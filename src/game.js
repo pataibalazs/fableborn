@@ -620,7 +620,7 @@ class Game {
     const isInTheList = (gift) => {
       if (hasPicture(gift) || isLateCard(gift)) return false;
       if (gift.isLate) return !isEmptyChange(gift.change);
-      if (gift.isDeal) return !isEmptyChange(gift.change);
+      if (gift.isDeal) return !isEmptyChange(gift.change) || gift.isUnpaid;
       return !gift.line && !withOwnCard.includes(gift.id);
     };
     const inTheList = arrived.filter(isInTheList);
@@ -630,9 +630,9 @@ class Game {
     const ofGuests = known.filter((gift) => !isGiftOfRealm(gift));
     const ofGuestsInOrder = largestFirst(ofGuests);
     const arrivals = [...ofRealm, ...ofGuestsInOrder].map((gift) => {
-      const { id, change, evenings } = gift;
+      const { id, change, evenings, isUnpaid } = gift;
       const { name, look } = this.audience.personOfGift(gift);
-      return { name, look, accepted: id !== LEAVERS, evenings, changes: this.changesOf(change) };
+      return { name, look, accepted: id !== LEAVERS, evenings, isUnpaid, changes: this.changesOf(change) };
     });
     return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];
   }

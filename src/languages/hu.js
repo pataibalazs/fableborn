@@ -1228,6 +1228,8 @@ learnLanguage({
     '1 more day': 'még 1 nap',
     '{count} more days': 'még {count} nap',
     'the last time': 'utoljára',
+    'There is not enough to pay for this. It rests tonight.': 'Erre most nincs elég. Ma este szünetel.',
+    'not paid, it rests': 'nincs kifizetve, szünetel',
     'every 4th day': 'minden 4. nap',
     '{count} others': 'és még {count}',
     'What is stored about you': 'Mit tárolunk rólad',

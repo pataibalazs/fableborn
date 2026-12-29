@@ -152,7 +152,7 @@ class NewsCards {
   }
 
   createArrival(arrival, index) {
-    const { name, look, changes, evenings } = arrival;
+    const { name, look, changes, evenings, isUnpaid } = arrival;
     const item = document.createElement('li');
     const who = document.createElement('span');
     const what = document.createElement('span');
@@ -164,7 +164,7 @@ class NewsCards {
     who.textContent = translated(name);
     what.className = 'arrival-goods';
     changes.forEach((change) => what.append(this.createArrivalNumber(change)));
-    until.textContent = eveningsText(evenings);
+    until.textContent = isUnpaid ? translated(UNPAID_WORDS.row) : eveningsText(evenings);
     item.style.setProperty('--start', index * CARD_TIMES.numberGap);
     item.append(face, who, what, until);
     return item;

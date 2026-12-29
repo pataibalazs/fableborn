@@ -1228,6 +1228,8 @@ learnLanguage({
     '1 more day': '1 día más',
     '{count} more days': '{count} días más',
     'the last time': 'la última vez',
+    'There is not enough to pay for this. It rests tonight.': 'No alcanza para pagar esto. Esta noche descansa.',
+    'not paid, it rests': 'sin pagar, descansa',
     'every 4th day': 'cada 4 días',
     '{count} others': '{count} más',
     'What is stored about you': 'Qué se guarda sobre ti',

@@ -195,6 +195,40 @@ test('nobody who comes about a deal takes the place of an attacker', () => {
   assert.equal(run('withVisitorNext')([request('bumbles'), request(attacker)], 'stop-shady-sid', 1), null);
 });
 
+test('a deal that the king cannot pay in full rests on that evening: it takes nothing, brings nothing, and says so', () => {
+  const audience = run('new Audience()');
+  audience.begin(requestOf('barnaby-bugg'), 1);
+  audience.begin(requestOf('doctor-downside'), 1);
+  const { effects } = audience;
+  const poor = { ...START, gold: -185 };
+  const after = plain(effects.endDay(1, poor, []));
+  assert.deepEqual([after.gold, after.happiness], [-195, 52], 'the museum is paid, and then there is not enough for the machine');
+  const [museum, machine] = plain(effects.arrived);
+  assert.deepEqual([museum.change, museum.isUnpaid], [{ gold: -10, happiness: 2 }, undefined]);
+  assert.deepEqual([machine.change, machine.isUnpaid, machine.line], [{}, true, run('UNPAID_WORDS').card]);
+  assert.deepEqual(plain(effects.endDay(2, after, [])), after, 'now nobody is paid, and nobody makes anybody happy');
+  assert.deepEqual(plain(effects.missionOf('barnaby-bugg').soFar), { gold: -10, happiness: 2 });
+  const rich = plain(effects.endDay(3, START, []));
+  assert.deepEqual([rich.gold, rich.happiness], [START.gold - 25, START.happiness + 2], 'with money everything runs again');
+  assert.ok(effects.arrived.every(({ isUnpaid }) => !isUnpaid));
+});
+
+test('what other deals bring this evening can pay for those that cost something', () => {
+  const audience = run('new Audience()');
+  audience.begin(requestOf('barnaby-bugg'), 1);
+  audience.begin(requestOf('sven-sweatson'), 1);
+  const after = plain(audience.effects.endDay(1, { ...START, gold: -200 }, []));
+  assert.deepEqual([after.gold, after.happiness], [-195, 55]);
+});
+
+test('an invention that is not paid keeps its evenings', () => {
+  const effects = run('new RunningEffects()');
+  effects.begin('professor-oops', { left: {}, cost: { gold: -8 }, evenings: 3, isMission: true, title: 'Coin eater' });
+  effects.endDay(1, { ...START, gold: -200 }, []);
+  assert.equal(effects.missionOf('professor-oops').evenings, 3);
+  assert.equal(effects.arrived[0].isUnpaid, true);
+});
+
 test('a save keeps the mission, and that its owner is on the way', async () => {
   const page = await openPage();
   page.audience.begin(requestOf('telon-pusk'), 1);
