@@ -5,6 +5,7 @@ import { deleteAccount } from '../../lib/account.mjs';
 import { nameKingdom } from '../../lib/kingdom-name.mjs';
 import { playTurn } from '../../lib/kingdom.mjs';
 import { hideRanked, judgeSave, readRankings } from '../../lib/ranking.mjs';
+import { Chance, chooseAction } from './quiet-game.mjs';
 import { HonestPlayer, openGame } from './honest-player.mjs';
 import { FakeSupabase, addPlayer, call, makeDatabase, makeRequest, makeServices, makeUser } from './helpers.mjs';
 
@@ -68,7 +69,7 @@ test('every named kingdom that began on the server is shown, with its numbers of
   assert.deepEqual((await look()).body, { people: [], gold: [], firstGame: { people: [], gold: [] }, mine: null, hidden: null }, 'not without a name');
   assert.deepEqual((await lookAs(ada)).body.mine, { name: null, isHidden: false, trouble: null });
   assert.deepEqual((await nameIt(ada, 'Ada')).body, { kingdomName: 'Ada' });
-  const answer = { type: 'answer', accepted: view.guest.choice.canAccept, isConfirmed: true };
+  const answer = chooseAction(view, new Chance(1).next); // the first guest may sell by the piece or ask a question
   const { view: later } = await play(ada, { turn, action: answer });
   const { body } = await look();
   assert.deepEqual(body.people, [{ place: 1, name: 'Ada', amount: later.stock.people, day: 1, isMine: false }]);

@@ -161,7 +161,7 @@ I AM HUNGRY, SMALL KING. GIVE ME A SACK OF BREAD, OR I EAT SOME OF YOUR PEOPLE. 
 I AM HUNGRY, KING. I WANTED TO EAT YOUR GARDENER, BUT HE RAN AWAY. GIVE ME A CARTLOAD OF BREAD, OR I EAT PEOPLE. DO I GET BREAD? | GOOD. THE GARDENER SAYS THANK YOU. | THEN I EAT SOME OF YOUR PEOPLE. RIGHT NOW. | b-20 / p-2 h-3
 TODAY I AM SIX HUNDRED YEARS OLD. I WANT A CARTLOAD OF BREAD WITH CANDLES, OR I EAT YOUR PEOPLE. DO I GET IT, KING? | NOBODY EVER BAKED FOR ME. NOW I MUST CRY. | THEN I EAT YOUR PEOPLE. THEY ARE MY CAKE. | b-25 / p-2 h-3
 I AM HUNGRY, KING. I ATE A TREE. IT TASTED LIKE A TREE. GIVE ME A CARTLOAD OF BREAD, OR I EAT YOUR PEOPLE. DO I GET BREAD? | MMH. MUCH BETTER THAN TREE. | THEN I EAT PEOPLE. THEY DO NOT TASTE LIKE A TREE. | b-20 / p-2 h-3
-# horrible-beast | The Horrible Beast | special |  | trade | 4 | now
+# horrible-beast | The Horrible Beast | special |  | trade | 7 | now
 ROAR! I am a real monster! Give me 150 gold, or I eat HALF of the village! Do you pay? (Hihi.) | ROAR! Thank you! I mean: ROAR! (Run, run, run!) | Roar? Oh. (He said no. What do we do now?) | g-150 / h3
 ROAR! I am a DIFFERENT monster! Give me 200 gold, or I eat half of the village! Do you pay? (Stop pushing!) | ROAR! (We can buy a pony! Two ponies!) | Then I eat them... tomorrow! (I must be home by six.) | g-200 / h3
 ROAR! I am the FATHER of all monsters! Give me 250 gold, or I eat the WHOLE village! Do you pay? (Ow, my foot!) | ROAR! (I told you! The deep voice works!) | Grr. (He knows. He looked at our shoes.) | g-250 / h3

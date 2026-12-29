@@ -5,7 +5,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { playTurn } from '../../lib/kingdom.mjs';
 import { loadRules } from '../../lib/kingdom/rules.mjs';
-import { FakeSupabase, addPlayer, call, makeDatabase, makeRequest, makeServices } from './helpers.mjs';
+import { FakeSupabase, addPlayer, call, makeDatabase, makeRequest, makeServices, makeUser } from './helpers.mjs';
 import { Chance, chooseAction } from './quiet-game.mjs';
 
 const rules = loadRules();
@@ -69,6 +69,25 @@ async function playUntil(isReached, taste = 5) {
   return seen;
 }
 
+// ---- two people in two windows of the same browser: the cookie is the one of whoever has signed in last
+test('an answer that was meant for the kingdom of somebody else changes nothing', async () => {
+  const ada = await open();
+  const ben = await addPlayer(services, makeUser({ email: 'ben@example.com' }));
+  const seenByBen = await open({ cookie: ben.cookie });
+  assert.equal(seenByBen.turn, ada.turn);
+  assert.notEqual(seenByBen.king, ada.king);
+  assert.equal(JSON.stringify(ada).includes(user.id), false);
+  const before = await rowOf(ben.user.id);
+  for (const action of [{ type: 'restart' }, { type: 'answer', accepted: false }]) {
+    const { status } = await send({ turn: ada.turn, king: ada.king, action }, { cookie: ben.cookie });
+    assert.equal(status, 409);
+  }
+  const after = await rowOf(ben.user.id);
+  assert.deepEqual([after.turn, after.seed], [before.turn, before.seed]);
+  const { status, body } = await send({ turn: ada.turn, king: ada.king, action: { type: 'restart' } });
+  assert.deepEqual([status, body.king], [200, ada.king]);
+});
+
 // ---- beginning
 test('a new player gets a new kingdom, and the same one again', async () => {
   const first = await open();
@@ -129,6 +148,18 @@ test('a save that cannot be read is not lost: nothing begins until the player wa
   const begun = await send({ turn: 0, action: { type: 'restart' } });
   assert.deepEqual([begun.status, begun.body.view.day], [200, 1]);
   assert.equal((await rowOf()).is_from_first_game, false);
+});
+
+test('a damaged save says so too, so the player can begin again', async () => {
+  const [{ kingdom }] = JSON.parse(await readFile(new URL('./older-kingdoms.json', import.meta.url), 'utf8'));
+  const damaged = { ...kingdom, guests: { ...kingdom.guests, morningGifts: null } };
+  await database.call('write_save', { player: user.id, new_kingdom: damaged, new_saved_at: kingdom.savedAt, base_saved_at: null });
+  const usualError = console.error;
+  console.error = () => {}; // it is written into the log of the server
+  const refused = await send({});
+  console.error = usualError;
+  assert.deepEqual([refused.status, refused.body.trouble], [500, 'unreadable']);
+  assert.equal((await send({ turn: 0, action: { type: 'restart' } })).status, 200);
 });
 
 // ---- turns

@@ -1,6 +1,6 @@
 // A sculptor makes a beautiful statue of the king. She takes half of the gold for it, and it brings no gold, only happiness every
 // evening. It is a deal like all the others, see quests/missions.js. But when the people are unhappy, they pull the statue down.
-const STATUE_RULES = { fallsBelow: 30, joyOfFall: 3, restDays: 40 }; // happiness, days
+const STATUE_RULES = { fallsBelow: 30, restDays: 40 }; // happiness, days
 
 const STATUES = {
   'sculptor-fine': {
@@ -78,7 +78,7 @@ function addStatue(id, { story, name, voice, title, leastGold, price, everyEveni
       if (isSafe) return { own, change: {} };
       effects.stop(id);
       effects.showInList(id); // no picture on which it still stands
-      return { own: null, change: { happiness: STATUE_RULES.joyOfFall }, title, line: fall, picture: `${story}-bad` };
+      return { own: null, change: {}, title, line: fall, picture: `${story}-bad` };
     },
   });
 }

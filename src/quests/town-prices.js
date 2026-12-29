@@ -73,18 +73,38 @@ function noteAboutPrice(before, after) {
   return isHintTooSmall ? PRICE_NOTES.higher : '';
 }
 
+// How the changed bubbles were made: new bubble -> { english, numbers } or { english, note }. The server sends it along with a guest,
+// and the page makes the same bubble again with retell(), because only then it can be translated there.
+const retoldBubbles = new Map();
+
+// All the steps to this bubble, the first one first. None when it is said as it is written.
+function stepsTo(bubble) {
+  const step = retoldBubbles.get(bubble);
+  if (!step) return [];
+  const earlier = stepsTo(step.english);
+  return [...earlier, step];
+}
+
+function retell({ english, numbers, note }) {
+  return numbers ? withOtherNumbers(english, new Map(numbers)) : withNote(english, note);
+}
+
 // "numbers" says for every price of a small town what it is now. All of them are changed at once, so no new number is taken for an old one.
 function withOtherNumbers(bubble, numbers) {
   const saidOnes = [...numbers.keys()].join('|');
   const anyNumber = new RegExp(`\\b(?:${saidOnes})\\b`, 'g');
   if (bubble.search(anyNumber) < 0) return bubble;
   const change = (text) => text.replace(anyNumber, (said) => numbers.get(said));
-  return sayDifferently(bubble, change);
+  const retold = sayDifferently(bubble, change);
+  retoldBubbles.set(retold, { english: bubble, numbers: [...numbers] });
+  return retold;
 }
 
 function withNote(bubble, note) {
   const change = (text, translate) => `${text} ${translate(note)}`;
-  return sayDifferently(bubble, change);
+  const retold = sayDifferently(bubble, change);
+  retoldBubbles.set(retold, { english: bubble, note });
+  return retold;
 }
 
 function bubblesInTown(bubbles, before, after) {

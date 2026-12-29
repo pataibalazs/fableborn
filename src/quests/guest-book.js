@@ -74,14 +74,14 @@ class GuestBook {
 
   // The guests of today's date, or null when nobody has planned it or they have been here already.
   // The simulators and the admin page work without day-plan.js.
-  // A plan from the time of other guests is not used at all, or the day would have only a few people.
+  // Who does not come to the court any more is left out of an old plan. When nobody else is in it, chance decides.
   guestsOfDate() {
     if (typeof dayPlan === 'undefined') return null;
     const date = localDate();
     if (date === this.planDate) return null;
     const planned = dayPlan.guestsOn(date) ?? [];
-    const isUsable = planned.length > 0 && planned.every((id) => this.guests.get(id)?.comesToCourt);
-    return isUsable ? planned : null;
+    const coming = planned.filter((id) => this.guests.get(id)?.comesToCourt);
+    return coming.length > 0 ? coming : null;
   }
 
   isExpectedAfter(day, id) {

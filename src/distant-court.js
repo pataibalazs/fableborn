@@ -21,6 +21,7 @@ class Messenger {
     this.tell = tell;
     this.signIn = signIn;
     this.turn = null;
+    this.king = undefined; // whose kingdom this page shows, see markOf() in lib/kingdom.mjs
     this.last = Promise.resolve(); // the message that is on its way
     this.waiting = 0; // how many are on their way or wait for it
     this.lookedAt = 0;
@@ -35,7 +36,7 @@ class Messenger {
 
   // What the king does. Returns { turn, view, reply }.
   send(action) {
-    return this.inLine(() => this.deliver({ turn: this.turn, action }));
+    return this.inLine(() => this.deliver({ turn: this.turn, king: this.king, action }));
   }
 
   inLine(run) {
@@ -55,12 +56,13 @@ class Messenger {
         clearTimeout(slowly);
         this.tell('');
         this.turn = body.turn ?? 0;
+        this.king = body.king ?? this.king;
         this.lookedAt = Date.now();
         return body;
       }
       const isRefused = status >= 400 && status < 500 && ![401, 408, 429].includes(status);
       if (isRefused && !isOpening) {
-        location.reload(); // another window or another device has played on
+        location.reload(); // another window or another device has played on, or somebody else has signed in
         return NEVER_ANSWERED;
       }
       clearTimeout(slowly);
@@ -104,7 +106,7 @@ class Messenger {
     this.lookedAt = Date.now();
     const { turn } = this;
     const { status, body } = await this.ask({});
-    const isSame = status !== 200 || body.turn === turn;
+    const isSame = status !== 200 || (body.turn === turn && body.king === this.king);
     if (!isSame && this.waiting === 0 && this.turn === turn) location.reload();
   }
 }
@@ -122,6 +124,7 @@ class DistantAudience extends Audience {
   // "view" is what view() on the server has returned.
   take(view) {
     this.view = view;
+    view.guest?.retold?.forEach(retell); // from now on the language knows the sentences that are only said in this town
     this.late = { announcement: view.herald };
     this.magic = view.magic ?? null;
     this.effects.running = view.deals.map((deal) => ({ ...deal }));
