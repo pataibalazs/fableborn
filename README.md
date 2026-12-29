@@ -10,7 +10,8 @@ On the real site the front page (`front.html`) is at `/` and the game (`index.ht
 ## The castle
 
 - **Trophy room:** the medal at the top opens it. Its shelves keep what guests leave behind after a yes, and a glass case shows the royal seals.
-- **Saving:** the kingdom is saved in the browser and goes on where it stopped. "Restart the game" in the settings forgets everything, also in the account; only the name of the kingdom stays.
+- **Saving:** on the real site the kingdom lives on the server. The page sends only what the king does, the server counts (`lib/kingdom.mjs`, with the rules of the page itself), and it tells nothing that the king cannot know yet. A game on one's own computer without a server counts and saves in the browser. "Restart the game" in the settings forgets everything; only the name of the kingdom stays.
+- **Trying it out:** `node tools/try/start.mjs` starts the whole site on one's own computer, with a database in memory and a sign-in that only asks for a name.
 
 A map with a harbour, a kitchen, a forest and an inn was part of the game until December 2026. Older kingdoms keep what they had bought there in their save (`src/old-places.js`).
 
