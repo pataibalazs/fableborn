@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
 import { after, before, beforeEach, test } from 'node:test';
-import { readPlan, readPlans, writePlans } from '../../lib/plans.mjs';
+import { readPlans, writePlans } from '../../lib/plans.mjs';
 import { FakeSupabase, addPlayer, call, makeDatabase, makeRequest, makeServices, makeUser } from './helpers.mjs';
 
 const NOW = Date.parse('2026-12-31T23:30:00Z');
@@ -18,31 +19,13 @@ before(async () => {
 beforeEach(() => database.postgres.exec('DELETE FROM day_plans'));
 after(() => database.postgres.close());
 
-const readDay = (date) => call(readPlan, makeRequest(`/api/plan?date=${date}`), services);
 const readRange = (from, to, cookie = admin) => call(readPlans, makeRequest(`/api/admin/plan?from=${from}&to=${to}`, { cookie }), services);
 const write = (days, options) => call(writePlans, makeRequest('/api/admin/plan', { method: 'PUT', cookie: admin, body: { days }, ...options }), services);
 
-test('players see yesterday, today and tomorrow, and nothing else', async () => {
-  await write({ '2026-12-31': PLAN, '2027-01-02': PLAN });
-  assert.deepEqual((await readDay('2026-12-31')).body, { date: '2026-12-31', guests: PLAN });
-  assert.deepEqual((await readDay('2026-12-30')).body, { date: '2026-12-30', guests: null });
-  assert.equal((await readDay('2027-01-01')).status, 200);
-  for (const date of ['2027-01-02', '2026-12-29', '2027-02-30', '2026-1-1', '', "2026-12-31'--", '99999-01-01']) {
-    const answer = await readDay(date);
-    assert.equal(answer.status, 400, date);
-    assert.equal(JSON.stringify(answer.body).includes('baker'), false);
-  }
-  assert.equal((await call(readPlan, makeRequest('/api/plan'), services)).status, 400);
-});
-
-test('good answers may be kept by the CDN for a minute, errors may not', async () => {
-  assert.match((await readDay('2026-12-31')).headers.get('cache-control'), /s-maxage=60/);
-  assert.equal((await readDay('2027-01-02')).headers.get('cache-control'), 'no-store');
-});
-
-test('without a database there is simply no plan', async () => {
-  const answer = await call(readPlan, makeRequest('/api/plan?date=2026-12-31'), { ...services, database: null });
-  assert.deepEqual(answer.body, { date: '2026-12-31', guests: null });
+test('no player can ask for a day, not even for today: whom the server calls is seen when he stands in the queue', async () => {
+  await assert.rejects(access(new URL('../../api/plan.mjs', import.meta.url)), 'nobody answers at /api/plan');
+  const asked = await Promise.all(['2026-12-31', '2027-01-01'].map((date) => readRange(date, date, player)));
+  assert.deepEqual(asked.map(({ status }) => status), [403, 403]);
 });
 
 test('only an admin reads and writes the plans', async () => {

@@ -22,15 +22,6 @@ const NAME_TROUBLES = {
 };
 const NO_ANSWER = 'This did not get through. Please try again.';
 
-// A game on one's own computer, for example with "python3 -m http.server", has no server that could sign somebody in. It is
-// known by its address and never by an answer that did not come. The real game always has a name, never a bare number.
-function isGateNeeded({ protocol, hostname }) {
-  const isFromServer = protocol.startsWith('http');
-  const isBareNumber = /^[\d.]+$/.test(hostname) || hostname.startsWith('[');
-  const isOwnComputer = hostname === 'localhost' || isBareNumber;
-  return isFromServer && !isOwnComputer;
-}
-
 // What the server says: { loginReady, user: null | { name, picture, isAdmin, kingdomName } }. Null when it does not answer.
 async function askWhoPlays(patience) {
   const giveUp = new AbortController();
@@ -47,7 +38,7 @@ async function askWhoPlays(patience) {
 
 class PlayGate {
   constructor(stage) {
-    this.isNeeded = isGateNeeded(location);
+    this.isNeeded = isGateNeeded(location); // see day-plan.js
     this.isShut = false; // the window comes back until somebody may play
     this.firstAnswer = new Promise((resolve) => { this.hearFirst = resolve; }); // of the server, null without one
     this.title = makeElement('h2', '');

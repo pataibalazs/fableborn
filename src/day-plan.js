@@ -1,5 +1,6 @@
-// Asks the server which guests come on today's date. They are the same for every player, see planNextDay() in
-// quests/guest-book.js. The game never depends on it: without an answer every day is planned by chance.
+// Asks which guests come on today's date, see planNextDay() in quests/guest-book.js. Only a game on one's own computer does that. For
+// the real one the server knows them and tells nobody, see lib/kingdom.mjs. The game never depends on it: without an answer every day
+// is planned by chance.
 const DAY_PLAN = {
   key: 'king-game-day-plans', // where this browser keeps the answers
   address: '/api/plan',
@@ -7,6 +8,15 @@ const DAY_PLAN = {
   givesUpAfter: 10000, // milliseconds; an answer that comes later than that is not used at all
 };
 const GUEST_ID = /^[a-z0-9-]{1,60}$/;
+
+// A game on one's own computer, for example with "python3 -m http.server", has no server that could sign somebody in. It is
+// known by its address and never by an answer that did not come. The real game always has a name, never a bare number.
+function isGateNeeded({ protocol, hostname }) {
+  const isFromServer = protocol.startsWith('http');
+  const isBareNumber = /^[\d.]+$/.test(hostname) || hostname.startsWith('[');
+  const isOwnComputer = hostname === 'localhost' || isBareNumber;
+  return isFromServer && !isOwnComputer;
+}
 
 // The date where the player is, like "2026-05-01".
 function localDate(moment = new Date()) {
@@ -68,7 +78,7 @@ class DayPlan {
 
   // Never fails. A late answer is kept too, and the next day that begins can use it.
   async ask(date) {
-    if (!DayPlan.hasServer) return;
+    if (!DayPlan.hasServer || isGateNeeded(location)) return;
     const giveUp = new AbortController();
     const timer = setTimeout(() => giveUp.abort(), DAY_PLAN.givesUpAfter);
     this.openQuestions.add(date);

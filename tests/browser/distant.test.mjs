@@ -123,6 +123,15 @@ test('a deal that would end another one shows both, although the server does not
   assert.equal(await tab.run('conflictWindow.dialog.open'), true);
 });
 
+test('the page never asks who comes on a date', options, async () => {
+  const asked = [];
+  site.meddle = ({ path }) => { asked.push(path); return null; };
+  await tab.reload();
+  await ready();
+  assert.ok(asked.includes('/api/turn'));
+  assert.ok(!asked.some((path) => path.includes('plan')), asked.join());
+});
+
 test('while the answer is on its way the guest stands there and nothing can be pressed', options, async () => {
   site.meddle = ({ text }) => (text.includes('action') ? { delay: 900 } : null);
   await tab.run('sayAll()');

@@ -118,7 +118,7 @@ test('the language can be chosen in the window, before the sign-in and before th
 });
 
 test('no single request that is blocked opens the game', options, async () => {
-  for (const blocked of ['*/api/me', '*src/account.js', '*src/day-plan.js', '*src/gate.js', '*src/window-parts.js', '*src/start.js', '*account.css', '*/api/plan*']) {
+  for (const blocked of ['*/api/me', '*src/account.js', '*src/day-plan.js', '*src/gate.js', '*src/window-parts.js', '*src/start.js', '*account.css']) {
     const tab = await browser.newPage(SIZES[0]);
     openTab = tab;
     await tab.send('Network.enable');

@@ -44,7 +44,7 @@ export async function openPage({ date = MONDAY, storage = memoryStorage(), answe
     const guests = answer(wanted);
     return { ok: true, json: async () => ({ date: wanted, guests }) };
   };
-  const world = { fetch, localStorage: storage, location: { protocol }, clock };
+  const world = { fetch, localStorage: storage, location: { protocol, hostname: 'localhost' }, clock };
   const run = loadGame({ last: 'src/save.js', without: ['src/sound.js', 'src/economy.js'], world, before: CLOCK, after });
   const loaded = performance.now();
   await run('dayPlanOpened');
