@@ -13,6 +13,9 @@
   background: #fccb42; color: #1d1230; border: .14em solid #1d1230; font: 800 1.5em/1 'Baloo 2', 'Trebuchet MS', sans-serif;
 }
 
+/* how many quests go on is no news, so it is not yellow */
+#quests-button:not([data-count=''])::after { background: #7a4a9c; color: #fff6de; }
+
 [data-place='deals'] .place-deals, [data-place='quests'] .place-quests, [data-place='food'] .place-food { display: block; }
 :is([data-place='deals'], [data-place='quests'], [data-place='food']) .gear { display: none; } /* the board needs the whole wall */
 :is([data-place='deals'], [data-place='quests'], [data-place='food']) .home { top: auto; right: auto; left: .7em; bottom: .7em; }
@@ -73,23 +76,41 @@
 }
 .secretary-words::before { content: ''; position: absolute; left: calc(-3 * var(--p)); top: calc(4 * var(--p)); width: calc(3 * var(--p)); height: calc(2 * var(--p)); background: #fff; box-shadow: calc(-1 * var(--p)) 0 #1d1230, 0 calc(-1 * var(--p)) #1d1230, 0 var(--p) #1d1230; }
 
+/* a phone on its side: the buttons at the top are large enough for a finger. --step is one button and the gap beside it */
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  .stage { --step: 44px; }
+  .stage .gear:not(.deals-button) { top: 6px; width: 36px; height: 36px; padding: 6px; }
+  .stage #gear { right: 6px; }
+  .stage .trophies-button { right: calc(6px + var(--step)); }
+  .stage .album-button { right: calc(6px + 2 * var(--step)); }
+  .stage .account { right: calc(6px + 3 * var(--step)); }
+  .stage .ranking-button { right: calc(6px + 3 * var(--step)); }
+  .stage:has(.account:not([hidden])) .ranking-button { right: calc(6px + 4 * var(--step)); }
+  .stage[data-place='trophies'] .home.home { right: calc(6px + 3 * var(--step)); }
+  .stage[data-place='trophies']:has(:is(.account, .ranking-button):not([hidden])) .home.home { right: calc(6px + 4 * var(--step)); }
+  .stage[data-place='trophies']:has(.account:not([hidden])):has(.ranking-button:not([hidden])) .home.home { right: calc(6px + 5 * var(--step)); }
+  .stage[data-place='hall'] .toast { left: 39.5%; } /* in the middle between the numbers and the buttons */
+  .stage[data-place='trophies'] .toast { left: 30%; }
+  .summary, .news-cards { top: calc(44px + 1.4em); } /* its frame is 1.4em wide */
+}
+
 @media (max-aspect-ratio: 1/1) {
   /* the whole row above the hall: two on the left side of the day, three on the right side */
   .stage .gear:not(.deals-button) { width: 6em; height: 6em; padding: 1.1em; margin-bottom: .5em; right: auto; }
-  .stage .trophies-button { left: calc(19vw + 1.2em); }
-  .stage .album-button { left: calc(19vw + 7.9em); }
-  .stage .ranking-button { left: calc(119vw - 20.6em); }
-  .stage .account { left: calc(119vw - 13.9em); }
-  .stage #gear { left: calc(119vw - 7.2em); }
-  .board-buttons { left: calc(19vw + 1.2em); top: calc(100% + 1em); bottom: auto; }
+  .stage .trophies-button { left: calc(var(--crop) + 1.2em); }
+  .stage .album-button { left: calc(var(--crop) + 7.9em); }
+  .stage .ranking-button { left: calc(var(--crop) + 100vw - 20.6em); }
+  .stage .account { left: calc(var(--crop) + 100vw - 13.9em); }
+  .stage #gear { left: calc(var(--crop) + 100vw - 7.2em); }
+  .board-buttons { left: calc(var(--crop) + 1.2em); top: calc(100% + 1em); bottom: auto; }
   .stage .deals-button { height: 7em; }
   .deals-button img { height: 5em; }
   .deals-button span { font-size: 3em; }
-  :is([data-place='deals'], [data-place='quests']) .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
-  :is([data-place='deals'], [data-place='quests'], [data-place='food']) .toast { left: calc(19vw + 50vw); }
+  :is([data-place='deals'], [data-place='quests']) .home { left: calc(var(--crop) + .5em); bottom: calc(100% + 1em); }
+  :is([data-place='deals'], [data-place='quests'], [data-place='food']) .toast { left: calc(var(--crop) + 50vw); }
   /* the board of the picture is too small for a finger, so the papers hang below it */
-  .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #e5aa56; }
-  .place-quests .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #a53a50; }
+  .deal-board { left: var(--crop); top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47 * var(--v) - 3.5em)); background: #e5aa56; }
+  .place-quests .deal-board { left: var(--crop); top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47 * var(--v) - 3.5em)); background: #a53a50; }
   .place-quests .deal-list { align-content: start; }
   .deal-list { grid-template-columns: minmax(0, 1fr); }
   .deal-bust { width: 14em; }

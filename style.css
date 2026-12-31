@@ -194,6 +194,9 @@ body {
 .answers .answer[aria-disabled='true']:is(:hover, :active) .face { background: var(--face); box-shadow: inset 0 calc(-1 * var(--p)) var(--face-shade); }
 .why-not { font-size: 1.7em; line-height: 1.2; font-weight: 700; color: #a3213a; }
 .why-not[hidden] { display: none; }
+/* in its place, when the baker can make the bread that is missing */
+.bake-bread.bake-bread { justify-self: start; }
+.bake-bread .face { display: flex; align-items: center; gap: .7em; padding-inline: 1em; }
 /* after a yes: which goods come later, and when */
 /* a rhyme that the king has heard before, and the dice of a player: 9 squares each */
 .dice { display: flex; justify-content: center; gap: calc(3 * var(--p)); }
@@ -278,34 +281,38 @@ body {
 
 /* ---- phone held upright: closer view of the queue's front and the king, bigger letters */
 @media (max-aspect-ratio: 1/1) {
-  :root { --stage-width: 167vw; }
+  /* The picture is wider than the page. On a tablet it is smaller, so that everything above it fits as well. --crop is what is cut off at its left
+     edge, and --v is one percent of a phone's width: what belongs to the picture is measured in it, because it shrinks with the picture. */
+  :root { --stage-width: min(167vw, 101dvh); --crop: calc((var(--stage-width) - 100vw) * 19 / 67); --v: calc(var(--stage-width) / 167); }
   body { place-content: center start; }
-  .stage { margin: 5em 0 0 -19vw; } /* all in all the picture and the numbers above it stay in the middle */
+  .stage { margin: 5em 0 0 calc(-1 * var(--crop)); } /* all in all the picture and the numbers above it stay in the middle */
   .hud {
-    top: auto; bottom: calc(100% + 11.5em); left: 19vw; width: 100vw; justify-items: center; gap: .8em; padding: 0;
+    top: auto; bottom: calc(100% + 11.5em); left: var(--crop); width: 100vw; justify-items: center; gap: .8em; padding: 0;
     background: none; box-shadow: none;
   }
   .day { justify-items: center; font-size: 2.6em; }
   .day-dots { width: 7em; }
   .stock { grid-auto-flow: column; justify-content: space-evenly; width: 100%; gap: .4em; font-size: 1.38em; }
   .stock-change { left: 50%; top: 105%; translate: -50% 0; }
-  .bubble { left: 13em; bottom: calc(79 * var(--p)); width: 56.5em; transform-origin: 63% 112%; } /* above the king's face */
-  .bubble .tail { left: 45.8em; }
+  .bubble { left: calc(var(--crop) + 50vw - 28.25em); bottom: calc(79 * var(--p)); width: 56.5em; transform-origin: 63% 112%; } /* above the king's face */
+  .bubble .tail { left: calc(87.05em - var(--crop) - 50vw); } /* over the guest, wherever the bubble is */
   .bubble .name-plate { font-size: 2em; line-height: calc(5.4 * var(--p)); }
   .bubble .name { top: calc(-4 * var(--p)); height: calc(7 * var(--p)); }
-  .summary, .news-cards { top: 5em; left: 41.3em; margin-left: -26em; width: 52em; height: auto; min-height: 45em; padding: 3.4em 3.5em 1em; } /* there is room below */
+  .summary, .news-cards { top: 5em; left: calc(var(--crop) + 50vw); margin-left: -26em; width: 52em; height: auto; min-height: 45em; padding: 3.4em 3.5em 1em; } /* there is room below */
   .summary-mood { font-size: 2.3em; }
   .summary-guests { flex: none; height: 10em; margin-top: auto; }
   :is(.summary, .news-cards) h2 { font-size: 4.4em; }
   .moon { left: auto; right: 2em; top: 2em; width: 4.4em; } /* beside the heading, above the numbers */
   .summary-list .what { font-size: 2.6em; }
-  .gear { top: auto; bottom: calc(100% + 16em); right: auto; left: calc(119vw - 9em); width: 7em; height: 7em; padding: 1.3em; }
+  .gear { top: auto; bottom: calc(100% + 16em); right: auto; left: calc(var(--crop) + 100vw - 9em); width: 7em; height: 7em; padding: 1.3em; }
   .wardrobe { width: 94vw; height: 88dvh; }
   .wardrobe-top h2 { font-size: 3.4em; }
   .summary-list b { font-size: 3.2em; }
   .change { font-size: 2.6em; }
   .bubble :is(.words, .words-room) { font-size: 2.75em; }
   .why-not, .comes-later { font-size: 2.4em; }
+  .bake-bread.bake-bread { font-size: 2.3em; }
+  .bake-bread .face { height: calc(9 * var(--p)); }
   .answer { font-size: 2.7em; }
   .face { height: calc(10 * var(--p)); }
 }

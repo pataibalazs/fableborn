@@ -124,12 +124,12 @@
 @media (max-aspect-ratio: 1/1) {
   /* the board has the page below the numbers: the picture, the tiles, the paper. --u is a sixty-fourth of the page. The numbers go up to the
      edge of the page (--lift), so that there is more room for the board */
-  [data-place='deals'] { --lift: max(0px, calc(50dvh - 84vw)); }
+  [data-place='deals'] { --lift: max(0px, calc(50dvh - 84 * var(--v))); }
   [data-place='deals'] :is(.hud, .home) { translate: 0 calc(-1 * var(--lift)); }
   [data-place='deals'] .hud { z-index: 2; } /* what a deal has cost stands over the edge of the board */
   .deals-board {
     --u: 1.5625vw; --row: 16; --fit: .44; --gap: 2;
-    inset: calc(-15.4vw - var(--lift)) auto auto 19vw; display: flex; flex-direction: column; gap: calc(3 * var(--u)); box-sizing: border-box; width: 100vw; height: calc(50dvh + 58.2vw + var(--lift)); padding: calc(3.6 * var(--u)) calc(3 * var(--u));
+    inset: calc(-15.4 * var(--v) - var(--lift)) auto auto var(--crop); display: flex; flex-direction: column; gap: calc(3 * var(--u)); box-sizing: border-box; width: 100vw; height: calc(50dvh + 58.2 * var(--v) + var(--lift)); padding: calc(3.6 * var(--u)) calc(3 * var(--u));
     overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; font-size: calc(2.9 * var(--u));
     background: #ae8f78; box-shadow: inset 0 calc(1.4 * var(--u)) #a37059, inset 0 calc(1.9 * var(--u)) #6b4243;
   }
@@ -156,8 +156,8 @@
   .deal-question { --u: 1.5625vw; width: calc(58 * var(--u)); font-size: calc(2.9 * var(--u)); }
   .deal-question-paper { padding: calc(5 * var(--u)) calc(4 * var(--u)); }
   .deal-answers button { min-height: 50px; font-size: 1.05em; }
-  [data-place='deals'] .home { left: auto; right: calc(var(--stage-width) - 118vw); bottom: calc(100% + 25.5vw); width: 24vw; font-size: 4vw; }
-  [data-place='deals'] .home .face { height: 9.4vw; }
+  [data-place='deals'] .home { left: auto; right: calc(var(--stage-width) - var(--crop) - 99vw); bottom: calc(100% + 25.5 * var(--v)); width: calc(24 * var(--v)); font-size: calc(4 * var(--v)); }
+  [data-place='deals'] .home .face { height: calc(9.4 * var(--v)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .deal-question[open], .is-fresh :is(.deal-scene canvas, .deal-level, .deal-level i) { animation: none; }

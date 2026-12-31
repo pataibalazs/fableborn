@@ -125,7 +125,10 @@ class TrophyPlace extends Place {
   }
 
   get pageColumns() {
-    return this.isUpright ? TROPHY_PAGE.upright : TROPHY_PAGE.wide;
+    if (!this.isUpright) return TROPHY_PAGE.wide;
+    const squares = this.view.clientWidth / this.square; // an upright tablet shows more of the wall than a phone
+    const whole = Math.floor(squares / TROPHY_ROOM.columnWidth);
+    return Math.max(TROPHY_PAGE.upright, whole);
   }
 
   get lastColumn() {
@@ -154,8 +157,11 @@ class TrophyPlace extends Place {
     if (square === 0) return;
     const hasNewSize = square !== this.square;
     this.square = square;
-    if (hasNewSize) this.view.scrollLeft = this.camera * square;
-    else this.camera = this.view.scrollLeft / square;
+    if (hasNewSize) {
+      const way = this.lastColumn * TROPHY_ROOM.columnWidth;
+      this.view.style.setProperty('--way', way);
+      this.view.scrollLeft = this.camera * square;
+    } else this.camera = this.view.scrollLeft / square;
   }
 
   // ---- the plate under the picture

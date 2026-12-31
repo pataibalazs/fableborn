@@ -37,12 +37,14 @@ button.stock-label:focus-visible::before { box-shadow: var(--stepped-outline), 0
   content: ''; position: absolute; left: 50%; bottom: 100%; width: calc(1 * var(--p)); height: calc(2 * var(--p)); margin-left: calc(-.5 * var(--p)); background: currentcolor;
 }
 .mood-page .mood-news { margin-top: .4em; font-weight: 800; }
+.mood-page .mood-news img { width: 1.7em; height: 1.25em; margin-right: .3em; object-fit: contain; vertical-align: -.25em; }
 .mood-page p[hidden] { display: none; }
 .mood-page #goods-bakery { width: 100%; font-size: 1.8em; }
 .mood-page #goods-bakery[hidden] { display: none; }
 
 @media (max-aspect-ratio: 1/1) {
   button.stock-label { margin-top: 0; }
+  .mood-page #goods-bakery { font-size: 2.7em; }
   .mood, #mood { width: 56em; height: fit-content; }
   .mood-page { gap: 1.2em; }
   .mood-page p { font-size: 2.8em; }
