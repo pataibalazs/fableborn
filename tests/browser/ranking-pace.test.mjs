@@ -20,6 +20,7 @@ const PLAY = `(() => {
       answered = { day: game.day, seconds };
       game.decide(game.choice.canAccept);
     } else if (game.state === 'news') game.skipNews();
+    else if (game.state === 'announcing') game.goOn(); // the herald waits for a tap
     else if (game.state === 'summary') game.goToSleep();
     else game.hurry();
     const { day } = game;

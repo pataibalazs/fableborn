@@ -13,10 +13,10 @@
   background: #fccb42; color: #1d1230; border: .14em solid #1d1230; font: 800 1.5em/1 'Baloo 2', 'Trebuchet MS', sans-serif;
 }
 
-[data-place='deals'] .place-deals, [data-place='quests'] .place-quests { display: block; }
-:is([data-place='deals'], [data-place='quests']) .gear { display: none; } /* the board needs the whole wall */
-:is([data-place='deals'], [data-place='quests']) .home { top: auto; right: auto; left: .7em; bottom: .7em; }
-:is([data-place='deals'], [data-place='quests']) .toast { top: auto; bottom: .8em; left: 74%; }
+[data-place='deals'] .place-deals, [data-place='quests'] .place-quests, [data-place='food'] .place-food { display: block; }
+:is([data-place='deals'], [data-place='quests'], [data-place='food']) .gear { display: none; } /* the board needs the whole wall */
+:is([data-place='deals'], [data-place='quests'], [data-place='food']) .home { top: auto; right: auto; left: .7em; bottom: .7em; }
+:is([data-place='deals'], [data-place='quests'], [data-place='food']) .toast { top: auto; bottom: .8em; left: 74%; }
 
 .deal-board {
   position: absolute; left: calc(29 * var(--p)); top: calc(5 * var(--p)); width: calc(174 * var(--p)); height: calc(68 * var(--p));
@@ -87,8 +87,8 @@
   .stage .deals-button { height: 7em; }
   .deals-button img { height: 5em; }
   .deals-button span { font-size: 3em; }
-  :is([data-place='deals'], [data-place='quests']) .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
-  :is([data-place='deals'], [data-place='quests']) .toast { left: calc(19vw + 50vw); }
+  :is([data-place='deals'], [data-place='quests'], [data-place='food']) .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
+  :is([data-place='deals'], [data-place='quests'], [data-place='food']) .toast { left: calc(19vw + 50vw); }
   /* the board of the picture is too small for a finger, so the papers hang below it */
   .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #e5aa56; }
   .place-quests .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #a53a50; }

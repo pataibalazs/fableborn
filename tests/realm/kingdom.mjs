@@ -22,10 +22,12 @@ export function loadRules(seed = 1) {
   return run;
 }
 
-// What every evening brings by itself, whatever the guests do: the tax and the new people. Without it the rest can be compared.
-export function withoutRealm(run, before, after) {
+// What an evening brings by itself, whatever the guests do: the tax, the bread and the new people. Without it the rest can be compared.
+// "bakery" is the one from before the evening, a new one when nobody says.
+export function withoutRealm(run, before, after, bakery = run('new Bakery()')) {
   const rest = { ...after };
-  run('giftsOfRealm')(before).forEach(({ change }) => Object.entries(change).forEach(([key, amount]) => { rest[key] -= amount; }));
+  const plan = bakery.planFor(before);
+  run('giftsOfRealm')(before, plan).forEach(({ change }) => Object.entries(change).forEach(([key, amount]) => { rest[key] -= amount; }));
   return rest;
 }
 
@@ -100,7 +102,7 @@ export class TestKingdom {
     const evening = this.amounts;
     const visitors = [...rules.realmVisitorsAfter(evening), ...audience.effects.angryOwnersOfTomorrow(), ...audience.effects.minersOfTomorrow(), ...audience.effects.envoysOfTomorrow()];
     this.queue = audience.prepareDay(visitors, this.queue, this.day + 1);
-    this.amounts = rules.amountsOfMorning(evening);
+    this.amounts = rules.amountsOfMorning(evening, audience.bakery.hunger);
     audience.storybook.takeNews();
     this.day += 1;
   }

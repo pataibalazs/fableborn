@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="ranking.css">
 <link rel="stylesheet" href="mood.css">
 <link rel="stylesheet" href="deals.css">
+<link rel="stylesheet" href="food.css">
 <link rel="stylesheet" href="languages.css">
 <script src="src/lost-parts.js"></script>
 <script src="src/languages/language.js"></script>
@@ -36,9 +37,10 @@
   <button id="account" class="gear account" type="button" aria-label="Your account" aria-haspopup="dialog" hidden></button>
   <button id="album-button" class="gear album-button" type="button" aria-label="Book of faces" aria-haspopup="dialog"></button>
   <button id="ranking-button" class="gear ranking-button" type="button" aria-label="Ranking" aria-haspopup="dialog" hidden></button>
-  <nav class="board-buttons" aria-label="Deals and quests">
+  <nav class="board-buttons" aria-label="Deals, quests and food">
     <button id="deals-button" class="gear deals-button" type="button" aria-label="Deals"></button>
     <button id="quests-button" class="gear deals-button" type="button" aria-label="Quests"></button>
+    <button id="food-button" class="gear deals-button" type="button" aria-label="Food"></button>
   </nav>
   <button id="home" class="answer accept home" type="button" hidden><span class="face">To the throne</span></button>
   <div id="places"></div>
@@ -126,6 +128,7 @@
       <button id="start-over" class="answer refuse start-over" type="button"><span class="face">Restart the game</span></button>
     </div>
     <a class="ideas-link" href="/#how">How it works</a>
+    <a class="ideas-link" href="/rules">Game rules</a>
     <a id="ideas-link" class="ideas-link" href="/ideas" hidden>Tell the king what should be better</a>
   </dialog>
   <dialog id="album" class="wardrobe album" aria-labelledby="album-title">
@@ -146,12 +149,12 @@
     <div class="mood-page">
       <p class="mood-now"><span class="mood-heart"></span><strong class="mood-word"></strong><span class="mood-amount"></span></p>
       <div class="mood-scale" aria-hidden="true"><i class="mood-mark"></i></div>
-      <p class="mood-points" aria-hidden="true"><span>0</span><span>20</span><span>50</span><span>100</span></p>
+      <p class="mood-points" aria-hidden="true"><span>0</span><span>30</span><span>50</span><span>100</span></p>
       <p class="mood-ends" aria-hidden="true"><span>Angry</span><span>Delighted</span></p>
       <p class="mood-news"></p>
       <p class="mood-help" hidden>Almost every yes makes them happier. Some deals make them sad every evening.</p>
-      <p class="mood-melt">Every night it falls by 5, but never below 50. Without bread it falls by 5 more.</p>
-      <p class="mood-rule">At 50 the town grows as usual every evening, at 100 twice as fast. At 20 nobody new comes. Under that, people leave.</p>
+      <p class="mood-melt">Every night it falls by 5, but never below 50. Without bread it falls faster and faster.</p>
+      <p class="mood-rule">At 50 the town grows as usual every evening, at 100 four times as fast. At 30 it hardly grows. Under that, people leave.</p>
     </div>
   </dialog>
   <dialog id="goods-window" class="wardrobe mood" aria-labelledby="goods-title">
@@ -164,6 +167,7 @@
       <p class="goods-about"></p>
       <p class="goods-rule"></p>
       <p class="mood-news goods-news"></p>
+      <button id="goods-bakery" class="answer accept" type="button" hidden><span class="face">To the bakery</span></button>
     </div>
   </dialog>
   <dialog id="conflict" class="wardrobe conflict" aria-labelledby="conflict-title">
@@ -229,6 +233,7 @@
 <script src="src/seat-parts.js"></script>
 <script src="src/seats.js"></script>
 <script src="src/realm-rules.js"></script>
+<script src="src/bakery.js"></script>
 <script src="src/requests.js"></script>
 <script src="src/quests/quest-types.js"></script>
 <script src="src/quests/bubbles.js"></script>
@@ -360,6 +365,12 @@
 <script src="src/deals/place.js"></script>
 <script src="src/late/quest-room.js"></script>
 <script src="src/late/quest-place.js"></script>
+<script src="src/food/rack.js"></script>
+<script src="src/food/ovens.js"></script>
+<script src="src/food/crew.js"></script>
+<script src="src/food/room.js"></script>
+<script src="src/food/part-pictures.js"></script>
+<script src="src/food/place.js"></script>
 <script src="src/places.js"></script>
 <script src="src/start-over.js"></script>
 <script src="src/ranking.js"></script>

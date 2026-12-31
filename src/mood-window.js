@@ -11,8 +11,8 @@ const MOOD_WORDS = [
 const moodWordFor = (happiness) => MOOD_WORDS.find(({ to }) => happiness <= to);
 
 // What the end of the day brings when nothing changes any more before it.
-function moodNewsFor(amounts) {
-  const arriving = newcomersFor(amounts);
+function moodNewsFor(amounts, { bakery, breadToCome }) {
+  const { arriving } = bakery.planFor(amounts, breadToCome);
   const leaving = countOfLeaving(amounts);
   if (leaving === 1) return 'If it stays like this, 1 person leaves in the evening.';
   if (leaving > 0) return `If it stays like this, ${shortAmount(leaving)} people leave in the evening.`;
@@ -22,8 +22,9 @@ function moodNewsFor(amounts) {
 }
 
 class MoodWindow {
-  constructor(dialog, stockBar) {
+  constructor(dialog, stockBar, audience) {
     this.dialog = dialog;
+    this.audience = audience;
     this.stockBar = stockBar;
     this.button = stockBar.labelOf('happiness');
     this.button.setAttribute('aria-haspopup', 'dialog');
@@ -53,7 +54,7 @@ class MoodWindow {
     dialog.querySelector('.mood-word').textContent = translated(word);
     dialog.querySelector('.mood-amount').textContent = translated(`${happiness} of ${HAPPINESS_RULES.most}`);
     dialog.querySelector('.mood-mark').style.left = `${share}%`;
-    dialog.querySelector('.mood-news').textContent = translated(moodNewsFor(amounts));
+    dialog.querySelector('.mood-news').textContent = translated(moodNewsFor(amounts, this.audience));
     dialog.querySelector('.mood-help').hidden = happiness >= HAPPINESS_RULES.calmFrom; // a tip for those who need it
   }
 }

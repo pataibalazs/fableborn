@@ -19,6 +19,7 @@ function kingdomWith(id, { seed = 1, day = 30, amounts = {}, deals = [] } = {}) 
   kingdom.audience.guestBook.guestCounts.set(day, 7);
   kingdom.audience.guestBook.guestCounts.set(day + 1, 7);
   kingdom.audience.day = day;
+  kingdom.audience.bakery.bought = { oven: 6, worker: 6, shelf: 6 }; // so that new people always find bread
   kingdom.audience.guestBook.plannedDay = day;
   deals.forEach((dealId) => {
     const [visit] = run('TODAYS_CAST').get(dealId).visits;
@@ -87,8 +88,8 @@ test('roaches: they stay after a no, and the exterminator comes on about every s
 test('roaches: they need a full storeroom, move on from an empty one, and a poor king pays little', () => {
   const king = kingdomWith('roaches', { amounts: { bread: 0 } });
   const { isReady } = king.run('LATE_STORIES').get('roaches');
-  assert.equal(isReady({ amounts: { ...RICH, bread: 200 } }), true);
-  assert.equal(isReady({ amounts: { ...RICH, bread: 60 } }), false);
+  assert.equal(isReady({ amounts: { ...RICH, bread: 400 }, audience: king.audience }), true);
+  assert.equal(isReady({ amounts: { ...RICH, bread: 60 }, audience: king.audience }), false);
   playDay(king, () => false);
   assert.equal(ownOf(king, 'roaches'), null);
   assert.equal(giftOf(king, 'roaches').picture, 'roaches-good');

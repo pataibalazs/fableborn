@@ -143,7 +143,8 @@ test('a day on which nothing waits for the evening still tells the tax and who h
   const { words, arrivals } = await tab.run('card()');
   assert.equal(words, 'What came in this evening');
   assert.equal(arrivals[0], 'Taxes|+30|every day');
-  assert.match(arrivals[1], /^New people\|\+\d+\|$/);
+  assert.match(arrivals[1], /^Supper\|−\d+\|$/);
+  assert.match(arrivals[2], /^New people\|\+\d+\|$/);
   assert.equal(await tab.run('newsCards.isLast'), true);
   await tab.run('game.nextNews()');
   assert.equal(await tab.run('game.state'), 'summary');

@@ -120,8 +120,8 @@ test('a save keeps what is still to come, and an evening that is opened again do
   const late = await openPage({ saved: evening });
   assert.deepEqual(plain(late.audience.endDay(1, paid)), paid);
   const { arrived } = late.audience.effects;
-  assert.deepEqual(Array.from(arrived, ({ id }) => id), ['taxes', 'newcomers', 'doug-deepwell', WEEK]);
-  assert.deepEqual(plain(arrived.slice(2)), [{ id: 'doug-deepwell', change: { people: 1 } }, { id: WEEK, change: { gold: 9 }, evenings: 6 }]);
+  assert.deepEqual(Array.from(arrived, ({ id }) => id), ['taxes', 'supper', 'newcomers', 'doug-deepwell', WEEK]);
+  assert.deepEqual(plain(arrived.slice(3)), [{ id: 'doug-deepwell', change: { people: 1 } }, { id: WEEK, change: { gold: 9 }, evenings: 6 }]);
   assert.equal(late.audience.endDay(2, paid).gold, paid.gold + 2 * paid.people + 9);
 });
 

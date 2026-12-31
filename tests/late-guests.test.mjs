@@ -48,7 +48,8 @@ test('what Lord Ferdinand pays is worth about 50 gold more today than what he co
     const gain = first.request.change.gold - collected;
     assert.ok(gain >= 45 && gain <= 55, `${people} people: ${gain}`);
   });
-  assert.equal(playStory('noble', alwaysNo).visits[0].request.change.gold, 300);
+  const priceAtUsual = run('priceOfRight')(USUAL);
+  assert.equal(playStory('noble', alwaysNo).visits[0].request.change.gold, priceAtUsual);
 });
 
 test('one sold right takes a third of the tax on twenty evenings, and then it is over', () => {

@@ -14,9 +14,11 @@ const STOCK_EXAMPLE = { gold: 0, bread: 0, wood: 0, people: 0 };
 // in another way, see withHappiness().
 const isAmountOf = (key) => (value) => typeof value === 'number' && value >= STOCK_LIMITS[key] && value <= Number.MAX_SAFE_INTEGER;
 const LEAST_OLD_HAPPINESS = -20;
+const LEAST_OLD_BREAD = -20; // before the bakery the king could owe bread, see withBakery()
+const isOldBread = (value) => typeof value === 'number' && value >= LEAST_OLD_BREAD && value <= Number.MAX_SAFE_INTEGER;
 const isHappiness = (value) => typeof value === 'number' && value >= LEAST_OLD_HAPPINESS && value <= Number.MAX_SAFE_INTEGER;
 const AMOUNTS_EXAMPLE = {
-  gold: isAmountOf('gold'), bread: isAmountOf('bread'), wood: isAmountOf('wood'), people: isAmountOf('people'), happiness: maybe(isHappiness),
+  gold: isAmountOf('gold'), bread: isOldBread, wood: isAmountOf('wood'), people: isAmountOf('people'), happiness: maybe(isHappiness),
 };
 const VILLAGER_EXAMPLE = { name: '', words: '', thanks: '', sorry: '', voice: '', tone: wholeFrom(-9, 9), look: {}, change: {} };
 const isWaiting = (request) => fits(request, { id: '' }) && (!isVillager(request) || fits(request, VILLAGER_EXAMPLE));
@@ -27,7 +29,7 @@ const isDifference = (change) => isObject(change) && Object.entries(change).ever
 const isGain = (change) => isDifference(change) && Object.values(change).every((amount) => amount > 0);
 const isOutcome = (outcome) => typeof outcome === 'string' || Number.isInteger(outcome); // see drawLuck()
 const EFFECTS_EXAMPLE = {
-  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe('') }],
+  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), factor: maybe(0), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe('') }],
   heard: maybe(listed(wholeFrom(0))),
 };
 // What the Dark One asks today, see quests/riddles.js.
@@ -46,6 +48,8 @@ const LATE_EXAMPLE = {
 };
 const countOfGuests = wholeFrom(0, 999);
 const isMix = (mix) => fits(mix, { villager: countOfGuests, funny: countOfGuests, trade: countOfGuests, lasting: countOfGuests }) || fits(mix, { plain: countOfGuests, odd: countOfGuests }); // the second one is older
+const countOfPart = (part) => wholeFrom(0, BAKERY_PARTS[part].length);
+const BOUGHT_EXAMPLE = { oven: countOfPart('oven'), worker: countOfPart('worker'), shelf: countOfPart('shelf') };
 const SAVE_EXAMPLE = {
   savedAt: 0, day: wholeFrom(1), decisions: 0, today: maybe([{ id: '', accepted: false, isForced: maybe(false), carries: maybe(''), news: maybe(''), change: maybe(isDifference), outcome: maybe(isOutcome) }]), stock: AMOUNTS_EXAMPLE, morning: AMOUNTS_EXAMPLE, queue: [isWaiting], known: [''], shown: [''],
   stories: {
@@ -63,6 +67,7 @@ const SAVE_EXAMPLE = {
   paid: { kitchen: 0, forest: 0, inn: 0 },
   effects: maybe(EFFECTS_EXAMPLE), // older kingdoms have none
   late: maybe(LATE_EXAMPLE), // and no traps
+  bakery: maybe({ bought: BOUGHT_EXAMPLE, bakedToday: wholeFrom(0), isAutomatic: false, ownBakers: wholeFrom(0), hungryEvenings: wholeFrom(0), isHungry: false, isFull: false }), // and no bakery
   tribute: maybe({ isNoticed: false, isPaying: false, askedDay: wholeFrom(0), paid: maybe(wholeFrom(0)) }), // and the Great Kingdom does not know them
   magic: maybe({ effect: '' }), // only while the picture is strange
   riddle: (value) => value === undefined || isRiddle(value), // only while the Dark One stands there
@@ -152,7 +157,8 @@ const kingdomSave = {
       }
       this.panelChanges = saved.panelChanges ?? 0;
       const converted = withHappiness(saved);
-      return withTown(converted);
+      const withHouses = withTown(converted);
+      return withBakery(withHouses);
     } catch {
       putAside(this.text);
       return null;
@@ -208,7 +214,7 @@ function packWaiting(request) {
   return { id };
 }
 
-function packAudience({ guestBook, storybook, effects, late, tribute, magic, riddle, lastAnswers, called, day, place, taxDays, angryDay }, queue) {
+function packAudience({ guestBook, storybook, effects, late, bakery, tribute, magic, riddle, lastAnswers, called, day, place, taxDays, angryDay }, queue) {
   const stillCalled = [...new Set(called)].filter((calledId) => queue.some(({ id }) => id === calledId));
   const { planner, requests, guestCounts, plannedDay, morningGifts } = guestBook;
   return {
@@ -216,6 +222,7 @@ function packAudience({ guestBook, storybook, effects, late, tribute, magic, rid
     stories: packStories(storybook),
     effects: effects.pack(),
     late: late.pack(),
+    bakery: bakery.pack(),
     tribute: { ...tribute },
     ...(magic && { magic }),
     ...(riddle && { riddle }),
@@ -248,12 +255,13 @@ const VISITS_ABOUT_DEALS = /^(stop|revenge|plea)-/;
 const guestOfOldVisit = ({ id = '' }) => id.replace(VISITS_ABOUT_DEALS, '');
 const isAboutOldDeal = ({ id = '' }) => VISITS_ABOUT_DEALS.test(id) && !isKnownDeal({ id: guestOfOldVisit({ id }) });
 
-function unpackAudience(audience, { queue, stories, guests, effects, late, tribute = createTribute(), magic = null, riddle = null, lastAnswers = {}, called = [], taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
+function unpackAudience(audience, { queue, stories, guests, effects, late, bakery, tribute = createTribute(), magic = null, riddle = null, lastAnswers = {}, called = [], taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
   const { guestBook, storybook } = audience;
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
   audience.late.unpack(late);
+  audience.bakery.unpack(bakery);
   audience.tribute = { ...createTribute(), ...tribute };
   Object.assign(audience, { magic, riddle, lastAnswers: { ...lastAnswers }, called: [...called], taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);

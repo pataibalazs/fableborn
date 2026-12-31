@@ -12,6 +12,7 @@ class Audience {
     this.storybook = createStorybook();
     this.effects = new RunningEffects(); // what guests still bring
     this.late = new LateStories(this); // the traps and quests of a rich king
+    this.bakery = new Bakery();
     this.tribute = createTribute(); // what the Great Kingdom has heard from the king
     this.day = 1; // of the next one who joins the queue
     this.place = 0;
@@ -65,16 +66,19 @@ class Audience {
   endDay(day, amounts) {
     if (this.effects.isPaid(day)) return amounts;
     const presentsForEver = [...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
-    const breadForEver = presentsForEver.reduce((sum, { change }) => sum + (change.bread ?? 0), 0);
-    const breadToCome = breadForEver + this.effects.breadTonight;
-    const giftsByThemselves = giftsOfRealm(amounts, breadToCome);
+    this.followTown(day, amounts);
+    const { bakery } = this;
+    const plan = bakery.planFor(amounts, this.breadToCome);
+    const giftsByThemselves = giftsOfRealm(amounts, plan);
     const giftsOnTheRoad = giftsByThemselves.filter(({ id }) => id !== NEWCOMERS);
     const isRoadBlocked = this.late.isRoadBlocked;
     const gifts = isRoadBlocked ? giftsOnTheRoad : giftsByThemselves;
     const presents = [...gifts, ...presentsForEver];
     const newcomers = giftsByThemselves.find(({ id }) => id === NEWCOMERS);
     this.effects.closeRoad(isRoadBlocked, newcomers?.change.people);
-    const afterGuests = this.effects.endDay(day, amounts, presents);
+    const afterFirstBread = this.effects.endDay(day, amounts, presents);
+    const eatenAtOnce = Math.min(plan.loaves, amounts.bread + plan.baked);
+    const afterGuests = this.eatLateBread(afterFirstBread, plan, plan.loaves - eatenAtOnce);
     const receive = (before, gift) => this.effects.receive(before, gift);
     const goldForTribute = Math.min(amounts.gold, afterGuests.gold); // the tax of this evening stays, and no debt begins
     const tribute = tributeOfEvening(this.tribute, { gold: goldForTribute }, day);
@@ -84,6 +88,27 @@ class Audience {
     this.noteMood(evening);
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
     return evening;
+  }
+
+  // The bread that guests bring every evening, or take.
+  get breadToCome() {
+    const presentsForEver = [...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
+    const breadForEver = presentsForEver.reduce((sum, { change }) => sum + (change.bread ?? 0), 0);
+    return breadForEver + this.effects.breadTonight;
+  }
+
+  // Whoever found nothing at the supper eats what the guests have brought after it. What is still missing makes the people hungry.
+  eatLateBread(amounts, plan, missing) {
+    const eaten = Math.min(missing, amounts.bread);
+    this.bakery.endDay(plan, missing - eaten);
+    if (eaten === 0) return amounts;
+    return this.effects.takeMore(SUPPER, amounts, { bread: -eaten });
+  }
+
+  // The deals bring more in a larger town, by the same factor by which everything costs more there.
+  followTown(day, amounts) {
+    const factor = townFactor(amounts, day);
+    this.effects.growDeals(factor);
   }
 
   // Everything that goes on for some days and that the king cannot end, for the board of the quests.
@@ -113,6 +138,7 @@ class Audience {
   begin(request, day) {
     if (request.mission) this.effects.begin(request.id, { ...effectOfMission(request.mission), atOnce: request.change });
     if (request.isInvention) this.effects.begin(request.id, { ...inventionOf(request.id), atOnce: request.change });
+    if (request.mission && this.people !== undefined) this.followTown(day, this.amounts);
     if (request.event) this.effects.begin(request.id, effectOfLuck(request.event));
     if (request.isIll) this.effects.begin(request.id, illnessOf(request.id));
     const luck = drawLuck(request, day);
@@ -254,7 +280,7 @@ class Audience {
 
   // The miner needs so much wood that a king with too little of it could not even say yes.
   goodsNeededFor(requests) {
-    const inNeed = goodsInNeed(this.amounts);
+    const inNeed = goodsInNeed(this.amounts, this.bakery);
     const isMinerComing = requests.some(isRescue);
     const needsWood = isMinerComing && isWoodForMineMissing(this.amounts) && !inNeed.includes('wood');
     return needsWood ? [...inNeed, 'wood'] : inNeed;

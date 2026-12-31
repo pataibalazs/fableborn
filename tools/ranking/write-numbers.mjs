@@ -161,7 +161,9 @@ function readPurseGift(game) {
 }
 
 // ---- what the end of every day brings by itself (src/realm-rules.js)
-const readEveningTax = (game) => readOrNull(game, 'EVENING_TAX') ?? 0;
+// The tax of the last game that the judge has to know. The taxes that grow with the town came with the bakery, after that ranking was closed.
+const LAST_JUDGED_TAX = 50;
+const readEveningTax = (game) => readOrNull(game, 'EVENING_TAX') ?? LAST_JUDGED_TAX;
 
 // The deals that go on until the king ends them, and the most gold that each of them brings in one evening.
 function readDeals(game) {

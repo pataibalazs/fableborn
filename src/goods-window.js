@@ -4,8 +4,8 @@ function taxNewsFor(amounts) {
   return `This evening the people pay ${taxOf(amounts)} gold in taxes.`;
 }
 
-function supperNewsFor(amounts) {
-  const loaves = loavesFor(amounts);
+function supperNewsFor(amounts, { bakery }) {
+  const loaves = bakery.loavesFor(amounts);
   if (loaves === 0) return 'So few people do not need your bread yet.';
   if (loaves === 1) return 'This evening they eat 1 loaf.';
   return `This evening they eat ${loaves} loaves.`;
@@ -21,7 +21,7 @@ const GOODS_WORDS = {
   bread: {
     about: 'Your people eat it every evening.',
     news: supperNewsFor,
-    rule: 'Below zero your people are hungry. Then they get sad, and fewer new people come.',
+    rule: 'You bake it in the room with the bread, and it is ready at once. Without bread your people get sad, and nobody new comes.',
   },
   wood: {
     about: 'Your guests build things with it.',
@@ -35,13 +35,20 @@ const GOODS_WORDS = {
 };
 
 class GoodsWindow {
-  constructor(dialog, stockBar) {
+  constructor(dialog, stockBar, audience) {
     this.dialog = dialog;
+    this.audience = audience;
     this.stockBar = stockBar;
+    this.onBakery = () => {};
     const keys = Object.keys(GOODS_WORDS);
     keys.forEach((key) => this.listenTo(key));
     const closeButton = dialog.querySelector('#goods-close');
     closeButton.addEventListener('click', () => dialog.close());
+    this.bakeryButton = dialog.querySelector('#goods-bakery'); // only in the window of the bread
+    this.bakeryButton.addEventListener('click', () => {
+      dialog.close();
+      this.onBakery();
+    });
     dialog.addEventListener('close', () => sound.play('button'));
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close(); // a tap on the dark area around the window
@@ -65,7 +72,7 @@ class GoodsWindow {
     const { label } = STOCK_ITEMS.find((item) => item.key === key);
     const { about, news, rule } = GOODS_WORDS[key];
     const amounts = this.stockBar.amounts();
-    const newsText = news ? news(amounts) : '';
+    const newsText = news ? news(amounts, this.audience) : '';
     const newsElement = dialog.querySelector('.goods-news');
     dialog.querySelector('#goods-title').textContent = translated(label);
     dialog.querySelector('.mood-heart').innerHTML = iconPicture(key);
@@ -74,5 +81,6 @@ class GoodsWindow {
     dialog.querySelector('.goods-rule').textContent = translated(rule);
     newsElement.textContent = newsText && translated(newsText);
     newsElement.hidden = newsText === '';
+    this.bakeryButton.hidden = key !== 'bread';
   }
 }

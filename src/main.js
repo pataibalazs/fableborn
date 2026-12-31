@@ -41,8 +41,8 @@ const settingsWindow = new SettingsWindow(document.getElementById('wardrobe'));
 const gearButton = document.getElementById('gear');
 gearButton.innerHTML = gearPicture();
 gearButton.addEventListener('click', () => settingsWindow.open());
-const moodWindow = new MoodWindow(document.getElementById('mood'), stockBar);
-const goodsWindow = new GoodsWindow(document.getElementById('goods-window'), stockBar);
+const moodWindow = new MoodWindow(document.getElementById('mood'), stockBar, audience);
+const goodsWindow = new GoodsWindow(document.getElementById('goods-window'), stockBar, audience);
 const conflictWindow = new ConflictWindow(document.getElementById('conflict'), audience);
 game.onConflict = (conflict, goOn) => {
   const goOnIfNewest = () => {
@@ -59,6 +59,7 @@ stockBar.apply(restOfHarbour);
 const places = new Places(document.querySelector('.stage'), { game, stockBar, goods });
 const dealsButton = createDealsButton(document.getElementById('deals-button'), places);
 const questsButton = createQuestsButton(document.getElementById('quests-button'), places);
+const foodButton = createFoodButton(document.getElementById('food-button'), places);
 const startOver = new StartOver(document.getElementById('start-over'), document.getElementById('start-over-hint'), settingsWindow.dialog);
 const hurryHint = new HurryHint(document.getElementById('hurry-hint'), game);
 const hallInput = new HallInput(document.querySelector('.stage'), { game, places, newsCards, summary: daySummary, hurryHint });
@@ -76,6 +77,8 @@ game.onAnswer = (request, accepted, told = null) => {
 };
 
 game.onMorningNews = (line) => places.announce(line);
+goodsWindow.onBakery = () => places.go('food');
+game.onBakeryChanged = () => { if (places.now === 'food') places.room.showNumbers(); };
 game.onDealsChanged = () => { if (places.now === 'deals') places.room.write(); };
 
 // ---- Everything is saved now and then, at once after whatever the king has done, and when the page is hidden or closed.
@@ -119,6 +122,7 @@ function nextFrame(time) {
   magicView.update(delta, magicNow(places));
   dealsButton.showCount();
   questsButton.showCount();
+  foodButton.showCount();
   hurryHint.update();
   untilSave -= delta;
   if (untilSave <= 0) saveKingdom();

@@ -2,7 +2,7 @@
 // so the simulator in tools/balance and the server can use this file as well. "amounts" is always { gold, bread, wood, people, happiness }.
 
 // No amount ever falls below its limit. A yes may lead into debt, but not further than this.
-const STOCK_LIMITS = { gold: -200, bread: -20, wood: -20, people: 0, happiness: 0 };
+const STOCK_LIMITS = { gold: -200, bread: 0, wood: -20, people: 0, happiness: 0 };
 const STOCK_MOST = 1e12; // of anything; the ranking believes no more, see lib/ranking-rules.mjs
 const PRICE_GOODS = ['gold', 'bread', 'wood', 'people']; // what a guest can ask for
 
@@ -12,10 +12,9 @@ const HAPPINESS_RULES = {
   average: 50,
   most: 100,
   calmFrom: 40, // the people grumble below it
-  unrestBelow: 20, // and below this they are angry
+  unrestBelow: 30, // and below this they are angry, and some of them leave
   yes: { villager: 6, funny: 6, trade: 1, lasting: 2 }, // a joke pays in happiness
   yesToHappy: { share: 0.2, least: 1 }, // so much of the step for a yes is left from the average on
-  hunger: 5, // lost every morning while there is less than no bread
   everyNight: 5, // lost every night, because people get used to good things, but never below the average
 };
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
@@ -23,22 +22,24 @@ const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
 // A guest who takes so much gold for joy always gives all of it, also to people who are happy already.
 const GOLD_FOR_FULL_JOY = 40;
 
-// At the end of every day the people pay their tax. Only a very small town cannot pay all of it. Below the average of the happiness
-// they pay less and less, and at 0 nothing.
-const EVENING_TAX = 50; // gold
+// At the end of every day the people pay their tax: the more of them there are, the more gold it is. At the top of a step the bread of
+// everybody costs a little less than the tax, see bakery.js. Below the average of the happiness they pay less and less, and at 0 nothing.
+const TAX_STEPS = [ // of people
+  { to: 199, gold: 55 }, { to: 599, gold: 150 }, { to: 1000, gold: 240 }, { to: 1500, gold: 330 }, { to: 2000, gold: 430 }, { to: 3000, gold: 630 },
+  { to: 4000, gold: 830 }, { to: 5000, gold: 1030 }, { to: 6000, gold: 1230 }, { to: 7000, gold: 1430 }, { to: 8000, gold: 1630 },
+  { to: 9000, gold: 1830 }, { to: Infinity, gold: 2030 },
+];
 const TAX_PER_PERSON = 2; // and never more than this
 
-// Every evening the people eat: one loaf for so many of them. A large town bakes the rest itself, or the bread would never be
-// enough again.
-const PEOPLE_PER_LOAF = 20;
-const MOST_LOAVES = 15;
+// Every evening the people eat: one loaf for so many of them.
+const PEOPLE_PER_LOAF = 5;
 
 // Every evening the town grows by a share of its people, times a factor of the happiness, and always rounded up. Between two
-// points there is a straight line, and outside of them it stays the same. Up to 1000 people the town grows fast through all its
-// stages; a city grows more slowly, but it still gets more new people every evening than it had before.
+// points there is a straight line, and above them it stays the same. An average small town grows by 5% and a very happy one by 20%.
+// Below the unrest nobody comes.
 const GROWTH = {
   shares: [{ people: 100, share: 0.1 }, { people: 1000, share: 0.05 }, { people: 3000, share: 0.03 }],
-  factors: [{ happiness: 20, factor: 0 }, { happiness: 50, factor: 1 }, { happiness: 100, factor: 2 }],
+  factors: [{ happiness: 30, factor: 0.1 }, { happiness: 50, factor: 0.5 }, { happiness: 75, factor: 1 }, { happiness: 100, factor: 2 }],
 };
 
 // The tax collector comes to everybody who owes gold, once a day.
@@ -73,23 +74,20 @@ const ATTACK_RULES = {
   takesPlaceOf: 'trade',
 };
 
-// Whoever wakes up with little wood, or with less bread than the next suppers need, finds somebody in the queue on that day who
-// brings or sells it. It has to be before nothing is left: wood never falls below nothing, so nobody would ever come.
+// Whoever wakes up with little wood, or with less bread than the supper needs, finds somebody in the queue on that day who brings or
+// sells it.
 const HELP_RULES = {
-  suppers: 2, // so much bread is little
-  wood: 15, // and less wood than this
+  wood: 15, // less than this is little
   least: 10, // pieces; fewer are no help
   takesPlaceOf: 'trade',
 };
-
-const HUNGRY_SHARE = 0.5; // so many of the new people still come on an evening without enough bread
-const SUPPERS_TO_WARN = 2;
 
 const TAX_COLLECTOR = 'tax-collector';
 const ANGRY_VILLAGERS = 'angry-villagers';
 // What every evening brings by itself. These names are saved, and the ranking knows the first one.
 const TAXES = 'taxes';
 const SUPPER = 'supper';
+const BAKERY = 'bakery';
 const NEWCOMERS = 'newcomers';
 const LEAVERS = 'leavers';
 const TRIBUTE = 'tribute'; // see quests/tribute.js
@@ -137,10 +135,9 @@ function missingGoodFor(change = {}, amounts) {
 }
 
 // The goods that are nearly gone, and which somebody has to bring.
-function goodsInNeed(amounts) {
-  const breadForSuppers = loavesFor(amounts) * HELP_RULES.suppers;
-  const least = { bread: breadForSuppers, wood: HELP_RULES.wood };
-  return Object.keys(least).filter((good) => amounts[good] < least[good]);
+function goodsInNeed(amounts, bakery) {
+  const isInNeed = { bread: bakery.isShortFor(amounts), wood: amounts.wood < HELP_RULES.wood };
+  return Object.keys(isInNeed).filter((good) => isInNeed[good]);
 }
 
 // ---- happiness
@@ -206,9 +203,9 @@ function roundUpPeople(exactCount) {
 
 // How many new people come this evening. As long as anybody comes, there is at least one.
 function arrivalsFor({ people, happiness }) {
+  if (happiness < HAPPINESS_RULES.unrestBelow) return 0;
   const share = valueBetween(GROWTH.shares, { place: 'people', value: 'share', at: people });
   const factor = valueBetween(GROWTH.factors, { place: 'happiness', value: 'factor', at: happiness });
-  if (factor === 0) return 0;
   const count = roundUpPeople(people * share * factor);
   return Math.max(1, count);
 }
@@ -229,37 +226,24 @@ function countOfLeaving(amounts) {
 // The tax of this evening. An empty town pays nothing.
 function taxOf({ people, happiness }) {
   const mostPossible = people * TAX_PER_PERSON;
-  const usual = Math.min(EVENING_TAX, mostPossible);
+  const { gold } = TAX_STEPS.find(({ to }) => people <= to);
+  const usual = Math.min(gold, mostPossible);
   const willingness = Math.min(1, happiness / HAPPINESS_RULES.average);
   return Math.round(usual * willingness);
 }
 
 // How much bread the people eat this evening. A handful of them hardly eats anything.
 function loavesFor({ people }) {
-  const wanted = Math.floor(people / PEOPLE_PER_LOAF);
-  return Math.min(MOST_LOAVES, wanted);
+  return Math.floor(people / PEOPLE_PER_LOAF);
 }
 
-// How many come when the people may be hungry. "breadToCome" is what guests still bring this evening.
-function newcomersFor(amounts, breadToCome = 0) {
-  const arriving = arrivalsFor(amounts);
-  const breadAfterSupper = amounts.bread + breadToCome - loavesFor(amounts);
-  return breadAfterSupper < 0 ? Math.ceil(arriving * HUNGRY_SHARE) : arriving;
-}
-
-// For how many evenings the bread is enough, when nothing changes. A town that is too small to eat any has enough for ever.
-function suppersLeft(amounts) {
-  const loaves = loavesFor(amounts);
-  if (loaves === 0) return Infinity;
-  return Math.max(0, Math.floor(amounts.bread / loaves));
-}
-
-// What the end of the day brings by itself, and what it takes: [{ id, change }]. "amounts" are those after the last answer.
-function giftsOfRealm(amounts, breadToCome = 0) {
-  const arriving = newcomersFor(amounts, breadToCome);
+// What the end of the day brings by itself, and what it takes: [{ id, change }]. "amounts" are those after the last answer, and
+// the plan is that of the bakery, see planFor() in bakery.js.
+function giftsOfRealm(amounts, { loaves, baked, arriving }) {
   const leaving = countOfLeaving(amounts);
-  const loaves = loavesFor(amounts);
   const gifts = [{ id: TAXES, change: { gold: taxOf(amounts) } }];
+  const freshBread = { bread: baked, gold: -baked * BAKERY_RULES.loafPrice };
+  if (baked > 0) gifts.push({ id: BAKERY, change: freshBread, evenings: 0 });
   if (loaves > 0) gifts.push({ id: SUPPER, change: { bread: -loaves }, evenings: 0 }); // as many as there are people today
   if (arriving > 0) gifts.push({ id: NEWCOMERS, change: { people: arriving }, evenings: 0 }); // tomorrow it is another number
   if (leaving > 0) gifts.push({ id: LEAVERS, change: { people: -leaving }, evenings: 0 });
@@ -274,19 +258,18 @@ function happinessThatMelts({ happiness }) {
   return Math.min(everyNight, above);
 }
 
-// Why the people are less happy in the morning: { melted, hungry }
-function sadnessOfNight(evening) {
+// Why the people are less happy in the morning: { melted, hungry }. "hunger" is what the supper costs, see bakery.js.
+function sadnessOfNight(evening, hunger = 0) {
   const melted = happinessThatMelts(evening);
   const left = evening.happiness - melted;
-  const isHungry = evening.bread < 0;
-  const hungry = isHungry ? Math.min(left, HAPPINESS_RULES.hunger) : 0;
+  const hungry = Math.min(left, hunger);
   return { melted, hungry };
 }
 
 // What the kingdom has in the morning: the joy of yesterday is smaller, and the hungry have slept badly. Everything else was
 // there in the evening already, see quests/effects.js.
-function amountsOfMorning(evening) {
-  const { melted, hungry } = sadnessOfNight(evening);
+function amountsOfMorning(evening, hunger = 0) {
+  const { melted, hungry } = sadnessOfNight(evening, hunger);
   const sadness = melted + hungry;
   return amountsAfter(evening, { happiness: -sadness });
 }

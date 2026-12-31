@@ -188,12 +188,12 @@ test('they say the amount exactly where there is one, and the collector says who
 });
 
 test('evening lines and reasons are short', () => {
-  const { blocked, tooMuch, forced, firstDebt, morning, lastSupper, lastSuppers, ...evening } = REALM_WORDS;
+  const { blocked, tooMuch, forced, firstDebt, morning, shortTomorrow, bakeryFull, ...evening } = REALM_WORDS;
   Object.entries(evening).forEach(([kind, lines]) => {
     assert.ok(lines.length >= 2, kind);
     lines.forEach((line) => assert.ok(withNumber(line).length <= 64, line));
   });
-  [lastSupper, lastSuppers].forEach((line) => assert.ok(line.length <= 64, line));
+  [shortTomorrow, bakeryFull].forEach((line) => assert.ok(line.length <= 64, line));
   ['leaving'].forEach((kind) => evening[kind].forEach((line) => assert.match(line, /^\{count\} people /)));
   assert.deepEqual(Object.keys(blocked).sort(), ['bread', 'gold', 'people', 'wood']);
   [...Object.values(blocked), forced].forEach((line) => assert.ok(line.length <= 45, line));

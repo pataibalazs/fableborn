@@ -133,14 +133,18 @@ function drawDealRoom() {
   return layer;
 }
 
-// She sits behind the desk, so the desk is drawn over her.
 function drawSecretary(eyesClosed) {
+  return drawAtDesk(SECRETARY.look, eyesClosed, drawDealDesk);
+}
+
+// Whoever helps the king there is behind the desk, so the desk is drawn over them.
+function drawAtDesk(look, eyesClosed, drawDesk) {
   const layer = new PixelLayer(VIEW.width, PLACE_HEIGHT);
   const pose = { ...STANDING, eyesClosed, smiling: true };
-  const { legs, body, head } = personSprite(SECRETARY.look, pose, false, 1);
+  const { legs, body, head } = personSprite(look, pose, false, 1);
   const left = SECRETARY.x - SPRITE.footX;
   const top = SECRETARY.footY - SPRITE.footY;
   [legs, body, head].forEach((part) => layer.stamp(part, left, top));
-  layer.outlined(drawDealDesk);
+  layer.outlined(drawDesk);
   return layer;
 }

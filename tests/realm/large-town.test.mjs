@@ -96,32 +96,22 @@ test('each attacker has a fourth thing to say, and a no to it hurts like the oth
 });
 
 // ---- hunger
-test('a hungry morning costs 5, and that evening half as many new people come', () => {
-  const morning = run('amountsOfMorning')({ ...RICH, bread: -1 });
-  assert.equal(morning.happiness, 45);
-  const usual = run('newcomersFor')(RICH);
-  const loaves = run('loavesFor')(RICH);
-  const hungry = run('newcomersFor')({ ...RICH, bread: loaves - 1 });
-  assert.equal(usual, run('arrivalsFor')(RICH));
-  assert.equal(hungry, Math.ceil(usual / 2));
-  assert.equal(run('newcomersFor')({ ...RICH, bread: loaves }), usual, 'an empty store is still a full supper');
-  assert.equal(run('newcomersFor')({ ...RICH, bread: loaves - 1 }, 1), usual, 'the bread that somebody brings this evening counts');
+const bakeryFor = (values = {}) => Object.assign(run('new Bakery()'), values);
+
+test('without enough bread nobody new comes, and what guests bring in the evening counts', () => {
+  const amounts = { ...RICH, people: 100, bread: 19 };
+  const bakery = bakeryFor({ isAutomatic: false, bought: { oven: 1, worker: 0, shelf: 0 } });
+  const comingWith = (bread, more) => bakery.planFor({ ...amounts, bread }, more).arriving;
+  assert.equal(comingWith(20), run('arrivalsFor')(amounts), 'an empty store is still a full supper');
+  assert.equal(comingWith(19), 0);
+  assert.equal(comingWith(19, 1), run('arrivalsFor')(amounts));
 });
 
-test('the king hears once that the bread is nearly gone, before anybody is hungry', () => {
-  const loaves = run('loavesFor')(RICH);
-  const lineAfter = (before, after) => run('eveningLineAbout')({ ...RICH, bread: before * loaves }, { ...RICH, bread: after * loaves }, 5);
-  assert.equal(lineAfter(3, 2), 'Bread for two more suppers.');
-  assert.equal(lineAfter(2, 1), 'Bread for one more supper.');
-  assert.equal(lineAfter(4, 3), null);
-  assert.equal(lineAfter(2, 2), null, 'not every evening');
-  assert.equal(lineAfter(1, 2), null, 'not when there is more than before');
-});
-
-test('a town that eats nothing is never warned', () => {
-  const tiny = { ...RICH, people: 0, bread: 1 };
-  assert.equal(run('loavesFor')(tiny), 0);
-  assert.equal(run('eveningLineAbout')({ ...tiny, bread: 5 }, tiny, 5), null);
+test('the king hears it when the bread of tomorrow is not enough, and when the bakery is full', () => {
+  const lineWith = (values, bread) => run('eveningLineAbout')(RICH, { ...RICH, people: 100, bread }, { day: 5, bakery: bakeryFor(values) });
+  assert.equal(lineWith({ isAutomatic: false }, 19), 'There is not enough bread for tomorrow.');
+  assert.equal(lineWith({ isAutomatic: false }, 20), null);
+  assert.equal(lineWith({ isFull: true }, 0), 'New people turned back. Your bakery cannot feed more of them.');
 });
 
 test('above 300 people the baker sells up to a hundred loaves, and he says so', () => {

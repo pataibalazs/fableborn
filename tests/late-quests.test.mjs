@@ -125,13 +125,12 @@ test('a fifth of the people leaves when the bread has run out in the winter', ()
 });
 
 test('the paper of the winter says how much bread is enough', () => {
-  const run = loadRules(1);
-  const needed = (isPrepared) => run('breadForWinter')({ people: 200 }, { evenings: 5, isPrepared });
-  const loaves = run('loavesFor')({ people: 200 });
-  assert.equal(needed(true), loaves * 5);
-  let bread = needed(false);
-  for (let evening = 1; evening < 5; evening += 1) bread = (bread - loaves) * 0.8;
-  assert.ok(bread >= loaves - 0.01 && bread < loaves + 1, String(bread));
+  const kingdom = new TestKingdom({ seed: 1, amounts: { bread: 7, people: 200 } });
+  const { audience, run } = kingdom;
+  const { quest } = run('LATE_STORIES').get('winter');
+  const own = { isKnown: true, evenings: 5, isPrepared: true };
+  const { bars: [bar] } = quest({ day: 1, amounts: { gold: 100, people: 200, bread: 7, happiness: 50 }, own, audience });
+  assert.deepEqual([bar.value, bar.of], [27, 40], 'what is there and the 20 loaves of the baker, for the supper of 200 people');
 });
 
 test('nobody asks for more than 24 wood in the first four days', () => {

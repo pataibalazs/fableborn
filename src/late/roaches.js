@@ -54,9 +54,10 @@ addLateStory({
   words: ROACH_WORDS,
   most: { price: 200 }, // whoever has little gold pays little, so nobody falls deeper into debt by it
 
-  isReady({ amounts }) {
+  isReady({ amounts, audience }) {
     const { suppers, leastBread } = ROACH_RULES;
-    return amounts.bread >= leastBread && suppersLeft(amounts) >= suppers;
+    const eaten = audience.bakery.loavesFor(amounts) * suppers;
+    return amounts.bread >= leastBread && amounts.bread >= eaten;
   },
 
   begin() {

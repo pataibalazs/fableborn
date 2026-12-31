@@ -89,10 +89,18 @@ function withoutWage(change, { wage = 0 }) {
 }
 
 function partBeforeWage(effect) {
-  const { left, evenings, cost = {}, ahead } = effect;
-  if (ahead) return ahead[0];
+  const { left, evenings, cost = {}, ahead, factor } = effect;
+  if (ahead) return grownPart(ahead[0], factor);
   const parts = Object.entries(left).map(([key, amount]) => [key, Math.ceil(amount / evenings)]);
-  return { ...Object.fromEntries(parts), ...cost };
+  const part = { ...Object.fromEntries(parts), ...cost };
+  return grownPart(part, factor);
+}
+
+// What a deal brings in a larger town: "factor" times as much gold and bread. What it costs stays the same.
+function grownPart(part, factor = 1) {
+  const grows = (key, amount) => amount > 0 && (key === 'gold' || key === 'bread');
+  const entries = Object.entries(part).map(([key, amount]) => [key, grows(key, amount) ? Math.round(amount * factor) : amount]);
+  return Object.fromEntries(entries);
 }
 
 function afterEvening(effect) {
@@ -449,6 +457,25 @@ class RunningEffects {
     if (!this.isRoadClosed || people <= 0) return change;
     this.turnedAway += people;
     return others;
+  }
+
+  // Only the deals that never end grow with the town.
+  growDeals(factor) {
+    const open = this.missions.filter(({ isOpen }) => isOpen);
+    open.forEach((mission) => {
+      if (factor > 1) mission.factor = factor;
+      else delete mission.factor;
+    });
+  }
+
+  // More of what stands in the list of this evening, or the first of it. Returns the amounts after it.
+  takeMore(id, before, change) {
+    const after = amountsAfter(before, change);
+    const taken = differenceBetween(before, after);
+    const row = this.arrived.find((gift) => gift.id === id);
+    if (row) row.change = sumOfChanges(row.change, taken);
+    else this.arrived.push({ id, change: taken, evenings: 0 });
+    return after;
   }
 
   // How much bread guests bring this evening, or take: they may still save the supper.

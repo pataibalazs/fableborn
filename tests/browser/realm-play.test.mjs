@@ -163,7 +163,7 @@ test('in the evening some leave, the card and a line say so, nothing changes in 
   const left = 100 - evening.people;
   assert.ok(left >= 9 && left <= 14, `${left} left`);
   const rows = await tab.run('game.cardOfArrivals()[0].arrivals.map(({ name, changes }) => name + changes.map(({ difference }) => " " + difference))');
-  assert.deepEqual(rows, ['Taxes 10', 'Supper -5', `People who left -${left}`]);
+  assert.deepEqual(rows, ['Taxes 11', 'Supper -20', `People who left -${left}`]);
   const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent).join(' / ')");
   assert.match(news, new RegExp(`\\b${left} people`));
   await tab.run("goOn(); step(1)");
@@ -234,7 +234,7 @@ test('a second window takes over what the first one has saved, debts and happine
   await tab.run('kingdomSave.isOff = true'); // this window sleeps now
   const other = await tab.run(`(() => { // what the other window writes
     const kingdom = { version: SAVE_VERSION, happinessScale: 100, savedAt: lastMoment, ...game.pack(), ...packAudience(audience, game.openRequests), ...oldPlaces.pack(), album: album.pack() };
-    kingdom.stock = { gold: -150, bread: -3, wood: 7, people: 44, happiness: 12 };
+    kingdom.stock = { gold: -150, bread: 3, wood: 7, people: 44, happiness: 12 };
     localStorage.setItem(SAVE_KEY, JSON.stringify(kingdom));
     kingdomSave.isOff = false;
     return kingdom.stock;

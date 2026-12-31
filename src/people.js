@@ -9,6 +9,12 @@ const SMILE_ROWS = { 7: '.sSSmSSmSSs.', 8: '..sSSmmSSs..' };
 const TORSO_ROWS = [
   '..CLCssCCc..', '.CLCCCCCCcc.', '.CLCCCCCCcc.', 'CLcLCCCCccCc', 'CLcLCCCCccCc', 'SScLCCCCccSs', '.s.BBBBBBb.s', '...CCCCCcc..',
 ];
+// The rows with the hands, for somebody whose hands are drawn apart, because they hold something in front of him.
+const TORSO_WITHOUT_HANDS = Object.assign([...TORSO_ROWS], { 5: '.LcLCCCCccc.', 6: '...BBBBBBb..' });
+// And without the arms, for somebody who lifts them, see drawShortArm in food/crew.js.
+const TORSO_WITHOUT_ARMS = Object.assign([...TORSO_WITHOUT_HANDS], {
+  1: '..LCCCCCCc..', 2: '..LCCCCCCc..', 3: '...LCCCCcc..', 4: '...LCCCCcc..', 5: '...LCCCCcc..',
+});
 // Leg rows end on the floor. One step is stride, push, pass, reach. In a stride the legs are lower by one row, so the
 // top row is there twice: the body sinks over it (see WALK_SINK in visitors.js).
 const TROUSER_ROWS = {
@@ -35,6 +41,8 @@ const STANDING = {
   headTurned: false,
   smiling: false,
   itemHidden: false,
+  handsHidden: false,
+  armsHidden: false,
 };
 
 function personColors(look, pose) {
@@ -127,9 +135,11 @@ function drawLegs(layer, look, pose, colors, left, flipped) {
   layer.map(finalRows, finalColors, left, SPRITE.footY - finalRows.length, flipped);
 }
 
-function drawBody(layer, look, colors, left, top, flipped) {
+function drawBody(layer, look, pose, colors, left, top, flipped) {
   const brush = gridBrush(layer, left, top, flipped);
-  const visibleTorso = look.skirt ? TORSO_ROWS.slice(0, 7) : TORSO_ROWS;
+  const torsoWithHands = pose.handsHidden ? TORSO_WITHOUT_HANDS : TORSO_ROWS;
+  const torso = pose.armsHidden ? TORSO_WITHOUT_ARMS : torsoWithHands;
+  const visibleTorso = look.skirt ? torso.slice(0, 7) : torso;
   layer.map(visibleTorso, colors, left, top + 10, flipped);
   if (look.apron) {
     brush(4, 12, 5, 9, PALETTE.white[2]);
@@ -152,7 +162,7 @@ function drawPerson(look, pose, flipped, breadLevel) {
   const drawItem = pose.itemHidden ? null : ITEMS[look.item];
   const pieces = [
     ['legs', (layer) => drawLegs(layer, look, pose, colors, left, flipped)],
-    ['body', (layer) => drawBody(layer, look, colors, left, top, flipped)],
+    ['body', (layer) => drawBody(layer, look, pose, colors, left, top, flipped)],
     ['head', (layer) => drawHead(layer, look, pose, colors, left, top, headFlipped)],
     ['body', (layer) => drawItem?.(layer, flipped ? left : left + 12, top + 15, flipped ? -1 : 1)],
   ].map(([part, draw]) => {

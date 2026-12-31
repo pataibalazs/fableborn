@@ -233,7 +233,7 @@ class Kingdom {
     if (hasRealm(game)) {
       this.inviteForTomorrow();
       const evening = stock.amounts();
-      const morning = game.amountsOfMorning(evening);
+      const morning = game.amountsOfMorning(evening, audience.bakery?.hunger);
       stock.changeTo(morning);
     } else stock.apply(audience.morningGifts);
     this.day += 1;

@@ -1,4 +1,4 @@
-// What the room of the deals and the room of the quests have in common: a wall with a board full of papers, the secretary
+// What the rooms of the deals, of the quests and of the food have in common: a wall with a board for papers, somebody who helps
 // below it, and a button at the foot of the hall with the number of papers.
 const DEAL_SCROLL_STEP = 120; // pixels for one arrow key
 
@@ -25,9 +25,10 @@ class BoardPlace extends Place {
   papers() { return []; }
   greeting() { return ''; }
   drawRoom() { return drawDealRoom(); }
+  drawHelper(eyesClosed) { return drawSecretary(eyesClosed); }
 
   enter() {
-    this.pictures ??= { room: this.drawRoom(), awake: drawSecretary(false), blinking: drawSecretary(true) };
+    this.pictures ??= { room: this.drawRoom(), awake: this.drawHelper(false), blinking: this.drawHelper(true) };
     this.time = 0;
     this.board.scrollTop = 0;
     this.write();
@@ -42,7 +43,7 @@ class BoardPlace extends Place {
   }
 
   hold(key, isPressed) {
-    if (!isPressed || document.activeElement === this.board) return; // then the browser scrolls by itself
+    if (!isPressed || this.board.contains(document.activeElement)) return; // then the browser scrolls by itself
     if (key === 'ArrowDown') this.board.scrollBy({ top: DEAL_SCROLL_STEP });
     if (key === 'ArrowUp') this.board.scrollBy({ top: -DEAL_SCROLL_STEP });
   }
@@ -81,10 +82,10 @@ function paperTable(lines) {
   return table;
 }
 
-// The button of such a room. labelFor(count) is what a screen reader says.
+// The button of such a room. labelFor(count) is what a screen reader says, and badgeFor(count) what stands in the corner.
 class BoardButton {
-  constructor(button, places, { place, label, countNow, labelFor }) {
-    Object.assign(this, { button, countNow, label, labelFor });
+  constructor(button, places, { place, label, countNow, labelFor, badgeFor = String }) {
+    Object.assign(this, { button, countNow, label, labelFor, badgeFor });
     this.shownCount = null;
     this.button.innerHTML = `${pictureOf(drawIcon(place))}<span>${translated(label)}</span>`;
     this.button.addEventListener('click', () => places.go(place));
@@ -94,7 +95,7 @@ class BoardButton {
     const count = this.countNow();
     if (count === this.shownCount) return;
     this.shownCount = count;
-    this.button.dataset.count = count > 0 ? count : '';
+    this.button.dataset.count = count > 0 ? this.badgeFor(count) : '';
     const label = count > 0 ? this.labelFor(count) : this.label;
     this.button.setAttribute('aria-label', translated(label));
   }

@@ -9,9 +9,12 @@ const { loadGame } = require('../../tools/balance/load-game.js');
 // Debts, taxes and happiness, in games that have them (src/realm-rules.js).
 const REALM_NAMES = '{ readyRequest, missingGoodFor, changeOfAnswer, amountsOfMorning, realmVisitorsAfter }';
 const SECOND = 1000;
+// The judge only looks at the closed ranking of the first game. The bakery and its taxes came later, so nobody there has them.
+const TAX_OF_JUDGED_GAMES = 'TAX_STEPS.splice(0, TAX_STEPS.length, { to: Infinity, gold: 50 })';
 
 export function openGame(seed) {
   const game = loadGame();
+  vm.runInContext(TAX_OF_JUDGED_GAMES, game.sandbox);
   game.useSeed(seed);
   Object.assign(game, vm.runInContext('({ packAudience, unpackAudience, OldPlaces, SAVE_VERSION })', game.sandbox));
   game.realm = vm.runInContext(`typeof DEBT_RULES === 'undefined' ? null : (${REALM_NAMES})`, game.sandbox);

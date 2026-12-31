@@ -127,6 +127,7 @@ class DistantAudience extends Audience {
     view.guest?.retold?.forEach(retell); // from now on the language knows the sentences that are only said in this town
     this.late = { announcement: view.herald };
     this.magic = view.magic ?? null;
+    this.bakery.unpack(view.bakery);
     this.effects.running = view.deals.map((deal) => ({ ...deal }));
     this.effects.arrived = view.evening?.arrived ?? [];
     this.storybook.facts = new Set(view.facts);
@@ -170,6 +171,10 @@ class DistantAudience extends Audience {
     return { ...guest, questions: { asks: [guest.words], answers: [answers], done: 0 } };
   }
 
+  get breadToCome() {
+    return this.view.breadToCome;
+  }
+
   personOf(id, carries) {
     const person = super.personOf(id, carries);
     const name = this.view.evening?.names[id];
@@ -202,6 +207,7 @@ class DistantGame extends Game {
     this.isEveningTold = this.wasOpenedInEvening;
     this.newDay = null; // what the server has said about the night
     this.onDealsChanged = () => {};
+    this.onBakeryChanged = () => {};
   }
 
   get choice() {
@@ -266,8 +272,8 @@ class DistantGame extends Game {
   take(view) {
     const { audience } = this;
     const isEveningNew = view.evening !== undefined && !this.isEveningTold;
-    const { deals, papers } = audience.view;
-    const untilEvening = { ...view, deals, papers, evening: undefined };
+    const { deals, papers, bakery, breadToCome } = audience.view;
+    const untilEvening = { ...view, deals, papers, bakery, breadToCome, evening: undefined };
     this.view = view;
     audience.take(isEveningNew ? untilEvening : view);
   }
@@ -319,6 +325,40 @@ class DistantGame extends Game {
     }
     this.onDealsChanged();
     if (!view.evening) this.takeQueueAfterDeal(view, words); // in the evening they are all from tomorrow
+  }
+
+  // ---- the bakery. An answer that is still on its way can end the day, so the baker waits for it.
+  get canVisitBaker() {
+    return super.canVisitBaker && this.state !== 'sending';
+  }
+
+  async bakeBread(count) {
+    const { bakery } = this.audience;
+    if (!this.canVisitBaker || count < 1 || count > bakery.mostToBake(this.stock.amounts())) return;
+    this.changeAtBaker(bakery.bake(count));
+    await this.tellBaker({ type: 'bake', count });
+  }
+
+  async setAutomaticBaker(isAutomatic) {
+    if (!this.canVisitBaker) return;
+    this.audience.bakery.isAutomatic = isAutomatic;
+    await this.tellBaker({ type: 'bakeAlone', isAutomatic });
+  }
+
+  async growBakery(part) {
+    const { bakery } = this.audience;
+    if (!this.canVisitBaker || !bakery.canBuy(part, this.stock.amounts())) return;
+    this.changeAtBaker(bakery.buy(part));
+    await this.tellBaker({ type: 'grow', part });
+  }
+
+  // The page has shown it already. With another amount of gold or bread the guest can say something else.
+  async tellBaker(action) {
+    const { words } = this.audience.view.guest ?? {};
+    const { view } = await this.messenger.send(action);
+    this.take(view);
+    this.onBakeryChanged();
+    if (!view.evening) this.takeQueueAfterDeal(view, words);
   }
 
   takeQueueAfterDeal(view, wordsBefore) {

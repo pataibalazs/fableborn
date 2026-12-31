@@ -1,11 +1,12 @@
 // The rooms of the castle that the king can go to: the throne room, the trophy room behind a button at the top, and the rooms of
-// the deals and of the quests behind those at the foot. While he is away, the queue waits exactly as he left it. The news at the top of the picture are here as well.
+// the deals, of the quests and of the food behind those at the foot. While he is away, the queue waits exactly as he left it. The news at the top of the picture are here as well.
 // light: where the picture opens when he arrives.
 const PLACES = {
   hall: { title: 'Throne room', light: { x: 47, y: 48 } },
   trophies: { title: 'Trophy room', light: { x: 100, y: 50 } },
   deals: { title: 'Deals', light: { x: 100, y: 60 } },
   quests: { title: 'Quests', light: { x: 100, y: 60 } },
+  food: { title: 'Food', light: { x: 100, y: 60 } },
 };
 const TOAST_SECONDS = { last: 5, more: 2.8, gap: 0.35 }; // shorter when more news is waiting
 
@@ -35,7 +36,7 @@ class Places {
     this.rooms = {};
     this.veil = new Veil(stage.querySelector('#veil'));
     this.gearButton = stage.querySelector('#gear');
-    this.boardButtons = { deals: stage.querySelector('#deals-button'), quests: stage.querySelector('#quests-button') };
+    this.boardButtons = { deals: stage.querySelector('#deals-button'), quests: stage.querySelector('#quests-button'), food: stage.querySelector('#food-button') };
     this.footButtons = Object.values(this.boardButtons);
     this.homeButton = stage.querySelector('#home');
     this.homeButton.addEventListener('click', () => this.go('hall'));
@@ -53,7 +54,7 @@ class Places {
   // A room is built when the king goes there for the first time. It is dark then, so nobody sees the short stop.
   build(name) {
     const { game, stockBar, goods } = this;
-    const Room = { trophies: TrophyPlace, deals: DealsPlace, quests: QuestsPlace }[name];
+    const Room = { trophies: TrophyPlace, deals: DealsPlace, quests: QuestsPlace, food: FoodPlace }[name];
     const room = new Room({ game, stockBar, goods, painter: game.painter });
     this.stage.querySelector('#places').append(room.root);
     this.rooms[name] = room;

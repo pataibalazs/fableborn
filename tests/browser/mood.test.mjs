@@ -22,14 +22,16 @@ const setAmounts = (tab, amounts) => tab.run(`setStock(${JSON.stringify(amounts)
 test('the window says how content the people are, and how many come or go', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
+  await tab.run('audience.bakery.bought = { oven: 6, worker: 0, shelf: 0 }'); // with bread for everybody
+  await setAmounts(tab, { gold: 5000, bread: 5000 });
   const examples = [
-    [{ people: 100, happiness: 10 }, 'Angry', /9 people leave in the evening/],
-    [{ people: 10, happiness: 19 }, 'Angry', /1 person leaves in the evening/],
-    [{ people: 100, happiness: 20 }, 'Grumpy', /nobody new comes in the evening/],
-    [{ people: 100, happiness: 32 }, 'Grumpy', /4 new people come in the evening/],
+    [{ people: 100, happiness: 10 }, 'Angry', /14 people leave in the evening/],
+    [{ people: 10, happiness: 29 }, 'Angry', /1 person leaves in the evening/],
+    [{ people: 100, happiness: 30 }, 'Grumpy', /1 new person comes in the evening/],
+    [{ people: 100, happiness: 38 }, 'Grumpy', /3 new people come in the evening/],
     [{ people: 10, happiness: 50 }, 'Content', /1 new person comes in the evening/],
-    [{ people: 1000, happiness: 50 }, 'Content', /50 new people come in the evening/],
-    [{ people: 100, happiness: 70 }, 'Happy', /14 new people come in the evening/],
+    [{ people: 1000, happiness: 50 }, 'Content', /25 new people come in the evening/],
+    [{ people: 100, happiness: 70 }, 'Happy', /9 new people come in the evening/],
     [{ people: 1000, happiness: 100 }, 'Delighted', /100 new people come in the evening/],
   ];
   for (const [amounts, word, news] of examples) {
@@ -65,18 +67,20 @@ test('below 40 the window tells what helps', options, async () => {
 test('the window tells the truth about the evening', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
-  for (const happiness of [80, 25, 20, 12]) {
-    await setAmounts(tab, { people: 400, happiness, bread: 50, gold: 100 });
+  for (const happiness of [80, 30, 25, 12]) {
+    await tab.run('audience.bakery.unpack({ bought: { oven: 2, worker: 0, shelf: 0 }, bakedToday: 0 })');
+    await setAmounts(tab, { people: 400, happiness, bread: 90, gold: 100 });
+    const baked = await tab.run('audience.bakery.planFor(stockBar.amounts()).baked');
     await openWindow(tab);
     const { news } = await windowNow(tab);
     await tab.click('#mood-close');
     const count = Number(news.match(/\d+/)?.[0] ?? 0);
     const promised = news.includes('leave') ? -count : count;
-    assert.equal(happiness < 20, promised < 0, news);
+    assert.equal(happiness < 30, promised < 0, news);
     await tab.run('audience.effects.running = []; audience.effects.paidOn = 0; game.receiveLateGifts()');
     const { gold, people } = await tab.run('stockBar.amounts()');
     const tax = await tab.run(`taxOf({ people: 400, happiness: ${happiness} })`); // unhappy people pay less
-    assert.deepEqual([gold, people], [100 + tax, 400 + promised]);
+    assert.deepEqual([gold, people], [100 + tax - baked, 400 + promised]);
   }
 });
 
@@ -85,18 +89,19 @@ test('the window always tells the rule of the night, with the numbers of the rul
   await tab.run("goTo('asking')");
   await openWindow(tab);
   const text = await tab.run("document.querySelector('.mood-melt').textContent");
-  const { average, everyNight, hunger } = await tab.run('HAPPINESS_RULES');
+  const { average, everyNight } = await tab.run('HAPPINESS_RULES');
   const numbers = text.match(/\d+/g).map(Number);
-  assert.deepEqual(numbers, [everyNight, average, hunger]);
+  assert.deepEqual(numbers, [everyNight, average]);
 });
 
 test('the other four numbers have a window, too', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
-  await setAmounts(tab, { gold: -120, bread: 40, wood: 12000, people: 100, happiness: 50 });
+  await tab.run('audience.bakery.bought = { oven: 1, worker: 0, shelf: 0 }');
+  await setAmounts(tab, { gold: -20, bread: 40, wood: 12000, people: 100, happiness: 50 });
   const examples = [
-    ['gold', 'Gold', '−120', /pay 50 gold/, /owe up to 200/], ['bread', 'Bread', '40', /eat 5 loaves/, /hungry/],
-    ['wood', 'Wood', '12.0K', /^$/, /owe up to 20 wood/], ['people', 'People', '100', /10 new people/, /unhappy people leave/],
+    ['gold', 'Gold', '−20', /pay 55 gold/, /owe up to 200/], ['bread', 'Bread', '40', /eat 20 loaves/, /ready at once/],
+    ['wood', 'Wood', '12.0K', /^$/, /owe up to 20 wood/], ['people', 'People', '100', /5 new people/, /unhappy people leave/],
   ];
   for (const [key, title, amount, news, rule] of examples) {
     await tab.click(`[data-key="${key}"]`);

@@ -1,4 +1,4 @@
-// Whoever wakes up with little wood, or with less bread than two suppers need, finds somebody in the queue on that day who brings or sells it. He takes the place
+// Whoever wakes up with little wood, or with less bread than the supper needs, finds somebody in the queue on that day who brings or sells it. He takes the place
 // of another guest, so the day keeps its seven decisions.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -16,6 +16,7 @@ const guestsWith = (good) => [...run('new GuestBook()').guests.values()].filter(
 // Plays days on which the king has these amounts every morning. Returns whom he sees on every day after the first one.
 function daysWith(amounts, { seed, isReopened = false }) {
   const kingdom = new TestKingdom({ seed, amounts });
+  kingdom.audience.bakery.isAutomatic = false; // the baker sleeps
   const days = [];
   for (let day = 1; day <= DAYS; day += 1) {
     kingdom.amounts = { ...amounts };
@@ -42,27 +43,30 @@ function assertHelped(days, goods, name) {
 test('without wood somebody brings or sells it on every day, and so it is with bread', () => {
   SEEDS.forEach((seed) => {
     assertHelped(daysWith({ ...LITTLE, wood: -1 }, { seed }), ['wood'], `wood, kingdom ${seed}`);
-    assertHelped(daysWith({ ...LITTLE, bread: -1 }, { seed }), ['bread'], `bread, kingdom ${seed}`);
+    assertHelped(daysWith({ ...LITTLE, bread: 0 }, { seed }), ['bread'], `bread, kingdom ${seed}`);
   });
 });
 
 test('without both there is somebody for each of them, also when the page is closed every night', () => {
-  const needy = { ...LITTLE, wood: -8, bread: -8 };
+  const needy = { ...LITTLE, wood: -8, bread: 0 };
   SEEDS.forEach((seed) => assertHelped(daysWith(needy, { seed }), ['wood', 'bread'], `kingdom ${seed}`));
   assertHelped(daysWith(needy, { seed: 4, isReopened: true }), ['wood', 'bread'], 'reopened');
 });
 
 test('somebody is sent before everything is gone, and nobody to a king who has enough', () => {
   const audience = run('new Audience()');
+  audience.bakery.isAutomatic = false;
   const helpersOf = (amounts) => {
     audience.noteMood({ ...LITTLE, ...amounts });
     return audience.helpersFor([], 5).length;
   };
   assert.equal(helpersOf({ wood: 15 }), 0);
   assert.equal(helpersOf({ wood: 14 }), 1);
-  assert.equal(helpersOf({ people: 300, bread: 30 }), 0, 'bread for two suppers of fifteen loaves');
-  assert.equal(helpersOf({ people: 300, bread: 29 }), 1);
-  assert.equal(helpersOf({ people: 10, bread: 0 }), 0, 'a handful of people eats nothing');
+  assert.equal(helpersOf({ people: 300, bread: 60 }), 0, 'bread for one supper');
+  assert.equal(helpersOf({ people: 300, bread: 59 }), 1);
+  audience.bakery.isAutomatic = true;
+  assert.equal(helpersOf({ people: 300, bread: 59 }), 0, 'the baker makes the last loaf');
+  assert.equal(helpersOf({ people: 4, bread: 0 }), 0, 'a handful of people eats nothing');
 });
 
 test('nobody more is sent when a planned guest brings it already', () => {
@@ -87,7 +91,7 @@ test('somebody comes whom the king can pay', () => {
   const audience = run('new Audience()');
   const { planner } = audience.guestBook;
   planner.markPlanned('timber-tom', 3); // so Lumber Jill has the longer rest, but she wants 20 gold
-  const poor = { ...LITTLE, gold: -185, bread: -20, wood: -20 };
+  const poor = { ...LITTLE, gold: -185, bread: 0, wood: -20 };
   audience.noteMood(poor);
   const helpers = audience.helpersFor([], 5).map(({ request }) => request);
   assert.equal(helpers.length, 2);

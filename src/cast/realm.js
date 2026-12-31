@@ -83,14 +83,14 @@ const REALM_WORDS = {
   tooMuch: {
     gold: 'You can only borrow {most} gold. This needs {needed} in your purse.',
     goldInDebt: 'You can borrow {most} gold. You already owe {debt}.',
-    bread: 'Nobody lends that much bread. First you need more of your own.',
+    bread: 'You do not have so much bread. Bake more of it.',
     wood: 'You can only borrow {most} wood. For this you need {needed} of your own.',
     woodInDebt: 'You can borrow {most} wood. You already owe {debt}.',
   },
   // ... or nobody lends anything any more
   blocked: {
     gold: 'Nobody lends the king any more.',
-    bread: 'Nobody lends the king any more bread.',
+    bread: 'No bread is left. Bake more of it.',
     wood: 'Nobody lends the king any more wood.',
     people: 'There are not enough people left for this.',
   },
@@ -123,9 +123,9 @@ const REALM_WORDS = {
     'The soup tonight was only warm water.',
     'There was a noise all night. It was hungry bellies.',
   ],
-  // with bread for only a few more evenings, see breadWarning()
-  lastSuppers: 'Bread for two more suppers.',
-  lastSupper: 'Bread for one more supper.',
+  // see breadWarning()
+  shortTomorrow: 'There is not enough bread for tomorrow.',
+  bakeryFull: 'New people turned back. Your bakery cannot feed more of them.',
   leaving: [
     '{count} people have packed their carts and left.',
     '{count} people moved to a king with better soup.',

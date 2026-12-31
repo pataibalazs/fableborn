@@ -50,8 +50,8 @@ test('only an admin gets in, and only from our own page', async () => {
 
 test('goods, the day, things, faces and seals change, and the game goes on with them', async () => {
   await play();
-  const changed = await change(['setGood', 'gold', 5000], ['setGood', 'bread', -20], ['setDay', 40], ['switchThing', 'button', 2, true], ['setFace', 'chestnut', true]);
-  assert.deepEqual([changed.day, changed.stock.gold, changed.stock.bread, changed.yesCounts.button], [40, 5000, -20, 2]);
+  const changed = await change(['setGood', 'gold', 5000], ['setGood', 'bread', 0], ['setDay', 40], ['switchThing', 'button', 2, true], ['setFace', 'chestnut', true]);
+  assert.deepEqual([changed.day, changed.stock.gold, changed.stock.bread, changed.yesCounts.button], [40, 5000, 0, 2]);
   assert.ok(changed.album.faces.chestnut);
   const { body } = await play();
   assert.deepEqual([body.turn, body.view.day, body.view.stock.gold, body.view.visits.button[0]], [changed.turn, 40, 5000, 2]);

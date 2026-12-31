@@ -134,7 +134,7 @@ class Game {
     const { stock, morningStock, day, decisions, today, leastTown } = this;
     if (this.state !== 'night') return { day, decisions, today, leastTown, morning: morningStock, stock: stock.amounts() };
     const evening = stock.amounts();
-    const nextMorning = amountsOfMorning(evening); // as in wakeUp()
+    const nextMorning = amountsOfMorning(evening, this.audience.bakery.hunger); // as in wakeUp()
     return { day: day + 1, decisions: 0, leastTown, morning: evening, stock: nextMorning };
   }
 
@@ -421,6 +421,37 @@ class Game {
     if (this.state === 'arriving') queue.stepForward();
   }
 
+  // ---- the bakery, see food/place.js. When the day is over the ovens are cold.
+  get canVisitBaker() {
+    return !this.isDayOver;
+  }
+
+  bakeBread(count) {
+    const { bakery } = this.audience;
+    if (!this.canVisitBaker || count < 1 || count > bakery.mostToBake(this.stock.amounts())) return;
+    this.changeAtBaker(bakery.bake(count));
+    this.onProgress();
+  }
+
+  // Whether the baker makes by himself what is missing in the evening.
+  setAutomaticBaker(isAutomatic) {
+    if (!this.canVisitBaker) return;
+    this.audience.bakery.isAutomatic = isAutomatic;
+    this.onProgress();
+  }
+
+  growBakery(part) {
+    const { bakery } = this.audience;
+    if (!this.canVisitBaker || !bakery.canBuy(part, this.stock.amounts())) return;
+    this.changeAtBaker(bakery.buy(part));
+    this.onProgress();
+  }
+
+  changeAtBaker(change) {
+    const differences = this.stock.apply(change);
+    this.stock.showChanges(differences);
+  }
+
   // He asks for help at this moment, so the king answers him and closes nothing behind his back.
   get isMinerHere() {
     const isSomebodyHere = ['asking', 'reacting'].includes(this.state);
@@ -661,7 +692,7 @@ class Game {
     const { facts } = this.storybook;
     const evening = this.stock.amounts();
     this.debtLine = firstDebtLine(evening, facts);
-    const moodLine = eveningLineAbout(this.morningStock, evening, this.day, this.leftThisEvening);
+    const moodLine = eveningLineAbout(this.morningStock, evening, { day: this.day, bakery: this.audience.bakery, leftCount: this.leftThisEvening });
     const news = [this.debtLine, moodLine].filter(Boolean);
     const guests = this.guestsOfToday();
     this.summary.open(this.day, results, guests, news);
@@ -755,8 +786,9 @@ class Game {
 
   wakeUp() {
     const evening = this.stock.amounts();
-    const nextMorning = amountsOfMorning(evening);
-    this.newsOfMorning = morningLine(evening);
+    const { hunger } = this.audience.bakery;
+    const nextMorning = amountsOfMorning(evening, hunger);
+    this.newsOfMorning = morningLine(evening, hunger);
     this.state = 'morning';
     this.startDay();
     this.morningGoods = this.stock.changeTo(nextMorning); // the joy of yesterday is smaller

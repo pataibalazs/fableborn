@@ -21,7 +21,7 @@ button.stock-label:focus-visible::before { box-shadow: var(--stepped-outline), 0
 .mood-amount { margin-left: auto; font-size: .75em; font-variant-numeric: tabular-nums; }
 .mood-scale {
   position: relative; height: calc(5 * var(--p)); margin: 1.2em 1em 0; box-shadow: var(--stepped-outline);
-  background: linear-gradient(90deg, #7f8aa8 0 20%, #b3bac9 20% 40%, #ffc861 40% 60%, #a9d891 60% 80%, #4fae6b 80%);
+  background: linear-gradient(90deg, #7f8aa8 0 30%, #b3bac9 30% 40%, #ffc861 40% 60%, #a9d891 60% 80%, #4fae6b 80%);
 }
 .mood-mark {
   position: absolute; top: calc(-2 * var(--p)); bottom: calc(-2 * var(--p)); width: calc(2 * var(--p)); margin-left: calc(-1 * var(--p));
@@ -30,7 +30,7 @@ button.stock-label:focus-visible::before { box-shadow: var(--stepped-outline), 0
 .mood-page .mood-ends { display: flex; justify-content: space-between; margin: -.6em 0 0; font-size: 1.6em; font-weight: 700; }
 .mood-page .mood-points { position: relative; height: 1.5em; margin: 0 .625em; font-size: 1.6em; font-weight: 700; } /* as wide as the scale */
 .mood-points span { position: absolute; top: 0; translate: -50% 0; }
-.mood-points span:nth-child(2) { left: 20%; }
+.mood-points span:nth-child(2) { left: 30%; }
 .mood-points span:nth-child(3) { left: 50%; }
 .mood-points span:nth-child(4) { left: 100%; }
 .mood-points span::before { /* a small mark under the scale */
@@ -38,6 +38,8 @@ button.stock-label:focus-visible::before { box-shadow: var(--stepped-outline), 0
 }
 .mood-page .mood-news { margin-top: .4em; font-weight: 800; }
 .mood-page p[hidden] { display: none; }
+.mood-page #goods-bakery { width: 100%; font-size: 1.8em; }
+.mood-page #goods-bakery[hidden] { display: none; }
 
 @media (max-aspect-ratio: 1/1) {
   button.stock-label { margin-top: 0; }

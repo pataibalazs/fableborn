@@ -166,6 +166,7 @@ function withVisitorNext(requests, id, from) {
 const ROWS_OF_REALM = new Map([
   [TAXES, { name: 'Taxes', look: REALM_LOOKS[TAX_COLLECTOR] }],
   [SUPPER, { name: 'Supper', look: REALM_LOOKS[SUPPER] }],
+  [BAKERY, { name: 'Bakery', look: REALM_LOOKS[BAKERY] }],
   [NEWCOMERS, { name: 'New people', look: REALM_LOOKS[NEWCOMERS] }],
   [LEAVERS, { name: 'People who left', look: REALM_LOOKS[LEAVERS] }],
   [TRIBUTE, { name: 'Tribute to the Great Kingdom', look: REALM_LOOKS[TRIBUTE_RULES.visitor] }],
@@ -174,8 +175,8 @@ const isGiftOfRealm = ({ id }) => ROWS_OF_REALM.has(id);
 
 // ---- the morning: why the people are less happy than in the evening
 // One line, or '' when nothing has changed.
-function morningLine(evening) {
-  const { melted, hungry } = sadnessOfNight(evening);
+function morningLine(evening, hunger = 0) {
+  const { melted, hungry } = sadnessOfNight(evening, hunger);
   const { faded, noBread, both } = REALM_WORDS.morning;
   const less = `\u2212${melted + hungry}`;
   if (melted > 0 && hungry > 0) return filled(both, { less });
@@ -184,28 +185,25 @@ function morningLine(evening) {
 }
 
 // ---- lines about the bread and the mood
-// Before the people get hungry the king hears it once: not again on an evening that has as much bread as the one before.
-function breadWarning(morning, evening) {
-  const suppers = suppersLeft(evening);
-  const isSoonOver = suppers > 0 && suppers <= SUPPERS_TO_WARN;
-  const isNews = suppers < suppersLeft(morning);
-  if (!isSoonOver || !isNews) return null;
-  const { lastSupper, lastSuppers } = REALM_WORDS;
-  return suppers === 1 ? lastSupper : lastSuppers;
+// Before the people get hungry the king hears it, and also when the town cannot grow any more.
+function breadWarning(evening, bakery) {
+  const { shortTomorrow, bakeryFull } = REALM_WORDS;
+  if (bakery.isShortFor(evening)) return shortTomorrow;
+  return bakery.isFull ? bakeryFull : null;
 }
 
 // One line in the evening is enough. An unrest that goes on is told by those whom it drives away: "leftCount" is how many of them
 // left this evening.
-function eveningLineAbout(morning, evening, day, leftCount = 0) {
+function eveningLineAbout(morning, evening, { day, bakery, leftCount = 0 }) {
   const { hungry, calm } = REALM_WORDS;
   const mood = moodOf(evening);
   const isOldUnrest = mood === 'unrest' && moodOf(morning) === 'unrest';
   if (isOldUnrest && leftCount > 0) return leavingLine(leftCount, day);
   if (mood === 'unrest') return inTurn(REALM_WORDS.unrest, day);
-  const warning = breadWarning(morning, evening);
+  if (bakery.isHungry) return inTurn(hungry, day);
+  const warning = breadWarning(evening, bakery);
   if (warning) return warning;
   if (mood === 'grumbling') return inTurn(REALM_WORDS.grumbling, day);
-  if (evening.bread < 0) return inTurn(hungry, day);
   const wasCalm = moodOf(morning) === 'calm';
   return wasCalm ? null : inTurn(calm, day);
 }

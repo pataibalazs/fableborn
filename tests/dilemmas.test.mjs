@@ -255,7 +255,7 @@ test('the miner wants a fifth of the gold but at least 400, and the mine only fa
   assert.deepEqual([price(900), price(2000), price(4000)], [{ gold: 400, wood: 80 }, { gold: 400, wood: 80 }, { gold: 800, wood: 80 }]);
   const setup = kingdomWithMine();
   for (let day = 0; day < 7; day += 1) setup.evening(ALWAYS);
-  setup.kingdom.amounts = { ...START, gold: 700 };
+  setup.kingdom.amounts = { ...START, gold: 600 };
   assert.equal(setup.evening(ALWAYS).outcome, undefined);
   setup.kingdom.amounts = { ...START };
   assert.equal(setup.evening(ALWAYS).outcome, 'bad');
