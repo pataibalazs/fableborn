@@ -1,56 +1,68 @@
-/* The room of the food, see src/food. Loaded after deals.css. --p is one square of the room; the paper hangs beside the ovens of src/food/room.js. */
-.place-food .deal-board { left: calc(143 * var(--p)); top: calc(3 * var(--p)); width: calc(63 * var(--p)); height: calc(111 * var(--p)); scrollbar-gutter: auto; }
-.place-food .deal-list { grid-template-columns: minmax(0, 1fr); padding: 1em .9em; }
-.bakery-paper { gap: 1.35em; padding: 1.7em 1.6em 1.8em; background: #fbf1da; }
-.bakery-paper::before { display: none; }
-.bakery-paper h3 { font-size: 2.7em; }
-.bakery-paper header { display: flex; align-items: baseline; justify-content: space-between; gap: .8em; }
-.bakery-left { display: flex; align-items: baseline; gap: .3em; margin: 0; font-size: 1.75em; line-height: 1; font-weight: 700; white-space: nowrap; color: #7d6570; }
-.bakery-left b { font-size: 1.3em; font-weight: 800; color: #3a2230; }
-.bakery-paper .deal-end { margin: 0; font-size: 1.6em; }
-.bakery-paper .face { display: flex; align-items: center; justify-content: center; gap: .7em; height: auto; min-height: calc(7 * var(--p)); padding: .15em .5em calc(1.3 * var(--p)); }
-.bakery-paper .deal-end:disabled { opacity: .5; }
-.bakery-paper .bakery-part.is-complete { opacity: 1; }
-.bakery-shop { display: grid; gap: 1.5em; margin-top: .3em; padding-top: 1.7em; box-shadow: inset 0 calc(.5 * var(--p)) #e4d2ad; }
-.bakery-row { display: grid; grid-template-columns: auto minmax(0, 1fr) calc(16 * var(--p)); align-items: center; column-gap: 1em; }
-.bakery-row > div { display: grid; gap: .5em; font-size: 1.55em; line-height: 1; }
-.bakery-paper .bakery-row p { display: flex; justify-content: space-between; margin: 0; font-size: 1em; font-weight: 800; color: #3a2230; }
-.bakery-row b { color: #2f8a5a; }
-.bakery-steps { display: flex; gap: calc(.7 * var(--p)); }
-.bakery-steps i { flex: 1; height: calc(2.8 * var(--p)); background: #eadcc0; }
-.bakery-steps .is-reached { background: #dd8440; }
-.bakery-steps .is-next { background: #8fcb79; }
-.bakery-paper .bakery-part { font-size: 1.45em; }
-.bakery-paper .bakery-part .face { gap: .3em; padding-inline: .2em; line-height: 1.05; text-align: center; }
-.bakery-picture img { display: block; width: calc(11 * var(--p)); height: auto; image-rendering: pixelated; }
-.bakery-shop h4 { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 1.9em; line-height: 1; }
-.bakery-shop h4 b { font-size: 1.1em; font-weight: 800; }
-.bakery-paper .bakery-bake { font-size: 2.1em; }
-.bakery-bake .face { min-height: calc(10.5 * var(--p)); gap: .4em; padding-inline: .3em; white-space: nowrap; }
-.bakery-paper .bakery-bake.is-long { font-size: 1.75em; }
-.place-food .secretary-words { left: calc(26 * var(--p)); top: calc(2 * var(--p)); width: auto; max-width: calc(112 * var(--p)); font-size: 1.6em; }
-.bakery-slider { -webkit-appearance: none; appearance: none; width: 100%; height: calc(9 * var(--p)); margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
-.bakery-slider::-webkit-slider-runnable-track { height: calc(3 * var(--p)); background: linear-gradient(90deg, #f0b45c var(--filled), #ecdcc6 0); box-shadow: 0 0 0 calc(.6 * var(--p)) #b99c88; }
-.bakery-slider::-moz-range-track { height: calc(3 * var(--p)); background: #ecdcc6; box-shadow: 0 0 0 calc(.6 * var(--p)) #b99c88; }
-.bakery-slider::-moz-range-progress { height: calc(3 * var(--p)); background: #f0b45c; }
-.bakery-slider::-webkit-slider-thumb { -webkit-appearance: none; width: calc(6 * var(--p)); height: calc(7 * var(--p)); margin-top: calc(-2 * var(--p)); background: #e9843e; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #b8562a; }
-.bakery-slider::-moz-range-thumb { width: calc(6 * var(--p)); height: calc(7 * var(--p)); border: 0; border-radius: 0; background: #e9843e; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #b8562a; }
-.bakery-slider:focus-visible { outline: calc(.6 * var(--p)) solid #1d1230; }
+/* The rooms of the bakery and of the lumber yard, see src/food/workshop.js. Loaded after deals.css. --p is one square of the room; the paper hangs beside the ovens of src/food/room.js. */
+.workshop .deal-board { left: calc(143 * var(--p)); top: calc(3 * var(--p)); width: calc(63 * var(--p)); height: calc(111 * var(--p)); scrollbar-gutter: auto; }
+.workshop .deal-list { grid-template-columns: minmax(0, 1fr); padding: 1em .9em; }
+.workshop-paper { gap: 1.35em; padding: 1.7em 1.6em 1.8em; background: #fbf1da; }
+.workshop-paper::before { display: none; }
+.workshop-paper h3 { font-size: 2.4em; white-space: nowrap; }
+.workshop-paper header { display: flex; align-items: baseline; justify-content: space-between; gap: .8em; }
+.workshop-left { display: flex; align-items: baseline; gap: .3em; margin: 0; font-size: 1.6em; line-height: 1; font-weight: 700; white-space: nowrap; color: #7d6570; }
+.workshop-left b { font-size: 1.3em; font-weight: 800; color: #3a2230; }
+.workshop-paper .deal-end { margin: 0; font-size: 1.6em; }
+.workshop-paper .face { display: flex; align-items: center; justify-content: center; gap: .7em; height: auto; min-height: calc(7 * var(--p)); padding: .15em .5em calc(1.3 * var(--p)); }
+.workshop-paper .deal-end:disabled { opacity: .5; }
+.workshop-paper .workshop-part.is-complete { opacity: 1; }
+.workshop-shop { display: grid; gap: 1.5em; margin-top: .3em; padding-top: 1.7em; box-shadow: inset 0 calc(.5 * var(--p)) #e4d2ad; }
+.workshop-row { display: grid; grid-template-columns: auto minmax(0, 1fr) calc(15 * var(--p)); align-items: center; column-gap: 1em; }
+.workshop-row > div { display: grid; gap: .55em; font-size: 1.42em; line-height: 1; }
+.workshop-paper .workshop-row p { display: flex; justify-content: space-between; gap: .3em; margin: 0; font-size: 1em; font-weight: 800; color: #3a2230; }
+.workshop-row b { color: #2f8a5a; }
+.workshop-steps { display: flex; gap: calc(.7 * var(--p)); }
+.workshop-steps i { flex: 1; height: calc(2.8 * var(--p)); background: #eadcc0; }
+.workshop-steps .is-reached { background: #dd8440; }
+.workshop-steps .is-next { background: #8fcb79; }
+.workshop-paper .workshop-part { font-size: 1.45em; }
+.workshop-paper .workshop-part .face { flex-direction: column; justify-content: center; gap: .3em; padding: .4em .2em calc(1.3 * var(--p)); line-height: 1; text-align: center; }
+.workshop-part .deal-change { display: grid; grid-template-columns: 1.7em 2.5em; align-items: center; justify-items: start; gap: .3em; }
+.workshop-part .deal-change img { justify-self: center; }
+.workshop-picture img { display: block; width: calc(11 * var(--p)); height: auto; image-rendering: pixelated; }
+.workshop-shop h4 { display: flex; align-items: center; justify-content: space-between; gap: .5em; margin: 0; font-size: 1.8em; line-height: 1; }
+.workshop-shop h4 b { font-size: 1.1em; font-weight: 800; }
+.workshop-paper .workshop-make { font-size: 2.1em; }
+.workshop-make .face { min-height: calc(10.5 * var(--p)); gap: .4em; padding-inline: .3em; white-space: nowrap; }
+.workshop-paper .workshop-make.is-long { font-size: 1.75em; }
+.workshop .secretary-words { left: calc(26 * var(--p)); top: calc(2 * var(--p)); width: auto; max-width: calc(112 * var(--p)); font-size: 1.6em; }
+.workshop-slider { -webkit-appearance: none; appearance: none; width: 100%; height: calc(9 * var(--p)); margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.workshop-slider::-webkit-slider-runnable-track { height: calc(3 * var(--p)); background: linear-gradient(90deg, #f0b45c var(--filled), #ecdcc6 0); box-shadow: 0 0 0 calc(.6 * var(--p)) #b99c88; }
+.workshop-slider::-moz-range-track { height: calc(3 * var(--p)); background: #ecdcc6; box-shadow: 0 0 0 calc(.6 * var(--p)) #b99c88; }
+.workshop-slider::-moz-range-progress { height: calc(3 * var(--p)); background: #f0b45c; }
+.workshop-slider::-webkit-slider-thumb { -webkit-appearance: none; width: calc(6 * var(--p)); height: calc(7 * var(--p)); margin-top: calc(-2 * var(--p)); background: #e9843e; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #b8562a; }
+.workshop-slider::-moz-range-thumb { width: calc(6 * var(--p)); height: calc(7 * var(--p)); border: 0; border-radius: 0; background: #e9843e; box-shadow: var(--stepped-outline), inset 0 calc(-1 * var(--p)) #b8562a; }
+.workshop-slider:focus-visible { outline: calc(.6 * var(--p)) solid #1d1230; }
+
+/* the room of the wood stands like the one of the food, see deals.css */
+[data-place='yard'] .place-yard { display: block; }
+[data-place='yard'] .gear { display: none; }
+[data-place='yard'] .home { top: auto; right: auto; left: .7em; bottom: .7em; }
+[data-place='yard'] .toast { top: auto; bottom: .8em; left: 74%; }
 
 @media (max-aspect-ratio: 1/1) {
-  .place-food .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #ecdcc6; }
-  .bakery-paper { gap: 1.1em; padding: 1.8em 2em; }
-  .bakery-paper h3 { font-size: 3.4em; }
-  .bakery-left { font-size: 2.8em; }
-  .bakery-row > div { font-size: 2.8em; }
-  .bakery-row { grid-template-columns: auto minmax(0, 1fr) calc(48 * var(--p)); }
-  .bakery-paper .deal-end, .bakery-paper .bakery-part { font-size: 2.7em; }
-  .bakery-shop h4 { font-size: 3em; }
-  .bakery-slider { height: calc(16 * var(--p)); }
-  .bakery-slider::-webkit-slider-thumb { width: calc(10 * var(--p)); height: calc(12 * var(--p)); margin-top: calc(-4.5 * var(--p)); }
-  .bakery-slider::-moz-range-thumb { width: calc(10 * var(--p)); height: calc(12 * var(--p)); }
-  /* three buttons in one row */
-  .board-buttons { gap: 1em; }
-  .stage .deals-button { gap: .5em; padding-inline: .8em 1em; }
-  .stage .deals-button span { font-size: 2.6em; }
+  .workshop .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #ecdcc6; }
+  .workshop-paper { gap: 1.1em; padding: 1.8em 2em; }
+  .workshop-paper h3 { font-size: 3.4em; }
+  .workshop-left { font-size: 2.8em; }
+  .workshop-row > div { font-size: 2.8em; }
+  .workshop-row { grid-template-columns: auto minmax(0, 1fr) calc(48 * var(--p)); }
+  .workshop-paper .deal-end, .workshop-paper .workshop-part { font-size: 2.7em; }
+  .workshop-shop h4 { font-size: 3em; }
+  .workshop-slider { height: calc(16 * var(--p)); }
+  .workshop-slider::-webkit-slider-thumb { width: calc(10 * var(--p)); height: calc(12 * var(--p)); margin-top: calc(-4.5 * var(--p)); }
+  .workshop-slider::-moz-range-thumb { width: calc(10 * var(--p)); height: calc(12 * var(--p)); }
+  [data-place='yard'] .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
+  [data-place='yard'] .toast { left: calc(19vw + 50vw); }
+  .workshop-paper .workshop-part .face { flex-direction: row; gap: .55em; font-size: .92em; }
+  .workshop-part .deal-change { grid-template-columns: 1.6em auto; gap: .2em; }
+  /* four buttons in one row, each with its picture above its name */
+  .stage .board-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1em; width: calc(100vw - 2.4em); }
+  .stage .deals-button { flex-direction: column; justify-content: center; gap: .3em; height: 10.5em; padding: .5em .3em; }
+  .stage .deals-button span { font-size: 2.3em; }
 }

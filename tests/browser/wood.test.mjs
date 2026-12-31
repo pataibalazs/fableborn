@@ -1,0 +1,186 @@
+// The room of the lumber yard, and the bakery that has the same paper: when they are there, what the king makes and buys in them.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { pause } from './browser.mjs';
+import { assertNoProblems, options, SIZES, tapWithFinger, useBrowser } from './realm-page.mjs';
+
+const folder = process.env.PICTURES;
+const page = useBrowser();
+const RICH = { gold: 1000, wood: 200, bread: 100, people: 100, happiness: 60 };
+const isSeen = (tab, selector) => tab.run(`document.querySelector('${selector}').offsetWidth > 0`);
+const stockOf = (tab) => tab.run('stockBar.amounts()');
+
+async function openTown(size, { language, place, bought = { cart: 0, axe: 0, cutter: 0 } } = {}) {
+  const tab = await page.open(language ? { ...size, languages: language } : size);
+  await tab.run(`goTo('asking'); audience.yard.unpack({ isOpen: true, bought: ${JSON.stringify(bought)} }); audience.bakery.isOpen = true; setStock(${JSON.stringify(RICH)})`);
+  if (place) await enter(tab, place);
+  return tab;
+}
+
+async function enter(tab, place) {
+  await tab.until(`document.querySelector('#${place}-button').offsetWidth > 0 && !document.querySelector('#${place}-button').disabled`);
+  await tab.click(`#${place}-button`);
+  await tab.until(`places.now === '${place}' && !places.veil.isActive`);
+}
+
+const paperNow = (tab) => tab.run(`(() => {
+  const paper = places.room.paper;
+  const textOf = (node) => node.textContent.trim();
+  const rows = [...paper.querySelectorAll('.workshop-row')].map((row) => ({
+    level: row.querySelectorAll('.is-reached').length, levels: row.querySelectorAll('.workshop-steps i').length, price: textOf(row.querySelector('.workshop-part')), canBuy: !row.querySelector('.workshop-part').disabled,
+  }));
+  return { title: textOf(paper.querySelector('h3')), left: textOf(paper.querySelector('.workshop-left b')), make: textOf(paper.querySelector('.workshop-make')), capacity: textOf(paper.querySelector('h4 b')), rows };
+})()`);
+
+test('there is no yard and no bakery until the woodcutter and the baker have got a yes', options, async () => {
+  const tab = await page.open();
+  await tab.run("goTo('asking')");
+  assert.deepEqual([await isSeen(tab, '#yard-button'), await isSeen(tab, '#food-button')], [false, false]);
+  const answerUntil = (founder) => tab.run(`(() => {
+    for (let i = 0; i < 60; i += 1) {
+      if (goTo('asking', 'summary') === 'summary') goOn();
+      const { id } = game.queue.first.request;
+      setStock({ gold: 500, wood: 100, people: 50, bread: 100, happiness: 60 });
+      step(0.1);
+      game.decide(id === '${founder}' ? true : !game.choice.canRefuse);
+      if (id === '${founder}') return true;
+    }
+    return false;
+  })()`);
+  assert.equal(await answerUntil('founder-yard'), true);
+  await tab.until("document.querySelector('#yard-button').offsetWidth > 0");
+  assert.equal(await isSeen(tab, '#food-button'), false);
+  assert.equal(await answerUntil('founder-bakery'), true);
+  await tab.until("document.querySelector('#food-button').offsetWidth > 0");
+  assertNoProblems(tab);
+});
+
+test('the king cuts as much as he wants, for one gold a log, and never more than the yard can cut in a day', options, async () => {
+  const tab = await openTown(SIZES.wide, { place: 'yard' });
+  assert.deepEqual(await paperNow(tab).then(({ title, left, capacity }) => [title, left, capacity]), ['Lumber yard', '10', '10']);
+  await tab.run("{ const slider = document.querySelector('.place-yard .workshop-slider'); slider.value = 4; slider.dispatchEvent(new Event('input')); }");
+  assert.match((await paperNow(tab)).make, /^Cut4 wood4 gold$/);
+  await tab.click('.place-yard .workshop-make');
+  const { gold, wood } = await stockOf(tab);
+  assert.deepEqual([gold, wood], [RICH.gold - 4, RICH.wood + 4]);
+  assert.equal((await paperNow(tab)).left, '6');
+  await tab.click('.place-yard .workshop-make');
+  assert.equal((await stockOf(tab)).wood, RICH.wood + 10);
+  const done = await paperNow(tab);
+  assert.deepEqual([done.left, done.make], ['0', 'No more today']);
+  assert.equal(await tab.run("document.querySelector('.place-yard .workshop-make').disabled"), true);
+  assert.match(await tab.run("document.querySelector('.place-yard .secretary-words').textContent"), /Enough for today/);
+  assertNoProblems(tab);
+});
+
+test('every part has five levels, costs gold and wood, and is seen in the forest', options, async () => {
+  const tab = await openTown(SIZES.wide, { place: 'yard' });
+  const before = await paperNow(tab);
+  assert.deepEqual(before.rows.map(({ level, levels }) => [level, levels]), [[1, 5], [1, 5], [1, 5]]);
+  assert.equal(before.rows[0].price, '120 gold30 wood');
+  await tab.click('.place-yard .workshop-row:nth-of-type(1) .workshop-part');
+  const { gold, wood } = await stockOf(tab);
+  assert.deepEqual([gold, wood], [RICH.gold - 120, RICH.wood - 30]);
+  const after = await paperNow(tab);
+  assert.deepEqual([after.rows[0].level, after.capacity], [2, '20']);
+  await tab.run('setStock({ gold: 100000, wood: 10000 }); places.room.showNumbers()');
+  for (const row of [1, 2, 3]) {
+    for (let level = (await paperNow(tab)).rows[row - 1].level; level < 5; level += 1) await tab.click(`.place-yard .workshop-row:nth-of-type(${row}) .workshop-part`);
+  }
+  const complete = await paperNow(tab);
+  assert.deepEqual(complete.rows.map(({ level, price, canBuy }) => [level, price, canBuy]), [[5, 'All bought', false], [5, 'All bought', false], [5, 'All bought', false]]);
+  assert.equal(complete.capacity, '160');
+  await tab.until("places.room.cartLoad.crew === '5 5 97'"); // drawn with the next frame
+  if (folder) await tab.picture(`${folder}/yard-complete.png`);
+  assertNoProblems(tab);
+});
+
+test('a small yellow sign on the button says that something can be bought', options, async () => {
+  const tab = await openTown(SIZES.wide);
+  const signOf = () => tab.run("(({ dataset, ariaLabel }) => [dataset.count, ariaLabel])(document.querySelector('#yard-button'))");
+  await tab.until("document.querySelector('#yard-button').dataset.count === '+'");
+  assert.deepEqual(await signOf(), ['+', 'Wood, the lumber yard can grow']);
+  assert.equal(await tab.run("getComputedStyle(document.querySelector('#yard-button'), '::after').backgroundColor"), 'rgb(252, 203, 66)');
+  for (const amounts of [{ gold: 59 }, { gold: 1000, wood: 19 }]) {
+    await tab.run(`setStock(${JSON.stringify(amounts)})`);
+    await tab.until("document.querySelector('#yard-button').dataset.count === ''");
+    assert.deepEqual(await signOf(), ['', 'Wood']);
+  }
+  assertNoProblems(tab);
+});
+
+test('the keyboard is enough: the slider, the button of the cutting and the way back', options, async () => {
+  const tab = await openTown(SIZES.wide, { place: 'yard' });
+  await tab.run("document.querySelector('.place-yard .workshop-slider').focus()");
+  await tab.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+  assert.match((await paperNow(tab)).make, /^Cut9 wood9 gold$/);
+  await tab.run("document.querySelector('.place-yard .workshop-make').focus()");
+  await tab.press('Enter');
+  assert.equal((await stockOf(tab)).wood, RICH.wood + 9);
+  await tab.press('Escape');
+  await tab.until("places.now === 'hall' && !places.veil.isActive");
+  await tab.until("document.activeElement.id === 'yard-button'");
+  assertNoProblems(tab);
+});
+
+test('whoever wants less motion sees the forest standing still', options, async () => {
+  const tab = await openTown(SIZES.wide, { bought: { cart: 2, axe: 2, cutter: 4 } });
+  await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await enter(tab, 'yard');
+  const picture = () => tab.run("places.draw(); document.querySelector('#room').toDataURL().length + document.querySelector('#room').toDataURL().slice(-5000)");
+  const first = await picture();
+  await pause(600);
+  assert.equal(await picture(), first);
+  await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await pause(600);
+  assert.notEqual(await picture(), first);
+  assertNoProblems(tab);
+});
+
+// Nothing may stand outside of its button or outside of the screen.
+const tooLong = (tab) => tab.run(`[...document.querySelectorAll('.board-buttons span, .workshop-paper h3, .workshop-paper h4 span, .workshop-left, .workshop-row p, .workshop-paper .face')].filter((node) => {
+  const { left, right, width } = node.getBoundingClientRect();
+  const around = node.parentElement.getBoundingClientRect();
+  const isOutside = left < Math.max(0, around.left) - 1 || right > Math.min(innerWidth, around.right) + 1;
+  return width > 0 && (isOutside || node.scrollWidth > node.clientWidth + 1);
+}).map(({ textContent, className }) => className + ': ' + textContent)`);
+
+test('everything has room on a phone, in every language', options, async () => {
+  const problems = [];
+  for (const [name, size] of Object.entries(SIZES)) {
+    for (const language of ['en-US', 'es-ES', 'hu-HU', 'de-DE']) {
+      const tab = await openTown(size, { language, bought: { cart: 3, axe: 3, cutter: 3 } });
+      await tab.run('audience.bakery.bought = { oven: 5, worker: 5, shelf: 5 }'); // the longest prices
+      await tab.until("document.querySelector('#yard-button').offsetWidth > 0 && document.querySelector('#food-button').offsetWidth > 0");
+      problems.push(...(await tooLong(tab)).map((text) => `${name} hall ${language} ${text}`));
+      for (const place of ['yard', 'food']) {
+        await tab.run(`places.arrive('${place}')`);
+        problems.push(...(await tooLong(tab)).map((text) => `${name} ${place} ${language} ${text}`));
+        if (folder) await tab.picture(`${folder}/${place}-${name}-${language}.png`);
+      }
+      await tab.close();
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('a finger cuts wood on an upright phone', options, async () => {
+  const tab = await openTown(SIZES.upright, { place: 'yard' });
+  const high = await tab.run("document.querySelector('.place-yard .workshop-make').getBoundingClientRect().height");
+  assert.ok(high >= 36, `the button is ${high} pixels high`);
+  await tapWithFinger(tab, '.place-yard .workshop-make');
+  assert.equal((await stockOf(tab)).wood, RICH.wood + 10);
+  assertNoProblems(tab);
+});
+
+test('the bakery shows its prices in gold and in wood, and takes both', options, async () => {
+  const tab = await openTown(SIZES.wide, { place: 'food' });
+  const { title, rows } = await paperNow(tab);
+  assert.deepEqual([title, rows[0].price], ['Bakery', '250 gold50 wood']);
+  await tab.click('.place-food .workshop-row:nth-of-type(1) .workshop-part');
+  const { gold, wood } = await stockOf(tab);
+  assert.deepEqual([gold, wood], [RICH.gold - 250, RICH.wood - 50]);
+  await tab.run('setStock({ gold: 5000, wood: 0 }); places.room.showNumbers()');
+  assert.deepEqual((await paperNow(tab)).rows.map(({ canBuy }) => canBuy), [false, false, false]);
+  assertNoProblems(tab);
+});

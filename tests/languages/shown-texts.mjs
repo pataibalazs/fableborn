@@ -6,7 +6,7 @@ import { gameFile, loadGame } from '../load-game.mjs';
 const PAGES = ['index.html', 'front.html', 'characters.html', 'privacy.html', 'news.html', 'ideas.html', 'rules.html'];
 const CODE_WITH_TEXTS = [
   'bubble', 'sound', 'day-view', 'piece-counter', 'mood-window', 'goods-window', 'conflict-window', 'hurry-hint', 'stock', 'summary', 'evening-guests', 'news-cards', 'places', 'place', 'window-parts',
-  'lost-parts', 'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'late/quest-place', 'food/place', 'rules-page', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main', 'distant-court', 'ideas/server', 'ideas/words-form', 'ideas/nickname', 'ideas/post', 'ideas/page',
+  'lost-parts', 'gate', 'ranking', 'account', 'album/window', 'trophies/place', 'deals/place', 'late/quest-place', 'food/place', 'food/workshop', 'wood/place', 'rules-page', 'characters/deals', 'characters/evenings', 'characters/page', 'start-over', 'main', 'distant-court', 'ideas/server', 'ideas/words-form', 'ideas/nickname', 'ideas/post', 'ideas/page',
 ].map((name) => `src/${name}.js`);
 const CODE_OF_PAGES = ['front/front.js'];
 // What the server says when something does not work is shown on the page Tell the king.

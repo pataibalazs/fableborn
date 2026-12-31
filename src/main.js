@@ -60,6 +60,7 @@ const places = new Places(document.querySelector('.stage'), { game, stockBar, go
 const dealsButton = createDealsButton(document.getElementById('deals-button'), places);
 const questsButton = createQuestsButton(document.getElementById('quests-button'), places);
 const foodButton = createFoodButton(document.getElementById('food-button'), places);
+const yardButton = createYardButton(document.getElementById('yard-button'), places);
 const startOver = new StartOver(document.getElementById('start-over'), document.getElementById('start-over-hint'), settingsWindow.dialog);
 const hurryHint = new HurryHint(document.getElementById('hurry-hint'), game);
 const hallInput = new HallInput(document.querySelector('.stage'), { game, places, newsCards, summary: daySummary, hurryHint });
@@ -78,7 +79,7 @@ game.onAnswer = (request, accepted, told = null) => {
 
 game.onMorningNews = (line) => places.announce(line);
 goodsWindow.onBakery = () => places.go('food');
-game.onBakeryChanged = () => { if (places.now === 'food') places.room.showNumbers(); };
+game.onBakeryChanged = () => { if (['food', 'yard'].includes(places.now)) places.room.showNumbers(); };
 game.onDealsChanged = () => { if (places.now === 'deals') places.room.write(); };
 
 // ---- Everything is saved now and then, at once after whatever the king has done, and when the page is hidden or closed.
@@ -123,6 +124,7 @@ function nextFrame(time) {
   dealsButton.showCount();
   questsButton.showCount();
   foodButton.showCount();
+  yardButton.showCount();
   hurryHint.update();
   untilSave -= delta;
   if (untilSave <= 0) saveKingdom();
