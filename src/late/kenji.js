@@ -30,7 +30,7 @@ const isAtHome = ({ homeDay }) => homeDay === undefined;
 const isKenjiHome = ({ running }) => running.kenji !== undefined && isAtHome(running.kenji);
 
 [KENJI_ON_MISSION, KENJI_ON_ROAD].forEach((id) => {
-  const look = TODAYS_LOOKS[`${DIPLOMAT} ${FRIEND_WHO_STAYS}`]; // until he has a drawing without Al Liance
+  const look = PICTURE_LOOKS[`${DIPLOMAT} ${FRIEND_WHO_STAYS}`]; // without Al Liance
   addLateVisitor(id, { name: KENJI_WORDS.name, voice: { voice: 'woody', tone: -2 }, look });
 });
 

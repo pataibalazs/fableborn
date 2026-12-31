@@ -12,6 +12,17 @@ const ITEMS = {
     layer.rect(bladeLeft, y - 11, 3, 5, PALETTE.stone[4]);
     layer.rect(bladeLeft, y - 7, 3, 1, PALETTE.stone[2]);
   },
+  // As long as the man himself, and it stands on the floor.
+  longAxe(layer, x, y, side) {
+    const handleLeft = side > 0 ? x + 2 : x - 3;
+    const headLeft = side > 0 ? x + 4 : x - 6;
+    const edgeLeft = side > 0 ? x + 7 : x - 8;
+    layer.rect(handleLeft, y - 15, 2, 24, PALETTE.wood[3]);
+    layer.rect(handleLeft, y - 15, 1, 24, PALETTE.wood[4]);
+    layer.rect(headLeft, y - 14, 3, 5, PALETTE.stone[3]);
+    layer.rect(edgeLeft, y - 15, 2, 7, PALETTE.stone[4]);
+    layer.rect(side > 0 ? x + 9 : x - 9, y - 16, 1, 9, PALETTE.white[3]);
+  },
   flower(layer, x, y, side) {
     const tip = x + side * 2;
     layer.line(x + side, y + 2, tip, y - 6, PALETTE.green[3]);

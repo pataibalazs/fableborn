@@ -63,30 +63,48 @@
     brush(13, 13, 6, 2, P.gold[2]);
   };
 
-  // ---- Master Kenji: tea for everybody who is quiet
-  const teaMaster = (brush, pose) => {
-    const skin = T.light;
-    shoesUnder(brush, pose, P.wood);
-    chest(brush, P.teal, skin);
+  // ---- Kenji the samurai: a straw hat, dark wide trousers and a sword at his side
+  const HAT_ROWS = [[5, 2], [4, 5], [2, 8], [1, 11], [-1, 14], [-3, 18], [-4, 20]]; // from the top: left end and width
+  const STRAW = ['#a8783c', '#c99a52', '#e6c27c', '#f7dfa6'];
+  const strawHat = (brush) => {
+    HAT_ROWS.forEach(([left, wide], row) => {
+      const lit = Math.ceil(wide * 0.35);
+      const dark = Math.ceil(wide * 0.3);
+      brush(left, row - 5, wide, 1, STRAW[2]);
+      brush(left, row - 5, lit, 1, STRAW[3]);
+      brush(left + wide - dark, row - 5, dark, 1, STRAW[1]);
+    });
+    brush(-3, 2, 18, 1, STRAW[0]);
+  };
+  const wideTrousers = (brush, pose) => {
+    const isApart = pose.legs === 'stride' || pose.legs === 'reach';
+    const [backFoot, frontFoot] = isApart ? [1, 9] : [2, 7];
+    [backFoot, frontFoot].forEach((x) => brush(x, 23, 3, 1, STRAW[0]));
     brush(1, 17, 10, 6, P.black[3]);
-    brush(0, 19, 12, 4, P.black[3]);
-    [3, 6, 9].forEach((x) => brush(x, 17, 1, 6, P.black[1]));
-    brush(2, 16, 8, 1, P.plaster[3]);
+    brush(isApart ? -1 : 0, 20, isApart ? 14 : 12, 3, P.black[3]);
+    [3, 6, 9].forEach((x) => brush(x, 18, 1, 5, P.black[1]));
+    brush(1, 17, 1, 5, P.black[4]);
+  };
+  // The scabbard sticks out behind him, the grip in front.
+  const swordAtSide = (brush) => {
+    for (let i = 0; i < 13; i += 1) brush(i - 6, 19 - Math.round(i * 0.35), 1, 2, i === 0 ? P.gold[2] : P.black[2]);
+    brush(7, 13, 1, 4, P.gold[3]);
+    for (let i = 0; i < 5; i += 1) brush(8 + i, 14 - Math.round(i * 0.35), 1, 2, i % 2 === 1 ? P.red[3] : P.white[3]);
+  };
+  const samurai = (brush, pose) => {
+    const skin = T.light;
+    wideTrousers(brush, pose);
+    chest(brush, P.blue, skin, { right: 'none', long: 8 });
     [[4, 10], [5, 11], [6, 12], [8, 10], [7, 11]].forEach(([x, y]) => brush(x, y, 1, 2, P.white[4]));
-    brush(9, 13, 4, 4, P.teal[2]);
+    brush(1, 16, 10, 2, P.red[2]);
     headOf(brush, pose, { skin });
-    shortHair(brush, P.grey);
-    brush(4, -5, 4, 3, P.grey[3]);
-    brush(5, -3, 2, 1, P.red[3]);
-    brush(5, 7, 4, 1, P.grey[4]);
-    brush(5, 8, 3, 6, P.grey[4]); // a thin beard
-    brush(7, 9, 1, 5, P.grey[3]);
-    if (pose.smiling) drawMouth(brush, pose, skin[1]); // the beard hides the mouth until then
-    brush(14, 12, 6, 4, P.leaf[3]);
-    brush(14, 12, 6, 1, P.leaf[4]);
-    brush(20, 13, 2, 1, P.leaf[3]);
-    brush(16, 11, 2, 1, P.wood[3]);
-    dots(brush, [[21, 10], [20, 8], [21, 6]], P.white[3]); // it is still hot
+    brush(1, 1, 2, 6, P.black[2]);
+    brush(2, 7, 2, 2, P.black[2]);
+    strawHat(brush);
+    swordAtSide(brush);
+    brush(8, 12, 3, 3, P.blue[2]);
+    brush(8, 15, 3, 1, P.blue[1]);
+    brush(10, 14, 2, 2, skin[3]);
   };
 
   // ---- Angus: a skirt that is none, and a bagpipe
@@ -348,7 +366,7 @@
 
   const WITH_ANIMALS = ['llama-trader', 'northerner']; // they need more room
   const PEOPLE = {
-    'desert-queen': desertQueen, 'tea-master': teaMaster, highlander, 'llama-trader': withLlama, hussar, 'mask-maker': maskMaker, singer, drummer, northerner: withReindeer,
+    'desert-queen': desertQueen, 'tea-master': samurai, highlander, 'llama-trader': withLlama, hussar, 'mask-maker': maskMaker, singer, drummer, northerner: withReindeer,
   };
   Object.entries(PEOPLE).forEach(([name, draw]) => {
     const together = `al-liance ${name}`;
