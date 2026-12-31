@@ -9,7 +9,8 @@ const RESIZE = { duration: 240, easing: 'cubic-bezier(.2, .8, .3, 1)' };
 const LONGEST_USUAL_WORDS = 126; // letters; with more the bubble is wider, see is-long in motion.css
 const TALL = 13; // squares that the bubble goes up; so high there is less room for words
 const LONGEST_WORDS_OF_TALL = 85;
-const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them; on a phone on its side they are larger
+const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them
+const NAME_OVER_BUBBLE = 3.5; // squares; on a phone on its side the buttons are so large that the name stays below them, too
 const LOW_OVER_A_HEAD = 4; // squares; a bubble that should be so much higher has a short tail, or it would lie in a face
 const LINE_END = ' / '; // in the words of a rhyme
 const RANK_EMBLEMS = { noble: 'crown', church: 'faith', court: 'note' };
@@ -92,20 +93,22 @@ class SpeechBubble {
     if (hasLongWords || hasReason || hasThreeAnswers) this.root.classList.add('is-long');
   }
 
-  // For somebody tall the bubble goes up, see game.js. A long one goes only as far as there is room below the buttons at the top.
+  // For somebody tall the bubble goes up, see game.js. A long one goes only as far as there is room below the buttons at the top, and
+  // so does every bubble where these are large.
   limitRaise() {
     const { root } = this;
     const isLong = root.classList.contains('is-long');
-    if (!isLong) {
+    const square = root.offsetParent.offsetWidth / VIEW.width;
+    const buttons = (this.gear.offsetTop + this.gear.offsetHeight) / square;
+    const areLarge = buttons > BUTTONS_AT_THE_TOP;
+    if (!isLong && !areLarge) {
       root.style.removeProperty('--most-raise');
       root.classList.remove('is-low');
       return;
     }
-    const square = root.offsetParent.offsetWidth / VIEW.width;
     const top = root.offsetTop / square; // without the raise
-    const { offsetTop, offsetHeight } = this.gear;
-    const buttons = Math.max(BUTTONS_AT_THE_TOP, (offsetTop + offsetHeight) / square + 1);
-    const room = Math.max(0, Math.floor(top - buttons));
+    const highest = areLarge ? buttons + NAME_OVER_BUBBLE : BUTTONS_AT_THE_TOP;
+    const room = Math.max(0, Math.floor(top - highest));
     const wanted = Number(root.style.getPropertyValue('--raise'));
     root.style.setProperty('--most-raise', room);
     root.classList.toggle('is-low', wanted - room >= LOW_OVER_A_HEAD);
