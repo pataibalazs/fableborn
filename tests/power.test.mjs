@@ -48,7 +48,7 @@ test('a no, and other deals, cut off nobody', () => {
   assert.deepEqual(plain(audience.effects.angryOwnersOfTomorrow()), []);
 });
 
-test('the angry owner signs again and cuts off the other one, or loses his deal for good', async () => {
+test('the angry owner signs again and the deal of the other one ends quietly', async () => {
   const page = await openPage();
   const { audience } = page;
   sign(audience, requestOf('telon-pusk'));
@@ -66,11 +66,9 @@ test('the angry owner signs again and cuts off the other one, or loses his deal 
   assert.equal(angry.bubbles.length, 2);
   assert.deepEqual(idsOf(audience.rivalsOf(angry)), ['sven-sweatson']);
   sign(audience, angry, 2);
-  assert.deepEqual([isResting(audience, 'telon-pusk'), isResting(audience, 'sven-sweatson')], [false, true]);
-  assert.deepEqual(plain(audience.effects.angryOwnersOfTomorrow()), [{ id: 'power-sven-sweatson' }]);
-
-  const cold = audience.readyRequest({ ...angry, id: 'power-sven-sweatson' }, 3, START);
-  audience.record(cold, 3, false, 1);
   assert.deepEqual(idsOf(audience.effects.missions), ['telon-pusk']);
-  assert.deepEqual(plain(audience.effects.angryOwnersOfTomorrow()), []);
+  assert.equal(isResting(audience, 'telon-pusk'), false);
+  assert.deepEqual(plain(audience.effects.angryOwnersOfTomorrow()), [], 'they do not take turns for ever');
+  const { nextDay } = audience.guestBook.planner.history.get('sven-sweatson');
+  assert.ok(nextDay > 2, `he can offer it again on day ${nextDay}`);
 });

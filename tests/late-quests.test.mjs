@@ -112,10 +112,11 @@ test('the frost ruins a fifth of the bread, but nothing in a warm storeroom', ()
   const warm = playWinter(300, true);
   assert.match(warm[2].line, /storeroom is warm/);
   assert.equal(warm[2].change.bread, undefined);
-  [cold, warm].forEach((cards) => {
-    assert.equal(cards[6].picture, 'winter-good');
-    assert.deepEqual(plain(cards[6].change), { happiness: 10 });
-  });
+  [cold, warm].forEach((cards) => assert.equal(cards[6].picture, 'winter-good'));
+  assert.deepEqual(plain(warm[6].change), { happiness: 10 });
+  const lastCold = plain(cold[6].change);
+  assert.equal(lastCold.happiness, 10);
+  assert.ok(lastCold.bread <= -50 && lastCold.bread >= -65, `also on the last evening: ${lastCold.bread}`);
 });
 
 test('a fifth of the people leaves when the bread has run out in the winter', () => {

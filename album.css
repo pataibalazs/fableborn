@@ -2,7 +2,12 @@
    squares (--p), steps, colours and buttons are those of the game. */
 .album-button { right: 10.3em; }
 .home { right: 7.9em; } /* it stands left of the whole row now */
-.gear.album-button::after, .album-tab::after {
+.gear.album-button::after { /* a small star: there is a new face */
+  content: ''; position: absolute; top: -.55em; right: -.55em; width: 2em; height: 2em; image-rendering: pixelated;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%231d1230' d='M4 0h3v3h4v3h-1v1h-1v4H6v-1H5v1H2V7H1V6H0V3h4z'/%3E%3Cpath fill='%23fccb42' d='M5 1h1v3h4v1H9v1H8v4H7V9H6V8H5v1H4v1H3V6H2V5H1V4h4z'/%3E%3C/svg%3E");
+  opacity: 0; transform: scale(0); transition: transform .3s var(--spring), opacity .1s;
+}
+.album-tab::after {
   content: ''; position: absolute; top: -.5em; right: -.5em; width: 1.5em; height: 1.5em; background: #fccb42; border: .3em solid #1d1230;
   opacity: 0; transform: scale(0); transition: transform .3s var(--spring), opacity .1s;
 }
@@ -32,7 +37,7 @@
 .album-tab:hover { background: #f3c67c; }
 .album-tab[aria-current='page'] { background: var(--paper); box-shadow: none; }
 .album-tab:focus-visible { outline: .18em solid #fff18e; outline-offset: -.18em; }
-.album-tab::after { top: -.35em; right: auto; left: -.45em; width: .9em; height: .9em; border-width: .18em; }
+.album-tab::after { top: -.6em; right: -.45em; width: .9em; height: .9em; border-width: .18em; }
 .album-emblem { --emblem: #9b2440; grid-area: 2 / 1; align-self: end; justify-self: center; width: 7em; padding-bottom: 1.6em; pointer-events: none; }
 .album-emblem svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
 

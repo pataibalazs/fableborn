@@ -1,5 +1,4 @@
 // The window with the book of faces: one page for every group, and one for the royal seals.
-const SEAL_PAGE = 'seals';
 const PAINTING_TIME = 8; // milliseconds in one frame, so opening a page never stops the game
 
 function albumElement(tag, className, text = '') {
@@ -24,7 +23,8 @@ class AlbumWindow {
     this.pageElement = dialog.querySelector('.album-page');
     this.page = 'village';
     this.toPaint = []; // pictures that are still missing on the open page
-    this.onSeen = () => {};
+    this.openedPages = new Set(); // since the book was opened
+    this.onSeen = () => {}; // (names of pages), when something new was on them
     this.tabs = this.buildTabs(dialog.querySelector('.album-tabs'));
     const icon = drawIcon('album');
     button.innerHTML = pictureOf(icon);
@@ -72,12 +72,14 @@ class AlbumWindow {
     sound.play('panel');
   }
 
-  // Whatever was new has been seen now.
+  // Whatever was new on the pages that were open has been seen now.
   putAway() {
     this.toPaint = [];
-    const { hasNews } = this.album;
-    this.album.markAllSeen();
-    if (hasNews) this.onSeen();
+    const pages = [...this.openedPages];
+    const hadNews = pages.some((name) => this.countsOf(name).isNew);
+    this.openedPages.clear();
+    this.album.markSeen(pages);
+    if (hadNews) this.onSeen(pages);
     sound.play('button');
   }
 
@@ -120,6 +122,7 @@ class AlbumWindow {
   showPage() {
     const isSealPage = this.page === SEAL_PAGE;
     this.toPaint = [];
+    this.openedPages.add(this.page);
     const cards = isSealPage ? ROYAL_SEALS.map((seal) => this.sealCard(seal)) : this.album.membersOf(this.page).map((member) => this.faceCard(member));
     this.pageElement.classList.toggle('is-seals', isSealPage);
     this.pageElement.replaceChildren(...cards);

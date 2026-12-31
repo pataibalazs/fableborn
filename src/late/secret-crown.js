@@ -101,6 +101,7 @@ const CROWN_PEOPLE = {
   },
 };
 
+const CROWN_IS_KNOWN = 'crown-has-struck'; // among the facts of the stories: from then on nobody explains the group as something new
 const UNKNOWN_FACE = 'herald'; // whoever it was is not shown
 const CROWN_PICTURE = 'crown-meeting'; // the same on every evening, only the words are others
 const CROWN_WORDS = {
@@ -170,8 +171,11 @@ addLateStory({
   words: { ...CROWN_WORDS, people: CROWN_PEOPLE },
   isReady: isTimeForCrown,
 
-  // "strikes" is how often they have done damage, and "hasStruck" is true on the morning after it.
-  begin: () => ({ left: shuffledPeople(), strikes: 0 }),
+  // "strikes" is how often they have done damage, also before they began again, and "hasStruck" is true on the morning after it.
+  begin({ facts }) {
+    const strikes = facts.has(CROWN_IS_KNOWN) ? 1 : 0;
+    return { left: shuffledPeople(), strikes };
+  },
 
   announces({ own }) {
     const { hasStruck, strikes } = own;
@@ -201,9 +205,10 @@ addLateStory({
     return left.length > 0 ? next : null;
   },
 
-  evening({ own, amounts }) {
+  evening({ own, amounts, facts }) {
     const { left, strikes, lastDay, delay, tricked } = own;
     const calm = { left, strikes, lastDay, delay };
+    if (tricked || strikes > 0) facts.add(CROWN_IS_KNOWN);
     if (!tricked) {
       const next = left.length > 0 ? calm : null;
       return { own: next, change: {} };

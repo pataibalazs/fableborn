@@ -31,6 +31,30 @@ function choiceOf(request, amounts) {
   return { canAccept, canRefuse, whyNot };
 }
 
+// When only bread is missing for the yes, the baker can make it at once: how many loaves, or 0 when he cannot, or when the people would
+// find too little bread at the supper then.
+function loavesForGuest(audience, request, amounts) {
+  const { bakery } = audience;
+  const { change = {} } = request;
+  const { bread = 0 } = change;
+  const missing = -(amounts.bread + bread);
+  const isPossible = bakery.isOpen && missing > 0 && missing <= bakery.mostToBake(amounts);
+  if (!isPossible) return 0;
+  const loaves = { bread: missing, gold: -missing * BAKERY_RULES.loafPrice };
+  const afterBaking = amountsAfter(amounts, loaves);
+  if (missingGoodFor(change, afterBaking) !== undefined) return 0;
+  const afterYes = amountsAfter(afterBaking, change);
+  const { isFed } = audience.planOfEvening(afterYes, missing);
+  return isFed ? missing : 0;
+}
+
+// The same as choiceOf(), with what the baker can do about it.
+function choiceWithBaker(audience, request, amounts) {
+  const choice = choiceOf(request, amounts);
+  const toBake = choice.canAccept ? 0 : loavesForGuest(audience, request, amounts);
+  return { ...choice, toBake };
+}
+
 // ---- an answer
 // "decisions" counts this one as well. Returns { now, promise }: what it changes at once, and what the guest promises for later.
 function settleAnswer(audience, { request, accepted, day, decisions, amounts }) {

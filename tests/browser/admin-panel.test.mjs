@@ -93,7 +93,11 @@ async function setAmount(tab, name, amount) {
 // Lets time run until something is true, without waiting for it.
 const runGameUntil = (tab, wanted) => tab.run(`{
   let steps = 0;
-  while (!(${wanted}) && steps < 5000) { game.update(0.05); steps += 1; }
+  while (!(${wanted}) && steps < 5000) {
+    if (game.state === 'announcing') game.goOn(); // the herald waits for the player
+    game.update(0.05);
+    steps += 1;
+  }
   if (steps === 5000) throw new Error('it never came to ${wanted.replaceAll("'", '')}');
 }`);
 

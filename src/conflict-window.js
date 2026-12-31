@@ -19,10 +19,10 @@ class ConflictWindow {
     return now - this.openedAt >= CONFLICT_CALM;
   }
 
-  // "newcomer" and "rivals" are ids of guests.
-  ask({ newcomer, rivals }, goOn) {
+  // "newcomer" and "rivals" are ids of guests. "isQuiet": the rivals do not come back because of it.
+  ask({ newcomer, rivals, isQuiet = false }, goOn) {
     this.goOn = goOn;
-    this.write(newcomer, rivals);
+    this.write(newcomer, rivals, isQuiet);
     this.openedAt = performance.now() / 1000;
     this.dialog.showModal();
     this.buttons.refuse.focus({ preventScroll: true });
@@ -30,13 +30,14 @@ class ConflictWindow {
     sound.play('refuse', { volume: 0.3, delay: 0.15 });
   }
 
-  write(newcomer, rivals) {
+  write(newcomer, rivals, isQuiet) {
     const { dialog, audience } = this;
     const fightersOf = (ids) => ids.map((id) => this.fighterOf(id));
     const warnings = rivals.map((id) => {
       const line = document.createElement('p');
       const { name } = audience.personOf(id);
-      line.textContent = translated(`${name} loses the deal and comes back angry tomorrow.`);
+      const warning = isQuiet ? `${name} loses the deal.` : `${name} loses the deal and comes back angry tomorrow.`;
+      line.textContent = translated(warning);
       return line;
     });
     dialog.querySelector('.conflict-left').replaceChildren(...fightersOf(rivals));

@@ -114,7 +114,9 @@ test('nobody says the same on two evenings in a row', () => {
     for (let day = 1; day <= LONG; day += 1) {
       audience.effects.endDay(day, START, []);
       const { line } = audience.effects.arrived.find((gift) => gift.id === id);
-      assert.ok(linesOfDeals[id].includes(line), `${id} on day ${day}`);
+      const wood = -(MISSIONS[id].everyEvening.wood ?? 0);
+      const known = linesOfDeals[id].map((one) => one.replace('{wood}', wood));
+      assert.ok(known.includes(line), `${id} on day ${day}: ${line}`);
       assert.notEqual(line, last, `${id} on day ${day}`);
       last = line;
     }

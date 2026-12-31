@@ -64,6 +64,7 @@ test('the king cuts as much as he wants, for one gold a log, and never more than
   const { gold, wood } = await stockOf(tab);
   assert.deepEqual([gold, wood], [RICH.gold - 4, RICH.wood + 4]);
   assert.equal((await paperNow(tab)).left, '6');
+  await pause(500); // a double click cuts only once
   await tab.click('.place-yard .workshop-make');
   assert.equal((await stockOf(tab)).wood, RICH.wood + 10);
   const done = await paperNow(tab);
@@ -85,7 +86,10 @@ test('every part has five levels, costs gold and wood, and is seen in the forest
   assert.deepEqual([after.rows[0].level, after.capacity], [2, '20']);
   await tab.run('setStock({ gold: 100000, wood: 10000 }); places.room.showNumbers()');
   for (const row of [1, 2, 3]) {
-    for (let level = (await paperNow(tab)).rows[row - 1].level; level < 5; level += 1) await tab.click(`.place-yard .workshop-row:nth-of-type(${row}) .workshop-part`);
+    for (let level = (await paperNow(tab)).rows[row - 1].level; level < 5; level += 1) {
+      await pause(500); // two presses at once buy only once
+      await tab.click(`.place-yard .workshop-row:nth-of-type(${row}) .workshop-part`);
+    }
   }
   const complete = await paperNow(tab);
   assert.deepEqual(complete.rows.map(({ level, price, canBuy }) => [level, price, canBuy]), [[5, 'All bought', false], [5, 'All bought', false], [5, 'All bought', false]]);

@@ -6,7 +6,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { playTurn } from '../../lib/kingdom.mjs';
 import { loadRules } from '../../lib/kingdom/rules.mjs';
 import { FakeSupabase, addPlayer, call, makeDatabase, makeRequest, makeServices, makeUser } from './helpers.mjs';
-import { Chance, chooseAction } from './quiet-game.mjs';
+import { GAME_RELEASE, Chance, chooseAction } from './quiet-game.mjs';
 
 const rules = loadRules();
 const COMING = [...rules.run("[...new GuestBook().guests.values()].filter(({ comesToCourt, days, isRare }) => comesToCourt && !isRare).map(({ id }) => id)")];
@@ -240,10 +240,23 @@ async function refusesAll(turn, actions) {
 
 test('what the king cannot do is refused', async () => {
   const { turn } = await openOrdinary();
-  const nonsense = [{ type: 'sleep' }, { type: 'welcome' }, { type: 'constructor' }, { type: '__proto__' }, { type: 5 }, 'sleep', [], { type: 'answer' }, { type: 'answer', accepted: 'yes' }, { type: 'answer', accepted: { a: 1 } },
+  const sleep = { type: 'sleep', release: GAME_RELEASE };
+  const nonsense = [sleep, { type: 'welcome' }, { type: 'constructor' }, { type: '__proto__' }, { type: 5 }, 'sleep', [], { type: 'answer' }, { type: 'answer', accepted: 'yes' }, { type: 'answer', accepted: { a: 1 } },
     { type: 'guess', index: 0 }, { type: 'third' }, { type: 'buy', count: 1 }, { type: 'stop', deal: 'telon-pusk' }, { type: 'stop', deal: '__proto__' }, { type: 'hide', deal: 'monky' }];
   await refusesAll(turn, nonsense);
-  for (const wrong of [undefined, null, -1, 0.5, '0']) assert.equal((await send({ turn: wrong, action: { type: 'sleep' } })).status, 400);
+  for (const wrong of [undefined, null, -1, 0.5, '0']) assert.equal((await send({ turn: wrong, action: sleep })).status, 400);
+});
+
+test('a page of an older game cannot begin the next night, it has to load the new one', async () => {
+  const { turn, view } = await playUntil((seen) => !seen.guest);
+  const before = await rowOf();
+  for (const release of [undefined, GAME_RELEASE - 1]) {
+    const { status } = await send({ turn, action: { type: 'sleep', release } });
+    assert.equal(status, 409, `release ${release}`);
+  }
+  assert.deepEqual((await rowOf()).state, before.state, 'nothing has changed');
+  const { status, body } = await send({ turn, action: { type: 'sleep', release: GAME_RELEASE } });
+  assert.deepEqual([status, body.view.day], [200, view.day + 1]);
 });
 
 test('numbers that the king sends along change nothing', async () => {

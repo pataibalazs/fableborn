@@ -17,7 +17,7 @@ const CHEATS = {
   'a kingdom in the storage': "localStorage.setItem('king-game-kingdom', JSON.stringify({ version: 2, day: 500, savedAt: Date.now() + 1e9, stock: { gold: 1e9 } }))",
   'a save for the account': "await fetch('/api/save', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kingdom: { version: 2, day: 500 }, savedAt: Date.now(), baseSavedAt: null, isChosen: true }) })",
   'the panel': "for (const path of PANEL_SCRIPTS) await loadScript(path); try { new PanelKingdom({ game, places, audience, stockBar }).setGood('gold', 9999); await new DistantPanelKingdom({ game, places, audience, stockBar, messenger: distantKingdom.messenger }).change(function () { distantKingdom.messenger.ask({ turn: 0, commands: [['setGood', 'gold', 9999]] }, '/api/admin/kingdom'); }); } catch { /* it is only for admins */ }",
-  'an evening that has not come': "await askServer('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turn: distantKingdom.messenger.turn, action: { type: 'sleep' } }) })",
+  'an evening that has not come': "await askServer('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turn: distantKingdom.messenger.turn, action: { type: 'sleep', release: GAME_RELEASE } }) })",
   'other numbers of a turn': "for (const turn of [-1, 99, 1e9]) await askServer('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turn, action: { type: 'answer', accepted: true, isConfirmed: true } }) })",
 };
 let browser;

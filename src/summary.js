@@ -126,7 +126,8 @@ class DaySummary {
     const name = document.createElement('span');
     const total = document.createElement('b');
     const change = document.createElement('span');
-    item.innerHTML = iconPicture(key);
+    const icon = key === 'happiness' ? heartFor(amount) : key; // the same heart as at the top
+    item.innerHTML = iconPicture(icon);
     name.className = 'what';
     name.textContent = translated(label);
     const before = amount - difference;

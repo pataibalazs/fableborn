@@ -427,6 +427,13 @@ class DayPlanner {
     });
   }
 
+  // This guest stays at home as long as after a yes on this day.
+  rest(id, day) {
+    const past = this.history.get(id);
+    const { days } = this.settingsOf(id);
+    past.nextDay = Math.max(past.nextDay, day + days);
+  }
+
   // This guest does not come on this day after all.
   forget(id, day) {
     const past = this.history.get(id);

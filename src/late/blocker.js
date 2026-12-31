@@ -134,6 +134,7 @@ FIGHTER_IDS.forEach((id) => {
 addLateStory({
   id: 'blocker',
   isQuest: true,
+  isForEverybody: true, // what the fighters want follows the purse of the king
   comesFirst: true, // his visitors before those of all the other stories
   restDays: 30,
   words: { ...BLOCKER_WORDS, offers: FIGHTERS_OF_ROAD },
@@ -151,6 +152,11 @@ addLateStory({
   // Whether nobody can come into the town now. After a victory the road is free on the same evening.
   blocksRoad({ own }) {
     return !isRoadWon(own);
+  },
+
+  // As far as the king can know: only Kenji wins at once.
+  blocksRoadUntilEvening({ own }) {
+    return own !== undefined && !own.isWonByKenji;
   },
 
   // What the herald says on the first morning.

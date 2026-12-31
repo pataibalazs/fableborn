@@ -13,6 +13,16 @@ function goodsPart(key, amount, sign = '') {
   return part;
 }
 
+// The second half of a double click must not buy once more.
+let lastPurchase = -Infinity;
+function buyOnce(act) {
+  const now = performance.now() / 1000;
+  const isTooSoon = now - lastPurchase < SECONDS_BETWEEN_PRESSES;
+  if (isTooSoon) return;
+  lastPurchase = now;
+  act();
+}
+
 function textPart(text) {
   const part = document.createElement('span');
   part.textContent = translated(text);
@@ -86,7 +96,7 @@ class WorkshopPlace extends BoardPlace {
     face.className = 'face';
     button.append(face);
     button.addEventListener('click', () => {
-      act();
+      buyOnce(act);
       this.showNumbers();
     });
     return button;

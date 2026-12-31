@@ -1,12 +1,12 @@
 // What the guests leave behind when the king says yes: one thing for a guest, and it always follows from their own words.
 // Nothing of it is saved: the guest book knows how often the king said yes to everybody, so old kingdoms have their
-// things too. visit: with which yes the thing comes, drawing: see drawings.js
+// things too. visit: with which yes the thing comes, orFact: what else brings it, among the facts of the stories, drawing: see drawings.js
 const TROPHY_GIFTS = [
   { guest: 'odo-bigpumpkin', visit: 1, drawing: 'pumpkin', title: 'Pumpkin Behind You', words: 'He could not put it down. Now you cannot pick it up.' },
   { guest: 'paloma-daub', visit: 1, drawing: 'painting', title: 'A Wall Full of Paint', words: 'It does nothing at all, and it does it very well.' },
   { guest: 'a-quiet-stranger', visit: 3, drawing: 'mug', title: 'Cup, Thrown Away', words: 'Diogenes does not need it. Now you have one more.' },
   { guest: 'sir-cedric-clatterby', visit: 4, drawing: 'chest', title: 'Chest of Three Robbers', words: 'They robbed each other. You only kept the rest.' },
-  { guest: 'scarlet-the-pirate', visit: 3, drawing: 'map', title: 'Map of This Room', words: 'The X is only a spot of jam.' },
+  { guest: 'scarlet-the-pirate', visit: 3, orFact: TREASURE_IS_FOUND, drawing: 'map', title: 'Map of This Room', words: 'The X is only a spot of jam.' },
   { guest: 'fungilina', visit: 2, drawing: 'mushrooms', title: 'Singing Mushrooms', words: 'They know only one song, and it is purple.' },
   { guest: 'doc-tremor', visit: 1, drawing: 'pot', title: 'Bottle, Still Shaking', words: 'Do not put it on the edge of the shelf.' },
   { guest: 'chestnut', visit: 2, drawing: 'daisy', title: 'A Daisy, Mostly Eaten', words: 'She wanted apples. This was on the way.' },
@@ -20,7 +20,8 @@ const TROPHY_GIFTS = [
 ];
 
 // history: guest id -> { visitsDone }, see day-planner.js
-function isTrophyFound({ guest, visit }, history) {
+function isTrophyFound({ guest, visit, orFact }, history, facts = new Set()) {
+  if (facts.has(orFact)) return true;
   const past = history.get(guest);
   const visitsDone = past?.visitsDone ?? 0;
   return visitsDone >= visit;

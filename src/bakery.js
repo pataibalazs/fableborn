@@ -6,6 +6,7 @@ const BAKERY_RULES = {
   loafPrice: 1,
   villageOf: 20, // so few people always find a loaf
   hunger: [5, 10, 15], // the happiness that every hungry evening costs, more and more
+  few: { share: 0.1, costs: 1 }, // when hardly anybody goes to bed hungry, it costs only this, and it is no hungry evening
 };
 // What can be bought, one after the other: how many loaves more a day, and for how much gold and wood.
 const BAKERY_PARTS = {
@@ -22,8 +23,10 @@ class Bakery {
     this.isAutomatic = true; // in the evening the baker makes what is still missing
     this.ownBakers = 0; // people of an older kingdom who have always baked for themselves
     this.hungryEvenings = 0; // a good supper takes one of them away
-    this.isHungry = false; // whether somebody got nothing on the last evening
+    this.isHungry = false; // whether more than a few got nothing on the last evening
+    this.areFewHungry = false; // whether it was only a few
     this.isFull = false; // whether somebody stayed away on it because the bakery could not feed him
+    this.fullEvenings = 0; // how often that has happened since the last purchase
   }
 
   // How many loaves a day.
@@ -47,8 +50,9 @@ class Bakery {
 
   // What the hunger of the last evening costs in the morning.
   get hunger() {
+    const { hunger, few } = BAKERY_RULES;
+    if (this.areFewHungry) return few.costs;
     if (!this.isHungry) return 0;
-    const { hunger } = BAKERY_RULES;
     const step = Math.min(this.hungryEvenings, hunger.length) - 1;
     return hunger[step];
   }
@@ -64,11 +68,12 @@ class Bakery {
   }
 
   // Everything that this evening does with the bread: what is eaten, what the baker still makes for it, and who comes.
-  // "breadToCome" is what guests still bring.
-  planFor(amounts, breadToCome = 0) {
+  // "breadToCome" and "goldToCome" are what guests and deals still bring.
+  // "alsoBaked" is what the king would still bake before.
+  planFor(amounts, breadToCome = 0, goldToCome = 0, alsoBaked = 0) {
     const loaves = this.loavesFor(amounts);
     const there = amounts.bread + breadToCome;
-    const baked = this.loavesByHimself(amounts, { loaves, there });
+    const baked = this.loavesByHimself(amounts, { loaves, there, goldToCome, alsoBaked });
     const isFed = there + baked >= loaves;
     const wanting = arrivalsFor(amounts);
     const places = isFed ? this.placesFor(amounts) : 0;
@@ -76,13 +81,18 @@ class Bakery {
     return { loaves, baked, isFed, wanting, arriving };
   }
 
-  // He is paid from the purse and the tax of the evening. Nobody bakes for debts.
-  loavesByHimself(amounts, { loaves, there }) {
+  // He is paid from the purse, the tax of the evening and the gold of the deals. Nobody bakes for debts. The deals pay after him, and
+  // until then he can only lend what a king can owe.
+  loavesByHimself(amounts, { loaves, there, goldToCome, alsoBaked }) {
     const missing = Math.max(0, loaves - there);
     if (!this.isAutomatic || missing === 0) return 0;
-    const purse = Math.max(0, amounts.gold + taxOf(amounts));
+    const beforeDeals = amounts.gold + taxOf(amounts);
+    const afterDeals = beforeDeals + goldToCome;
+    const mostToLend = beforeDeals - STOCK_LIMITS.gold;
+    const purse = Math.max(0, Math.min(afterDeals, mostToLend));
     const payable = Math.floor(purse / BAKERY_RULES.loafPrice);
-    return Math.min(missing, this.loavesLeftToday, payable);
+    const left = Math.max(0, this.loavesLeftToday - alsoBaked);
+    return Math.min(missing, left, payable);
   }
 
   // So many can still move in.
@@ -99,12 +109,23 @@ class Bakery {
   }
 
   // The evening is over: "missing" loaves were not there for the supper.
-  endDay({ wanting, arriving }, missing) {
+  endDay({ loaves, wanting, arriving }, missing) {
+    const mostForFew = loaves * BAKERY_RULES.few.share;
     this.bakedToday = 0;
-    this.isHungry = missing > 0;
-    this.isFull = !this.isHungry && arriving < wanting;
+    this.areFewHungry = missing > 0 && missing <= mostForFew;
+    this.isHungry = missing > mostForFew;
+    this.isFull = missing === 0 && arriving < wanting;
+    if (this.isFull) this.fullEvenings += 1;
+    if (this.areFewHungry) return; // neither a hungry evening nor a good one
     const change = this.isHungry ? 1 : -1;
     this.hungryEvenings = Math.max(0, this.hungryEvenings + change);
+  }
+
+  // Whether the king has to hear in the evening that people have turned back: once, and again only after a purchase that was not enough.
+  // Without anything left to buy there is nothing to tell.
+  get isFullNews() {
+    if (!this.isOpen) return this.isFull;
+    return this.isFull && this.canGrow && this.fullEvenings === 1;
   }
 
   // ---- what the king decides. Everything that costs something returns it, like { gold: -8, bread: 8 }.
@@ -142,16 +163,23 @@ class Bakery {
     return this.isOpen && this.nextOf(part) !== undefined;
   }
 
+  // Whether there is anything left to buy.
+  get canGrow() {
+    const parts = Object.keys(BAKERY_PARTS);
+    return parts.some((part) => this.canGetBetter(part));
+  }
+
   // Also as a present of a friend, see quests/envoys.js.
   addPart(part) {
     this.bought = { ...this.bought, [part]: this.bought[part] + 1 };
     this.isFull = false;
+    this.fullEvenings = 0;
   }
 
   // ---- saving
   pack() {
-    const { isOpen, bought, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, isFull } = this;
-    return { isOpen, bought: { ...bought }, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, isFull };
+    const { isOpen, bought, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, areFewHungry, isFull, fullEvenings } = this;
+    return { isOpen, bought: { ...bought }, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, areFewHungry, isFull, fullEvenings };
   }
 
   unpack(saved = {}) {

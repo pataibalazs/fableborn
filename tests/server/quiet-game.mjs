@@ -118,11 +118,15 @@ export function loadQuietGame(chance, { more = [] } = {}) {
   return run;
 }
 
+const saveScript = readFileSync(gameFile('src/save.js'), 'utf8');
+const [, release] = saveScript.match(/GAME_RELEASE = (\d+)/);
+export const GAME_RELEASE = Number(release); // a page says before every night how new it is
+
 // A king who does a bit of everything. Decides only by what the browser is told, see view() in lib/kingdom/server-kingdom.js.
 export function chooseAction({ guest, deals }, roll) {
   const running = deals.filter(({ isStopping }) => !isStopping);
   if (running.length > 0 && roll() < 0.02) return { type: 'stop', deal: running[0].id };
-  if (!guest) return { type: 'sleep' };
+  if (!guest) return { type: 'sleep', release: GAME_RELEASE };
   if (guest.questions) return { type: 'guess', index: Math.floor(roll() * 3) };
   if (guest.third && roll() < 0.4) return { type: 'third' };
   const { canAccept, canRefuse } = guest.choice;

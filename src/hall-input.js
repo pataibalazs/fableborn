@@ -20,6 +20,7 @@ class HallInput {
     this.refuseButton = stage.querySelector('#refuse');
     this.thirdButton = stage.querySelector('#third'); // only there for some guests, see quests/third-answer.js
     this.guessButtons = [...stage.querySelectorAll('.guess')]; // only there while somebody asks a riddle
+    this.bakeButton = stage.querySelector('#bake-bread'); // only there while bread is missing for a yes
     this.nextDayButton = stage.querySelector('#next-day');
     this.nextNewsButton = stage.querySelector('#next-news');
     this.skipNewsButton = stage.querySelector('#skip-news');
@@ -37,6 +38,7 @@ class HallInput {
     this.refuseButton.addEventListener('click', () => this.answer(false));
     this.thirdButton.addEventListener('click', () => this.answerThird());
     this.guessButtons.forEach((button, index) => button.addEventListener('click', () => this.guess(index)));
+    this.bakeButton.addEventListener('click', () => this.bakeForGuest());
     this.nextDayButton.addEventListener('click', () => this.goToSleep());
     this.nextNewsButton.addEventListener('click', () => this.readOn());
     this.skipNewsButton.addEventListener('click', () => this.skipNews());
@@ -78,6 +80,11 @@ class HallInput {
 
   guess(index) {
     if (this.canAnswer) this.game.guess(index);
+  }
+
+  bakeForGuest() {
+    if (!this.canAnswer) return;
+    this.game.bakeForGuest();
   }
 
   get isSomebodySpeaking() {

@@ -302,7 +302,7 @@ test('a session that ends in the middle of the game is told, and after the sign-
 test('the marks of new faces are gone on every device once the book was open', options, async () => {
   await tab.run('takeTurn(1)');
   assert.equal(await tab.run('album.hasNews'), true);
-  await tab.run("albumWindow.open(); albumWindow.dialog.close()");
+  await tab.run("albumWindow.open(); document.querySelectorAll('.album-tab').forEach((page) => page.click()); albumWindow.dialog.close()");
   await tab.until('!album.hasNews && distantKingdom.messenger.waiting === 0');
   await tab.reload();
   await ready();

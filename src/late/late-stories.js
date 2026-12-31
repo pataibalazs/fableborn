@@ -301,6 +301,11 @@ class LateStories {
     return this.stories.some((story) => story.blocksRoad?.({ ...this.world, own: this.running[story.id] }) === true);
   }
 
+  // The same for the hall. Who has won a fight is a secret until the evening, so nobody in the hall may behave as if the road were free.
+  get isRoadClosedToday() {
+    return this.stories.some((story) => story.blocksRoadUntilEvening?.({ own: this.running[story.id] }) === true);
+  }
+
   // What the stories bring this evening, one after the other. receive(amounts, gift) gives the amounts after it. Returns the last ones.
   endDay({ day, amounts, receive }) {
     return this.stories.reduce((before, story) => {

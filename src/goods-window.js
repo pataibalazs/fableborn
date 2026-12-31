@@ -1,8 +1,16 @@
 // The small window behind the gold, the bread, the wood and the people: how much there is, what it is good for, and what happens
 // below zero. Happiness has a window of its own, see mood-window.js.
+// Below the average happiness the people pay less, and the heart beside the sentence says why.
+const isTaxSmaller = ({ happiness }) => happiness < HAPPINESS_RULES.average;
+
 function taxNewsFor(amounts) {
-  return `This evening the people pay ${taxOf(amounts)} gold in taxes.`;
+  const tax = taxOf(amounts);
+  if (!isTaxSmaller(amounts)) return `This evening the people pay ${tax} gold in taxes.`;
+  const usual = taxOf({ ...amounts, happiness: HAPPINESS_RULES.average });
+  return `This evening the people pay ${tax} gold in taxes, not ${usual}.`;
 }
+
+const heartOfTax = (amounts) => (isTaxSmaller(amounts) ? heartFor(amounts.happiness) : undefined);
 
 function supperNewsFor(amounts, { bakery }) {
   const loaves = bakery.loavesFor(amounts);
@@ -11,11 +19,12 @@ function supperNewsFor(amounts, { bakery }) {
   return `This evening they eat ${loaves} loaves.`;
 }
 
-// news: what the evening brings, when there is something to tell
+// news: what the evening brings, when there is something to tell, iconOfNews: a small picture beside it
 const GOODS_WORDS = {
   gold: {
     about: 'You pay your guests with it.',
     news: taxNewsFor,
+    iconOfNews: heartOfTax,
     rule: `You can owe up to ${-STOCK_LIMITS.gold} gold. But then the tax collector comes, and he makes people unhappy.`,
   },
   bread: {
@@ -40,6 +49,8 @@ class GoodsWindow {
     this.audience = audience;
     this.stockBar = stockBar;
     this.onBakery = () => {};
+    this.canVisitBakery = () => true; // not in the evening, and not when the king is there already
+    this.isEveningTold = () => false; // as in mood-window.js
     const keys = Object.keys(GOODS_WORDS);
     keys.forEach((key) => this.listenTo(key));
     const closeButton = dialog.querySelector('#goods-close');
@@ -70,9 +81,11 @@ class GoodsWindow {
   write(key) {
     const { dialog } = this;
     const { label } = STOCK_ITEMS.find((item) => item.key === key);
-    const { about, news, rule } = GOODS_WORDS[key];
+    const { about, news, iconOfNews, rule } = GOODS_WORDS[key];
     const amounts = this.stockBar.amounts();
-    const newsText = news ? news(amounts, this.audience) : '';
+    const hasNews = news !== undefined && !this.isEveningTold();
+    const newsText = hasNews ? news(amounts, this.audience) : '';
+    const newsIcon = hasNews ? iconOfNews?.(amounts) : undefined;
     const newsElement = dialog.querySelector('.goods-news');
     dialog.querySelector('#goods-title').textContent = translated(label);
     dialog.querySelector('.mood-heart').innerHTML = iconPicture(key);
@@ -80,7 +93,9 @@ class GoodsWindow {
     dialog.querySelector('.goods-about').textContent = translated(about);
     dialog.querySelector('.goods-rule').textContent = translated(rule);
     newsElement.textContent = newsText && translated(newsText);
+    if (newsIcon) newsElement.insertAdjacentHTML('afterbegin', iconPicture(newsIcon));
     newsElement.hidden = newsText === '';
-    this.bakeryButton.hidden = key !== 'bread' || !this.audience.bakery.isOpen;
+    const hasBakery = key === 'bread' && this.audience.bakery.isOpen;
+    this.bakeryButton.hidden = !hasBakery || !this.canVisitBakery();
   }
 }

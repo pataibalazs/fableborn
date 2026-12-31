@@ -422,7 +422,7 @@ const EVENING_LINES_OF_MISSIONS = {
     'We dug all day, and we found gold. Here is your part.',
     'It was a good day in the mine. Everybody came out again.',
     'Today we went deeper into the hill. There is more gold there.',
-    'We put new wood under the roof of the mine. It holds, and we found gold.',
+    'We used {wood} wood in the mine again today.',
   ],
   'zark-muckerberg': [
     'Every house is in the network now. People talk less to each other.',

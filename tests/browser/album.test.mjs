@@ -102,6 +102,10 @@ test('people who get an answer come into the book, and stay there', options, asy
   assert.equal(notes[first], 'First met on day 1|Came once|1 yes0 no|1 yes|0 no');
   assert.equal(notes[second], 'First met on day 1|Came once|0 yes1 no|0 yes|1 no');
   await tab.click('#album-close');
+  assert.equal(await hasMark(tab), true, 'there is a new seal, and nobody has opened its page');
+  await openWindow(tab, '#album-button', '#album');
+  await turnToPage(tab, 'seals');
+  await tab.click('#album-close');
   await tab.until("!document.getElementById('album-button').classList.contains('has-news')");
 
   await tab.reload();
@@ -197,6 +201,7 @@ for (const [name, size] of Object.entries(SIZES)) {
       await tab.run('album.members.forEach(({ id }, i) => album.meet({ id, day: 100 + i, accepted: i % 2 === 0, isStoryOver: true }))');
       await tab.run("[...album.records.faces.values()].forEach((face) => { face.yes += 123; face.no += 45; })");
       await openWindow(tab, '#album-button', '#album');
+      await tab.run("document.styleSheets[0].insertRule('.album-tab::after { display: none; }')"); // the mark stands over the edge
       for (const page of ['village', 'court', 'animals', 'special', 'seals']) {
         await turnToPage(tab, page);
         await tab.until("albumWindow.toPaint.length === 0");
