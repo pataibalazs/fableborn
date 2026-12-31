@@ -13,7 +13,7 @@ import { readSave, refuseSave } from '../lib/saves.mjs';
 import { ROOT } from './load-game.mjs';
 
 const SAVES = new URL('./saves/', import.meta.url);
-const LAST_RELEASE = process.env.LAST_RELEASE ?? 'origin/play';
+const FIRST_GAME = 'c8b5b10'; // the last commit whose page still saved in the account by itself
 const NOW = Date.parse('2027-01-10T12:00:00Z');
 const seed = 'a'.repeat(64);
 const rules = loadRules();
@@ -54,9 +54,9 @@ test('a deal only disappears on purpose', () => {
   assert.deepEqual(surprising, []);
 });
 
-// ---- the pages of the last release, out of git and without a second folder
+// ---- the pages of the first game, out of git and without a second folder
 function fileOfRelease(address) {
-  return execFileSync('git', ['-C', ROOT, 'show', `${LAST_RELEASE}:${address}`], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
+  return execFileSync('git', ['-C', ROOT, 'show', `${FIRST_GAME}:${address}`], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
 }
 
 function whyNoRelease() {
@@ -64,7 +64,7 @@ function whyNoRelease() {
     fileOfRelease('src/account.js');
     return false;
   } catch {
-    return `${LAST_RELEASE} is not in this copy of the project`;
+    return `${FIRST_GAME} is not in this copy of the project`;
   }
 }
 
@@ -84,14 +84,14 @@ function openOldPage(kingdom, answers) {
   const text = JSON.stringify(kingdom);
   vm.runInContext(fileOfRelease('src/window-parts.js'), world);
   vm.runInContext(`const SAVE_VERSION = ${/const SAVE_VERSION = (\d+)/.exec(fileOfRelease('src/save.js'))[1]}; const isKingdom = () => true; const kingdomSave = { isOff: false, isOutdated: false, text: ${JSON.stringify(text)} };`, world);
-  vm.runInContext(fileOfRelease('src/account.js'), world, { filename: join(LAST_RELEASE, 'src/account.js') });
+  vm.runInContext(fileOfRelease('src/account.js'), world, { filename: join(FIRST_GAME, 'src/account.js') });
   const asked = [];
   world.askPlayer = async () => asked.push('asked');
   const sync = vm.runInContext("new KingdomSync({ name: 'Ada', picture: '' }, askPlayer)", world);
   return { sync, seen, asked };
 }
 
-test('a page that is still open from the last release stops, and does not begin again', { skip: whyNoRelease() }, async () => {
+test('a page of the first game that is still open stops, and does not begin again', { skip: whyNoRelease() }, async () => {
   const answerOf = async (response) => ({ status: response.status, body: await response.json() });
   const answers = { GET: await answerOf(await readSave()), PUT: await answerOf(await refuseSave()) };
   const [{ kingdoms: [kingdom] }] = oldSaves.slice(-1);
