@@ -170,13 +170,16 @@ class NewsCards {
     return item;
   }
 
-  createArrivalNumber({ key, label, difference }) {
+  // "wanted" loaves were needed for a supper that was too small.
+  createArrivalNumber({ key, label, difference, wanted }) {
     const good = document.createElement('span');
     const number = document.createElement('b');
     good.innerHTML = iconPicture(key);
     good.title = translated(label);
-    number.className = `change ${changeKind(difference)}`;
-    number.textContent = changeText(difference);
+    const kind = wanted ? 'is-less' : changeKind(difference);
+    const eaten = shortAmount(-difference);
+    number.className = `change ${kind}`;
+    number.textContent = wanted ? `${eaten} / ${shortAmount(wanted)}` : changeText(difference);
     good.append(number);
     return good;
   }

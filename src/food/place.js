@@ -6,21 +6,29 @@ const BAKER_WORDS = {
   closed: 'The oven is cold already, Your Majesty. Come back tomorrow.',
   hungry: 'Some people went to bed hungry, Your Majesty. They need more bread.',
   short: 'There is not enough bread for tonight, Your Majesty.',
+  noGold: 'I have no gold for flour, Your Majesty.',
+  small: 'This bakery is too small for so many people, Your Majesty.',
   full: 'I cannot bake more, Your Majesty. New people find no bread and turn back.',
   village: 'So few people hardly need me, Your Majesty. I eat the cakes myself.',
   usual: 'Fresh bread, Your Majesty! Careful, it is hot.',
 };
-const BAKERY_TROUBLES = ['hungry', 'short', 'full'];
+const BAKERY_TROUBLES = ['hungry', 'short', 'noGold', 'small', 'full'];
+
+// Why there is too little bread for this evening.
+function troubleOfSupper(bakery, { gold }, loaves) {
+  if (gold < BAKERY_RULES.loafPrice) return 'noGold';
+  if (loaves > bakery.mostLoaves) return 'small';
+  return bakery.isHungry ? 'hungry' : 'short';
+}
 
 // Which of his words the baker needs now.
 function bakeryNews(game) {
   const { audience, stock } = game;
   const { bakery } = audience;
   const amounts = stock.amounts();
-  const { isFed } = bakery.planFor(amounts, audience.breadToCome);
-  if (!isFed) return 'short';
-  if (bakery.isHungry) return 'hungry';
-  if (bakery.isFull) return 'full';
+  const { isFed, loaves, wanting, arriving } = audience.planOfEvening(amounts);
+  if (!isFed) return troubleOfSupper(bakery, amounts, loaves);
+  if (arriving < wanting) return 'full';
   return bakery.eatersOf(amounts) < BAKERY_RULES.villageOf ? 'village' : 'usual';
 }
 
@@ -111,7 +119,9 @@ const createFoodButton = (button, places) => new BoardButton(button, places, {
   isThere: () => places.game.audience.bakery.isOpen,
   countNow() {
     const news = bakeryNews(places.game);
-    return BAKERY_TROUBLES.includes(news) ? 1 : 0;
+    const { bakery } = places.game.audience;
+    const isHopeless = news === 'full' && !bakery.canGrow; // there is nothing left to buy
+    return BAKERY_TROUBLES.includes(news) && !isHopeless ? 1 : 0;
   },
   badgeFor: () => '!',
   labelFor: () => 'Food, the baker needs you',

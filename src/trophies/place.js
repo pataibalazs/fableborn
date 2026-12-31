@@ -95,8 +95,9 @@ class TrophyPlace extends Place {
 
   // ---- coming and going
   enter() {
-    const { history } = this.game.audience.guestBook.planner;
-    this.gifts.forEach((spot) => { spot.isFound = isTrophyFound(spot.gift, history); });
+    const { guestBook, storybook } = this.game.audience;
+    const { history } = guestBook.planner;
+    this.gifts.forEach((spot) => { spot.isFound = isTrophyFound(spot.gift, history, storybook.facts); });
     this.seals.forEach((spot) => { spot.isFound = album.sealOf(spot.seal.id) !== null; });
     [...this.gifts, ...this.seals].forEach((spot) => this.nameSpot(spot));
     this.picture = furnishTower(this.gifts, this.seals);

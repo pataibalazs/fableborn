@@ -1,5 +1,7 @@
 // The book of faces: whom the king has met, how often, and what he said. The save keeps it, see save.js, and it outlives
 // the kingdom: only when the player starts the whole game again it is empty.
+const SEAL_PAGE = 'seals'; // the last page, all the others have the name of a group
+
 class Album {
   constructor(members = albumMembers()) {
     this.members = members;
@@ -69,6 +71,16 @@ class Album {
   markAllSeen() {
     const { faces, seals } = this.records;
     [...faces.values(), ...seals.values()].forEach((record) => { record.isNew = false; });
+    this.onChange();
+  }
+
+  // The same for some pages of the book: names of groups, and SEAL_PAGE.
+  markSeen(pages) {
+    const { faces, seals } = this.records;
+    const ofPages = this.members.filter(({ group }) => pages.includes(group));
+    const seenFaces = ofPages.map(({ id }) => faces.get(id)).filter(Boolean);
+    const seenSeals = pages.includes(SEAL_PAGE) ? [...seals.values()] : [];
+    [...seenFaces, ...seenSeals].forEach((record) => { record.isNew = false; });
     this.onChange();
   }
 

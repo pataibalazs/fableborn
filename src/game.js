@@ -53,7 +53,7 @@ class Game {
     this.storybook = audience.storybook;
     this.onAnswer = () => {}; // (request, accepted), after everything about an answer is known
     this.onProgress = () => {}; // after every answer, every right guess, and every step from the evening to the next morning: it is saved now
-    this.onConflict = (conflict, signAnyway) => signAnyway(); // ({ newcomer, rivals }, signAnyway), before a yes that ends other deals
+    this.onConflict = (conflict, signAnyway) => signAnyway(); // ({ newcomer, rivals, isQuiet }, signAnyway), before a yes that ends other deals
     this.onMorningNews = () => {}; // (line), when the doors open and the people are less happy than in the evening
     this.newsOfMorning = '';
     this.shownChoice = null; // what the bubble says about the two answers now
@@ -135,7 +135,7 @@ class Game {
     if (this.state !== 'night') return { day, decisions, today, leastTown, morning: morningStock, stock: stock.amounts() };
     const evening = stock.amounts();
     const nextMorning = amountsOfMorning(evening, this.audience.bakery.hunger); // as in wakeUp()
-    return { day: day + 1, decisions: 0, leastTown, morning: evening, stock: nextMorning };
+    return { day: day + 1, decisions: 0, leastTown, morning: nextMorning, stock: nextMorning };
   }
 
   // The requests that the king still has to answer.
@@ -251,7 +251,7 @@ class Game {
   // Which answers are possible now.
   get choice() {
     const { request } = this.queue.first;
-    return choiceOf(request, this.stock.amounts());
+    return choiceWithBaker(this.audience, request, this.stock.amounts());
   }
 
   // The guest has more to say: his next bubble. After it the buttons need a calm moment again, see hall-input.js.
@@ -272,7 +272,8 @@ class Game {
   showChoice() {
     if (this.bubble.hasMore) return;
     const { choice, shownChoice } = this;
-    const isShown = shownChoice?.whyNot === choice.whyNot && shownChoice.canAccept === choice.canAccept && shownChoice.canRefuse === choice.canRefuse;
+    const parts = ['whyNot', 'canAccept', 'canRefuse', 'toBake'];
+    const isShown = shownChoice !== null && parts.every((part) => shownChoice[part] === choice[part]);
     if (isShown) return;
     this.shownChoice = choice;
     this.bubble.showChoice(choice);
@@ -298,7 +299,8 @@ class Game {
       const isStillAsked = this.state === 'asking' && this.queue.first.request === request;
       if (isStillAsked && this.choice.canAccept) this.decide(true);
     };
-    this.onConflict({ newcomer, rivals: rivals.map(({ id }) => id) }, signAnyway);
+    const isQuiet = endsRivalsQuietly(request);
+    this.onConflict({ newcomer, rivals: rivals.map(({ id }) => id), isQuiet }, signAnyway);
   }
 
   // Only some guests have this third button, see quests/third-answer.js. The deal is off, but something else happens.
@@ -446,6 +448,14 @@ class Game {
     if (!this.canVisitBaker || count < 1 || count > bakery.mostToBake(this.stock.amounts())) return;
     this.changeAtBaker(bakery.bake(count));
     this.onProgress();
+  }
+
+  // The guest before the king needs bread that is not there. After the baker has made it, the yes is possible as always.
+  bakeForGuest() {
+    const isPossible = this.state === 'asking' && !this.bubble.hasMore;
+    if (!isPossible) return;
+    const { toBake } = this.choice;
+    this.bakeBread(toBake);
   }
 
   // Whether the baker makes by himself what is missing in the evening.
@@ -653,11 +663,19 @@ class Game {
     const ofGuests = known.filter((gift) => !isGiftOfRealm(gift));
     const ofGuestsInOrder = largestFirst(ofGuests);
     const arrivals = [...ofRealm, ...ofGuestsInOrder].map((gift) => {
-      const { id, change, evenings, isUnpaid } = gift;
+      const { id, change, evenings, isUnpaid, wanted } = gift;
       const { name, look } = this.audience.personOfGift(gift);
-      return { name, look, accepted: id !== LEAVERS, evenings, isUnpaid, changes: this.changesOf(change) };
+      const changes = wanted ? this.changesOfShortSupper(gift) : this.changesOf(change);
+      return { name, look, accepted: id !== LEAVERS, evenings, isUnpaid, changes };
     });
     return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];
+  }
+
+  // Not everybody got something: how many loaves there were, and how many it needed.
+  changesOfShortSupper({ change, wanted }) {
+    const { bread = 0 } = change;
+    const { key, label } = STOCK_ITEMS.find((item) => item.key === 'bread');
+    return [{ key, label, difference: bread, wanted }];
   }
 
   // One card with a picture for every deal that the king still wants to see, right before the results of the day.
@@ -820,7 +838,7 @@ class Game {
     const nextMorning = amountsOfMorning(evening, hunger);
     this.newsOfMorning = morningLine(evening, hunger);
     this.state = 'morning';
-    this.startDay();
+    this.startDay(this.day + 1, nextMorning);
     this.morningGoods = this.stock.changeTo(nextMorning); // the joy of yesterday is smaller
     sound.breakDay();
     this.onProgress();
