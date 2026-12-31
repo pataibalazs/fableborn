@@ -1,7 +1,8 @@
 // A quest: somebody stands on the road to the town and lets nobody in. As long as he is there nobody new comes: not in the evening,
 // and no guest who brings people. Everybody who can fight now has only this in mind: every day one or two of them offer to beat him. The
 // better one of them fights, the more gold he wants. Whoever loses comes home hurt and lets all the others try first. On the first
-// morning the herald tells the king about it.
+// morning the herald tells the king about it. When Kenji lives in the town and is at home, he offers it from the second day on, instead
+// of all the others. He always wins, see kenji.js.
 const BLOCKER_RULES = { chanceOfSecond: 0.3, mostOfPurse: 0.5, leastPrice: 20, joy: 6, cardEvery: 3 };
 const FIGHT_VISIT = 'fight-';
 
@@ -157,12 +158,15 @@ addLateStory({
     return own.days === 0 ? BLOCKER_WORDS.begins : undefined;
   },
 
-  visitorsOf({ own, effects }) {
+  visitorsOf({ own, effects, audience }) {
+    const isKenjiReady = own.days > 0 && isKenjiHome(audience.late);
+    if (isKenjiReady) return [KENJI_ON_ROAD];
     const ids = fightersOfToday(own, effects);
     return ids.map((id) => `${FIGHT_VISIT}${id}`);
   },
 
   requestOf({ visitorId, amounts, audience }) {
+    if (visitorId === KENJI_ON_ROAD) return { ...KENJI_WORDS.road, change: {}, changeIfRefused: {} };
     const id = fighterOfVisit(visitorId);
     const { words: [exact, cheap], thanks, sorry } = FIGHTERS_OF_ROAD[id];
     const price = priceOfFight(amounts, id);
@@ -173,6 +177,7 @@ addLateStory({
 
   // How the fight goes is decided with the yes, so nobody can try it again by closing the page.
   answer({ visitorId, accepted, own, day }) {
+    if (visitorId === KENJI_ON_ROAD) return accepted ? { ...own, tried: own.tried + 1, fights: [...own.fights, true], isWonByKenji: true } : own;
     const id = fighterOfVisit(visitorId);
     const others = own.order.filter((other) => other !== id);
     const known = { ...own, order: [...others, id] }; // after a no as well, so everybody gets his turn
@@ -184,7 +189,8 @@ addLateStory({
   evening({ own, effects }) {
     const { title, free, won } = BLOCKER_WORDS;
     const look = 'blocker';
-    if (isRoadWon(own)) return { own: null, change: { happiness: BLOCKER_RULES.joy }, title: free, look, line: won, picture: 'blocker-good' };
+    const line = own.isWonByKenji ? KENJI_WORDS.won : won;
+    if (isRoadWon(own)) return { own: null, change: { happiness: BLOCKER_RULES.joy }, title: free, look, line, picture: 'blocker-good' };
     const card = cardOfRoad(own);
     const missed = own.missed + effects.turnedAway;
     const next = { ...own, days: own.days + 1, missed, coming: fightersOfNextDay(), fights: [] };

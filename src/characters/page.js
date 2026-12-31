@@ -22,7 +22,7 @@ const KINDS = [
   { kind: 'random', text: 'With luck' },
 ];
 const DEAL_TIME = 'every evening until the king ends it'; // the game still gives most deals a last evening
-const FRIENDSHIP_TIME = 'every fourth day, until the king ends it, he brings somebody with an offer';
+const FRIENDSHIP_TIME = 'now and then, until the king ends it, he brings a friend with a present';
 
 // The newest ones first, all the others stay as they are.
 function newestFirst(characters) {
