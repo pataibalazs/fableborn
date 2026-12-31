@@ -66,7 +66,7 @@ async function addToFirstGame(player, name, day, seed) {
 
 test('every named kingdom that began on the server is shown, with its numbers of now', async () => {
   const { turn, view } = await play(ada);
-  assert.deepEqual((await look()).body, { people: [], gold: [], firstGame: { people: [], gold: [] }, mine: null, hidden: null }, 'not without a name');
+  assert.deepEqual((await look()).body, { people: [], gold: [], secondGame: { people: [], gold: [] }, firstGame: { people: [], gold: [] }, mine: null, hidden: null }, 'not without a name');
   assert.deepEqual((await lookAs(ada)).body.mine, { name: null, isHidden: false, trouble: null });
   assert.deepEqual((await nameIt(ada, 'Ada')).body, { kingdomName: 'Ada' });
   const answer = chooseAction(view, new Chance(1).next); // the first guest may sell by the piece or ask a question
@@ -100,6 +100,106 @@ test('a kingdom from the first game is not in the new ranking, and a new beginni
   const { body: later } = await lookAs(ada);
   assert.deepEqual([later.people.map(({ name, day }) => [name, day]), later.mine.trouble], [[['Nick', 1]], null]);
   assert.deepEqual(later.firstGame.people, [oldEntry], 'the memory stays');
+});
+
+// ---- the start of 3.0. Its server says in the numbers which game it is, and the one of 2.0 did not know that.
+const WITHOUT_GAME = ({ game, ...numbers }) => numbers;
+
+// The same database, asked by the server of 2.0.
+function servicesOfSecondGame() {
+  const askLikeThen = (name, values) => database.call(name, values.numbers ? { ...values, numbers: WITHOUT_GAME(values.numbers) } : values);
+  return { ...services, database: { ...database, call: askLikeThen } };
+}
+const playThen = async (player, body = {}) => {
+  const { body: answered } = await call(playTurn, makeRequest('/api/turn', { method: 'POST', cookie: player.cookie, body }), servicesOfSecondGame());
+  return answered;
+};
+const setNumbers = (player, { gold, people, day }) => database.postgres.query('UPDATE public.kingdoms SET gold = $2, people = $3, day = $4 WHERE player_id = $1', [player.user.id, gold, people, day]);
+const answerTo = (view) => chooseAction(view, new Chance(1).next);
+
+test('a kingdom of 2.0 stays in the ranking of 2.0 with its last numbers there, whatever its player does in 3.0', async () => {
+  await playThen(ada);
+  await nameIt(ada, 'Ada');
+  await setNumbers(ada, { gold: 9000, people: 700, day: 60 });
+  const before = (await lookAs(ada)).body;
+  assert.deepEqual([before.people, before.gold, before.mine.trouble], [[], [], 'old']);
+  assert.deepEqual(before.secondGame.gold, [{ place: 1, name: 'Ada', amount: 9000, day: 60, isMine: true }]);
+  const { turn, view } = await play(ada);
+  const { turn: later, view: seen } = await play(ada, { turn, action: answerTo(view) });
+  assert.equal(later, turn + 1);
+  await play(ada, { turn: later, action: answerTo(seen) });
+  const { rows: [now] } = await database.postgres.query('SELECT gold, people, game FROM public.kingdoms');
+  assert.notEqual(Number(now.gold), 9000, 'it goes on');
+  assert.equal(now.game, 2);
+  assert.deepEqual((await lookAs(ada)).body, before);
+});
+
+test('a new beginning in 3.0 is in the new ranking, and the kingdom of 2.0 stays in the old one', async () => {
+  await playThen(ada);
+  await nameIt(ada, 'Ada');
+  await setNumbers(ada, { gold: 9000, people: 700, day: 60 });
+  const { turn } = await play(ada);
+  const { view } = await play(ada, { turn, action: { type: 'restart' } });
+  const { body } = await lookAs(ada);
+  assert.deepEqual(body.people, [{ place: 1, name: 'Ada', amount: view.stock.people, day: 1, isMine: true }]);
+  assert.deepEqual(body.secondGame.people, [{ place: 1, name: 'Ada', amount: 700, day: 60, isMine: true }]);
+  assert.equal(body.mine.trouble, null);
+  const { turn: later } = await play(ada);
+  await play(ada, { turn: later, action: { type: 'restart' } });
+  assert.deepEqual((await lookAs(ada)).body.secondGame, body.secondGame, 'the memory is written once');
+});
+
+test('while 2.0 is still live after the migration, its ranking goes on as before and nothing of it gets into the new one', async () => {
+  await playThen(ada);
+  await nameIt(ada, 'Ada');
+  const { turn, view } = await playThen(ada);
+  await playThen(ada, { turn, action: answerTo(view) });
+  const { turn: later } = await playThen(ada);
+  await playThen(ada, { turn: later, action: { type: 'restart' } });
+  const then = await database.call('find_kingdom_rankings', { reader: ada.user.id, with_hidden: false, most: 10 });
+  assert.deepEqual([then.people.length, then.mine.trouble], [1, null]);
+  const { rows } = await database.postgres.query('SELECT * FROM public.closed_kingdoms');
+  assert.deepEqual(rows, []);
+  const { body } = await look();
+  assert.deepEqual([body.people, body.secondGame.people], [[], then.people.map((entry) => ({ ...entry, isMine: false }))]);
+});
+
+test('when 2.0 has to come back for a while, a kingdom of 3.0 stays one of 3.0', async () => {
+  const { turn, view } = await play(ada);
+  await nameIt(ada, 'Ada');
+  await playThen(ada, { turn, action: answerTo(view) });
+  const { body } = await look();
+  assert.deepEqual([body.people.length, body.secondGame.people], [1, []]);
+});
+
+test('nothing gets into the ranking of 2.0 that was not in it: no changed kingdom, none of the first game, no hidden one', async () => {
+  await addToFirstGame(ada, 'Ada', 3, 3);
+  await playThen(ada);
+  await playThen(ben);
+  await nameIt(ben, 'Ben');
+  await playThen(admin);
+  await nameIt(admin, 'Boss');
+  await database.postgres.query('UPDATE public.kingdoms SET is_changed_by_admin = true WHERE player_id = $1', [admin.user.id]);
+  for (const player of [ada, ben, admin]) {
+    const { turn } = await play(player);
+    await play(player, { turn, action: { type: 'restart' } });
+  }
+  const namesOf = (entries) => entries.map(({ name }) => name).sort();
+  const { body } = await look();
+  assert.deepEqual([namesOf(body.people), namesOf(body.secondGame.people)], [['Ada', 'Ben', 'Boss'], ['Ben']]);
+  await hide(admin, { name: 'Ben', isHidden: true });
+  const { body: later } = await look();
+  assert.deepEqual([namesOf(later.people), later.secondGame.people], [['Ada', 'Boss'], []]);
+});
+
+test('a player who leaves is out of the ranking of 2.0 as well', async () => {
+  await playThen(ada);
+  await nameIt(ada, 'Ada');
+  const { turn } = await play(ada);
+  await play(ada, { turn, action: { type: 'restart' } });
+  await database.postgres.query('DELETE FROM auth.users WHERE id = $1', [ada.user.id]);
+  const { rows } = await database.postgres.query('SELECT * FROM public.closed_kingdoms');
+  assert.deepEqual([rows, (await look()).body.secondGame.people], [[], []]);
 });
 
 test('a kingdom that an admin has changed with the panel is not ranked', async () => {

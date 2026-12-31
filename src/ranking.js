@@ -1,5 +1,5 @@
-// The two rankings: who has most people, and who has most gold. Every kingdom that began on the server is in them, under its own
-// name and with the numbers that the server has counted, see lib/ranking.mjs. Those of the first game are closed: a memory.
+// The two rankings: who has most people, and who has most gold. Every kingdom that began in the game of now is in them, under its own
+// name and with the numbers that the server has counted, see lib/ranking.mjs. Those of the games before are closed: a memory.
 const RANKINGS = [
   { key: 'people', label: 'People' },
   { key: 'gold', label: 'Gold' },
@@ -14,14 +14,15 @@ const RANKING_WORDS = {
   failed: 'The ranking cannot be read right now. Try again later.',
   empty: 'Nobody is in the ranking yet.',
   marked: 'This kingdom was changed with the admin panel, so it is not ranked. A new kingdom will be.',
-  old: 'This kingdom began in the first game, so it is not ranked. A new kingdom will be.',
+  old: 'This kingdom began in an earlier game, so it is not ranked. A new kingdom will be.',
   hidden: 'An admin has taken your kingdom out of the ranking.',
 };
-const FIRST_GAME_WORDS = {
-  show: 'Ranking of the first game',
-  leave: 'Back to the ranking of now',
-  about: 'This is how the first game ended. It stays like this.',
-};
+// The closed ones, by their names in the answer of the server.
+const CLOSED_RANKINGS = [
+  { key: 'secondGame', label: 'Ranking of 2.0', about: 'This is how 2.0 ended. It stays like this.' },
+  { key: 'firstGame', label: 'Ranking of the first game', about: 'This is how the first game ended. It stays like this.' },
+];
+const BACK_TO_NOW = 'Back to the ranking of now';
 function podiumPicture() {
   const { gold } = PALETTE;
   const colors = { l: gold[4], m: gold[3], o: OUTLINE };
@@ -43,7 +44,7 @@ class RankingWindow {
     this.account = account;
     this.chosen = RANKINGS[0].key;
     this.rankings = null;
-    this.isFirstGame = false; // whether the closed one is shown
+    this.closed = null; // which of CLOSED_RANKINGS is shown
     this.isBusy = false;
     this.build();
     button.innerHTML = podiumPicture();
@@ -75,17 +76,26 @@ class RankingWindow {
     document.querySelector('.stage').append(this.dialog);
   }
 
-  // The way to the closed ranking and back.
+  // The ways to the closed rankings, and the way back.
   makeMemory() {
     const place = makeElement('footer', 'ranking-memory');
-    this.memoryButton = makeLinkButton(FIRST_GAME_WORDS.show);
-    this.memoryButton.addEventListener('click', () => {
-      this.isFirstGame = !this.isFirstGame;
+    this.memoryButtons = CLOSED_RANKINGS.map((closed) => this.makeMemoryButton(closed.label, closed));
+    this.backButton = this.makeMemoryButton(BACK_TO_NOW, null);
+    place.append(...this.memoryButtons, this.backButton);
+    return place;
+  }
+
+  makeMemoryButton(label, closed) {
+    const button = makeLinkButton(label);
+    button.addEventListener('click', () => {
+      const left = this.closed;
+      this.closed = closed;
       this.show();
+      const next = closed ? this.backButton : this.memoryButtons[CLOSED_RANKINGS.indexOf(left)];
+      next.focus(); // the pressed one is gone, and the keyboard goes on from here
       sound.play('button');
     });
-    place.append(this.memoryButton);
-    return place;
+    return button;
   }
 
   makeTab({ key, label }) {
@@ -105,7 +115,7 @@ class RankingWindow {
 
   async open() {
     this.rankings = null;
-    this.isFirstGame = false;
+    this.closed = null;
     this.show(RANKING_WORDS.loading);
     this.dialog.showModal();
     sound.play('panel');
@@ -122,7 +132,7 @@ class RankingWindow {
       this.show(note);
     } catch {
       this.rankings = null;
-      this.isFirstGame = false;
+      this.closed = null;
       this.show(RANKING_WORDS.failed);
     }
   }
@@ -133,7 +143,7 @@ class RankingWindow {
       const isChosen = tab.dataset.ranking === this.chosen;
       tab.setAttribute('aria-pressed', String(isChosen));
     });
-    const shown = this.isFirstGame ? this.rankings.firstGame : this.rankings;
+    const shown = this.closed ? this.rankings[this.closed.key] : this.rankings;
     const entries = shown ? shown[this.chosen] : [];
     const rows = entries.map((entry, i) => this.makeRow(entry, i));
     this.list.replaceChildren(...rows);
@@ -161,7 +171,7 @@ class RankingWindow {
     row.classList.toggle('is-mine', isMine);
     row.classList.toggle('is-further-down', index === PLACES_AT_FIRST);
     row.append(placeText, nameText, dayText, amountText);
-    if (this.isAdmin && !this.isFirstGame) row.append(this.makeHideButton(name, true));
+    if (this.isAdmin && !this.closed) row.append(this.makeHideButton(name, true));
     return row;
   }
 
@@ -170,19 +180,19 @@ class RankingWindow {
     return Boolean(this.rankings?.hidden);
   }
 
-  // Only when somebody is in the closed one.
+  // Only those in which somebody is.
   showMemory() {
-    const { firstGame } = this.rankings ?? {};
-    const hasMemory = Boolean(firstGame) && firstGame.people.length > 0;
-    const { show, leave } = FIRST_GAME_WORDS;
-    this.memoryButton.textContent = translated(this.isFirstGame ? leave : show);
-    this.memory.hidden = !hasMemory;
+    CLOSED_RANKINGS.forEach(({ key }, i) => {
+      const entries = this.rankings?.[key]?.people ?? [];
+      this.memoryButtons[i].hidden = this.closed !== null || entries.length === 0;
+    });
+    this.backButton.hidden = this.closed === null;
+    this.memory.hidden = [...this.memory.children].every((button) => button.hidden);
   }
 
   showFoot() {
-    const about = [makeElement('p', 'ranking-hint', translated(FIRST_GAME_WORDS.about))];
     const ofNow = this.rankings ? this.makeFoot() : [];
-    const parts = this.isFirstGame ? about : ofNow;
+    const parts = this.closed ? [makeElement('p', 'ranking-hint', translated(this.closed.about))] : ofNow;
     this.foot.replaceChildren(...parts);
     this.foot.hidden = parts.length === 0;
   }
