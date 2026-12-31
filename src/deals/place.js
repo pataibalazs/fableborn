@@ -208,7 +208,7 @@ class DealsPlace extends Place {
 
   grow(id) {
     const before = levelOfDeal(this.openDeal);
-    this.game.growDeal(id);
+    buyOnce(() => this.game.growDeal(id));
     const isLarger = levelOfDeal(this.openDeal) > before;
     if (isLarger) sound.play('button');
     this.write({ isFresh: isLarger });

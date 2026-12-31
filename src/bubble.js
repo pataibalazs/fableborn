@@ -9,7 +9,7 @@ const RESIZE = { duration: 240, easing: 'cubic-bezier(.2, .8, .3, 1)' };
 const LONGEST_USUAL_WORDS = 126; // letters; with more the bubble is wider, see is-long in motion.css
 const TALL = 13; // squares that the bubble goes up; so high there is less room for words
 const LONGEST_WORDS_OF_TALL = 85;
-const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them
+const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them; on a phone on its side they are larger
 const LOW_OVER_A_HEAD = 4; // squares; a bubble that should be so much higher has a short tail, or it would lie in a face
 const LINE_END = ' / '; // in the words of a rhyme
 const RANK_EMBLEMS = { noble: 'crown', church: 'faith', court: 'note' };
@@ -35,9 +35,11 @@ class SpeechBubble {
     this.thirdButton = root.querySelector('.third');
     this.guessButtons = [...root.querySelectorAll('.guess')]; // three answers of somebody who asks a riddle
     this.whyNot = root.querySelector('.why-not');
+    this.bakeButton = root.querySelector('.bake-bread'); // in the place of the reason, when the baker can do something about it
     this.comesLater = root.querySelector('.comes-later');
     this.dice = new DiceThrow(root.querySelector('.dice'));
     this.counter = new PieceCounter(root.querySelector('.pieces'), (accepted) => (accepted ? this.acceptButton : this.refuseButton).click());
+    this.gear = document.getElementById('gear');
     this.announcer = document.getElementById('announcer');
     window.addEventListener('resize', () => this.limitRaise());
     this.visitor = null;
@@ -101,7 +103,9 @@ class SpeechBubble {
     }
     const square = root.offsetParent.offsetWidth / VIEW.width;
     const top = root.offsetTop / square; // without the raise
-    const room = Math.max(0, Math.floor(top - BUTTONS_AT_THE_TOP));
+    const { offsetTop, offsetHeight } = this.gear;
+    const buttons = Math.max(BUTTONS_AT_THE_TOP, (offsetTop + offsetHeight) / square + 1);
+    const room = Math.max(0, Math.floor(top - buttons));
     const wanted = Number(root.style.getPropertyValue('--raise'));
     root.style.setProperty('--most-raise', room);
     root.classList.toggle('is-low', wanted - room >= LOW_OVER_A_HEAD);
@@ -136,7 +140,7 @@ class SpeechBubble {
     if (third) this.thirdButton.querySelector('.face').textContent = translated(third.label);
     this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
     if (questions) this.nameGuesses(questions.answers[questions.done]);
-    if (hasContinue) this.whyNot.hidden = true;
+    if (hasContinue) this.hideReason();
   }
 
   // The next bubble of the same person.
@@ -203,23 +207,40 @@ class SpeechBubble {
     this.counter.takeFocus();
   }
 
-  // What the king can answer, and one line that says why something is not possible, or ''.
-  showChoice({ canAccept, canRefuse, whyNot: reason }) {
+  // What the king can answer, and one line that says why something is not possible, or ''. "toBake" is how many loaves the baker can make
+  // now, so that it becomes possible.
+  showChoice({ canAccept, canRefuse, whyNot: reason, toBake = 0 }) {
     const whyNot = reason && translated(reason);
     this.acceptButton.setAttribute('aria-disabled', String(!canAccept));
     this.refuseButton.setAttribute('aria-disabled', String(!canRefuse));
     this.whyNot.textContent = whyNot;
-    this.whyNot.hidden = whyNot === '';
+    this.whyNot.hidden = whyNot === '' || toBake > 0;
+    this.showBaking(toBake);
     if (whyNot) this.announcer.textContent += ` ${whyNot}`;
     this.widen(reason); // the purse can change while somebody waits
     this.limitRaise();
+  }
+
+  // A small button with pictures: the loaves that are missing, and what they cost.
+  showBaking(toBake) {
+    const { bakeButton } = this;
+    const face = bakeButton.querySelector('.face');
+    const price = toBake * BAKERY_RULES.loafPrice;
+    bakeButton.hidden = toBake === 0;
+    face.replaceChildren(textPart('Bake'), goodsPart('bread', toBake), goodsPart('gold', price));
+  }
+
+  hideReason() {
+    this.whyNot.hidden = true;
+    this.bakeButton.hidden = true;
   }
 
   // Somebody has pressed a button that does nothing now: the reason shakes its head.
   pointAtReason() {
     sound.play('refuse', { volume: 0.2 });
     if (wantsLessMotion.matches) return;
-    this.whyNot.animate({ translate: ['0', '-1.5%', '1.5%', '-1%', '0'] }, 300);
+    const reason = this.bakeButton.hidden ? this.whyNot : this.bakeButton;
+    reason.animate({ translate: ['0', '-1.5%', '1.5%', '-1%', '0'] }, 300);
   }
 
   showRank(rank = 'common') {
@@ -255,7 +276,7 @@ class SpeechBubble {
     const sayLastWords = () => this.resized(() => {
       this.answers.hidden = true;
       this.counter.close();
-      this.whyNot.hidden = true;
+      this.hideReason();
       this.makeRoomFor([]);
       this.say(accepted ? request.thanks : request.sorry, mood, 0);
       if (promise) this.showPromise(promise);

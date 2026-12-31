@@ -361,6 +361,11 @@ class DistantGame extends Game {
     await this.tellBaker({ type: 'bake', count });
   }
 
+  // Until the server has answered, the bubble still asks for the same loaves.
+  bakeForGuest() {
+    if (this.purchases === 0) super.bakeForGuest();
+  }
+
   async setAutomaticBaker(isAutomatic) {
     if (!this.canVisitBaker) return;
     this.audience.bakery.isAutomatic = isAutomatic;
