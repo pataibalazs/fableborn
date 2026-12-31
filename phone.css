@@ -15,13 +15,14 @@
   .bubble .answers .guess .face { height: 3.2em; }
   /* the news go over the floor of the hall, for the place below the buttons is taken */
   .stage[data-place='hall'] :is(.toast, .messenger-line) { top: auto; bottom: .5em; font-size: 2.2em; }
-  .stage[data-place='hall'] .toast:not(.is-open) { transform: translate(-50%, 1.5em); }
+  .stage[data-place='hall'] .toast:not(.is-open) { transform: translate(-50%, 1.8em); }
+  .stage:has(.toast.is-open) .hurry-hint { opacity: 0; } /* both have the same place */
 }
 
 /* ---- a phone on its side: everything that is read or pressed is larger */
 @media (min-aspect-ratio: 1/1) and (max-height: 460px) {
   .hud { font-size: 1.18em; gap: .5em; padding: .7em .9em .8em; }
-  .bubble, .bubble.is-long { left: calc(78 * var(--p)); width: 60em; padding: calc(5 * var(--p)) calc(4 * var(--p)) calc(3 * var(--p)); gap: .9em; transform-origin: 38% 112%; }
+  .bubble, .bubble.is-long { left: calc(78 * var(--p)); width: 60em; padding: calc(4 * var(--p)) calc(4 * var(--p)) calc(3 * var(--p)); gap: .7em; transform-origin: 38% 112%; }
   .bubble .tail, .bubble.is-long .tail { left: calc(45 * var(--p)); }
   .bubble.is-from-queue .tail, .bubble.is-long.is-from-queue .tail { left: calc(86 * var(--p)); }
   .bubble :is(.words, .words-room) { font-size: 2.45em; }
@@ -40,13 +41,8 @@
   .stage .deals-button span { font-size: 2.35em; }
   .home { font-size: 2.3em; }
   .toast, .messenger-line, .hurry-hint { font-size: 2.1em; }
-  .stage .summary-list .what, .stage .change { font-size: 2.4em; }
-  .stage .summary-list b { font-size: 2.9em; }
-  .stage .summary-list img { height: 3em; }
-  .stage .news li { font-size: 1.95em; line-height: 1.15; }
-  .stage .summary-mood { font-size: 2.1em; }
-  .stage :is(.summary, .news-cards) > .answer { font-size: 2.3em; }
-  .stage .news-words { font-size: 2.5em; }
+  .stage .summary-list .what, .stage .change { font-size: 2.2em; }
+  .stage .news-cards > .answer { font-size: 2.3em; }
   .stage :is(.summary, .news-cards) { left: 22em; } /* the changes beside the numbers can still be read */
   .stage .arrival-name, .stage .arrival-goods .change { font-size: 2.2em; }
   .stage .news-arrivals small { font-size: 1.8em; }
