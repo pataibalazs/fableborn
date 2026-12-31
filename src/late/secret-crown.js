@@ -1,7 +1,8 @@
 // A secret group works against the king. Its people come one by one, and what each of them offers is so good
 // that everybody says yes. Some want a few coins or tell of a small flaw, as other guests do, so nobody notices them. Whoever of them gets a yes does terrible damage in the evening. The card of the evening says what has happened, but
 // never how or through whom, and its picture is always the same, see deals/crown-pictures.js. On the next morning the herald warns
-// the king: some of them wear a sign, the others talk strangely, but he does not say more. When nothing happens, he says nothing.
+// the king: some of them wear a sign, the others talk strangely, but he does not say more. After every later damage he only says
+// what is gone. When nothing happens, he says nothing.
 // The sign is a small scarf with three points, see cast/crown-looks.js. After a no nothing happens.
 const CROWN_RULES = {
   richFrom: 600, // gold; they come to a king who has more ...
@@ -106,7 +107,13 @@ const UNKNOWN_FACE = 'herald'; // whoever it was is not shown
 const CROWN_PICTURE = 'crown-meeting'; // the same on every evening, only the words are others
 const CROWN_WORDS = {
   warning: 'That was the secret group yesterday, Your Majesty! There are two kinds. Some wear a secret sign. The others only talk strangely and are very mysterious. *Watch out!*',
-  nextWarning: 'They have struck again, Your Majesty! Remember: some wear a sign, and some talk strangely. Those are very mysterious. Look closely at everybody, and listen well!',
+  struckAgain: { // only what is gone, and no help
+    gold: 'They have struck again, Your Majesty! {count} gold is gone.',
+    bread: 'They have struck again, Your Majesty! {count} loaves are gone.',
+    wood: 'They have struck again, Your Majesty! {count} wood is gone.',
+    people: 'They have struck again, Your Majesty! {count} people are gone.',
+    happiness: 'They have struck again, Your Majesty! {count} happiness is gone.',
+  },
   title: 'The secret group',
 };
 
@@ -159,6 +166,13 @@ function damageOfCrown(id, amounts, isFirst = true) {
   return { change: { [takes.good]: -lost, ...sadness }, line: told };
 }
 
+// "loss" is the change of the evening before. Goods and people weigh more than the bad mood that comes with them.
+function newsOfLoss(loss) {
+  const goods = Object.keys(loss).filter((key) => loss[key] < 0);
+  const good = goods.find((key) => key !== 'happiness') ?? 'happiness';
+  return filled(CROWN_WORDS.struckAgain[good], { count: Math.abs(loss[good] ?? 0) });
+}
+
 Object.entries(CROWN_PEOPLE).forEach(([id, { name, voice }]) => {
   addLateVisitor(id, { name, voice, look: lateLook(id) });
 });
@@ -171,16 +185,17 @@ addLateStory({
   words: { ...CROWN_WORDS, people: CROWN_PEOPLE },
   isReady: isTimeForCrown,
 
-  // "strikes" is how often they have done damage, also before they began again, and "hasStruck" is true on the morning after it.
+  // "strikes" is how often they have done damage, also before they began again, and "hasStruck" is true on the morning after it, with the "loss".
   begin({ facts }) {
     const strikes = facts.has(CROWN_IS_KNOWN) ? 1 : 0;
     return { left: shuffledPeople(), strikes };
   },
 
   announces({ own }) {
-    const { hasStruck, strikes } = own;
+    const { hasStruck, strikes, loss } = own;
     if (!hasStruck) return undefined;
-    return strikes === 1 ? CROWN_WORDS.warning : CROWN_WORDS.nextWarning;
+    const isFirst = strikes === 1;
+    return isFirst || !loss ? CROWN_WORDS.warning : newsOfLoss(loss);
   },
 
   // On the day of a warning nobody of them comes.
@@ -215,7 +230,7 @@ addLateStory({
     }
     const isFirst = strikes === 0;
     const { change, line } = damageOfCrown(tricked, amounts, isFirst);
-    const next = { ...calm, strikes: strikes + 1, hasStruck: true };
+    const next = { ...calm, strikes: strikes + 1, hasStruck: true, loss: change };
     return { own: next, change, line, title: CROWN_WORDS.title, look: UNKNOWN_FACE, picture: CROWN_PICTURE };
   },
 });
