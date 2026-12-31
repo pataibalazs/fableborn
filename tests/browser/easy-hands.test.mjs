@@ -145,3 +145,32 @@ test('the way to switch off a picture stands in the corner, never where the way 
     assertNoProblems(tab);
   }
 });
+
+test('the hint and the short messages lie over no button of the hall', options, async () => {
+  for (const [name, size] of Object.entries(SIZES)) {
+    const tab = await page.open(size);
+    await askFor(tab, { gold: 5 }, HUNGRY);
+    const covered = await tab.run(`(() => {
+      const hint = document.querySelector('#hurry-hint');
+      hint.textContent = translated('In a hurry? Click on the floor!');
+      hint.classList.add('is-open');
+      const toast = document.querySelector('#toast');
+      toast.textContent = translated('In a hurry? Click on the floor!');
+      toast.style.cssText = 'opacity: 1; transform: translate(-50%, 0); transition: none;';
+      const buttons = [...document.querySelectorAll('.gear, .answers .answer')].filter((node) => node.offsetWidth > 0);
+      const isOver = (one, other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
+      return [hint, toast].flatMap((label) => buttons.filter((button) => isOver(label.getBoundingClientRect(), button.getBoundingClientRect())).map((button) => label.id + ' over ' + button.id));
+    })()`);
+    assert.deepEqual(covered, [], name);
+  }
+});
+
+test('the window of the gold says how much less tax comes because the people are not happy', options, async () => {
+  const tab = await page.open();
+  await tab.run("goTo('asking'); setStock({ gold: 100, wood: 10, people: 300, happiness: 24, bread: 300 }); document.querySelector('[data-key=\"gold\"]').click()");
+  const news = await tab.run("(() => { const line = document.querySelector('dialog[open] .mood-news'); return { words: line.innerText, hearts: line.querySelectorAll('canvas, img, svg').length }; })()");
+  const [, now, full] = news.words.replace(/\s+/g, ' ').match(/(\d+).*?(\d+)/);
+  assert.ok(Number(now) < Number(full), news.words);
+  assert.ok(news.hearts >= 1);
+  assertNoProblems(tab);
+});
