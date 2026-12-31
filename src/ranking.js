@@ -16,13 +16,13 @@ const RANKING_WORDS = {
   marked: 'This kingdom was changed with the admin panel, so it is not ranked. A new kingdom will be.',
   old: 'This kingdom began in an earlier game, so it is not ranked. A new kingdom will be.',
   hidden: 'An admin has taken your kingdom out of the ranking.',
+  back: 'Back to the ranking of now', // from a closed one
 };
 // The closed ones, by their names in the answer of the server.
 const CLOSED_RANKINGS = [
   { key: 'secondGame', label: 'Ranking of 2.0', about: 'This is how 2.0 ended. It stays like this.' },
   { key: 'firstGame', label: 'Ranking of the first game', about: 'This is how the first game ended. It stays like this.' },
 ];
-const BACK_TO_NOW = 'Back to the ranking of now';
 function podiumPicture() {
   const { gold } = PALETTE;
   const colors = { l: gold[4], m: gold[3], o: OUTLINE };
@@ -80,7 +80,7 @@ class RankingWindow {
   makeMemory() {
     const place = makeElement('footer', 'ranking-memory');
     this.memoryButtons = CLOSED_RANKINGS.map((closed) => this.makeMemoryButton(closed.label, closed));
-    this.backButton = this.makeMemoryButton(BACK_TO_NOW, null);
+    this.backButton = this.makeMemoryButton(RANKING_WORDS.back, null);
     place.append(...this.memoryButtons, this.backButton);
     return place;
   }
