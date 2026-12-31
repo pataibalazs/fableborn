@@ -1415,6 +1415,7 @@ learnLanguage({
     'Request': 'Anliegen',
     'One less': 'Eins weniger',
     'How many': 'Wie viele',
+    'Ten more': 'Zehn mehr',
     'One more': 'Eins mehr',
     'News': 'Neuigkeiten',
     'Pages of the book': 'Seiten des Buchs',

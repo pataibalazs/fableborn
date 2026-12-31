@@ -44,14 +44,14 @@
 
 /* ---- buttons go down when they are pressed */
 .answer { transition: transform .12s var(--soft), opacity .2s, filter .2s; }
-.answer:hover { transform: translateY(calc(-.35 * var(--p))); }
+@media (hover: hover) { .answer:hover { transform: translateY(calc(-.35 * var(--p))); } }
 .answer:active, .answer.is-chosen { transform: translateY(calc(.6 * var(--p))); }
 .answer.is-chosen .face { background: var(--face-shade); box-shadow: inset 0 var(--p) var(--edge); }
 .answers.is-given { pointer-events: none; }
 .answers.is-given .answer:not(.is-chosen) { opacity: .35; filter: saturate(.4); }
 .gear { transition: transform .16s var(--spring); }
 .gear::before { transition: background .15s; }
-.gear:hover { transform: scale(1.07); }
+@media (hover: hover) { .gear:hover { transform: scale(1.07); } }
 .gear:active { transform: scale(.93); }
 #gear img { transition: transform .5s var(--spring); }
 #gear:hover img { transform: rotate(45deg); }

@@ -1,5 +1,6 @@
 // Shared help for everything that moves: soft curves, and a painter that can place a drawing between two squares.
 const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const hasFinger = window.matchMedia('(pointer: coarse)');
 
 // Every curve takes and returns a share between 0 and 1.
 const smooth = (share) => share * share * (3 - 2 * share); // starts and stops softly

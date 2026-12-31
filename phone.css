@@ -1,0 +1,53 @@
+/* The hall for a finger. Loaded last, because it changes what the other files say. */
+
+/* ---- a phone held upright: the answers stand below the picture, where the thumb is */
+@media (max-aspect-ratio: 59/100) {
+  .stage { margin-top: .6em; } /* the room for them, see .stage in style.css */
+  .bubble { --under: calc(79 * var(--p) + 12.4em); transform: translateY(2.5em); } /* it does not grow out of the guest there, or the answers would fly through the picture */
+  .bubble.is-long { --under: calc(75 * var(--p) + 12.4em); }
+  .bubble.is-open { transform: none; }
+  .bubble .answers { position: absolute; top: calc(100% + var(--under)); left: 50%; width: calc(100vw - 2.4em); translate: -50% 0; gap: 1.2em; }
+  .bubble .answers .answer { font-size: 3.2em; }
+  .bubble .answers .answer .face { height: 2.4em; }
+  .bubble .answers:has(.third:not([hidden])) .answer { font-size: 2.6em; }
+  .bubble .answers:has(.third:not([hidden])) .answer .face { height: 3.2em; }
+  .bubble .answers .guess { font-size: 2.6em; }
+  .bubble .answers .guess .face { height: 3.2em; }
+  /* the news go over the floor of the hall, for the place below the buttons is taken */
+  .stage[data-place='hall'] :is(.toast, .messenger-line) { top: auto; bottom: .5em; font-size: 2.2em; }
+  .stage[data-place='hall'] .toast:not(.is-open) { transform: translate(-50%, 1.5em); }
+}
+
+/* ---- a phone on its side: everything that is read or pressed is larger */
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  .hud { font-size: 1.18em; gap: .5em; padding: .7em .9em .8em; }
+  .bubble, .bubble.is-long { left: calc(78 * var(--p)); width: 60em; padding: calc(5 * var(--p)) calc(4 * var(--p)) calc(3 * var(--p)); gap: .9em; transform-origin: 38% 112%; }
+  .bubble .tail, .bubble.is-long .tail { left: calc(45 * var(--p)); }
+  .bubble.is-from-queue .tail, .bubble.is-long.is-from-queue .tail { left: calc(86 * var(--p)); }
+  .bubble :is(.words, .words-room) { font-size: 2.45em; }
+  .bubble.is-long :is(.words, .words-room) { font-size: 2.2em; line-height: 1.16; }
+  .bubble .name-plate { font-size: 1.75em; }
+  .stage .bubble.is-long.is-long .answers.answers { margin-inline: 0; } /* both bubbles are equally wide there */
+  .bubble .answer { font-size: 2.35em; }
+  .bubble .answer .face { height: calc(11 * var(--p)); }
+  .why-not, .comes-later, .bake-bread.bake-bread { font-size: 2em; }
+  .pieces { font-size: 2.2em; }
+  .pieces :is(input, button) { height: calc(11 * var(--p)); }
+  .pieces button { min-width: calc(11 * var(--p)); }
+  .board-buttons { gap: 1em; left: .8em; bottom: .7em; }
+  .stage .deals-button { height: 5.8em; gap: .6em; padding: .4em 1.1em .4em .8em; }
+  .stage .deals-button img { height: 4.3em; }
+  .stage .deals-button span { font-size: 2.35em; }
+  .home { font-size: 2.3em; }
+  .toast, .messenger-line, .hurry-hint { font-size: 2.1em; }
+  .stage .summary-list .what, .stage .change { font-size: 2.4em; }
+  .stage .summary-list b { font-size: 2.9em; }
+  .stage .summary-list img { height: 3em; }
+  .stage .news li { font-size: 1.95em; line-height: 1.15; }
+  .stage .summary-mood { font-size: 2.1em; }
+  .stage :is(.summary, .news-cards) > .answer { font-size: 2.3em; }
+  .stage .news-words { font-size: 2.5em; }
+  .stage :is(.summary, .news-cards) { left: 22em; } /* the changes beside the numbers can still be read */
+  .stage .arrival-name, .stage .arrival-goods .change { font-size: 2.2em; }
+  .stage .news-arrivals small { font-size: 1.8em; }
+}

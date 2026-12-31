@@ -1415,6 +1415,7 @@ learnLanguage({
     'Request': 'Kérés',
     'One less': 'Eggyel kevesebb',
     'How many': 'Hány',
+    'Ten more': 'Tízzel több',
     'One more': 'Eggyel több',
     'News': 'Hírek',
     'Pages of the book': 'A könyv lapjai',

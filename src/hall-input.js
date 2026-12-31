@@ -130,11 +130,25 @@ class HallInput {
   // Somebody who taps again and again goes on too, only the second half of a double click on an answer does not count.
   tap({ target }) {
     const isElsewhere = target.closest(PRESSED_PLACES) !== null;
-    const isDoubleClick = this.game.state === 'reacting' && this.game.stateTime < SECONDS_BETWEEN_PRESSES;
-    if (isElsewhere || isDoubleClick || !this.isInHall) return;
+    if (isElsewhere || this.isSecondPress || !this.isInHall) return;
     if (this.game.state === 'news') this.readOn();
     else if (this.isSomebodySpeaking) this.goOn();
     else this.hurry();
+  }
+
+  tapForKey() {
+    if (!this.isSecondPress) this.hurry();
+  }
+
+  // The second half of a double click on an answer.
+  get isSecondPress() {
+    const { state, stateTime } = this.game;
+    return state === 'reacting' && stateTime < SECONDS_BETWEEN_PRESSES;
+  }
+
+  // The guest has his answer, or the next one is still on his way.
+  get isNobodyWaiting() {
+    return WAITING_STATES.includes(this.game.state);
   }
 
   hurry() {
@@ -174,16 +188,19 @@ class HallInput {
     return { accept: this.acceptButton, refuse: this.refuseButton, third: this.thirdButton }[name];
   }
 
-  // Space and Enter: the next bubble, or the button of the evening. A button with the focus hears the key itself.
+  // Space and Enter: the next bubble, or the button of the evening, and while nobody waits for an answer they save time as a tap does. A
+  // button with the focus hears the key itself, but not an answer that has been given.
   pressToGoOn(event) {
     const { state } = this.game;
-    const isForButton = event.target.closest?.('button, a');
+    const isOldAnswer = this.isNobodyWaiting && event.target.closest?.('.answers') !== null;
+    const isForButton = event.target.closest?.('button, a') && !isOldAnswer;
     const button = { news: this.nextNewsButton, summary: this.nextDayButton }[state];
     const isAsking = this.isSomebodySpeaking || this.game.bubble.isRiddle;
-    if (isForButton || (!button && !isAsking)) return;
+    if (isForButton) return;
     event.preventDefault();
     if (isAsking) this.goOn();
-    else button.click();
+    else if (button) button.click();
+    else this.tapForKey();
   }
 
   leaveNews() {

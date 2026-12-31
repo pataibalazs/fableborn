@@ -17,6 +17,7 @@
 @media (min-width: 761px) and (max-width: 1000px) and (orientation: portrait) { :root { --p: 3px; } }
 @media (max-width: 760px) and (max-height: 720px) { :root { --p: 1.5px; } }
 @media (max-width: 1000px) and (max-height: 460px) and (orientation: landscape) { :root { --p: 1.25px; } } /* a phone on its side */
+@media (max-width: 1000px) and (max-height: 359px) and (orientation: landscape) { :root { --p: 1px; } } /* the smallest ones */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
@@ -129,7 +130,7 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
   .sit .face { min-height: 60px; padding-inline: 64px; }
 }
 /* ---- upright screens: words above, throne below them in the middle */
-@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+@media (max-width: 1000px) and (orientation: portrait) {
   :root { --more: clamp(0px, (100dvh - 176 * var(--p) - 310px) * .6, 28 * var(--p)); }
   .night { height: max(100dvh, 176 * var(--p) + var(--more) + 310px); }
   .words, h1 span, .words p span { position: static; width: auto; transform: none; }
@@ -151,10 +152,10 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
 /* a phone on its side: the button is seen at once */
 @media (max-width: 1000px) and (max-height: 460px) and (orientation: landscape) {
   :root { --more: 26px; }
-  .night { height: max(100dvh, 340px); }
+  .night { height: max(100dvh, 320px); }
   .head { padding-block: 12px; }
-  .sit { font-size: 28px; }
-  .sit .face { min-height: 50px; padding-inline: 48px; }
+  .night .sit { font-size: 28px; }
+  .night .sit .face { min-width: 0; min-height: 50px; padding-inline: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .glow { animation: none; }

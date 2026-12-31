@@ -16,6 +16,7 @@ class PieceCounter {
     this.field.addEventListener('keydown', (event) => this.pressKey(event));
     root.querySelector('.pieces-less').addEventListener('click', () => this.step(-1));
     root.querySelector('.pieces-more').addEventListener('click', () => this.step(1));
+    root.querySelector('.pieces-ten').addEventListener('click', () => this.step(10));
   }
 
   get isOpen() {
@@ -40,7 +41,9 @@ class PieceCounter {
     this.root.hidden = true;
   }
 
+  // On a phone the keyboard would lie over half of the hall, so there it only comes when somebody taps the field.
   takeFocus() {
+    if (hasFinger.matches) return;
     this.field.focus({ preventScroll: true });
     this.field.select();
   }
