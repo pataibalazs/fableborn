@@ -54,7 +54,7 @@ beforeEach(() => {
   world = { meStatus: 200, loginReady: true, user, name: 'Wanda', isHidden: false, trouble: null, firstGame: { people: [], gold: [] }, hidden: [], changes: [], isDown: false, isEmpty: false };
 });
 afterEach(async () => {
-  await openTab?.send('Page.close');
+  await openTab?.send('Page.close').catch(() => {}); // a test may have closed it already
   openTab = null;
 });
 after(async () => {

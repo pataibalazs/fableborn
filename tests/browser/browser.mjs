@@ -118,14 +118,14 @@ export async function openBrowser() {
       const answer = waiting.get(message.id);
       waiting.delete(message.id);
       if (!answer) listeners.forEach((listen) => listen(message));
-      else if (message.error) answer.reject(new Error(message.error.message));
+      else if (message.error) answer.reject(new Error(`${answer.method}: ${message.error.message}`));
       else answer.resolve(message.result);
     });
   });
   const send = (method, params = {}, sessionId = undefined) => new Promise((resolve, reject) => {
     const id = nextId;
     nextId += 1;
-    waiting.set(id, { resolve, reject });
+    waiting.set(id, { method, resolve, reject });
     toChrome.write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
   });
   const close = async () => {

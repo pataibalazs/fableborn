@@ -43,7 +43,7 @@ before(async () => {
   });
 });
 afterEach(async () => {
-  await openTab?.send('Page.close');
+  await openTab?.send('Page.close').catch(() => {}); // a test may have closed it already
   openTab = null;
 });
 after(async () => {
