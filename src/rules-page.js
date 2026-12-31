@@ -42,7 +42,7 @@ function writeTable(id, heads, rows) {
 // ---- bread
 function rowsOfPart(part) {
   const name = translated(PART_NAMES_SHOWN[part]);
-  return BAKERY_PARTS[part].map(({ loaves, price }, index) => [name, numberText(index + 2), `+${numberText(loaves)}`, numberText(price)]);
+  return BAKERY_PARTS[part].map(({ loaves, gold, wood }, index) => [name, numberText(index + 2), `+${numberText(loaves)}`, numberText(gold), numberText(wood)]);
 }
 
 function writeBread() {
@@ -60,7 +60,7 @@ function writeBread() {
     `In the beginning the bakery can bake at most ${firstLoaves} loaves a day.`,
     'Every new level raises this capacity.',
   ]);
-  writeTable('bakery-table', ['What you buy', 'Level', 'Loaves a day', 'Price in gold'], rows);
+  writeTable('bakery-table', ['What you buy', 'Level', 'Loaves a day', 'Price in gold', 'Price in wood'], rows);
 }
 
 // ---- taxes

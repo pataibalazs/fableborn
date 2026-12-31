@@ -7,15 +7,16 @@ const BAKERY_RULES = {
   villageOf: 20, // so few people always find a loaf
   hunger: [5, 10, 15], // the happiness that every hungry evening costs, more and more
 };
-// What can be bought, one after the other: how many loaves more a day, and for how much gold.
+// What can be bought, one after the other: how many loaves more a day, and for how much gold and wood.
 const BAKERY_PARTS = {
-  oven: [{ loaves: 40, price: 300 }, { loaves: 80, price: 900 }, { loaves: 150, price: 1700 }, { loaves: 250, price: 2300 }, { loaves: 360, price: 2700 }, { loaves: 460, price: 3000 }],
-  worker: [{ loaves: 10, price: 80 }, { loaves: 20, price: 200 }, { loaves: 50, price: 600 }, { loaves: 100, price: 1300 }, { loaves: 150, price: 1800 }, { loaves: 200, price: 2200 }],
-  shelf: [{ loaves: 5, price: 40 }, { loaves: 10, price: 100 }, { loaves: 25, price: 300 }, { loaves: 50, price: 700 }, { loaves: 75, price: 1000 }, { loaves: 100, price: 1300 }],
+  oven: [{ loaves: 40, gold: 250, wood: 50 }, { loaves: 80, gold: 750, wood: 150 }, { loaves: 150, gold: 1350, wood: 350 }, { loaves: 250, gold: 1850, wood: 450 }, { loaves: 360, gold: 2150, wood: 550 }, { loaves: 460, gold: 2350, wood: 650 }],
+  worker: [{ loaves: 10, gold: 60, wood: 20 }, { loaves: 20, gold: 160, wood: 40 }, { loaves: 50, gold: 480, wood: 120 }, { loaves: 100, gold: 1050, wood: 250 }, { loaves: 150, gold: 1450, wood: 350 }, { loaves: 200, gold: 1750, wood: 450 }],
+  shelf: [{ loaves: 5, gold: 30, wood: 10 }, { loaves: 10, gold: 80, wood: 20 }, { loaves: 25, gold: 250, wood: 50 }, { loaves: 50, gold: 580, wood: 120 }, { loaves: 75, gold: 820, wood: 180 }, { loaves: 100, gold: 1060, wood: 240 }],
 };
 
 class Bakery {
   constructor() {
+    this.isOpen = false; // until the baker has come and the king has said yes, see quests/founders.js
     this.bought = { oven: 0, worker: 0, shelf: 0 };
     this.bakedToday = 0;
     this.isAutomatic = true; // in the evening the baker makes what is still missing
@@ -27,6 +28,7 @@ class Bakery {
 
   // How many loaves a day.
   get mostLoaves() {
+    if (!this.isOpen) return 0;
     const loavesOf = (part) => {
       const mine = BAKERY_PARTS[part].slice(0, this.bought[part]);
       return mine.reduce((sum, { loaves }) => sum + loaves, 0);
@@ -126,22 +128,30 @@ class Bakery {
     return BAKERY_PARTS[part][this.bought[part]];
   }
 
-  canBuy(part, { gold }) {
-    const next = this.nextOf(part);
-    return next !== undefined && gold >= next.price;
+  canBuy(part, amounts) {
+    return this.isOpen && canPayFor(this.nextOf(part), amounts);
   }
 
   buy(part) {
-    const { price } = this.nextOf(part);
+    const next = this.nextOf(part);
+    this.addPart(part);
+    return changeOfPrice(next);
+  }
+
+  canGetBetter(part) {
+    return this.isOpen && this.nextOf(part) !== undefined;
+  }
+
+  // Also as a present of a friend, see quests/envoys.js.
+  addPart(part) {
     this.bought = { ...this.bought, [part]: this.bought[part] + 1 };
     this.isFull = false;
-    return { gold: -price };
   }
 
   // ---- saving
   pack() {
-    const { bought, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, isFull } = this;
-    return { bought: { ...bought }, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, isFull };
+    const { isOpen, bought, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, isFull } = this;
+    return { isOpen, bought: { ...bought }, bakedToday, isAutomatic, ownBakers, hungryEvenings, isHungry, isFull };
   }
 
   unpack(saved = {}) {
@@ -156,6 +166,6 @@ function withBakery(saved) {
   const stock = withoutBreadDebt(saved.stock);
   const morning = withoutBreadDebt(saved.morning);
   const isNew = saved.day === 1;
-  const bakery = { ...new Bakery().pack(), ownBakers: isNew ? 0 : saved.stock.people };
+  const bakery = { ...new Bakery().pack(), isOpen: !isNew, ownBakers: isNew ? 0 : saved.stock.people };
   return { ...saved, stock, morning, bakery };
 }

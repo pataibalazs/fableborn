@@ -81,6 +81,6 @@ class GoodsWindow {
     dialog.querySelector('.goods-rule').textContent = translated(rule);
     newsElement.textContent = newsText && translated(newsText);
     newsElement.hidden = newsText === '';
-    this.bakeryButton.hidden = key !== 'bread';
+    this.bakeryButton.hidden = key !== 'bread' || !this.audience.bakery.isOpen;
   }
 }

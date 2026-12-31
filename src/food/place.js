@@ -215,11 +215,11 @@ class FoodPlace extends BoardPlace {
     button.classList.toggle('is-complete', next === undefined);
     if (next) {
       const gain = document.createElement('b');
-      const price = goodsPart('gold', next.price);
+      const prices = [goodsPart('gold', next.gold), goodsPart('wood', next.wood)];
       gain.textContent = `+${shortAmount(next.loaves)}`;
       line.append(gain);
-      face.replaceChildren(price);
-      button.setAttribute('aria-label', `${partName}: ${next.price} ${translated('gold')}`);
+      face.replaceChildren(...prices);
+      button.setAttribute('aria-label', `${partName}: ${next.gold} ${translated('gold')}, ${next.wood} ${translated('wood')}`);
     } else {
       face.replaceChildren(textPart('All bought'));
       button.removeAttribute('aria-label');
@@ -250,6 +250,7 @@ class FoodPlace extends BoardPlace {
 const createFoodButton = (button, places) => new BoardButton(button, places, {
   place: 'food',
   label: 'Food',
+  isThere: () => places.game.audience.bakery.isOpen,
   countNow() {
     const news = bakeryNews(places.game);
     return BAKERY_TROUBLES.includes(news) ? 1 : 0;
