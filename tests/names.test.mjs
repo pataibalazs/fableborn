@@ -44,3 +44,13 @@ test('nor in two scripts of the page of the characters', () => {
   assert.ok(addresses.length > 40);
   assert.deepEqual(problems, []);
 });
+
+test('the page of the characters loads the same rules as the game, in the same order', () => {
+  const NOT_THERE = ['src/late/dice-throw.js', 'src/late/quest-room.js', 'src/late/quest-place.js']; // they only draw
+  const rulesOf = (name) => {
+    const page = readFileSync(gameFile(name), 'utf8');
+    const addresses = [...page.matchAll(/<script src="(src\/(?:quests|late)\/[^"]+)"/g)].map(([, address]) => address);
+    return addresses.filter((address) => !NOT_THERE.includes(address));
+  };
+  assert.deepEqual(rulesOf('characters.html'), rulesOf('index.html'));
+});

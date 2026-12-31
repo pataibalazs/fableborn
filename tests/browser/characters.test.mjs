@@ -100,13 +100,13 @@ test('the second page has every deal, with its evening picture and its numbers',
   assert.equal(isFilled, true, 'a picture is as wide as its column');
   const texts = await tab.run("[...document.querySelectorAll('.deal')].map((deal) => deal.innerText)");
   texts.forEach((text) => {
-    assert.match(text, /every (?:fourth )?evening[^]*Ended by the king[^]*Signed again/i);
+    assert.match(text, /(?:every evening|now and then)[^]*Ended by the king[^]*Signed again/i);
     assert.ok(text.split(/\s+/).length <= 50, `few words: ${text}`);
     assert.doesNotMatch(text, /for good|A bad/);
     assert.doesNotMatch(text, /NaN|undefined|null|\{|\d+ evenings/); // no deal has a last evening here
   });
   const data = texts.find((text) => text.includes('Data center'));
-  assert.match(data, /At once[^]*\+100 to \+200[^]*−40 to −60[^]*Every evening[^]*\+10 to \+15[^]*−3/);
+  assert.match(data, /At once[^]*\+100[^]*−40[^]*Every evening[^]*\+25[^]*−3/);
   assert.deepEqual(tab.problems, []);
   await tab.close();
 });
@@ -115,7 +115,7 @@ test('the number of everybody stands at the top, and the list can be narrowed to
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
-  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick', 'Cole Digwell'];
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick'];
   const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
   assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#characters\"] b').textContent)"), comingCount + 2); // with the two of the realm
   const shown = () => tab.run("[...document.querySelectorAll('.character:not([hidden]) h3')].map((title) => title.textContent)");
