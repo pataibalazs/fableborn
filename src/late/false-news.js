@@ -1,7 +1,8 @@
 // Zark Muckerberg after a no: he has no deal here, so he tells the other villages bad things about our people. On some evenings our
-// people hear of it, and a few of them believe it and move away. It is over as soon as the king signs with him.
+// people hear of it, and a few of them believe it and move away. That happens once after a no, and only when the king could have said yes.
+// It is over as soon as the king signs with him.
 const FALSE_NEWS_RULES = {
-  chance: 0.1, // on every evening without a deal
+  chance: 0.1, // on every evening after a no, until they have heard of it
   sadness: -10, // happiness
   leaving: 0.05, // the share of the people who move away
 };
@@ -30,9 +31,12 @@ addLateStory({
   visitorsOf: () => [],
 
   // Also when the king has ended the deal with him and does not sign again.
-  hears({ request, accepted, own }) {
+  hears({ request, accepted, amounts, own }) {
     const isAboutNetwork = VISITS_OF_NETWORK_OWNER.includes(request.id);
-    return isAboutNetwork ? { isSpreading: !accepted } : own;
+    if (!isAboutNetwork) return own;
+    if (accepted) return { isSpreading: false };
+    const hadChoice = missingGoodFor(request.change, amounts) === undefined;
+    return hadChoice ? { isSpreading: true } : own;
   },
 
   evening({ amounts, own }) {
@@ -40,6 +44,6 @@ addLateStory({
     if (!isHeard) return null;
     const { title, line } = FALSE_NEWS_WORDS;
     const change = changeByFalseNews(amounts);
-    return { own, change, title, line, look: NETWORK_OWNER };
+    return { own: { isSpreading: false }, change, title, line, look: NETWORK_OWNER };
   },
 });

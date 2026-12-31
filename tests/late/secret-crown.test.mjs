@@ -10,33 +10,48 @@ function groupWith(luck) {
   const run = loadRules(1);
   const story = run('LATE_STORIES').get('crown');
   run('Math').random = () => luck;
-  return { run, story, people: Object.keys(plain(run('CROWN_PEOPLE'))) };
+  const people = Object.keys(plain(run('CROWN_PEOPLE')));
+  return { run, story, people, facts: new Set() };
 }
 
 test('the herald warns on the morning after damage, and he does not say what the sign is', () => {
-  const { story, people } = groupWith(0);
+  const { story, people, facts } = groupWith(0);
   const [visitorId] = people;
-  const begun = story.begin({});
+  const begun = story.begin({ facts });
   assert.equal(story.announces({ own: begun }), undefined, 'nothing has happened yet');
   const tricked = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
-  const { own: morning } = story.evening({ own: tricked, amounts: RICH });
+  const { own: morning } = story.evening({ facts, own: tricked, amounts: RICH });
   const warning = story.announces({ own: morning });
   assert.match(warning, /secret group[^]*secret sign[^]*talk strangely/);
   assert.doesNotMatch(warning, /crown|scarf|fts/i);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH })), []);
-  const { own: later } = story.evening({ own: morning, amounts: RICH });
+  const { own: later } = story.evening({ facts, own: morning, amounts: RICH });
   assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
 });
 
 test('after more damage he warns again, also when it was the last of them', () => {
-  const { story } = groupWith(0);
+  const { story, facts } = groupWith(0);
   const visitorId = 'crown-truth';
   const tricked = story.answer({ visitorId, accepted: true, own: { left: [visitorId], strikes: 1 } });
-  const { own: morning, line } = story.evening({ own: tricked, amounts: RICH });
+  const { own: morning, line } = story.evening({ facts, own: tricked, amounts: RICH });
   assert.match(line, /^The secret group was at work again\. Everybody told the truth today\./);
   assert.match(story.announces({ own: morning }), /struck again/);
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH })), []);
-  assert.equal(story.evening({ own: morning, amounts: RICH }).own, null, 'and then it is over');
+  assert.equal(story.evening({ facts, own: morning, amounts: RICH }).own, null, 'and then it is over');
+});
+
+test('when they come back in the same kingdom nobody explains them again as something new', () => {
+  const { story, people, facts } = groupWith(0);
+  const [visitorId] = people;
+  const first = story.begin({ facts });
+  assert.equal(first.strikes, 0);
+  const tricked = story.answer({ visitorId, accepted: true, own: first });
+  story.evening({ facts, own: tricked, amounts: RICH });
+  const second = story.begin({ facts });
+  const trickedAgain = story.answer({ visitorId, accepted: true, own: second });
+  const { own: morning, line } = story.evening({ facts, own: trickedAgain, amounts: RICH });
+  assert.match(line, /^The secret group was at work again\./);
+  assert.match(story.announces({ own: morning }), /struck again/);
 });
 
 test('they come one by one, each of them once', () => {
@@ -55,7 +70,7 @@ test('they come one by one, each of them once', () => {
 });
 
 test('what all of them offer is so good that everybody says yes, and the evening always takes much more', () => {
-  const { run, story, people } = groupWith(0);
+  const { run, story, people, facts } = groupWith(0);
   const lost = people.map((visitorId) => {
     const atOnce = Object.values(plain(story.requestOf({ visitorId }).change));
     const gains = atOnce.filter((amount) => amount > 0);
@@ -63,7 +78,7 @@ test('what all of them offer is so good that everybody says yes, and the evening
     assert.ok(gains.length === 1 && gains[0] >= 10 && gains[0] <= 50, `${visitorId} brings something nice, but never more than 50`);
     assert.ok(costs.every((amount) => amount >= -10), `${visitorId} costs next to nothing`);
     const own = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
-    const { change, line, picture, title, look } = story.evening({ own, amounts: RICH });
+    const { change, line, picture, title, look } = story.evening({ facts, own, amounts: RICH });
     const { name } = run('realmVisitorsById').get(visitorId);
     assert.equal(picture, 'crown-meeting', 'the same for all of them');
     assert.match(line, /^A secret group is at work in your town\. [A-Z]/);

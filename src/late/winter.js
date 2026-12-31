@@ -38,11 +38,13 @@ function peopleAfterHunger({ people }) {
   return Math.min(wanted, mayGo);
 }
 
-function endOfWinter(wasHungry, amounts) {
+// The last cold evening: the frost takes its share once more.
+function endOfWinter({ wasHungry, ruined }, amounts) {
   const { title, good, bad } = WINTER_WORDS;
-  if (!wasHungry) return { own: null, title, change: { ...WINTER_RULES.good }, line: good, picture: 'winter-good' };
+  const frost = ruined > 0 ? { bread: -ruined } : {};
+  if (!wasHungry) return { own: null, title, change: { ...WINTER_RULES.good, ...frost }, line: good, picture: 'winter-good' };
   const leaving = peopleAfterHunger(amounts);
-  return { own: null, title, change: { people: -leaving }, line: bad, picture: 'winter-bad' };
+  return { own: null, title, change: { people: -leaving, ...frost }, line: bad, picture: 'winter-bad' };
 }
 
 function whenItBegins(days) {
@@ -86,8 +88,8 @@ addLateStory({
     if (day < own.coldDay) return null;
     const evenings = own.evenings - 1;
     const wasHungry = own.wasHungry || audience.bakery.isHungry;
-    if (evenings === 0) return endOfWinter(wasHungry, amounts);
     const ruined = breadRuinedByFrost(amounts, own);
+    if (evenings === 0) return endOfWinter({ wasHungry, ruined }, amounts);
     const next = { ...own, evenings, wasHungry, ruined: own.ruined + ruined };
     const { title, begunWarm, begunCold } = WINTER_WORDS;
     const isFirst = own.evenings === WINTER_RULES.evenings;
@@ -100,7 +102,7 @@ addLateStory({
     if (!own.isKnown) return null;
     const { title, goal, rows: labels, stores } = WINTER_WORDS;
     const { bakery } = audience;
-    const { baked } = bakery.planFor(amounts, audience.breadToCome);
+    const { baked } = audience.planOfEvening(amounts);
     const amount = Math.round(amounts.bread + baked);
     const needed = bakery.loavesFor(amounts);
     const isCold = day >= own.coldDay;
