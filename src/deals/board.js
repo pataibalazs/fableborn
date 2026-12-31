@@ -24,7 +24,7 @@ class BoardPlace extends Place {
   // Overwritten by each room: its papers as elements, and what the secretary says.
   papers() { return []; }
   greeting() { return ''; }
-  drawRoom() { return drawDealRoom(); }
+  drawRoom() { return null; }
   drawHelper(eyesClosed) { return drawSecretary(eyesClosed); }
 
   enter() {

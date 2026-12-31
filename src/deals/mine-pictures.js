@@ -123,7 +123,7 @@ const MINE_PICTURES = {};
   const caveWoman = () => ({ id: 'cave-woman', hair: 'gold', top: 'red', skirt: true });
 
   function cavePut(layer, look, x, floor, { isFlipped = false, isSmiling = false, isTired = false, legs = 'stand' } = {}) {
-    const pose = { ...STANDING, legs, smiling: isSmiling, eyesClosed: isTired };
+    const pose = { ...STANDING, legs, smiling: isSmiling, eyesClosed: isTired || isEverybodyBlinking };
     const parts = personSprite(look, pose, isFlipped, 1);
     const pieces = [parts.legs, parts.body, parts.head];
     pieces.forEach((part) => layer.stamp(part, x - SPRITE.footX, floor - SPRITE.footY));
