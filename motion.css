@@ -40,6 +40,8 @@
 .letter { position: relative; top: .3em; opacity: 0; }
 .letter.is-red { color: #b5152e; } /* very few words, see RED_SIGN in language.js */
 .letter.is-italic { font-style: italic; } /* the secret words of three guests, see ITALIC_SIGN in language.js */
+.price-coins img { width: 1.25em; height: .9em; margin-left: -.35em; object-fit: contain; vertical-align: -.1em; image-rendering: pixelated; } /* see addCoins() in bubble.js */
+.price-coins img:first-child { margin-left: 0; }
 .letter.is-said { top: 0; opacity: 1; transition: top .16s var(--soft), opacity .1s; }
 
 /* ---- buttons go down when they are pressed */

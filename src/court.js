@@ -19,7 +19,24 @@ function usualLookOf({ guestBook }, { id, carries }) {
 // What the first one in the queue says now. "next" is the request of the one behind him, or null when nobody else comes today.
 function askedRequest(audience, { request, next, day, amounts }) {
   const ready = audience.readyRequest(request, day, amounts);
-  return withTalk(ready, { audience, amounts, next });
+  const asked = withTalk(ready, { audience, amounts, next });
+  const coins = coinsOf(asked);
+  return coins > 0 ? { ...asked, coins } : asked;
+}
+
+// Whoever only speaks of "a few coins" has one, two or three drawn coins behind his words: cheap, middle or dear. 0 when he wants no gold,
+// when he says the number himself, or when it is about something else than one price.
+const DEARER_COINS_FROM = [16, 31]; // gold
+
+function coinsOf(request) {
+  const { change = {}, sells, questions, isForced } = request;
+  const price = -(change.gold ?? 0);
+  const words = bubblesOf(request).join(' ');
+  const saysNumber = /\d/.test(words);
+  const hasOnePrice = !sells && !questions && !isForced;
+  if (price <= 0 || saysNumber || !hasOnePrice) return 0;
+  const steps = DEARER_COINS_FROM.filter((from) => price >= from).length;
+  return 1 + steps;
 }
 
 // Which answers are possible. Refusing always is, only the tax collector leaves no choice.
@@ -70,11 +87,12 @@ function settleAnswer(audience, { request, accepted, day, decisions, amounts }) 
   return { now, promise };
 }
 
-// Keeps what the evening needs: { id, accepted }, isForced when the king had no choice, and only for something that takes place
+// Keeps what the evening needs: { id, accepted, gold } with the gold of the answer, isForced when the king had no choice, and only for something that takes place
 // in the evening also the line for it.
-function answeredGuest({ request, accepted, isForced }) {
+function answeredGuest({ request, accepted, isForced, now }) {
   const { id } = request;
-  const answered = { id, accepted };
+  const { gold = 0 } = now;
+  const answered = { id, accepted, gold };
   if (request.carries) answered.carries = request.carries;
   if (isForced) answered.isForced = true;
   if (!accepted || !hasPictureOfYes(request)) return answered;

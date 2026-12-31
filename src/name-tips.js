@@ -1,6 +1,7 @@
 // The small plate with the name of a button at the top, of a number on the left, or of the dots of the day. It is there for a
 // mouse and for the keyboard. For a finger there is none: a tap opens the thing itself.
 const NAMED_THINGS = '.gear:not(.deals-button), .stock-label, .day-dots';
+const HAPPINESS_PURPOSE = 'Happy people bring new people every evening.';
 const TIP_GAP = 8; // pixels between the thing and its plate
 
 class NameTips {
@@ -34,8 +35,18 @@ class NameTips {
   show(thing) {
     const name = thing.dataset.name ?? thing.getAttribute('aria-label');
     this.plate.textContent = name;
+    this.addPurpose(thing.dataset.key);
     this.plate.hidden = false;
     this.place(thing);
+  }
+
+  // What one of the five numbers is good for, in a second line.
+  addPurpose(key) {
+    if (!key) return;
+    const purpose = document.createElement('small');
+    const about = key === 'happiness' ? HAPPINESS_PURPOSE : GOODS_WORDS[key].about;
+    purpose.textContent = translated(about);
+    this.plate.append(purpose);
   }
 
   // Beside a number, below a button. It never leaves the window.

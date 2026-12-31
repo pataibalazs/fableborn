@@ -120,6 +120,9 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
 .how { display: grid; justify-items: center; }
 .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px clamp(40px, 5vw, 80px); width: 100%; }
 .shot img { width: 100%; height: auto; image-rendering: auto; border: 4px solid #cbaa88; outline: 4px solid var(--ink); }
+.numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 32px; width: 100%; margin-top: 64px; padding: 0; font-size: 18px; line-height: 1.3; text-align: center; list-style: none; } /* what the five numbers are good for */
+.numbers li { display: grid; justify-items: center; align-content: start; gap: 10px; text-wrap: balance; }
+.numbers img { width: 70px; height: 50px; }
 .last { margin-top: var(--air); }
 .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 40px; padding: 32px var(--side) 64px; background: var(--deep); color: var(--soft); font-size: 17px; }
 .foot a { padding: 10px 0; text-underline-offset: 4px; }
@@ -148,6 +151,8 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
   .head .fresh { padding-inline: 10px; font-size: 15px; }
   .head nav { display: none; } /* both links stand at the foot of the page */
   .story ol, .shots { grid-template-columns: minmax(0, 1fr); }
+  .numbers { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 48px; text-align: left; }
+  .numbers li { grid-template-columns: 70px 1fr; align-items: center; justify-items: start; gap: 16px; }
 }
 /* a phone on its side: the button is seen at once */
 @media (max-width: 1000px) and (max-height: 460px) and (orientation: landscape) {

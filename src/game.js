@@ -361,7 +361,7 @@ class Game {
     const settled = settleAnswer(audience, { request, accepted, day, decisions: this.decisions + 1, amounts: this.stock.amounts() });
     this.showAnswer({ accepted, guess, ...settled });
     this.onAnswer(request, accepted);
-    const answered = answeredGuest({ request, accepted, isForced: !canRefuse });
+    const answered = answeredGuest({ request, accepted, isForced: !canRefuse, now: settled.now });
     this.today.push(answered);
     this.callCollector();
     this.onProgress();
@@ -744,6 +744,14 @@ class Game {
     const news = [this.debtLine, moodLine].filter(Boolean);
     const guests = this.guestsOfToday();
     this.summary.open(this.day, results, guests, news);
+  }
+
+  // For the window of the gold. Before the results it would tell what the cards of the evening still have to say.
+  get sourcesOfGold() {
+    if (this.state !== 'summary') return [];
+    const { arrived } = this.audience.effects;
+    const difference = this.stock.amountOf('gold') - this.morningStock.gold;
+    return sourcesOfGold({ answered: this.today, gifts: arrived, difference });
   }
 
   get leftThisEvening() {

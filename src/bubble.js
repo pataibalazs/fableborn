@@ -78,6 +78,7 @@ class SpeechBubble {
     sound.play('panel', { volume: 0.4 });
     if (hasMark) sound.play(request.mark, { volume: 0.4, delay: 0.1 });
     this.say(this.bubbles[0], 'ask', delay);
+    this.addCoins();
     this.limitRaise();
     this.root.classList.add('is-open');
   }
@@ -155,6 +156,20 @@ class SpeechBubble {
     this.showButtons();
     this.showSpeaker();
     this.say(words, 'ask', VOICE_DELAY);
+    this.addCoins();
+  }
+
+  // Behind the last words about "a few coins" lie one to three of them, see coinsOf() in court.js. They come like letters.
+  addCoins() {
+    const { coins = 0 } = this.visitor.request;
+    if (this.hasMore || coins === 0) return;
+    const place = document.createElement('span');
+    place.className = 'word price-coins';
+    place.innerHTML = iconPicture('gold').repeat(coins);
+    const pictures = [...place.children];
+    pictures.forEach((picture) => picture.classList.add('letter'));
+    this.wordsElement.append(place);
+    this.letters.push(...pictures);
   }
 
   // Behind the words lie all bubbles of this visit, invisible. So there is room for the longest, and nothing moves when one
