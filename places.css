@@ -51,8 +51,8 @@ body.is-away { touch-action: none; } /* the whole page takes the finger for the 
 .start-over { flex: none; width: 11.4em; font-size: 1.35em; }
 .start-over .face { height: calc(6 * var(--p)); padding-inline: .6em; white-space: nowrap; }
 .start-over-row:has(.is-sure) .start-over-hint { color: #a8263c; font-weight: 800; }
-:is(.start-over, .deal-end).is-sure { --edge: #821a3a; --face: #c02c3c; --face-shade: #821a3a; --letters: #fff6de; }
-:is(.start-over, .deal-end).is-sure:focus-visible { --letters: #2b1530; } /* dark on the yellow of the focus */
+.start-over.is-sure { --edge: #821a3a; --face: #c02c3c; --face-shade: #821a3a; --letters: #fff6de; }
+.start-over.is-sure:focus-visible { --letters: #2b1530; } /* dark on the yellow of the focus */
 
 @media (max-aspect-ratio: 1/1) {
   .sound-row h3, .sound-switch { font-size: 2.8em; }

@@ -27,6 +27,7 @@ const KEYS = {
   ' ': { code: 'Space', number: 32, text: ' ' },
   Enter: { code: 'Enter', number: 13, text: '\r' },
   Escape: { code: 'Escape', number: 27, text: '' },
+  ArrowRight: { code: 'ArrowRight', number: 39, text: '' },
 };
 // For tests that press the buttons of whoever comes: then one press is always one decision, and everybody says only his last bubble.
 // Sellers and the Dark One, who need more than one, have their own tests in missions.test.mjs.

@@ -149,15 +149,13 @@ test('long words on the buttons have room, also beside a third button and on a d
     assert.deepEqual(tooLong, [], id);
     await tab.run("document.querySelector('#deals-button').click()");
     await tab.until("places.now === 'deals' && !places.veil.isActive");
-    await tab.run("document.querySelector('.deal-end').click()");
-    await pause(650);
-    await tab.run("document.querySelector('.deal-end').click()");
-    const lines = await tab.run(`(() => {
-      const text = document.createRange();
-      text.selectNodeContents(document.querySelector('.is-ended .deal-end .face'));
-      return text.getClientRects().length;
-    })()`);
-    assert.equal(lines, 1, id);
+    const isTooWide = "[...document.querySelectorAll('.deals-board :is(button, p, h3), .deal-question :is(button, p, h3)')].filter((part) => part.offsetWidth > 0 && !part.matches('.deal-leave') && part.scrollWidth > part.clientWidth + 1).map((part) => part.textContent)";
+    assert.deepEqual(await tab.run(isTooWide), [], id);
+    await tab.run("document.querySelector('.deal-leave').click()");
+    assert.deepEqual(await tab.run(isTooWide), [], id);
+    await tab.run("document.querySelector('.deal-sure').click()");
+    assert.deepEqual(await tab.run(isTooWide), [], id);
+    assert.equal(await tab.run("document.querySelector('.deal-tile').classList.contains('is-resting')"), true);
     assertNoProblems(tab);
     await tab.close();
     page.tabs = page.tabs.filter((other) => other !== tab);

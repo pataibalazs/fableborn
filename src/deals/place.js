@@ -1,204 +1,337 @@
-// The room of the deals, behind the button at the foot of the hall. Every deal that runs has a paper on the board: with whom,
-// since when, how often it brings something and how much, and a red button that ends it with a second tap, see quests/missions.js. The papers
-// scroll, the secretary below them always stays in sight, see board.js.
+// The room of the deals, behind the button at the foot of the hall. On the board hangs the picture of one deal, and below it is a tile for
+// every deal that runs: whoever is called there shows his picture and his paper, see paper.js. The king can enlarge a deal here, see
+// quests/deal-levels.js, and end it, see quests/missions.js. On an upright phone the board has the whole page below the numbers.
 Object.assign(BACKGROUND, { deals: { 'music-night': 0.2, hall: 0.12 } }); // what can be heard there, see sound.js
 
-const EVERY_EVENING = 'every evening';
-const NOW_AND_THEN = 'now and then'; // see ENVOY_RULES
-const SOMEBODY_COMES = 'a friend comes with a present';
-
-const SECRETARY_WORDS = {
-  none: 'No deals today, Your Majesty. I was a little bored.',
-  one: 'One deal, Your Majesty. That is easy to remember.',
-  some: (count) => `${count} deals, Your Majesty. I have read the small print. You should not.`,
-  many: (count) => `${count} deals, Your Majesty! We need a larger board. Or a smaller yes.`,
-  minersLost: 'The mine is closed, Your Majesty. The eight people did not come home.',
-  mineOver: 'It is over, Your Majesty. Nobody goes into that hill again.',
-  ended: (name) => `${name} knows it already, Your Majesty. I can hear the footsteps.`,
+const DEALS_WORDS = {
+  board: 'The board with the deals',
+  none: 'No deals now',
+  nothing: 'When you accept a deal, it hangs here.',
+  end: 'Really end it?',
+  close: 'Really close the mine?',
+  lost: (title) => `${title}, each evening`,
+  noFriends: 'Then no more friends come to visit.',
+  inside: 'Eight people are inside!',
+  stay: 'No, keep it',
 };
-const NO_DEALS = 'Nothing is going on now. Some guests start something that takes days. Then a paper here says what it brings and what it costs.';
-const REALLY_END = 'Really end it?';
-const CLOSE_MINE = 'Close the mine'; // while people are inside
-const REALLY_CLOSE = 'Eight people are inside! Close it?';
-const STANDS_STILL = 'nothing, until you pay for the repair';
-const OWNER_IS_COMING = 'Closed. The miner is on his way to you';
-const MANY_DEALS = 5;
+const ONE_ROW = 5; // more tiles than these hang in two rows
+const LEAST_TILES = 3; // so wide is a tile at the most, a third of the row
+const SCENE_BLINK = { every: 3.4, seconds: 0.14 };
 
-const signedAmount = (amount) => (amount > 0 ? `+${amount}` : `\u2212${Math.abs(amount)}`);
-
-function secretaryWords(count) {
-  if (count === 0) return SECRETARY_WORDS.none;
-  if (count === 1) return SECRETARY_WORDS.one;
-  if (count < MANY_DEALS) return SECRETARY_WORDS.some(count);
-  return SECRETARY_WORDS.many(count);
+// The mine that has fallen in has pictures of its own, with the people inside and without them.
+function outcomeOfMine({ isCollapsed, isBuried }) {
+  if (!isCollapsed) return undefined;
+  return isBuried ? 'bad' : 'lost';
 }
 
-// An ended deal still has its paper until its owner has been here, but it brings nothing any more.
-function countOfWorkingDeals(deals) {
-  const working = deals.filter(({ isStopping }) => !isStopping);
-  return working.length;
-}
+const isWorkingDeal = (deal) => restOfDeal(deal) === undefined;
+const dealsToGrow = (deals, amounts) => deals.filter((deal) => canGrowDeal(deal, amounts));
 
-// How many evenings of it are over. Only an invention ends by itself.
-function eveningsBehind({ id, evenings, isOpen, lived = 0 }) {
-  return isOpen ? lived : MISSIONS[id].evenings - evenings;
-}
-
-function eveningsAhead({ evenings, isOpen }) {
-  if (isOpen) return 'until you end it';
-  return evenings === 1 ? '1 more evening' : `${evenings} more evenings`;
-}
-
-// "mostGold" when the gold is not the same every evening.
-function dealChanges(change, mostGold) {
-  const entries = Object.entries(change).filter(([, amount]) => amount !== 0);
-  if (entries.length === 0) return [translated('nothing')];
-  return entries.map(([key, amount]) => {
-    const part = document.createElement('span');
-    const name = document.createElement('span');
-    part.className = amount < 0 ? 'deal-change is-loss' : 'deal-change';
-    part.innerHTML = iconPicture(key);
-    name.className = 'only-for-readers';
-    name.textContent = ` ${translated(key)}`;
-    const isChanging = key === 'gold' && mostGold !== undefined;
-    const text = isChanging ? translated(`${signedAmount(amount)} to ${signedAmount(mostGold)}`) : signedAmount(amount);
-    part.append(text, name);
-    return part;
-  });
-}
-
-// What it does on one evening: [label, change, mostGold].
-function dealEvening(deal) {
-  const { id, ahead } = deal;
-  if (!ahead) return ['Each time', partOfEvening(deal)];
-  const { everyEvening, mostGold } = MISSIONS[id];
-  const least = changeOfDeal(everyEvening, deal);
-  const most = changeOfDeal({ gold: mostGold }, deal);
-  const { wage = 0 } = deal;
-  return ['Each time', withoutWage(least, deal), most.gold - wage];
-}
-
-// The lines on a paper: [label, parts].
-function dealLines(deal, today) {
-  const { atOnce = {}, isSecret, soFar, strike } = deal;
-  const since = Math.max(1, today - eveningsBehind(deal));
-  const lines = [[`Since day ${since}`, [eveningsAhead(deal)]], ['Result', [isFriendship(deal) ? NOW_AND_THEN : EVERY_EVENING]]];
-  if (strike) lines.push(['On strike', [strike === 1 ? '1 more evening' : `${strike} more evenings`]]);
-  const [label, change, mostGold] = dealEvening(deal);
-  if (isSecret) lines.push(['Each time', ['we will see tonight']]);
-  else if (deal.isBuried) lines.push(['Each time', dealChanges(MINE.fear)]); // people are still inside
-  else if (deal.isCollapsed) lines.push(['Each time', [STANDS_STILL]]);
-  else if (isFriendship(deal)) lines.push(['Each time', [SOMEBODY_COMES]]);
-  else lines.push([label, dealChanges(change, mostGold)]);
-  if (!isEmptyChange(atOnce)) lines.push(['At once', dealChanges(atOnce)]);
-  if (soFar) lines.push(['So far', dealChanges(sumOfMission(deal))]);
-  return lines;
-}
-
-class DealsPlace extends BoardPlace {
+class DealsPlace extends Place {
   constructor(tools) {
-    super('deals', tools, { label: 'The board with the deals', nothing: NO_DEALS });
-    this.asked = null; // the button that waits for its second tap
+    super('deals', tools);
+    this.pictures = null; // drawn when the king comes for the first time
+    this.scenes = new Map(); // the pictures of the deals and the owners for their tiles, drawn once each
+    this.owners = new Map();
+    this.open = null; // whose picture hangs there
+    this.calledAt = -Infinity;
+    this.board = this.add('div', 'deals-board');
+    this.board.setAttribute('role', 'region');
+    this.board.setAttribute('aria-label', translated(DEALS_WORDS.board));
+    this.question = this.makeQuestion();
   }
 
   get deals() {
     return this.game.audience.effects.missions;
   }
 
-  papers() {
-    return this.deals.map((deal) => this.paperOf(deal));
+  get openDeal() {
+    return this.deals.find(({ id }) => id === this.open);
   }
 
-  greeting() {
-    const count = countOfWorkingDeals(this.deals);
-    return secretaryWords(count);
+  // For the keyboard, see giveFocus() in places.js.
+  get startButton() {
+    return this.board.querySelector('[aria-pressed="true"]');
   }
 
-  paperOf(deal) {
-    const { id, isSecret, isStopping } = deal;
-    const { name, look } = this.game.audience.personOf(id);
-    const { title } = deal.title && !isSecret ? deal : MISSIONS[id];
-    const paper = document.createElement('li');
-    const head = paperHead({ id, look }, title, `with ${name}`);
-    const lines = dealLines(deal, this.game.day);
-    const table = paperTable(lines);
-    paper.className = isStopping ? 'deal-paper is-ended' : 'deal-paper';
-    paper.append(head, table, this.endButton(deal, title));
-    return paper;
+  enter() {
+    this.pictures ??= { room: drawDealRoom(), clerk: drawClerkFrames() };
+    this.time = 0;
+    this.calledAt = -Infinity;
+    const [firstToGrow] = dealsToGrow(this.deals, this.game.stock.amounts());
+    if (firstToGrow) this.open = firstToGrow.id;
+    this.write();
+    this.board.scrollTop = 0;
+  }
+
+  leave() {
+    this.question.close();
+  }
+
+  // ---- what hangs on the board. After every change it is written anew, and the button that was in use keeps the focus.
+  write({ isFresh = false } = {}) {
+    const { deals, board } = this;
+    const amounts = this.game.stock.amounts();
+    const focused = document.activeElement?.dataset?.part;
+    const canBuy = this.game.canVisitBaker;
+    this.couldBuy = canBuy;
+    if (!this.openDeal) this.open = deals[0]?.id ?? null;
+    const isTwoRows = deals.length > ONE_ROW;
+    board.classList.toggle('has-two-rows', isTwoRows);
+    board.classList.toggle('is-empty', deals.length === 0);
+    board.classList.toggle('is-fresh', isFresh);
+    if (deals.length === 0) {
+      const paper = this.emptyPaper();
+      board.replaceChildren(paper);
+      return;
+    }
+    const inRow = isTwoRows ? Math.ceil(deals.length / 2) : deals.length;
+    const { openDeal } = this;
+    const canEnd = this.canEnd(openDeal);
+    const acts = { grow: () => this.grow(openDeal.id), end: canEnd ? () => this.askBeforeEnd(openDeal) : null };
+    const scene = this.sceneOf(openDeal);
+    const tiles = deals.map((deal, index) => this.tileOf(deal, index >= inRow, amounts));
+    const row = dealPart('div', 'deal-tiles', ...tiles);
+    const paper = paperOfDeal(openDeal, { amounts, canBuy, acts });
+    board.style.setProperty('--in-row', Math.max(LEAST_TILES, inRow));
+    board.dataset.deals = deals.length;
+    board.replaceChildren(scene, row, paper);
+    this.namePartsForFocus();
+    if (focused) board.querySelector(`[data-part="${focused}"]:not(:disabled)`)?.focus({ preventScroll: true });
+    this.move();
+  }
+
+  namePartsForFocus() {
+    const grow = this.board.querySelector('.deal-grow');
+    const end = this.board.querySelector('button.deal-leave');
+    if (grow) grow.dataset.part = 'grow';
+    if (end) end.dataset.part = 'end';
+  }
+
+  emptyPaper() {
+    const heading = dealText('h3', 'deal-heading', DEALS_WORDS.none);
+    const words = dealText('p', 'deal-tale', DEALS_WORDS.nothing);
+    return dealPart('section', 'deal-sheet is-plain', heading, words);
+  }
+
+  // The large picture, with a sign over it when the deal rests.
+  sceneOf(deal) {
+    const rest = restOfDeal(deal);
+    const frames = this.scenesOf(deal);
+    const { width, height } = DEAL_PICTURE;
+    this.scene = { frames, shown: null, canvas: document.createElement('canvas'), isStill: rest !== undefined };
+    Object.assign(this.scene.canvas, { width, height });
+    const scene = dealPart('div', 'deal-scene', this.scene.canvas);
+    scene.setAttribute('aria-hidden', 'true');
+    if (!rest) return scene;
+    const sign = dealText('b', 'deal-sign', RESTING_WORDS[rest].sign);
+    scene.classList.add('is-resting');
+    scene.classList.toggle('is-fallen-in', rest === 'collapsed');
+    scene.append(sign);
+    return scene;
+  }
+
+  scenesOf(deal) {
+    const { id } = deal;
+    const title = titleOfDeal(deal);
+    const outcome = outcomeOfMine(deal);
+    const name = [id, title, outcome].join();
+    if (this.scenes.has(name)) return this.scenes.get(name);
+    const { look } = this.game.audience.personOf(id);
+    const shown = { id, look, title, outcome };
+    const frames = { usual: dealPicture(shown), blinking: blinkingDealPicture(shown) };
+    this.scenes.set(name, frames);
+    return frames;
+  }
+
+  ownersOf({ id }) {
+    if (this.owners.has(id)) return this.owners.get(id);
+    const { look } = this.game.audience.personOf(id);
+    const frames = drawOwnerFrames({ id, look });
+    this.owners.set(id, frames);
+    return frames;
+  }
+
+  tileOf(deal, isInSecondRow, amounts) {
+    const { id } = deal;
+    const frames = this.ownersOf(deal);
+    const { width, height } = frames.usual;
+    const isOpen = id === this.open;
+    const isGrowing = canGrowDeal(deal, amounts);
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, { width, height });
+    canvas.style.setProperty('--wide', width);
+    canvas.style.setProperty('--tall', height);
+    const owner = dealPart('span', 'deal-owner', canvas);
+    const tile = dealButton('deal-tile', () => this.call(id), owner);
+    const mark = dealPart('i', 'deal-can-grow', upArrow());
+    tile.dataset.part = id;
+    tile.dataset.deal = id;
+    tile.setAttribute('aria-pressed', String(isOpen));
+    tile.setAttribute('aria-label', this.nameOfTile(deal, isGrowing));
+    tile.classList.toggle('is-resting', !isWorkingDeal(deal));
+    tile.classList.toggle('is-second', isInSecondRow);
+    if (isGrowing && !isOpen) tile.append(mark);
+    return tile;
+  }
+
+  nameOfTile(deal, isGrowing) {
+    const title = titleOfDeal(deal);
+    const rest = restOfDeal(deal);
+    const parts = [title];
+    if (hasLevels(deal)) parts.push(PAPER_WORDS.level(levelOfDeal(deal)));
+    if (rest) parts.push(RESTING_WORDS[rest].sign);
+    const names = parts.map(translated);
+    if (isGrowing) names.push(translated('can grow'));
+    return names.join(', ');
+  }
+
+  // ---- what the king does
+  call(id) {
+    if (id === this.open) return;
+    this.open = id;
+    this.calledAt = this.time;
+    this.write();
+    sound.play('button-in', { volume: 0.4 });
+  }
+
+  // The arrows go from one tile to the next one.
+  hold(key, isPressed) {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[key];
+    if (!isPressed || !step || this.deals.length === 0) return;
+    const ids = this.deals.map(({ id }) => id);
+    const index = ids.indexOf(this.open);
+    const next = (index + step + ids.length) % ids.length;
+    this.call(ids[next]);
+    this.startButton.focus({ preventScroll: true });
+  }
+
+  grow(id) {
+    const before = levelOfDeal(this.openDeal);
+    this.game.growDeal(id);
+    const isLarger = levelOfDeal(this.openDeal) > before;
+    if (isLarger) sound.play('button');
+    this.write({ isFresh: isLarger });
+    if (document.activeElement === document.body) this.startButton?.focus({ preventScroll: true });
   }
 
   // An ended deal cannot be ended again, and nobody gets rid of the miner who is coming. But the king can close the mine while people
   // are still inside, see closeFallenMine() in court.js.
-  endButton({ id, isStopping, isAsking, isBuried }, title) {
-    const canClose = isBuried === true && !this.game.isMinerHere;
-    const isWaiting = isAsking === true && !canClose;
-    const button = document.createElement('button');
-    const face = document.createElement('span');
-    button.type = 'button';
-    button.className = 'answer refuse deal-end';
-    button.disabled = isStopping === true || isWaiting;
-    button.setAttribute('aria-label', isStopping ? translated(`${title} is over`) : translated(`End the deal: ${title}`));
-    face.className = 'face';
-    const openWords = canClose ? CLOSE_MINE : 'End the deal';
-    const usualWords = isWaiting ? OWNER_IS_COMING : openWords;
-    face.textContent = isStopping ? translated('Over. An angry visit is coming') : translated(usualWords);
-    button.append(face);
-    button.addEventListener('click', () => this.tapEnd(button, id, canClose ? REALLY_CLOSE : REALLY_END));
-    return button;
-  }
-
-  // The first tap only asks, so a slip ends nothing. After a while the question goes away again.
-  tapEnd(button, id, question) {
-    const now = performance.now() / 1000;
-    if (this.asked?.button !== button) this.askBeforeEnd(button, now, question);
-    else if (now - this.asked.at > SECOND_TAP.from) this.end(id);
-  }
-
-  askBeforeEnd(button, now, question) {
-    this.takeQuestionBack();
-    const face = button.firstElementChild;
-    const words = { face: face.textContent, label: button.getAttribute('aria-label') };
-    const timer = setTimeout(() => this.takeQuestionBack(), SECOND_TAP.to * 1000);
-    this.asked = { button, words, at: now, timer };
-    button.classList.add('is-sure');
-    face.textContent = translated(question);
-    button.setAttribute('aria-label', translated(question));
-    sound.play('refuse', { volume: 0.2 });
-  }
-
-  takeQuestionBack() {
-    if (!this.asked) return;
-    const { button, words, timer } = this.asked;
-    clearTimeout(timer);
-    button.classList.remove('is-sure');
-    button.firstElementChild.textContent = words.face;
-    button.setAttribute('aria-label', words.label);
-    this.asked = null;
-  }
-
-  // What the secretary says when this deal ends now.
-  wordsOfEnd({ id, isBuried, isCollapsed }) {
-    if (isBuried) return SECRETARY_WORDS.minersLost;
-    if (isCollapsed) return SECRETARY_WORDS.mineOver;
-    const { name } = this.game.audience.personOf(id);
-    return SECRETARY_WORDS.ended(name);
+  canEnd({ isStopping, isAsking, isBuried }) {
+    if (isStopping) return false;
+    if (isBuried) return !this.game.isMinerHere;
+    return !isAsking;
   }
 
   end(id) {
-    this.takeQuestionBack();
-    const deal = this.game.audience.effects.missionOf(id);
-    const words = this.wordsOfEnd(deal);
+    this.question.close();
     this.game.stopMission(id);
     sound.play('refuse', { volume: 0.3 });
     this.write();
-    this.words.textContent = translated(words);
-    this.board.focus({ preventScroll: true });
+    this.startButton?.focus({ preventScroll: true });
+  }
+
+  // ---- the question before the end
+  makeQuestion() {
+    const dialog = this.add('dialog', 'deal-question');
+    dialog.setAttribute('role', 'alertdialog');
+    dialog.setAttribute('aria-labelledby', 'deal-question-title');
+    dialog.addEventListener('click', ({ target }) => { if (target === dialog) dialog.close(); }); // beside the paper
+    return dialog;
+  }
+
+  askBeforeEnd(deal) {
+    const { question } = this;
+    const heading = dealText('h3', 'deal-heading', deal.isBuried ? DEALS_WORDS.close : DEALS_WORDS.end);
+    const lost = this.lostWith(deal);
+    const stay = dealButton('deal-stay', () => question.close(), translated(DEALS_WORDS.stay));
+    const words = translated(deal.isBuried ? PAPER_WORDS.closeMine : PAPER_WORDS.end);
+    const sure = dealButton('deal-sure', () => this.end(deal.id), words);
+    const buttons = dealPart('div', 'deal-answers', stay, sure);
+    const paper = dealPart('div', 'deal-question-paper', heading, lost, buttons);
+    heading.id = 'deal-question-title';
+    question.replaceChildren(paper);
+    question.showModal();
+    stay.focus({ preventScroll: true });
+    sound.play('refuse', { volume: 0.2 });
+  }
+
+  // What the end costs the king: every evening, or at once when people are in the mine.
+  lostWith(deal) {
+    const { isBuried, isCollapsed } = deal;
+    const title = titleOfDeal(deal);
+    if (isBuried) {
+      const goods = dealGoods({ change: changeWhenLost() });
+      const words = dealText('span', 'deal-hint', DEALS_WORDS.inside);
+      return dealPart('p', 'deal-lost', words, ...goods);
+    }
+    if (isCollapsed) return dealText('p', 'deal-lost', title);
+    if (isFriendDeal(deal)) return dealText('p', 'deal-lost', DEALS_WORDS.noFriends);
+    const evening = eveningNow(deal, this.game.stock.amounts());
+    const goods = dealGoods(changeAfterEnd(evening));
+    const words = dealText('span', 'deal-hint', DEALS_WORDS.lost(title));
+    return dealPart('p', 'deal-lost', words, ...goods);
+  }
+
+  // ---- every frame
+  update(delta) {
+    super.update(delta);
+    if (this.couldBuy !== this.game.canVisitBaker) this.write(); // an answer was still on its way
+    this.move();
+  }
+
+  move() {
+    if (this.deals.length === 0 || !this.scene) return;
+    const time = wantsLessMotion.matches ? 1 : this.time; // then everybody stands still with open eyes
+    const isBlinking = time % SCENE_BLINK.every > SCENE_BLINK.every - SCENE_BLINK.seconds;
+    this.show(this.scene, this.scene.isStill || !isBlinking ? 'usual' : 'blinking');
+    const tiles = [...this.board.querySelectorAll('.deal-tile')];
+    tiles.forEach((tile, index) => {
+      const { deal } = tile.dataset;
+      const isCalled = deal === this.open && !wantsLessMotion.matches;
+      const calledAgo = isCalled ? time - this.calledAt : Infinity;
+      const isAwake = !tile.classList.contains('is-resting') && !wantsLessMotion.matches;
+      const frame = isAwake ? ownerFrameAt(time, index, calledAgo) : 'usual';
+      this.showOwner(tile, deal, frame);
+    });
+  }
+
+  showOwner(tile, id, frame) {
+    if (tile.dataset.frame === frame) return;
+    tile.dataset.frame = frame;
+    const canvas = tile.querySelector('canvas');
+    this.paint(canvas, this.owners.get(id)[frame].canvas);
+  }
+
+  show(scene, frame) {
+    if (scene.shown === frame) return;
+    scene.shown = frame;
+    this.paint(scene.canvas, scene.frames[frame]);
+  }
+
+  paint(canvas, drawing) {
+    const context = canvas.getContext('2d');
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(drawing, 0, 0);
+  }
+
+  draw() {
+    const { room, clerk } = this.pictures;
+    const frame = wantsLessMotion.matches ? 'usual' : clerkFrameAt(this.time);
+    this.painter.stamp(room, 0, -CEILING_HEIGHT);
+    this.painter.stamp(clerk[frame], CLERK.x, CLERK.y - CEILING_HEIGHT);
   }
 }
 
+// In its corner stands how many deals the king can enlarge now.
 const createDealsButton = (button, places) => new BoardButton(button, places, {
   place: 'deals',
   label: 'Deals',
-  countNow: () => countOfWorkingDeals(places.game.audience.effects.missions),
-  labelFor: (count) => `Deals, ${count} running`,
+  countNow: () => {
+    const { audience, stock } = places.game;
+    const amounts = stock.amounts();
+    const ready = dealsToGrow(audience.effects.missions, amounts);
+    return ready.length;
+  },
+  labelFor: (count) => `Deals, ${count} can grow`,
 });

@@ -1,6 +1,6 @@
 // The button in the settings that starts the whole game again: the kingdom, the trophies and the book of faces
 // are gone, here and in the account. Only the name of the kingdom stays. It takes two taps.
-const SECOND_TAP = { from: 0.6, to: 6 }; // seconds in which the second tap counts, so a double tap forgets nothing; also in deals/place.js
+const SECOND_TAP = { from: 0.6, to: 6 }; // seconds in which the second tap counts, so a double tap forgets nothing
 const START_OVER_WORDS = {
   sure: 'Yes, restart',
   warning: 'Really? Your kingdom, your trophies and your book of faces will be gone for good.',
