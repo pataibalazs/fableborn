@@ -10,3 +10,4 @@
 .pair { display: grid; gap: 56px; margin: 32px 0 48px; }
 .scene { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 @media (min-width: 560px) { .pair { grid-template-columns: 1fr 1fr; } }
+.pair h3 + p { margin-top: 8px; font-size: 20px; line-height: 1.4; }
