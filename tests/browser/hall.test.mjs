@@ -217,9 +217,10 @@ test('a mouse sees the names of the buttons and the numbers, a finger does not',
     const plate = document.querySelector('.name-tip');
     const { left, right, top } = plate.getBoundingClientRect();
     const isInWindow = plate.hidden || (left >= 0 && right <= innerWidth && top >= 0);
-    return [plate.hidden ? '' : plate.textContent, isInWindow];
+    const lines = [...plate.childNodes].map(({ textContent }) => textContent);
+    return [plate.hidden ? '' : lines.join(' / '), isInWindow];
   })()`);
-  const names = { '#gear': 'Settings', '#album-button': 'Book of faces', '#trophies-button': 'Trophy room', '[data-key="wood"]': 'Wood', '[data-key="happiness"]': 'Happiness', '.day-dots i': '0 of 7 decisions made' };
+  const names = { '#gear': 'Settings', '#album-button': 'Book of faces', '#trophies-button': 'Trophy room', '[data-key="wood"]': 'Wood / Your guests build things with it.', '[data-key="happiness"]': 'Happiness / Happy people bring new people every evening.', '.day-dots i': '0 of 7 decisions made' };
   for (const [place, name] of Object.entries(names)) {
     assert.deepEqual(await nameAt(place, 'mouse'), [name, true]);
     assert.deepEqual(await nameAt(place, 'touch'), ['', true]);

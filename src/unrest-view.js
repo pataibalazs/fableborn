@@ -108,6 +108,7 @@ const isTouching = (one, other) => one.left < other.right && other.left < one.ri
 
 // Nothing stands on a roof, and only somebody whose feet are lower than a house hides a piece of its wall.
 function isInFrontOf(box, building) {
+  if (isLandmark(building)) return true; // behind all the houses
   const ground = groundOf(building);
   const reach = building.kind === 'castle' ? 9 : 3;
   const height = { house: 7, church: 12, castle: 16 }[building.kind];
