@@ -26,7 +26,7 @@ const HELP = `
     return waitFor('summary');
   };
 `;
-const CAN_PAY_WOOD = 'stockBar.set({ ...stockBar.amounts(), wood: 100 })'; // the first guest is a surprise, and he may want to build
+const CAN_PAY = 'stockBar.set({ ...stockBar.amounts(), gold: 1000, wood: 100 })'; // the first guest is a surprise: he may want to build, and a debt calls Bill Overdue
 const HALL = { x: 700, y: 740 }; // the floor, where nothing can be pressed
 const ONE_MOMENT = 450; // longer than a double click, see hall-input.js
 let browser;
@@ -64,7 +64,7 @@ async function openGame(size = WIDE) {
 }
 async function openAtGuest(size) {
   const tab = await openGame(size);
-  await tab.run(CAN_PAY_WOOD);
+  await tab.run(CAN_PAY);
   assert.equal(await tab.run('waitForGuest()'), 'asking');
   await pause(ONE_MOMENT); // the buttons have sprung out
   return tab;
@@ -143,6 +143,7 @@ test('the letters stand on the buttons for a mouse, not for a finger', options, 
 
 test('a tap shows the whole sentence, and after an answer it brings the next guest', options, async () => {
   const tab = await openGame();
+  await tab.run(CAN_PAY);
   await tab.run("waitFor('asking')");
   assert.ok(await tab.run('game.bubble.whatIsNext !== null && Boolean(game.bubble.whatIsNext)'));
   await tab.clickAt(HALL);
