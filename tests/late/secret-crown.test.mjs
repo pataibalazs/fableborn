@@ -29,13 +29,13 @@ test('the herald warns on the morning after damage, and he does not say what the
   assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
 });
 
-test('after more damage he warns again, also when it was the last of them', () => {
+test('after more damage he only says what is gone, also when it was the last of them', () => {
   const { story, facts } = groupWith(0);
   const visitorId = 'crown-truth';
   const tricked = story.answer({ visitorId, accepted: true, own: { left: [visitorId], strikes: 1 } });
   const { own: morning, line } = story.evening({ facts, own: tricked, amounts: RICH });
   assert.match(line, /^The secret group was at work again\. Everybody told the truth today\./);
-  assert.match(story.announces({ own: morning }), /struck again/);
+  assert.equal(story.announces({ own: morning }), 'They have struck again, Your Majesty! 30 happiness is gone.');
   assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH })), []);
   assert.equal(story.evening({ facts, own: morning, amounts: RICH }).own, null, 'and then it is over');
 });
@@ -51,7 +51,11 @@ test('when they come back in the same kingdom nobody explains them again as some
   const trickedAgain = story.answer({ visitorId, accepted: true, own: second });
   const { own: morning, line } = story.evening({ facts, own: trickedAgain, amounts: RICH });
   assert.match(line, /^The secret group was at work again\./);
-  assert.match(story.announces({ own: morning }), /struck again/);
+  const lost = Object.entries(plain(morning.loss)).find(([good]) => good !== 'happiness');
+  const [, change] = lost;
+  const news = story.announces({ own: morning });
+  assert.match(news, new RegExp(`struck again, Your Majesty! ${-change} [a-z]+ (is|are) gone\\.$`));
+  assert.doesNotMatch(news, /sign|strange|mysterious/, 'and no help');
 });
 
 test('they come one by one, each of them once', () => {

@@ -1,5 +1,6 @@
 // The view outside: sky, slow clouds, hills and the town. The town grows with the number of people, one house after
-// the other; when a level is reached it looks exactly as TOWN_LEVELS says. New houses only rise in the morning.
+// the other; when a level is reached it looks exactly as TOWN_LEVELS says. New houses only rise in the morning. A large town has more
+// behind them, see large-town.js.
 const VIEW_ROWS = { first: 11, count: 61 }; // the part that can be seen through the windows
 const CLOUD_SPEED = 0.55; // squares per second
 const CLOUD_ROAD = { from: -44, length: 252 };
@@ -7,6 +8,8 @@ const RISE_SECONDS = 0.6;
 const RISE_GAP = 0.34; // between two houses
 const LONGEST_BUILDING = 2.4; // seconds for all the houses together, before the last one rises
 const RISE_DEPTH = 14; // squares under the ground where a building starts
+const REACH_OF_KINDS = { castle: 13, wall: 104, cathedral: 9 }; // squares to the left and to the right; others are small
+const reachOf = ({ kind }) => REACH_OF_KINDS[kind] ?? 6;
 const DUST_SECONDS = 0.7;
 const LAMP = { color: '#ffd873', glow: 'rgba(255, 200, 96, 0.28)' };
 
@@ -21,6 +24,10 @@ function plannedTown(level) {
 
 // The houses of the next level arrive one by one on the way there. Houses in front come first.
 function townFor(people) {
+  return [...housesFor(people), ...landmarksFor(people)];
+}
+
+function housesFor(people) {
   const level = levelOf('people', people);
   const town = plannedTown(level);
   const isLastLevel = level === TOWN_LEVELS.length - 1;
@@ -51,7 +58,8 @@ function townPeopleFromOldScale(people) {
   return newStarts[level] + Math.ceil(share * newLength);
 }
 
-const fromBackHouses = (buildings) => [...buildings].sort((a, b) => b.lift - a.lift);
+const depthOf = ({ kind, lift }) => (BEHIND_HOUSES[kind] ?? 0) + lift;
+const fromBackHouses = (buildings) => [...buildings].sort((a, b) => depthOf(b) - depthOf(a));
 const groundOf = ({ x, lift }) => farHillTop(x) + 2 - lift;
 
 function drawBuilding(layer, building) {
@@ -59,11 +67,13 @@ function drawBuilding(layer, building) {
   if (kind === 'house') drawFarHouse(layer, x, FAR[roof], lift);
   if (kind === 'church') drawFarTower(layer, x, groundOf(building), 9, FAR.blue);
   if (kind === 'castle') drawFarCastle(layer, x);
+  if (isLandmark(building)) drawLandmark(layer, building, groundOf(building));
 }
 
 function lampsOf(building) {
   const { kind, x } = building;
   const ground = groundOf(building);
+  if (isLandmark(building)) return lampsOfLandmark(building, ground);
   if (kind === 'castle') return [[x - 3, ground - 4], [x + 3, ground - 4], [x, ground - 9]];
   if (kind === 'church') return [[x - 1, ground - 6]];
   return [[x + 1, ground - 3]];
@@ -90,6 +100,8 @@ class Town {
     this.cloud = drawCloud();
     tintLayer(this.cloud, TINT.view);
     this.time = 0;
+    this.large = new LargeTown();
+    this.people = people;
     this.buildings = townFor(people);
     this.standing = buildTownLayer(this.buildings);
     this.rising = [];
@@ -105,6 +117,7 @@ class Town {
     const known = new Set(this.buildings.map(({ id }) => id));
     const buildings = townFor(people);
     const newOnes = fromBackHouses(buildings.filter(({ id }) => !known.has(id))).reverse();
+    this.people = people;
     this.buildings = buildings;
     if (wantsLessMotion.matches) {
       this.standing = buildTownLayer(buildings);
@@ -155,28 +168,41 @@ class Town {
       const place = (x + drift - CLOUD_ROAD.from) % CLOUD_ROAD.length;
       painter.stamp(this.cloud, place + CLOUD_ROAD.from, y);
     });
+    if (this.people >= BALLOON_FROM) this.large.drawBalloon(painter, this.time);
+    const [risingBehind, risingInFront] = [true, false].map((isBehind) => this.rising.filter(({ building }) => isLandmark(building) === isBehind));
+    risingBehind.forEach((entry) => this.drawRising(painter, entry)); // behind the hill, so nothing has to be cut off
     painter.stampRows(this.hills, first, count);
     painter.stampRows(this.standing, first, count);
-    this.rising.forEach((entry) => this.drawRising(painter, entry));
+    this.large.drawSails(painter, this.homes, this.time);
+    risingInFront.forEach((entry) => this.drawRising(painter, entry));
+    this.rising.forEach((entry) => this.drawDust(painter, entry));
     this.lasting?.drawView(painter);
     this.unrest.renew(this.mood, this.buildings, this.homes, this.lasting?.view);
     this.unrest.draw(painter, this.time);
     if (darkness > 0) this.drawNight(painter, darkness);
   }
 
-  // A building comes up from the ground, and dust flies where it breaks through.
+  // A building comes up from the ground.
   drawRising(painter, { building, layer, start }) {
     const time = this.risingTime - start;
     if (time < 0) return;
     const { x } = building;
     const ground = groundOf(building);
-    const reach = building.kind === 'castle' ? 13 : 6;
-    const depth = (1 - slowDown(shareOf(time, 0, RISE_SECONDS))) * RISE_DEPTH;
-    painter.within(x - reach, ground - 20, reach * 2 + 1, 20, () => painter.stamp(layer, 0, depth));
-    this.drawDust(painter, x, ground, time, reach - 2);
+    const reach = reachOf(building);
+    const wholeDepth = Math.max(RISE_DEPTH, LANDMARK_HEIGHTS[building.kind] ?? 0);
+    const depth = (1 - slowDown(shareOf(time, 0, RISE_SECONDS))) * wholeDepth;
+    const paint = () => painter.stamp(layer, 0, depth);
+    if (isLandmark(building)) paint();
+    else painter.within(x - reach, ground - 20, reach * 2 + 1, 20, paint);
   }
 
-  drawDust(painter, x, ground, time, reach) {
+  // It flies where a building breaks through the ground.
+  drawDust(painter, { building, start }) {
+    const time = this.risingTime - start;
+    if (time < 0) return;
+    const { x } = building;
+    const ground = groundOf(building);
+    const reach = reachOf(building) - 2;
     for (let i = 0; i < 10; i += 1) {
       const share = shareOf(time, 0.06 + noiseAt(i, x) * 0.35, DUST_SECONDS);
       if (share === 0 || share === 1) continue;

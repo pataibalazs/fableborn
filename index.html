@@ -22,6 +22,8 @@
 <link rel="stylesheet" href="deal-room.css">
 <link rel="stylesheet" href="food.css">
 <link rel="stylesheet" href="languages.css">
+<link rel="stylesheet" href="doors.css">
+<link rel="stylesheet" href="phone.css">
 <script src="src/lost-parts.js"></script>
 <script src="src/languages/language.js"></script>
 </head>
@@ -49,6 +51,7 @@
   <div id="goods" class="goods" aria-hidden="true"></div>
   <p id="toast" class="toast" role="status"></p>
   <p id="hurry-hint" class="hurry-hint" role="status"></p>
+  <img class="coming" src="icons/king.svg" alt="">
   <canvas id="veil" class="veil" aria-hidden="true"></canvas>
   <section id="bubble" class="panel bubble" aria-label="Request">
     <span class="frame" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -67,6 +70,7 @@
       <button class="pieces-less" type="button" aria-label="One less">−</button>
       <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="How many">
       <button class="pieces-more" type="button" aria-label="One more">+</button>
+      <button class="pieces-ten" type="button" aria-label="Ten more">+10</button>
       <span class="pieces-cost"></span>
       <span class="pieces-limit"></span>
     </div>
@@ -168,6 +172,7 @@
     <div class="mood-page">
       <p class="mood-now"><span class="mood-heart"></span><strong class="goods-amount"></strong></p>
       <p class="goods-about"></p>
+      <ul class="goods-sources" aria-label="Today" hidden></ul>
       <p class="goods-rule"></p>
       <p class="mood-news goods-news"></p>
       <button id="goods-bakery" class="answer accept" type="button" hidden><span class="face">To the bakery</span></button>
@@ -232,6 +237,7 @@
 <script src="src/cast/dilemma-looks.js"></script>
 <script src="src/cast-motion.js"></script>
 <script src="src/unrest-view.js"></script>
+<script src="src/large-town.js"></script>
 <script src="src/town.js"></script>
 <script src="src/seat-parts.js"></script>
 <script src="src/seats.js"></script>
@@ -312,6 +318,7 @@
 <script src="src/day-view.js"></script>
 <script src="src/piece-counter.js"></script>
 <script src="src/late/dice-throw.js"></script>
+<script src="src/doors.js"></script>
 <script src="src/bubble.js"></script>
 <script src="src/night-sky.js"></script>
 <script src="src/evening-guests.js"></script>
@@ -337,6 +344,8 @@
 <script src="src/magic-view.js"></script>
 <script src="src/trophies/gifts.js"></script>
 <script src="src/trophies/drawings.js"></script>
+<script src="src/trophies/jokes.js"></script>
+<script src="src/trophies/gift-flight.js"></script>
 <script src="src/trophies/room.js"></script>
 <script src="src/trophies/place.js"></script>
 <script src="src/deals/evening-places.js"></script>

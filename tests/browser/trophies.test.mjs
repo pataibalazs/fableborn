@@ -77,15 +77,43 @@ test('a new kingdom: the trophy room is open, its shelves are empty, and a yes f
     game.audience.record(request, game.day, true, 1);
     game.onAnswer(request, true);
   })()`);
-  const news = await tab.run('places.messages');
-  assert.ok(news.includes('On the shelf: A Wall Full of Paint'), news.join());
+  const isMarked = () => tab.run("document.querySelector('#trophies-button').classList.contains('has-news')");
+  assert.deepEqual([await tab.run("document.querySelectorAll('.gift-in-hand').length"), await isMarked()], [1, false], 'it goes through the hand of the king');
+  await tab.until("places.messages.includes('On the shelf: A Wall Full of Paint') || document.querySelector('.toast').textContent.includes('A Wall Full of Paint')");
+  assert.deepEqual([await tab.run("document.querySelectorAll('.gift-in-hand').length"), await isMarked()], [0, true]);
   await goToTrophies(tab);
+  assert.equal(await isMarked(), false, 'the star goes when he looks');
   assert.deepEqual(await foundTitles(tab), ['A Wall Full of Paint', 'Somebody at the Door']);
   await openWindow(tab, '.trophy-spot.is-found', '.trophy-card');
   const card = await tab.run("['h2', '.trophy-words', '.trophy-giver'].map((part) => document.querySelector(`.trophy-card ${part}`).textContent)");
   assert.deepEqual(card, ['A Wall Full of Paint', 'It does nothing at all, and it does it very well.', 'Brought by Coco Splatt']);
   await tab.click('.trophy-card .answer');
   await tab.until("!document.querySelector('.trophy-card').open");
+  assert.deepEqual(realProblems(tab), []);
+});
+
+test('every thing on the shelf knows a joke, and a tap on its picture tells it again', options, async () => {
+  const tab = await openGame();
+  await tab.run(FIND_ALL);
+  await goToTrophies(tab);
+  const lazy = await tab.run(`(() => {
+    const { room } = places;
+    const canvas = room.card.querySelector('canvas');
+    return room.gifts.filter((spot) => {
+      room.lookAt(spot);
+      const still = canvas.toDataURL();
+      const pictures = new Set();
+      for (let i = 0; i < 40 && room.joke; i += 1) { room.updateJoke(0.1); pictures.add(canvas.toDataURL()); }
+      const isStillAgain = room.joke === null && canvas.toDataURL() === still;
+      room.card.close();
+      return pictures.size < 4 || !isStillAgain;
+    }).map(({ gift }) => gift.title);
+  })()`);
+  assert.deepEqual(lazy, []);
+  await tab.run('places.room.lookAt(places.room.gifts[0]); places.room.updateJoke(5); 0');
+  assert.equal(await tab.run('places.room.joke'), null);
+  await tab.run("document.querySelector('.trophy-picture').click()");
+  assert.equal(await tab.run('places.room.joke !== null'), true);
   assert.deepEqual(realProblems(tab), []);
 });
 

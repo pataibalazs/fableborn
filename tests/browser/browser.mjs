@@ -23,6 +23,7 @@ const FILE_TYPES = {
 };
 const KEYS = {
   a: { code: 'KeyA', number: 65, text: 'a' },
+  c: { code: 'KeyC', number: 67, text: 'c' },
   d: { code: 'KeyD', number: 68, text: 'd' },
   ' ': { code: 'Space', number: 32, text: ' ' },
   Enter: { code: 'Enter', number: 13, text: '\r' },

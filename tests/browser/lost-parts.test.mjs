@@ -52,6 +52,19 @@ test('the button loads the page again, and then everything is there', options, a
   assert.equal(await tab.run('game.day'), JSON.parse(TEXT).day);
 });
 
+test('on a very slow net a crown shows that something is coming, and it goes when the game begins', options, async () => {
+  const tab = await page.browser.newPage({});
+  page.tabs.push(tab);
+  await tab.send('Network.enable');
+  await tab.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 120000, uploadThroughput: 120000 });
+  await tab.send('Page.navigate', { url: `${page.server.address}/play` });
+  await tab.until("document.querySelector('.coming')?.complete && Number(getComputedStyle(document.querySelector('.coming')).opacity) > 0.5", 15);
+  assert.equal(await tab.run("typeof game === 'undefined'"), true, 'it is there before the game');
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/coming.png`);
+  await tab.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await tab.until("typeof game === 'object' && document.querySelector('.coming') === null", 30);
+});
+
 test('it speaks the language of the player', options, async () => {
   const tab = await openWithout('src/quests/effects.js', 'hu-HU,hu');
   await tab.until(`${WINDOW}?.open`);

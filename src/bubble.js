@@ -40,6 +40,7 @@ class SpeechBubble {
     this.comesLater = root.querySelector('.comes-later');
     this.dice = new DiceThrow(root.querySelector('.dice'));
     this.counter = new PieceCounter(root.querySelector('.pieces'), (accepted) => (accepted ? this.acceptButton : this.refuseButton).click());
+    this.doors = new Doors(root.closest('.stage')); // instead of the three answers when he asks for a door
     this.gear = document.getElementById('gear');
     this.announcer = document.getElementById('announcer');
     window.addEventListener('resize', () => this.limitRaise());
@@ -74,10 +75,12 @@ class SpeechBubble {
     this.comesLater.hidden = true;
     this.dice.close();
     this.counter.close();
+    this.showDoors();
     this.release();
     sound.play('panel', { volume: 0.4 });
     if (hasMark) sound.play(request.mark, { volume: 0.4, delay: 0.1 });
     this.say(this.bubbles[0], 'ask', delay);
+    this.addCoins();
     this.limitRaise();
     this.root.classList.add('is-open');
   }
@@ -154,7 +157,33 @@ class SpeechBubble {
     sound.play('button', { volume: 0.3 });
     this.showButtons();
     this.showSpeaker();
+    this.showDoors();
     this.say(words, 'ask', VOICE_DELAY);
+    this.addCoins();
+  }
+
+  get isDoorOpening() {
+    return this.doors.isChosen;
+  }
+
+  showDoors() {
+    const { questions } = this.visitor.request;
+    const hasDoors = !this.hasMore && questions !== undefined && asksForDoor(questions);
+    if (hasDoors) this.doors.open(questions.answers[questions.done]);
+    else this.doors.close();
+  }
+
+  // Behind the last words about "a few coins" lie one to three of them, see coinsOf() in court.js. They come like letters.
+  addCoins() {
+    const { coins = 0 } = this.visitor.request;
+    if (this.hasMore || coins === 0) return;
+    const place = document.createElement('span');
+    place.className = 'word price-coins';
+    place.innerHTML = iconPicture('gold').repeat(coins);
+    const pictures = [...place.children];
+    pictures.forEach((picture) => picture.classList.add('letter'));
+    this.wordsElement.append(place);
+    this.letters.push(...pictures);
   }
 
   // Behind the words lie all bubbles of this visit, invisible. So there is room for the longest, and nothing moves when one
@@ -176,9 +205,22 @@ class SpeechBubble {
     });
   }
 
-  // The next question of somebody who has several, with other answers.
-  askNext(words, answers) {
+  // The next question of somebody who has several, with other answers. When he has asked for a door, it opens first. "greet" is what the
+  // king does when he sees that he was right.
+  askNext(words, answers, greet) {
+    if (!this.isDoorOpening) {
+      greet();
+      this.askAtOnce(words, answers);
+      return;
+    }
+    this.doors.reveal(true, greet);
+    this.waitLeft = DOOR_TIMES.all;
+    this.whatIsNext = () => this.askAtOnce(words, answers);
+  }
+
+  askAtOnce(words, answers) {
     this.resized(() => {
+      this.doors.close();
       this.makeRoomFor([]);
       this.nameGuesses(answers);
       this.say(words, 'ask', VOICE_DELAY);
@@ -277,6 +319,7 @@ class SpeechBubble {
     this.answers.classList.add('is-given');
     chosen.classList.add('is-chosen');
     const sayLastWords = () => this.resized(() => {
+      this.doors.close();
       this.answers.hidden = true;
       this.counter.close();
       this.hideReason();
@@ -286,7 +329,7 @@ class SpeechBubble {
     });
     const dice = diceOfAnswer(request, accepted);
     const isThrowing = dice !== undefined;
-    this.waitLeft = delay;
+    this.waitLeft = this.isDoorOpening ? DOOR_TIMES.all : delay;
     this.whatIsNext = isThrowing ? () => this.throwDice(dice, sayLastWords) : sayLastWords;
   }
 
@@ -403,6 +446,7 @@ class SpeechBubble {
   }
 
   close() {
+    this.doors.close();
     this.root.classList.remove('is-open');
     this.speaker.isTalking = false;
     Object.assign(this, { visitor: null, next: null, speaker: null });
@@ -415,6 +459,7 @@ class SpeechBubble {
   update(delta) {
     if (!this.visitor) return;
     this.dice.update(delta);
+    this.doors.update(delta);
     this.waitLeft -= delta;
     if (this.waitLeft > 0) return;
     if (this.whatIsNext) {

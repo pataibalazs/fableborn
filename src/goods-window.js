@@ -43,6 +43,48 @@ const GOODS_WORDS = {
   },
 };
 
+// ---- where the gold of the day came from, and where it went
+const SOURCES_OF_GOLD = [
+  { label: 'Guests', of: ({ guests }) => guests },
+  { label: 'Taxes', of: ({ gifts }) => goldOfGifts(gifts, ({ id }) => id === TAXES) },
+  { label: 'Deals', of: ({ gifts }) => goldOfGifts(gifts, ({ isDeal }) => isDeal === true) },
+  { label: 'Tribute to the Great Kingdom', of: ({ gifts }) => goldOfGifts(gifts, ({ id }) => id === TRIBUTE) },
+  { label: 'War with the Great Kingdom', of: ({ gifts }) => goldOfGifts(gifts, ({ id }) => id === WAR) },
+];
+const REST_OF_GOLD = 'Bakery and buildings'; // what the king has bought himself
+
+function goldOfGifts(gifts, isWanted) {
+  const wanted = gifts.filter(isWanted);
+  return wanted.reduce((sum, { change }) => sum + (change.gold ?? 0), 0);
+}
+
+const isFromGuest = (gift) => !gift.isDeal && !isGiftOfRealm(gift);
+
+// answered: everybody of today with his "gold", gifts: what the evening has brought, difference: between this evening and the morning.
+// Returns [{ label, gold }] without those that brought nothing, or none at all when an older version has begun the day.
+function sourcesOfGold({ answered, gifts, difference }) {
+  const isKnown = answered.every(({ gold }) => gold !== undefined);
+  if (!isKnown) return [];
+  const goldOfAnswers = answered.reduce((sum, { gold }) => sum + gold, 0);
+  const goldLater = goldOfGifts(gifts, isFromGuest);
+  const guests = goldOfAnswers + goldLater;
+  const known = SOURCES_OF_GOLD.map(({ label, of }) => ({ label, gold: of({ guests, gifts }) }));
+  const sumOfKnown = known.reduce((sum, { gold }) => sum + gold, 0);
+  const rest = { label: REST_OF_GOLD, gold: difference - sumOfKnown };
+  return [...known, rest].filter(({ gold }) => gold !== 0);
+}
+
+function sourceRow({ label, gold }) {
+  const row = document.createElement('li');
+  const name = document.createElement('span');
+  const number = document.createElement('b');
+  name.textContent = translated(label);
+  number.textContent = changeText(gold);
+  number.className = changeKind(gold);
+  row.append(name, number);
+  return row;
+}
+
 class GoodsWindow {
   constructor(dialog, stockBar, audience) {
     this.dialog = dialog;
@@ -51,6 +93,7 @@ class GoodsWindow {
     this.onBakery = () => {};
     this.canVisitBakery = () => true; // not in the evening, and not when the king is there already
     this.isEveningTold = () => false; // as in mood-window.js
+    this.goldOfToday = () => []; // the rows of the evening, see sourcesOfGold()
     const keys = Object.keys(GOODS_WORDS);
     keys.forEach((key) => this.listenTo(key));
     const closeButton = dialog.querySelector('#goods-close');
@@ -95,7 +138,16 @@ class GoodsWindow {
     newsElement.textContent = newsText && translated(newsText);
     if (newsIcon) newsElement.insertAdjacentHTML('afterbegin', iconPicture(newsIcon));
     newsElement.hidden = newsText === '';
+    this.writeSources(key);
     const hasBakery = key === 'bread' && this.audience.bakery.isOpen;
     this.bakeryButton.hidden = !hasBakery || !this.canVisitBakery();
+  }
+
+  writeSources(key) {
+    const list = this.dialog.querySelector('.goods-sources');
+    const sources = key === 'gold' ? this.goldOfToday() : [];
+    const rows = sources.map(sourceRow);
+    list.replaceChildren(...rows);
+    list.hidden = rows.length === 0;
   }
 }

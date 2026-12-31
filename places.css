@@ -72,3 +72,4 @@ body.is-away { touch-action: none; } /* the whole page takes the finger for the 
   color: #2b1225; background: #fffaf0; box-shadow: 0 0 0 var(--p) #1d1230; pointer-events: none;
 }
 .name-tip[hidden] { display: none; }
+.name-tip small { display: block; margin-top: .15em; font-size: .85em; font-weight: 600; } /* what a number is good for */

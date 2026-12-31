@@ -20,6 +20,7 @@ function answerForMe(request, body) {
     world.namings.push(body.kingdomName);
     if (body.kingdomName === 'Taken') return { status: 409, body: { error: 'x', trouble: 'kingdom_name_taken' } };
     if (body.kingdomName === '?!') return { status: 400, body: { error: 'A name has letters.' } };
+    if (body.kingdomName === 'Too late') return { status: 401, body: { error: 'Nobody is signed in' } };
     world.user.kingdomName = body.kingdomName;
     return { body: { kingdomName: body.kingdomName } };
   }
@@ -189,7 +190,7 @@ test('the kingdom gets a name before the first guest gets an answer', options, a
   await tab.press('Escape');
   await press(tab, '.answer');
   assert.deepEqual(world.namings, [], 'not without a name');
-  for (const [name, message] of [['Taken', /Another kingdom already has this name/], ['?!', /A name has letters/]]) {
+  for (const [name, message] of [['Taken', /Another kingdom already has this name/], ['?!', /2 to 24 letters or numbers/], ['Too late', /Sign in again/]]) {
     await tab.run(`document.querySelector('${GATE} input').value = ''; document.querySelector('${GATE} input').focus()`);
     await tab.type(name);
     await tab.press('Enter');
@@ -200,7 +201,7 @@ test('the kingdom gets a name before the first guest gets an answer', options, a
   await tab.type('Wandaland');
   await press(tab, '.answer');
   await tab.until(IS_PLAYING);
-  assert.deepEqual(world.namings, ['Taken', '?!', 'Wandaland']);
+  assert.deepEqual(world.namings, ['Taken', '?!', 'Too late', 'Wandaland']);
 });
 
 test('the wrong account can be left before it has a name', options, async () => {

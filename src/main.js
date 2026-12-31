@@ -68,17 +68,25 @@ const hallInput = new HallInput(document.querySelector('.stage'), { game, places
 // ---- The book of faces notes everybody who gets an answer. A new seal is only a line of news.
 const albumWindow = new AlbumWindow(document.getElementById('album'), document.getElementById('album-button'), album);
 albumWindow.onSeen = (pages) => distantKingdom?.messenger.send({ type: 'readAlbum', pages: pages.join(',') });
+const giftFlight = new GiftFlight(goods, places.trophiesButton);
+places.trophiesButton.addEventListener('click', () => giftFlight.seen());
+function bringToShelf(gift) {
+  const { hands } = game.queue.first;
+  giftFlight.bring(gift, hands, () => places.announce(`On the shelf: ${gift.title}`));
+}
+
 // "told" is the visit as the server has noted it.
 game.onAnswer = (request, accepted, told = null) => {
   const visit = told ?? { id: request.id, day: game.day, accepted, isStoryOver: isStoryOver(request, accepted, audience.guestBook) };
   const earnedSeals = album.meet(visit);
   earnedSeals.forEach(({ title }) => places.announce(`New royal seal in your book: ${title}`));
   const gift = accepted && trophyBroughtBy(request.id, audience.guestBook.planner.history);
-  if (gift) places.announce(`On the shelf: ${gift.title}`);
+  if (gift) bringToShelf(gift);
 };
 
 game.onMorningNews = (line) => places.announce(line);
 if (game.state !== 'waiting') game.tellMorning(); // the page was loaded again before the first answer; otherwise the doors are still closed
+goodsWindow.goldOfToday = () => game.sourcesOfGold;
 goodsWindow.onBakery = () => places.go('food');
 goodsWindow.canVisitBakery = () => game.canVisitBaker && places.now !== 'food';
 [goodsWindow, moodWindow].forEach((dialogWindow) => { dialogWindow.isEveningTold = () => game.isDayOver; });

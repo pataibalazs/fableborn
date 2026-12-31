@@ -55,7 +55,7 @@ const countOfYardPart = (part) => wholeFrom(0, YARD_PARTS[part].length);
 const YARD_BOUGHT_EXAMPLE = { cart: countOfYardPart('cart'), axe: countOfYardPart('axe'), cutter: countOfYardPart('cutter') };
 const FOUNDER_EXAMPLE = { refused: wholeFrom(0), day: wholeFrom(1) };
 const SAVE_EXAMPLE = {
-  savedAt: 0, day: wholeFrom(1), decisions: 0, today: maybe([{ id: '', accepted: false, isForced: maybe(false), carries: maybe(''), news: maybe(''), change: maybe(isDifference), outcome: maybe(isOutcome) }]), stock: AMOUNTS_EXAMPLE, morning: AMOUNTS_EXAMPLE, queue: [isWaiting], known: [''], shown: [''],
+  savedAt: 0, day: wholeFrom(1), decisions: 0, today: maybe([{ id: '', accepted: false, gold: maybe(Number.isInteger), isForced: maybe(false), carries: maybe(''), news: maybe(''), change: maybe(isDifference), outcome: maybe(isOutcome) }]), stock: AMOUNTS_EXAMPLE, morning: AMOUNTS_EXAMPLE, queue: [isWaiting], known: [''], shown: [''],
   stories: {
     nextIndex: 0, sinceVillager: 0, wasChapter: false, answers: 0, regulars: [''], waiting: [''], later: [{ id: '', at: 0 }], jobs: [''], facts: [''], news: [''],
     toldAt: listed(0), refusals: listed(wholeFrom(1)),
