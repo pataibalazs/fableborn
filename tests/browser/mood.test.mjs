@@ -22,7 +22,7 @@ const setAmounts = (tab, amounts) => tab.run(`setStock(${JSON.stringify(amounts)
 test('the window says how content the people are, and how many come or go', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
-  await tab.run('audience.bakery.bought = { oven: 6, worker: 0, shelf: 0 }'); // with bread for everybody
+  await tab.run('audience.bakery.isOpen = true; audience.bakery.bought = { oven: 6, worker: 0, shelf: 0 }'); // with bread for everybody
   await setAmounts(tab, { gold: 5000, bread: 5000 });
   const examples = [
     [{ people: 100, happiness: 10 }, 'Angry', /14 people leave in the evening/],
@@ -97,10 +97,10 @@ test('the window always tells the rule of the night, with the numbers of the rul
 test('the other four numbers have a window, too', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
-  await tab.run('audience.bakery.bought = { oven: 1, worker: 0, shelf: 0 }');
+  await tab.run('audience.bakery.isOpen = true; audience.bakery.bought = { oven: 1, worker: 0, shelf: 0 }');
   await setAmounts(tab, { gold: -20, bread: 40, wood: 12000, people: 100, happiness: 50 });
   const examples = [
-    ['gold', 'Gold', '−20', /pay 55 gold/, /owe up to 200/], ['bread', 'Bread', '40', /eat 20 loaves/, /ready at once/],
+    ['gold', 'Gold', '−20', /pay 55 gold/, /owe up to 300/], ['bread', 'Bread', '40', /eat 20 loaves/, /ready at once/],
     ['wood', 'Wood', '12.0K', /^$/, /owe up to 20 wood/], ['people', 'People', '100', /5 new people/, /unhappy people leave/],
   ];
   for (const [key, title, amount, news, rule] of examples) {

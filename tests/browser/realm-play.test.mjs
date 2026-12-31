@@ -24,13 +24,13 @@ async function pressInEveryWay(tab, name, letter) {
 
 test('a price that leads exactly to the limit can be paid with a click, and the debt can be seen', options, async () => {
   const tab = await page.open();
-  await askFor(tab, { gold: -250 }, { gold: 50 });
+  await askFor(tab, { gold: -350 }, { gold: 50 });
   assert.equal(await tab.run(REASON), '');
   await tab.click('#accept');
-  assert.equal(await tab.run('stockBar.amountOf("gold")'), -200);
+  assert.equal(await tab.run('stockBar.amountOf("gold")'), -300);
   assert.equal(await decisionsOf(tab), 1);
   await tab.run('step(3)');
-  assert.equal(await tab.run(goldShown), '\u2212200');
+  assert.equal(await tab.run(goldShown), '\u2212300');
   await tab.until("getComputedStyle(document.querySelector('.stock-label b')).color === 'rgb(255, 143, 122)'"); // it fades to red
   assertNoProblems(tab);
 });
@@ -38,9 +38,9 @@ test('a price that leads exactly to the limit can be paid with a click, and the 
 for (const [name, size] of Object.entries(SIZES)) {
   test(`${name}: one gold more cannot be accepted by mouse, finger or key, and a no still works`, options, async () => {
     const tab = await page.open(size);
-    await askFor(tab, { gold: -251 }, { gold: 50 });
+    await askFor(tab, { gold: -351 }, { gold: 50 });
     const reason = await tab.run(REASON);
-    assert.equal(reason, 'You can only borrow 200 gold. This needs 51 in your purse.');
+    assert.equal(reason, 'You can only borrow 300 gold. This needs 51 in your purse.');
     assert.ok(await tab.run(`document.getElementById('announcer').textContent.includes('${reason}')`), 'it is also read aloud');
     await pressInEveryWay(tab, 'accept', 'a');
     assert.equal(await decisionsOf(tab), 0);
@@ -75,19 +75,19 @@ test('the same presses do count when the answer is possible', options, async () 
 
 test('gold that comes in while somebody waits opens the way to a yes', options, async () => {
   const tab = await page.open();
-  await askFor(tab, { gold: -10 }, { gold: -195 });
+  await askFor(tab, { gold: -10 }, { gold: -295 });
   assert.equal(await tab.run(REASON), 'Nobody lends the king any more.');
-  await tab.run('{ setStock({ gold: -189 }); game.queue.first.request.change.gold = -12; step(0.1); }');
-  assert.equal(await tab.run(REASON), 'You can borrow 200 gold. You already owe 189.', 'the sentence follows the gold');
-  await tab.run('{ setStock({ gold: -188 }); step(0.1); }');
+  await tab.run('{ setStock({ gold: -289 }); game.queue.first.request.change.gold = -12; step(0.1); }');
+  assert.equal(await tab.run(REASON), 'You can borrow 300 gold. You already owe 289.', 'the sentence follows the gold');
+  await tab.run('{ setStock({ gold: -288 }); step(0.1); }');
   assert.equal(await tab.run(REASON), '');
   await tab.click('#accept');
-  assert.equal(await tab.run('stockBar.amountOf("gold")'), -200);
+  assert.equal(await tab.run('stockBar.amountOf("gold")'), -300);
 });
 
 test('when nobody lends any more, the tax collector is first and only a yes is possible', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 });`); // the tax of the evening is spent
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -300 });`); // the tax of the evening is spent
   await tab.run('goOn(); talkOver(); step(0.7);');
   await pause(700);
   const before = await tab.run('({ ...kingdomNow(), id: game.queue.first.request.id, change: game.queue.first.request.change, words: game.queue.first.request.words })');
@@ -110,7 +110,7 @@ for (const state of STATES) {
     const tab = await page.open();
     await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false);`);
     await tab.run('goOn(); finishDay(false);'); // the second evening, in unrest and with a tax behind it
-    await tab.run('setStock({ gold: -200 })');
+    await tab.run('setStock({ gold: -300 })');
     const reach = {
       arriving: "game.goToSleep(); goTo('arriving');",
       asking: 'goOn();',
@@ -272,7 +272,7 @@ test('the first evening with a debt says once how far it can go, also when the p
   await tab.run("goTo('asking'); setStock({ gold: 500, bread: 200, wood: 200 }); finishDay(false); goTo('summary');");
   assert.deepEqual(await told(), [], 'no debt');
   await tab.run("goOn(); finishDay(false); setStock({ gold: -20 }); goTo('summary'); game.openSummary();");
-  const line = 'You owe 20 gold. You can only borrow 200. Bill Overdue is coming.';
+  const line = 'You owe 20 gold. You can only borrow 300. Bill Overdue is coming.';
   assert.deepEqual(await told(), [line]);
   await tab.run('saveKingdom()');
   await reopen(tab);
@@ -291,7 +291,7 @@ const holdOpen = 'places.realUpdate = places.update; places.update = () => {};';
 
 test('with a blocked Accept the A key and a tap in the hall change nothing, and D goes on', options, async () => {
   const tab = await page.open();
-  await askFor(tab, { gold: -251 }, { gold: 50 });
+  await askFor(tab, { gold: -351 }, { gold: 50 });
   await tab.press('a', { times: 5 });
   await pause(450);
   await tab.clickAt(HALL);
@@ -341,7 +341,7 @@ test('the reason is read with the buttons, and neither the bubble nor the name o
 
 test('with the forced tax the D key and a tap change nothing, and A pays', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 }); goOn(); step(0.7);`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -300 }); goOn(); step(0.7);`);
   await pause(450);
   await tab.clickAt(HALL); // the whole sentence, with its number
   assert.ok(await tab.run('!game.bubble.whatIsNext'));
@@ -358,7 +358,7 @@ test('with the forced tax the D key and a tap change nothing, and A pays', optio
 
 test('taps between two guests lead to the ready words of the collector, never to an answer', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 }); game.goToSleep(); goTo('arriving'); ${holdOpen}`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -300 }); game.goToSleep(); goTo('arriving'); ${holdOpen}`);
   for (let i = 0; i < 6; i += 1) {
     await tab.clickAt(HALL);
     await tab.run('for (let j = 0; j < 8; j += 1) places.realUpdate(1 / 20)');
@@ -371,7 +371,7 @@ test('taps between two guests lead to the ready words of the collector, never to
 
 test('the collector and the angry villagers stand among the guests of the evening, also after loading again', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200 }); goOn(); finishDay(false); step(5); saveKingdom();`);
+  await tab.run(`goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -300 }); goOn(); finishDay(false); step(5); saveKingdom();`);
   const evening = `({
     label: document.querySelector('.summary-guests').getAttribute('aria-label'), mood: document.querySelector('.summary-mood').textContent,
     count: document.querySelectorAll('.summary-guests canvas').length,
@@ -399,8 +399,8 @@ test('whoever owes gold after an answer has the tax collector before him next, o
   assert.equal(after.length, before.length, 'one of the guests stays away for him');
   await tab.run("goTo('asking')");
   assert.equal(await tab.run('game.queue.first.request.id'), 'tax-collector');
-  assert.equal(await tab.run('game.choice.canRefuse'), true);
-  await tab.run('game.decide(false)');
+  assert.equal(await tab.run('game.choice.canRefuse'), false, 'nobody can refuse him');
+  await tab.run('game.decide(true)');
   const later = await tab.run(WAITING);
   assert.ok(!later.includes('tax-collector'), 'not a second time on the same day');
   await tab.run("while (!game.isDayOver) { goTo('asking'); setStock({ gold: -150 }); game.decide(false); }");

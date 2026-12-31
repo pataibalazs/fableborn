@@ -24,7 +24,7 @@ test('an admin calls a guest while the tax collector and the angry villagers wai
       await isLoaded;
     }
   })()`);
-  await tab.run(`goTo('asking'); setStock({ gold: -200, bread: -20, wood: -20, people: 40, happiness: 0 }); finishDay(false); setStock({ gold: -200 }); game.goToSleep(); goTo('morning');`);
+  await tab.run(`goTo('asking'); setStock({ gold: -300, bread: -20, wood: -20, people: 40, happiness: 0 }); finishDay(false); setStock({ gold: -300 }); game.goToSleep(); goTo('morning');`);
   await tab.run('{ window.panelKingdom = new PanelKingdom({ game, places, audience, stockBar }); true; }');
   const idsNow = () => tab.run('game.openRequests.map(({ id }) => id)');
   const before = await idsNow();
@@ -39,7 +39,8 @@ test('an admin calls a guest while the tax collector and the angry villagers wai
   assert.equal(withNewGuest.length, 6);
   assert.ok(withNewGuest.includes('angry-villagers'));
 
-  const lastOne = withNewGuest.findLast((id) => !['tax-collector', 'angry-villagers'].includes(id));
+  const guestsNow = await tab.run('game.openRequests.map(({ id }) => id).filter((id) => audience.guestBook.guests.has(id))'); // without the baker, too
+  const lastOne = guestsNow.at(-1);
   await tab.run(`panelKingdom.change(() => panelKingdom.callNext('${lastOne}', 0))`);
   const afterSwap = await idsNow();
   assert.equal(afterSwap[0], lastOne);

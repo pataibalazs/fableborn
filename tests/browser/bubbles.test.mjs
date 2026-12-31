@@ -114,7 +114,7 @@ test('every bubble is read aloud, and why a yes is not possible comes with the l
     await tab.run('game.goOn()');
   }
   const last = await heard();
-  assert.match(last.text, /^Coco Splatt: May I have a small bench by the well\? You can only borrow 200/);
+  assert.match(last.text, /^Coco Splatt: May I have a small bench by the well\? You can only borrow 300/);
   assert.equal(last.reason, false);
   await tab.run(speak(THREE, { gold: -900 })); // the same guest begins again, as after a change with the panel
   assert.equal((await heard()).reason, true);
@@ -150,9 +150,12 @@ test('closed and opened again between two bubbles, nothing is decided and the sa
 test('a whole day of guests with two bubbles ends in the evening, also with taxes and somebody who pushes in', options, async () => {
   const tab = await page.open();
   await tab.run(`{
-    const withOneMore = (visit) => { visit.bubbles = ['Wait, {gold} {price}.', ...visit.bubbles]; };
+    const withOneMore = (visit) => {
+      visit.bubbles = ['Wait, {gold} {price}.', ...visit.bubbles];
+      if (visit.again !== undefined) visit.again = \`Wait, {gold} {price}. // \${visit.again}\`; // the collector was here yesterday, too
+    };
     REALM_VISITORS.forEach(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits].forEach(withOneMore));
-    goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -200, happiness: 60 }); // glad people, or angry ones could push in, too
+    goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -300, happiness: 60 }); // glad people, or angry ones could push in, too
   }`); // the tax of the evening is spent
   await tab.run('goOn()');
   assert.equal(await tab.run('game.queue.first.request.id'), 'tax-collector');

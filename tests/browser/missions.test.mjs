@@ -42,8 +42,8 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   await tab.until("document.querySelector('#deals-button').dataset.count === '2'"); // written with the next frame
   await openRoom(tab);
   const papers = await tab.run(PAPERS);
-  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*every evening[^]*\+10[^]*−3[^]*End the deal/);
-  assert.match(papers[1], /Night market[^]*with Shady Sid[^]*Since day 1[^]*\+25[^]*End the deal/);
+  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*every evening[^]*\+25[^]*−3[^]*End the deal/);
+  assert.match(papers[1], /Night market[^]*with Shady Sid[^]*Since day 1[^]*\+20[^]*End the deal/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
   await tab.click('.deal-list li:first-child .deal-end');
   assert.match((await tab.run(PAPERS))[0], /Really end it\?/);
@@ -123,7 +123,7 @@ for (const seller of ['timber-tom', 'crumbs']) {
 
 test('the king says how many logs he wants, with the keys, the buttons and the field', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); ${bring('timber-tom')} setStock({ gold: -160, wood: 10 });`);
+  await tab.run(`goTo('asking'); ${bring('timber-tom')} setStock({ gold: -260, wood: 10 });`);
   const before = await tab.run('({ ...stockBar.amounts(), decisions: game.decisions })');
   await tab.run('game.answer(true)');
   const field = () => tab.run("({ isOpen: !document.querySelector('.pieces').hidden, value: document.querySelector('.pieces input').value, cost: document.querySelector('.pieces-cost').textContent.trim(), hasFocus: document.activeElement === document.querySelector('.pieces input') })");
@@ -268,7 +268,7 @@ test('the mine can be closed while people are inside, and that costs them at onc
 
 test('a deal that is not paid says so on its card, and in the list when its picture is hidden', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock({ gold: -200, people: 5, happiness: 50, bread: 50 });
+  await tab.run(`goTo('asking'); setStock({ gold: -300, people: 5, happiness: 50, bread: 50 });
     ['barnaby-bugg', 'doctor-downside'].forEach((id) => { const [visit] = audience.guestBook.guests.get(id).visits; audience.begin({ ...visit, id }, game.day); });
     audience.effects.hidePicture('doctor-downside');
     audience.effects.endDay(game.day, stockBar.amounts(), []);`);

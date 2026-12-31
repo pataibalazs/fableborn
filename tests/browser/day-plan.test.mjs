@@ -7,6 +7,8 @@ import { CHROME, openBrowser, pause, startServer } from './browser.mjs';
 
 const options = { skip: CHROME ? false : 'no Chrome on this computer' };
 const PLAN = ['chestnut', 'chancellor-quillby', 'sir-cedric-clatterby', 'paloma-daub', 'midnight-mittens', 'granny-purl', 'odo-bigpumpkin'];
+const FUNNY_ONE = 'granny-purl'; // in the first days of a kingdom the woodcutter or the baker comes in this place, see src/quests/founders.js
+const PLAN_OF_FOUNDERS = PLAN.filter((id) => id !== FUNNY_ONE);
 const OTHER_PLAN = ['a-quiet-stranger', 'chestnut', 'florian-holdstill', 'bumbles', 'fungilina', 'count-valentin-plumeworth', 'goldie-the-wish-fish'];
 const IS_PLAYING = "game.state === 'asking' && Boolean(places)";
 const GUESTS_IN_QUEUE = 'game.queue.visitors.map(({ request }) => request.id).filter((id) => audience.guestBook.guests.has(id))';
@@ -77,14 +79,14 @@ const realProblems = (tab) => tab.problems.filter((text) => !/favicon|api\/me/.t
 test('the guests of the date come in their order, also after loading again in the middle of the day', options, async () => {
   answer = () => ({ guests: PLAN });
   const tab = await openGame();
-  assert.deepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN.slice(0, 6));
+  assert.deepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN_OF_FOUNDERS.slice(0, 5));
   await tab.run("game.decide(true); for (let i = 0; i < 200; i += 1) places.update(1 / 20); saveKingdom();");
   await tab.reload();
   await tab.until(IS_PLAYING);
-  assert.deepEqual((await tab.run(GUESTS_IN_QUEUE)).slice(0, 6), PLAN.slice(1));
-  assert.deepEqual(await playDay(tab), PLAN.slice(1));
+  assert.deepEqual((await tab.run(GUESTS_IN_QUEUE)).slice(0, 6), PLAN_OF_FOUNDERS.slice(1));
+  assert.deepEqual(await playDay(tab), PLAN_OF_FOUNDERS.slice(1));
   await waitForMorning(tab);
-  assert.notDeepEqual(await playDay(tab), PLAN);
+  assert.notDeepEqual(await playDay(tab), PLAN_OF_FOUNDERS);
   assert.deepEqual(realProblems(tab), []);
 });
 
@@ -95,7 +97,7 @@ test('no plan, no server and strange answers: the game plays as always', options
     const tab = await openGame();
     assert.equal(await tab.run('audience.countOf(1)'), 7);
     assert.equal(await tab.run('audience.guestBook.planDate'), '');
-    assert.equal((await playDay(tab)).length, 7);
+    assert.equal((await playDay(tab)).length, 6);
   }
 });
 
@@ -163,11 +165,11 @@ test('an answer after 0.3 or 1.5 seconds: the first guests are those of the date
     answer = () => ({ guests: PLAN, delay });
     const tab = await openSlowly();
     await tab.until(IS_PLAYING, 30);
-    assert.deepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN.slice(0, 6), `after ${delay} ms`);
+    assert.deepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN_OF_FOUNDERS.slice(0, 5), `after ${delay} ms`);
     await checkPictures(tab);
-    assert.deepEqual(await playDay(tab), PLAN);
+    assert.deepEqual(await playDay(tab), PLAN_OF_FOUNDERS);
     await waitForMorning(tab);
-    assert.notDeepEqual(await playDay(tab), PLAN);
+    assert.notDeepEqual(await playDay(tab), PLAN_OF_FOUNDERS);
     assert.deepEqual(realProblems(tab), []);
   }
 });
@@ -184,7 +186,7 @@ test('an answer after 10 seconds is not waited for: the guests come by chance an
   assert.deepEqual(await tab.run(QUEUE_IDS), before);
   await checkPictures(tab);
   assert.equal(await tab.run('audience.guestBook.planDate'), '');
-  assert.equal((await playDay(tab)).length, 7);
+  assert.equal((await playDay(tab)).length, 6);
 });
 
 // Opens the game with a question that the server only answers when the test wants it.
@@ -213,18 +215,18 @@ test('a late answer never changes the people in the hall; the next day uses it',
   await playDay(tab);
   await waitForMorning(tab);
   const second = await playDay(tab);
-  assert.deepEqual([...second].sort(), [...PLAN].sort()); // whoever still stood in the hall yesterday comes a bit later
+  assert.deepEqual([...second].sort(), [...PLAN_OF_FOUNDERS].sort()); // whoever still stood in the hall yesterday comes a bit later
 });
 
 test('an answer in the night comes in time for the morning, also when others were chosen already', options, async () => {
   const { tab, sendPlan } = await openWithoutAnswer();
   await playDay(tab);
   assert.equal(await tab.run('game.state'), 'morning');
-  assert.notDeepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN.slice(0, 6));
+  assert.notDeepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN_OF_FOUNDERS.slice(0, 5));
   await sendPlan();
   await waitForMorning(tab);
-  assert.deepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN.slice(0, 6));
-  assert.deepEqual(await playDay(tab), PLAN);
+  assert.deepEqual(await tab.run(GUESTS_IN_QUEUE), PLAN_OF_FOUNDERS.slice(0, 5));
+  assert.deepEqual(await playDay(tab), PLAN_OF_FOUNDERS);
   assert.deepEqual(realProblems(tab), []);
 });
 
@@ -236,7 +238,7 @@ test('closed while the first guests still wait outside, the kingdom opens with t
   answer = () => ({ guests: PLAN });
   await tab.reload();
   await tab.until(IS_OPEN, 20);
-  assert.deepEqual(await playDay(tab), PLAN);
+  assert.deepEqual(await playDay(tab), PLAN_OF_FOUNDERS);
   assert.deepEqual(realProblems(tab), []);
 });
 
@@ -270,7 +272,7 @@ test('on the next date an old kingdom gets the guests of that date before anybod
   await tab.reload();
   await tab.until(IS_PLAYING);
   assert.equal(await tab.run('game.day'), 2);
-  assert.deepEqual(await playDay(tab), OTHER_PLAN);
+  assert.deepEqual(await playDay(tab), OTHER_PLAN.filter((id) => id !== 'count-valentin-plumeworth')); // the baker comes in his place
   assert.deepEqual(realProblems(tab), []);
 });
 

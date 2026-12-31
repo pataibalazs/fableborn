@@ -6,7 +6,7 @@ import { pause } from './browser.mjs';
 import { askFor, assertNoProblems, options, SIZES, useBrowser } from './realm-page.mjs';
 
 const page = useBrowser();
-const WIDEST = { gold: -200, bread: -20, wood: 12345, people: 88888, happiness: 100 };
+const WIDEST = { gold: -300, bread: -20, wood: 12345, people: 88888, happiness: 100 };
 const GRUMBLING = { ...WIDEST, happiness: 30 };
 const folder = process.env.REALM_PICTURES;
 const BOXES = `(selector) => [...document.querySelectorAll(selector)].filter((node) => node.offsetParent !== null).map((node) => {
@@ -51,7 +51,7 @@ for (const [name, size] of Object.entries(SIZES)) {
         const guest = audience.guestBook.guests.get('${id}');
         const { first } = game.queue;
         first.look = guest.look;
-        first.request = { ...guest.visits[0], id: guest.id, name: guest.name, look: guest.look, change: { gold: -500 } };
+        first.request = { ...guest.visits[0], id: guest.id, name: guest.name, look: guest.look, change: { gold: -600 } };
         setStock({ gold: 150 });
         game.startAsking();
         step(0.1); talkOver(); step(0.7);
@@ -59,7 +59,7 @@ for (const [name, size] of Object.entries(SIZES)) {
       await pause(700);
       if (folder) await tab.picture(`${folder}/too-dear-${id}-${name}.png`);
       const reason = await tab.run("document.querySelector('.why-not').textContent");
-      assert.equal(reason, 'You can only borrow 200 gold. This needs 300 in your purse.');
+      assert.equal(reason, 'You can only borrow 300 gold. This needs 300 in your purse.');
       const parts = await tab.run(`(${BOXES})('.gear, .stock-label, #bubble .name, .answers .answer, .why-not')`);
       parts.forEach((box) => assert.ok(isInside(box, screen), `${id}: ${box.name}`));
       assertApart(parts);
@@ -71,14 +71,14 @@ for (const [name, size] of Object.entries(SIZES)) {
     const tab = await page.open(size);
     await tab.run("goTo('asking'); finishDay(true);");
     await tab.run(`{
-      setStock({ gold: -200, bread: -20, wood: -20, people: 40, happiness: 30 }); game.morningStock = { gold: 120, bread: 4, wood: 20, people: 40, happiness: 40 };
+      setStock({ gold: -300, bread: -20, wood: -20, people: 40, happiness: 30 }); game.morningStock = { gold: 120, bread: 4, wood: 20, people: 40, happiness: 40 };
       game.openSummary(); step(5);
     }`);
     await pause(3600);
     const [frame] = await tab.run(`(${BOXES})('#summary')`);
     const news = await tab.run(`(${BOXES})('.news li')`);
     assert.equal(news.length, 2);
-    assert.match(news[0].name, /You owe 200 gold/);
+    assert.match(news[0].name, /You owe 300 gold/);
     const parts = await tab.run(`(${BOXES})('.summary-list li > *, .summary-mood, #summary .moon, #next-day, .summary-guests canvas')`);
     const everything = [...news, ...parts];
     if (folder) await tab.picture(`${folder}/first-debt-${name}.png`);
@@ -114,7 +114,7 @@ for (const [name, size] of Object.entries(SIZES)) {
     everything.forEach((box) => assert.ok(isInside(box, frame), `${box.name} is in the window`));
     assertApart(everything);
     const red = await tab.run("[...document.querySelectorAll('.summary-list b.is-below')].map((number) => number.textContent)");
-    assert.deepEqual(red, ['\u2212200', '\u221220']);
+    assert.deepEqual(red, ['\u2212300', '\u221220']);
     if (folder) await tab.picture(`${folder}/evening-${name}.png`);
     assertNoProblems(tab);
   });
