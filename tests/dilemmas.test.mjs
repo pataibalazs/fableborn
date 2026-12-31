@@ -185,7 +185,7 @@ test('the mine brings gold every evening and never falls in during the first wee
   const setup = kingdomWithMine();
   const { safe, card } = fallIn(setup);
   safe.forEach(({ change, outcome }) => {
-    assert.ok(change.gold >= 25 && change.gold <= 35 && change.wood === 5);
+    assert.ok(change.gold === 20 && change.wood === -5);
     assert.equal(outcome, undefined);
   });
   assert.deepEqual([card.outcome, plain(card.change)], ['bad', {}]);
@@ -217,7 +217,7 @@ test('the miner comes on the next day as the last one, and with a yes the mine w
   assert.deepEqual([after.gold - before.gold, after.wood - before.wood, after.people - before.people], [-fifth, -80, 0]);
   const card = evening(ALWAYS);
   assert.deepEqual([card.outcome, card.line], ['good', 'All eight are out, and the mine is open again.']);
-  assert.ok(card.change.gold >= 25);
+  assert.equal(card.change.gold, 20);
   assert.equal(mine().reopened, undefined);
   assert.equal(evening(ALWAYS).outcome, undefined, 'safe for some evenings again');
 });

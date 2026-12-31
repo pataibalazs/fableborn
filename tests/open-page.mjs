@@ -1,6 +1,6 @@
 // Opens the game without drawing it, and plays like game.js and visitors.js. For the tests.
 import assert from 'node:assert/strict';
-import { loadGame } from './load-game.mjs';
+import { loadGame, WITH_BOTH_PLACES } from './load-game.mjs';
 
 const QUEUE_LENGTH = 6;
 export const { STORY_PLACES, USUAL_DAY } = loadGame({ without: ['src/day-plan.js'] })(`{
@@ -45,7 +45,7 @@ export async function openPage({ date = MONDAY, storage = memoryStorage(), answe
     return { ok: true, json: async () => ({ date: wanted, guests }) };
   };
   const world = { fetch, localStorage: storage, location: { protocol, hostname: 'localhost' }, clock };
-  const run = loadGame({ last: 'src/save.js', without: ['src/sound.js', 'src/economy.js'], world, before: CLOCK, after });
+  const run = loadGame({ last: 'src/save.js', without: ['src/sound.js', 'src/economy.js'], world, before: CLOCK, after: { ...WITH_BOTH_PLACES, ...after } });
   const loaded = performance.now();
   await run('dayPlanOpened');
   const waited = performance.now() - loaded;

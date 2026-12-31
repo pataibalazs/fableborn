@@ -1,6 +1,6 @@
 // A kingdom without its pictures: the guests, the amounts and the nights as in game.js and visitors.js. For the tests.
 import { createRequire } from 'node:module';
-import { loadGame } from '../load-game.mjs';
+import { loadGame, WITH_BOTH_PLACES } from '../load-game.mjs';
 
 const require = createRequire(import.meta.url);
 const { withUsefulPieces } = require('../../tools/balance/realm.js');
@@ -17,8 +17,9 @@ export function seededRandom(seed) {
   };
 }
 
-export function loadRules(seed = 1) {
-  const run = loadGame({ last: 'src/save.js', without: ['src/day-plan.js', ...NO_SOUND], world: { chance: seededRandom(seed) }, before: 'Math.random = chance;' });
+// "after" is {} for a new kingdom without a lumber yard and a bakery.
+export function loadRules(seed = 1, { after = WITH_BOTH_PLACES } = {}) {
+  const run = loadGame({ last: 'src/save.js', without: ['src/day-plan.js', ...NO_SOUND], world: { chance: seededRandom(seed) }, before: 'Math.random = chance;', after });
   return run;
 }
 
@@ -109,7 +110,6 @@ export class TestKingdom {
 }
 
 const SMALL_DEBT = 40; // gold
-const DEEP_DEBT = -100;
 
 // A deal that never ends and brings nothing.
 function onlyCosts(mission) {
@@ -118,13 +118,11 @@ function onlyCosts(mission) {
   return amounts.length > 0 && amounts.every((amount) => amount < 0);
 }
 
-// Borrows only small sums, never bread or wood, gives the angry villagers what they want, and lets taxes be collected
-// only when his debt is deep.
+// Borrows only small sums, never bread or wood, and gives the angry villagers what they want.
 export function sensibleKing(request, { amounts, canAccept }) {
   const costsForEver = onlyCosts(request.mission);
   if (request.isIll || costsForEver) return false; // a fifth of the people would die, or the king would pay for ever
   if (request.id === 'angry-villagers') return true;
-  if (request.id === 'tax-collector') return amounts.gold <= DEEP_DEBT;
   const { gold = 0, bread = 0, wood = 0, happiness = 0 } = request.change ?? {};
   if (happiness < 0 && amounts.happiness < 50) return false; // not while the people are unhappy anyway
   const isGoldFine = gold >= 0 || amounts.gold + gold >= 0 || -gold <= SMALL_DEBT;

@@ -56,7 +56,7 @@ const playDay = (tab) => tab.run(`(() => {
   Object.assign(CROWN_RULES, { richFrom: Infinity, lastQuietDay: Infinity }); // the secret group comes by itself
   LATE_RULES.chance = 0; // a king with so much gold would get a trap or a quest, whose visitor takes the place of a planned guest
   GUEST_STORY_RULES.firstDay = Infinity; // the same for these
-  TRIBUTE_RULES.leastPurse = Infinity; // and for the envoy of the Great Kingdom
+  Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity }); // and for the envoy of the Great Kingdom
   const { day } = game;
   for (let i = 0; i < 40000 && game.day === day; i += 1) {
     if (game.state === 'asking') {

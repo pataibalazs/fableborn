@@ -38,7 +38,7 @@ test('she comes on all three places, and the day is mixed as always', () => {
   });
 });
 
-test('a yes to her is possible, also after a yes to everybody before, unless the tax collector has taken her place and brings more', () => {
+test('a yes to her is possible, also after a yes to everybody before, unless the tax collector has taken her place', () => {
   let replaced = 0;
   for (let seed = 1; seed <= 60; seed += 1) {
     const kingdom = new TestKingdom({ seed });
@@ -46,7 +46,7 @@ test('a yes to her is possible, also after a yes to everybody before, unless the
     const payer = seen.slice(1, 4).find(({ request }) => isPayer(request));
     if (!payer) {
       const collector = seen.find(({ request }) => request.id === 'tax-collector');
-      assert.equal(collector.request.change.gold, 200, `kingdom ${seed}`);
+      assert.ok(collector.request.change.gold > 100, `kingdom ${seed}`);
       replaced += 1;
       continue;
     }

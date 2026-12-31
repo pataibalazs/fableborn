@@ -1,4 +1,5 @@
 // The kinds of players. Each answers with a yes (true) or a no (false).
+// Everybody but the one who always says no wants a lumber yard and a bakery, and peace with the Great Kingdom.
 // A real player does not see the numbers. "greedy" and "careful" know them, so they show the limits, not a normal game.
 const { GOODS } = require('./requests.js');
 
@@ -43,6 +44,8 @@ const isHelpInTrouble = (change, stock, role, mood) => {
   return isBearable && (bringsMissing || calmsPeople);
 };
 
+const isOfferNobodyLeaves = ({ id }) => id === 'mighty-envoy' || id.startsWith('founder-');
+
 // A deal that never ends and brings nothing.
 function onlyCosts(mission) {
   if (!mission?.isOpen) return false;
@@ -56,6 +59,7 @@ function sensibleAnswer(change, refusal, stock, random, { request, role, mood })
   const costsForEver = onlyCosts(request.mission);
   if (request.isIll || costsForEver) return false; // a fifth of the people would die, or the king would pay for ever
   if (request.id === 'angry-villagers') return true;
+  if (isOfferNobodyLeaves(request)) return hasInHand(change, stock);
   if (request.id === 'tax-collector') return isDeepInDebt(stock) || (mood === 'calm' && stock.gold <= SENSIBLE.taxesFrom);
   const isFree = GOODS.every((key) => change[key] >= 0);
   if (isFree) return true;
@@ -89,6 +93,7 @@ function carefulAnswer(change, refusal, stock, random, { request, role, mood } =
   const costsForEver = onlyCosts(request?.mission);
   if (request?.isIll || costsForEver) return false;
   if (request?.id === 'angry-villagers') return true;
+  if (request !== undefined && isOfferNobodyLeaves(request)) return hasInHand(change, stock);
   if (request?.id === 'tax-collector') return isDeepInDebt(stock);
   if (mood !== undefined && isHelpInTrouble(change, stock, role, mood)) return true;
   const isGrumbling = mood !== undefined && mood !== 'calm';

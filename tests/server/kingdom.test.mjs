@@ -281,7 +281,7 @@ test('a deal that the king cannot pay in full rests on that evening on the serve
   await openOrdinary();
   const { state } = await rowOf();
   const deal = { id: 'doctor-downside', left: { gold: -100 }, evenings: 9, cost: { gold: -100 }, isMission: true, isOpen: true, atOnce: {}, soFar: {} };
-  const poor = { ...state.stock, gold: -190 }; // nobody lends him more than 200, and his taxes are smaller than the price
+  const poor = { ...state.stock, gold: -290 }; // nobody lends him more than 300, and his taxes are smaller than the price
   await writeState({ ...state, stock: poor, decisions: state.guests.counts[1] - 1, effects: { ...state.effects, running: [deal] } });
   const { turn } = await open();
   const { body } = await send({ turn, action: { type: 'answer', accepted: false } });
@@ -386,4 +386,15 @@ test('no word about the two ends of a yes before the king has chosen', async () 
     assert.doesNotMatch(JSON.stringify(beforeAnswer), secret);
     ({ body: { turn, view } } = await send({ turn, action: chooseAction(view, roll) }));
   }
+});
+
+test('the address hands wood, the yard and the levels of the deals on, and refuses what is not possible yet', async () => {
+  const { turn } = await open();
+  const actions = [{ type: 'cut', count: 1 }, { type: 'growYard', part: 'axe' }, { type: 'growDeal', deal: 'shady-sid' }];
+  for (const action of actions) {
+    const { status } = await send({ turn, action });
+    assert.equal(status, 422, JSON.stringify(action));
+  }
+  assert.equal((await send({ turn, action: { type: 'cut', count: { much: 1 } } })).status, 400);
+  assert.equal((await open()).turn, turn);
 });

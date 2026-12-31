@@ -36,34 +36,37 @@ test('Kingsley always insults the people, and nothing else', () => {
   }
 });
 
-test('Al Liance comes alone, and his deal brings nothing but people: news on every fourth evening, and somebody in the morning', async () => {
+test('Al Liance comes alone, and his deal brings nothing but people: news on about every tenth evening, and somebody in the morning', async () => {
   const ENVOYS = plain(run('ENVOYS').map(({ id, announced }) => ({ id, announced })));
   const request = requestOf('al-liance');
   const page = await openPage();
   assert.equal(lookOf(request), run("TODAYS_LOOKS['al-liance']"));
   page.audience.begin(request, 1);
+  const announced = new Map(ENVOYS.map((envoy) => [envoy.id, envoy.announced]));
   const told = [];
-  for (let day = 1; day <= 40; day += 1) {
+  const evenings = 1000;
+  for (let day = 1; day <= evenings; day += 1) {
     const { effects } = page.audience;
     const evening = withoutRealm(run, START, plain(page.audience.endDay(day, START)));
     assert.deepEqual(evening, START, `day ${day}`);
     const news = effects.arrived.filter(({ id }) => id === 'al-liance');
     const coming = plain(effects.envoysOfTomorrow());
-    const isNews = day % 4 === 0;
-    assert.deepEqual([news.length, coming.length], isNews ? [1, 1] : [0, 0], `day ${day}`);
-    if (!isNews) continue;
-    told.push([coming[0].id, news[0].line]);
+    assert.equal(news.length, coming.length, `day ${day}`);
+    if (coming.length === 0) continue;
+    const [{ id }] = coming;
+    assert.equal(news[0].line, announced.get(id), `day ${day}`);
+    told.push(id);
     page.audience.record(coming[0], day + 1, true, 1);
   }
-  const expected = [...ENVOYS, ENVOYS[0]].map(({ id, announced }) => [id, announced]);
-  assert.deepEqual(told, expected);
+  assert.ok(told.length > evenings * 0.06 && told.length < evenings * 0.14, `${told.length} of ${evenings} evenings`);
+  assert.equal(new Set(told).size, ENVOYS.length, 'all of them come');
   const { audience } = await openPage({ saved: page.save() });
   assert.deepEqual(plain(audience.effects.heard), plain(page.audience.effects.heard));
   audience.effects.askToStop('al-liance');
   assert.deepEqual(plain(audience.effects.envoysOfTomorrow()), []);
 });
 
-test('the nine friends of Al Liance stand beside him, take the place of a guest, and a yes always changes something', async () => {
+test('the nine friends of Al Liance stand beside him, take the place of a guest, and bring a present for nothing', async () => {
   const page = await openPage();
   const { audience } = page;
   const ENVOYS = run('ENVOYS');
@@ -80,11 +83,11 @@ test('the nine friends of Al Liance stand beside him, take the place of a guest,
     assert.ok(announced.length <= 80, announced); // it stands below the picture of the evening
     [request.thanks, request.sorry].forEach((words) => assert.ok(words.length <= 66, words));
     const { happiness, ...goods } = request.change;
-    assert.ok(Object.values(goods).some((amount) => amount < 0), `${id} asks for something`);
-    assert.ok(happiness || Object.values(goods).some((amount) => amount > 0), `${id} brings something`);
+    const amounts = [happiness ?? 0, ...Object.values(goods)];
+    assert.ok(amounts.every((amount) => amount >= 0), `${id} asks for nothing`);
+    const isSpecial = request.teaches !== undefined || request.stays === true;
+    assert.ok(isSpecial || amounts.some((amount) => amount > 0), `${id} brings something`);
     assert.deepEqual(plain(request.changeIfRefused), {}, 'nobody is hurt when they go home');
-    const { gold = 0 } = goods;
-    if (request.words.includes('a full purse')) assert.ok(gold <= -41 && gold >= -99, `${id}: ${gold}`);
   });
 });
 

@@ -26,8 +26,8 @@ test('all eight come to the court, and what they say fits into the bubble', () =
 
 test('pieces cost two gold each and no more than the king can pay: thirty loaves at most, and as many logs as the field has room for', () => {
   const mostWith = (id, gold) => run('mostPiecesOf')(requestOf(id), { ...START, gold });
-  assert.deepEqual([500, 0, -150, -199, -200].map((gold) => mostWith('timber-tom', gold)), [350, 100, 25, 0, 0]);
-  assert.deepEqual([500, 0, -150].map((gold) => mostWith('crumbs', gold)), [30, 30, 25]);
+  assert.deepEqual([500, 0, -250, -299, -300].map((gold) => mostWith('timber-tom', gold)), [400, 150, 25, 0, 0]);
+  assert.deepEqual([500, 0, -250].map((gold) => mostWith('crumbs', gold)), [30, 30, 25]);
   assert.equal(mostWith('timber-tom', 100_000), 999);
   const logs = run('withPieces')(requestOf('timber-tom'), 12);
   const loaves = run('withPieces')(requestOf('crumbs'), 30);
@@ -189,6 +189,6 @@ test('a mission knows what it has done to the kingdom since the yes', () => {
   for (let day = 1; day <= 3; day += 1) amounts = audience.effects.endDay(day, amounts, []);
   const [mission] = audience.effects.missions;
   const { gold, happiness } = plain(run('sumOfMission')(mission));
-  assert.deepEqual(plain(mission.soFar), { happiness: 6, gold: -30 });
-  assert.deepEqual([gold, happiness], [(mission.atOnce.gold ?? 0) - 30, (mission.atOnce.happiness ?? 0) + 6]);
+  assert.deepEqual(plain(mission.soFar), { happiness: 12, gold: -9 });
+  assert.deepEqual([gold, happiness], [(mission.atOnce.gold ?? 0) - 9, (mission.atOnce.happiness ?? 0) + 12]);
 });

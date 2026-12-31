@@ -13,7 +13,7 @@ const rules = run(`({
 })`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const RICH = { gold: 500, bread: 300, wood: 300, people: 100, happiness: 50 };
-const WORST = { gold: -200, bread: 0, wood: -20, happiness: 0 };
+const WORST = { gold: -300, bread: 0, wood: -20, happiness: 0 };
 const newBakery = (values = {}) => Object.assign(run('new Bakery()'), values);
 const eveningGifts = (amounts, bakery = newBakery()) => {
   const plan = bakery.planFor(amounts);
@@ -22,7 +22,7 @@ const eveningGifts = (amounts, bakery = newBakery()) => {
 const isWhole = (amounts) => Object.values(amounts).every(Number.isInteger);
 
 test('a price may lead exactly to the limit and not one further', () => {
-  const debts = { gold: 200, bread: 0, wood: 20, people: -5 }; // the last five always stay
+  const debts = { gold: 300, bread: 0, wood: 20, people: -5 }; // the last five always stay
   Object.entries(debts).forEach(([key, debt]) => {
     const amounts = { ...RICH, [key]: 7 };
     const toTheLimit = { [key]: -(7 + debt) };
@@ -46,14 +46,14 @@ test('at the limit everything that costs is blocked, and everything free or good
 
 test('the reason beside a grey button is true: what people lend, what is needed and what is owed', () => {
   const reason = (change, amounts) => rules.whyNotPayable(change, { ...RICH, ...amounts });
-  assert.equal(reason({ gold: -500 }, { gold: 300 }), '');
-  assert.equal(reason({ gold: -500 }, { gold: 299 }), 'You can only borrow 200 gold. This needs 300 in your purse.');
-  assert.equal(reason({ gold: -500 }, { gold: 150 }), 'You can only borrow 200 gold. This needs 300 in your purse.');
-  assert.equal(reason({ gold: -201 }, { gold: 0 }), 'You can only borrow 200 gold. This needs 1 in your purse.');
-  assert.equal(reason({ gold: -200 }, { gold: -20 }), 'You can borrow 200 gold. You already owe 20.');
-  assert.equal(reason({ gold: -100 }, { gold: -120 }), 'You can borrow 200 gold. You already owe 120.');
-  assert.equal(reason({ gold: -12 }, { gold: -189 }), 'You can borrow 200 gold. You already owe 189.');
-  [-190, -200].forEach((gold) => assert.equal(reason({ gold: -20 }, { gold }), rules.REALM_WORDS.blocked.gold));
+  assert.equal(reason({ gold: -500 }, { gold: 200 }), '');
+  assert.equal(reason({ gold: -500 }, { gold: 199 }), 'You can only borrow 300 gold. This needs 200 in your purse.');
+  assert.equal(reason({ gold: -500 }, { gold: 150 }), 'You can only borrow 300 gold. This needs 200 in your purse.');
+  assert.equal(reason({ gold: -301 }, { gold: 0 }), 'You can only borrow 300 gold. This needs 1 in your purse.');
+  assert.equal(reason({ gold: -300 }, { gold: -20 }), 'You can borrow 300 gold. You already owe 20.');
+  assert.equal(reason({ gold: -200 }, { gold: -120 }), 'You can borrow 300 gold. You already owe 120.');
+  assert.equal(reason({ gold: -12 }, { gold: -289 }), 'You can borrow 300 gold. You already owe 289.');
+  [-290, -300].forEach((gold) => assert.equal(reason({ gold: -20 }, { gold }), rules.REALM_WORDS.blocked.gold));
   assert.equal(reason({ bread: -25 }, { bread: 4 }), rules.REALM_WORDS.tooMuch.bread);
   assert.equal(reason({ gold: -150, wood: -60 }, { wood: 39 }), 'You can only borrow 20 wood. For this you need 40 of your own.');
   assert.equal(reason({ wood: -15 }, { wood: -6 }), 'You can borrow 20 wood. You already owe 6.');
@@ -62,14 +62,14 @@ test('the reason beside a grey button is true: what people lend, what is needed 
   assert.equal(reason({ bread: -5 }, { bread: 5 }), '');
   assert.equal(reason({ bread: -1 }, { bread: 0 }), rules.REALM_WORDS.blocked.bread);
   assert.equal(reason({ people: -5 }, { people: 3 }), rules.REALM_WORDS.blocked.people);
-  assert.equal(reason({ gold: 30 }, { gold: -200 }), '');
+  assert.equal(reason({ gold: 30 }, { gold: -300 }), '');
   assert.equal(reason(undefined, {}), '');
 });
 
 test('no amount falls below its limit, whatever happens', () => {
-  const amounts = { gold: -199, bread: 19, wood: 0, people: 3, happiness: 1 };
+  const amounts = { gold: -299, bread: 19, wood: 0, people: 3, happiness: 1 };
   const after = rules.amountsAfter(amounts, { gold: -50, bread: -50, wood: -50, people: -50, happiness: -50 });
-  assert.deepEqual(plain(after), { gold: -200, bread: 0, wood: -20, people: 3, happiness: 0 });
+  assert.deepEqual(plain(after), { gold: -300, bread: 0, wood: -20, people: 3, happiness: 0 });
   assert.equal(rules.amountsAfter({ ...RICH, people: 8 }, { people: -50 }).people, 5, 'the last five stay');
 });
 
@@ -165,7 +165,7 @@ test('every evening brings the tax and the bread, takes the supper, and brings e
 
 test('the more people, the more tax, but nobody pays more than 2 gold', () => {
   const taxAt = (people) => run('taxOf')({ ...RICH, people });
-  assert.deepEqual([0, 5, 27, 28, 199, 200, 599, 600, 1000, 1001, 1500, 2000, 3000, 4000, 4001, 5000, 5001, 6001, 7001, 8001, 9000, 9001, 10000, 90000].map(taxAt), [0, 10, 54, 55, 55, 150, 150, 240, 240, 330, 330, 430, 630, 830, 1030, 1030, 1230, 1430, 1630, 1830, 1830, 2030, 2030, 2030]);
+  assert.deepEqual([0, 5, 27, 28, 199, 200, 599, 600, 1000, 1001, 1500, 2000, 3000, 4000, 4001, 5000, 5001, 6001, 7001, 8001, 9000, 9001, 10000, 90000].map(taxAt), [0, 10, 54, 55, 55, 150, 150, 240, 240, 330, 330, 430, 630, 830, 1030, 1030, 1230, 1430, 1630, 1830, 1830, 2030, 2030, 2230]);
 });
 
 test('at the top of every step the tax still pays the bread of everybody, with a little left', () => {
@@ -230,39 +230,38 @@ test('below 30 people leave every evening, the unhappier the more, but five alwa
   assert.deepEqual([[7, 0], [6, 0], [5, 0], [2, 0], [50, 29]].map(([people, happiness]) => leavingOf(people, happiness)), [2, 1, 0, 0, 1]);
 });
 
-test('the tax collector comes to everybody who owes gold, and leaves no choice when nobody lends any more', () => {
+test('the tax collector comes to everybody who owes gold, and never leaves a choice', () => {
   const isComing = (gold) => rules.realmVisitorsAfter({ ...RICH, gold }).some(({ id }) => id === 'tax-collector');
-  assert.deepEqual([50, 0, -1, -200].map(isComing), [false, false, true, true]);
+  assert.deepEqual([50, 0, -1, -300].map(isComing), [false, false, true, true]);
   const request = rules.realmRequest({ id: 'tax-collector' });
   const isForcedAt = (gold) => rules.readyRequest(request, 3, { ...RICH, gold }).isForced;
-  assert.deepEqual([-1, -189, -190, -200].map(isForcedAt), [false, false, true, true]);
+  assert.deepEqual([-1, -189, -290, -300].map(isForcedAt), [true, true, true, true]);
 });
 
-test('he always collects 200 gold, takes nobody away and hurts more than any no to a guest', () => {
+test('he fills the purse up to 100 gold, takes nobody away and hurts more than any no to a guest, the more the deeper the debt was', () => {
   const { guests } = run('new GuestBook()');
   const losses = [...guests.values()].flatMap(({ visits }) => visits.map(({ changeIfRefused }) => -(changeIfRefused?.happiness ?? 0)));
   const dearestNo = Math.max(...losses);
   const request = rules.realmRequest({ id: 'tax-collector' });
-  [[-1, 5], [-60, 100], [-200, 60000]].forEach(([gold, people]) => {
-    const { change, changeIfRefused } = rules.readyRequest(request, 3, { ...RICH, gold, people });
-    assert.deepEqual(plain(change), { gold: 200, happiness: -12 });
+  [[-1, 5, 17], [-60, 100, 18], [-300, 60000, 23]].forEach(([gold, people, sadness]) => {
+    const { change } = rules.readyRequest(request, 3, { ...RICH, gold, people });
+    assert.deepEqual(plain(change), { gold: 100 - gold, happiness: -sadness });
     assert.ok(-change.happiness > 2 * dearestNo);
-    assert.deepEqual(plain(changeIfRefused), { happiness: 1 });
   });
 });
 
 test('each time within a week he hurts more, and after a quiet week it begins again', () => {
-  const costOn = (taxDays, day) => -rules.offerOfCollector(taxDays, day).change.happiness;
-  assert.deepEqual([costOn([], 5), costOn([5], 6), costOn([5, 6], 7), costOn([5, 6, 7], 8)], [12, 18, 25, 25]);
-  assert.deepEqual([costOn([5], 12), costOn([5], 13)], [18, 12]);
+  const costOn = (taxDays, day) => -rules.offerOfCollector({ gold: 60 }, taxDays, day).change.happiness;
+  assert.deepEqual([costOn([], 5), costOn([5], 6), costOn([5, 6], 7), costOn([5, 6, 7], 8)], [15, 20, 25, 25]);
+  assert.deepEqual([costOn([5], 12), costOn([5], 13)], [20, 15]);
   const audience = run('new Audience()');
   const request = rules.realmRequest({ id: 'tax-collector' });
   const amounts = { ...RICH, gold: -50 };
   const costNow = (day) => -audience.readyRequest(request, day, amounts).change.happiness;
   audience.record(request, 3, false, 1);
-  assert.equal(costNow(4), 12, 'he has collected nothing');
+  assert.equal(costNow(4), 18, 'he has collected nothing');
   audience.record(request, 4, true, 1);
-  assert.equal(costNow(5), 18);
+  assert.equal(costNow(5), 23);
   const reopened = run('new Audience()');
   const packed = plain(run('packAudience')(audience, []));
   run('unpackAudience')(reopened, { ...packed, day: 5, decisions: 0 });
@@ -288,20 +287,13 @@ test('the prices of the angry villagers grow slowly', () => {
 test('the collector says before the answer that the people pay the king, how much, and that they will be less happy', () => {
   const request = rules.realmRequest({ id: 'tax-collector' });
   for (let day = 1; day <= 10; day += 1) {
-    [-1, -200].forEach((gold) => {
+    [-1, -300].forEach((gold) => {
       const { words } = rules.readyRequest(request, day, { ...RICH, gold });
-      assert.match(words, /\b200 gold\b/);
-      assert.match(words, /brings you 200 gold|[Yy]our people pay you 200 gold|asks your people for 200 gold, all for you/, 'the king does not pay it');
-      assert.match(words, /(your people|they) will be less happy/);
+      const collected = 100 - gold;
+      assert.match(words, new RegExp(`(brings you|[Yy]our people pay you) ${collected} gold`), 'the king does not pay it');
+      assert.match(words, /([Yy]our people|[Tt]hey) will be less happy/);
     });
   }
-});
-
-test('a forced tax can only be accepted, and whoever has a little more may refuse', () => {
-  const request = rules.realmRequest({ id: 'tax-collector' });
-  const later = rules.readyRequest(request, 3, { ...RICH, gold: -100 });
-  assert.equal(later.isForced, false);
-  assert.ok(later.sorry);
 });
 
 test('the words name exactly the numbers that are taken, on every day', () => {
@@ -417,7 +409,7 @@ test('the tax collector is the first guest of every morning as long as there are
       offers += visits.length;
     }
   }
-  assert.ok(offers >= 24, `${offers} offers`);
+  assert.ok(offers >= 12, `${offers} offers`); // after each of them the purse has 100 gold
 });
 
 test('as soon as an answer leads into debt, the collector is the very next one, and the day keeps its seven', () => {
@@ -505,7 +497,8 @@ test('whoever has lost his place comes on a later day', () => {
   }
 });
 
-test('from the worst situation a sensible king gets out of the unrest within eight days and nearly always everybody is happy within about three weeks, however big the kingdom is', () => {
+test('from the worst situation a sensible king nearly always gets out of the unrest within ten days and everybody is happy within about three weeks, however big the kingdom is', () => {
+  const slow = []; // since the tax collector is strict and nobody can send him away, it takes some days longer
   const late = []; // by chance nobody sells bread for a long time: 4 of 120 kingdoms on December 27, 2026
   [0, 5, 10, 30, 60, 150, 1000].forEach((people) => {
     for (let seed = 1; seed <= 12; seed += 1) {
@@ -515,28 +508,30 @@ test('from the worst situation a sensible king gets out of the unrest within eig
       for (let day = 1; day <= 25; day += 1) {
         kingdom.playDay(sensibleKing);
         const { amounts } = kingdom;
-        const isPeaceful = rules.moodOf(amounts) !== 'unrest' && amounts.gold > -190;
+        const isPeaceful = rules.moodOf(amounts) !== 'unrest' && amounts.gold > -290;
         const isJoyful = rules.moodOf(amounts) === 'calm' && amounts.bread >= 0;
         if (isPeaceful) daysToPeace ??= day;
         if (isJoyful) daysToJoy ??= day;
         kingdom.sleep();
       }
       const place = `${people} people, seed ${seed}`;
-      assert.ok(daysToPeace !== null && daysToPeace <= 8, `${place}: peace after ${daysToPeace}`);
+      assert.ok(daysToPeace !== null && daysToPeace <= 16, `${place}: peace after ${daysToPeace}`);
+      if (daysToPeace > 10) slow.push(place);
       if (daysToJoy === null || daysToJoy > 24) late.push(place);
     }
   });
+  assert.ok(slow.length <= 8, `no peace in time: ${slow}`);
   assert.ok(late.length <= 8, `not calm in time: ${late}`); // of 84, and every size of a town has the same guests
 });
 
-test('the dearest guest needs 50 gold in hand, and not one less', () => {
+test('the dearest guest can be paid with nothing but borrowed gold, down to 50 of debts', () => {
   const { guests } = run('new GuestBook()');
   const changes = [...guests.values()].filter(({ comesToCourt }) => comesToCourt).flatMap(({ visits }) => visits.map(({ change }) => change ?? {}));
   const prices = changes.map(({ gold = 0 }) => gold);
   const dearest = Math.min(...prices);
   const missingWith = (gold) => rules.missingGoodFor({ gold: dearest }, { ...RICH, gold });
   const least = rules.STOCK_LIMITS.gold - dearest;
-  assert.equal(least, 50); // the second picture of Coco Splatt costs 250
+  assert.equal(least, -50); // the second picture of Coco Splatt costs 250
   assert.equal(missingWith(least), undefined);
   assert.equal(missingWith(least - 1), 'gold');
 });
@@ -606,7 +601,7 @@ test('kingdoms from before the happiness open with average people, and damaged o
   const withStock = (amounts) => ({ ...good, stock: { ...good.stock, ...amounts }, morning: { ...good.morning, ...amounts } });
   assert.ok(rules.isKingdom(withStock(WORST)), 'the deepest debts');
   assert.ok(rules.isKingdom(withStock({ happiness: -20 })), 'the older scale went down to -20');
-  [{ gold: -201 }, { bread: -21 }, { wood: -21 }, { people: -1 }, { happiness: -21 }, { happiness: 'x' }, { happiness: null }, { gold: null }].forEach((amounts) => {
+  [{ gold: -301 }, { bread: -21 }, { wood: -21 }, { people: -1 }, { happiness: -21 }, { happiness: 'x' }, { happiness: null }, { gold: null }].forEach((amounts) => {
     assert.ok(!rules.isKingdom(withStock(amounts)), JSON.stringify(amounts));
   });
 });

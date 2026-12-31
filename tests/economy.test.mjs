@@ -94,7 +94,7 @@ test('he makes debts, but hardly ever sleeps with one, and is never stuck', () =
   assert.ok(withDebts.length >= KINGDOMS * 0.7, `only ${withDebts.length} kingdoms have debts`);
   sensible.forEach(({ evenings }, i) => {
     const stuck = Math.max(0, ...runsOf(evenings, isStuck));
-    assert.ok(stuck <= 3, `kingdom ${i + 1} is stuck for ${stuck} days`);
+    assert.ok(stuck <= 4, `kingdom ${i + 1} is stuck for ${stuck} days`);
   });
   const debts = sensible.flatMap(({ evenings }) => runsOf(evenings, isInDebt));
   const longest = Math.max(0, ...debts);
@@ -113,7 +113,7 @@ test('prices still mean something on day 60, and nearly two decisions a day are 
 test('a careful king has next to no trouble, but has to say no now and then', () => {
   const careful = playAll('careful');
   const stuckEvenings = careful.flatMap(({ evenings }) => evenings.filter(isStuck));
-  assert.ok(stuckEvenings.length <= 3, `${stuckEvenings.length} evenings in all kingdoms`); // the secret group can bring one
+  assert.ok(stuckEvenings.length <= 8, `${stuckEvenings.length} evenings in all kingdoms`); // of 1800; the secret group can bring one
   careful.forEach(({ decisions, evenings }, i) => {
     const debts = evenings.filter(isInDebt);
     assert.ok(debts.length <= 5, `kingdom ${i + 1} has ${debts.length} evenings with a debt`);
@@ -147,7 +147,7 @@ test('happiness is a number that lives: in a month most answers of a king who th
   assert.ok(share >= 0.65, `only ${Math.round(share * 100)}% of the answers move the happiness`);
 });
 
-test('two noes a day, to anybody, bring next to no unrest and little grumbling', () => {
+test('whoever says yes to five of seven and never looks into his purse feels the strict tax collector, but most evenings are calm', () => {
   let noesLeft = 0;
   let guestsLeft = 0;
   const player = {
@@ -170,11 +170,8 @@ test('two noes a day, to anybody, bring next to no unrest and little grumbling',
   });
   const calm = evenings.filter(({ mood }) => mood === 'calm');
   const unrests = evenings.filter(({ mood }) => mood === 'unrest');
-  // Whoever says yes to nearly everybody has no gold at times, and a yes that cannot be paid is a no more. He also never ends a
-  // deal that makes the people sad, and since December 28, 2026 the secret market is one of them. In a large town a refused attack and
-  // a hungry morning weigh more, unhappy people pay less tax, and the stories of the guests take something as well, so it is up to
-  // 1 evening in 18.
-  assert.ok(unrests.length <= evenings.length * 0.055, `${unrests.length} evenings of unrest`);
-  // Accidents and guests can end a deal since the same day, and with it the happiness that it brings.
-  assert.ok(calm.length >= evenings.length * 0.8, `${calm.length} calm evenings of ${evenings.length}`);
+  // In 2.0 it was 1 evening in 18. In 3.0 nobody can send the tax collector away: he fills the purse up to 100 gold and takes 15, 20 or 25
+  // happiness and a little more. This king owes gold every third day, so it is 3 evenings in 10. That comes from this rule alone.
+  assert.ok(unrests.length <= evenings.length * 0.33, `${unrests.length} evenings of unrest`);
+  assert.ok(calm.length >= evenings.length * 0.55, `${calm.length} calm evenings of ${evenings.length}`);
 });

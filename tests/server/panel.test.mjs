@@ -105,7 +105,7 @@ test('anything else is refused as a whole, and an old number of a turn too', asy
   const before = await rowOf();
   const good = ['setGood', 'gold', 10];
   const refused = [
-    ['setGood', 'gold', 1e12], ['setGood', 'gold', -201], ['setGood', 'gold', 1.5], ['setGood', 'gold', '5'], ['setGood', 'happiness', 101], ['setGood', '__proto__', 1], ['setGood', 'gold'],
+    ['setGood', 'gold', 1e12], ['setGood', 'gold', -301], ['setGood', 'gold', 1.5], ['setGood', 'gold', '5'], ['setGood', 'happiness', 101], ['setGood', '__proto__', 1], ['setGood', 'gold'],
     ['setDay', 0], ['setDay', 10000], ['switchThing', 'nobody', 1, true], ['switchThing', 'button', 99, true], ['switchThing', 'button', 1, 1], ['setFace', 'nobody', true], ['setSeal', 'nothing', true],
     ['callNext', 'nobody', 0], ['callNext', 'button', 99], ['callNext', 'button'], ['constructor'], ['run', 'x'], ['__proto__'], [],
   ];

@@ -45,11 +45,13 @@ function takenOf(change, good) {
 
 const takesSomething = (change) => GOODS.some((good) => takenOf(change, good) > 0);
 
-// What is wrong with the numbers that somebody says about one good, or null.
-function describeNumberProblem(good, words, taken) {
+// What is wrong with the numbers that somebody says about one good, or null. Whoever pays the king can say how much that is.
+function describeNumberProblem(good, words, change) {
+  const taken = takenOf(change, good);
+  const amount = Math.abs(change[good] ?? 0);
   const unit = UNITS[good];
   const said = saidAmounts(words, good);
-  const isEveryNumberTrue = said.every((price) => price === taken);
+  const isEveryNumberTrue = said.every((price) => price === amount);
   if (!isEveryNumberTrue) return `says ${said.join(' and ')} ${unit}, but takes ${taken}`;
   if (taken > 0 && said.length === 0) return `takes ${taken} ${unit} and does not say it`;
   return null;
@@ -79,7 +81,7 @@ function describePriceProblem(words, change) {
   const problems = GOODS.map((good) => {
     const taken = takenOf(change, good);
     const isNumberWanted = good === 'wood' || (good === 'gold' && isExact);
-    return isNumberWanted ? describeNumberProblem(good, words, taken) : describeHintProblem(good, words, taken);
+    return isNumberWanted ? describeNumberProblem(good, words, change) : describeHintProblem(good, words, taken);
   });
   const found = problems.filter((problem) => problem !== null);
   return found.length > 0 ? found.join(', ') : null;

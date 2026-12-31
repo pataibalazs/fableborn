@@ -134,10 +134,10 @@ test('the tax collector says "again" exactly when the people have paid within a 
     const first = askedOn(day, []);
     const again = askedOn(day, [day - 7]);
     const later = askedOn(day, [day - 8]);
-    assert.match(first.words, /^You owe gold, Your Majesty! /);
-    assert.match(again.words, /^You owe gold again! .*have just paid, so they will be angry/);
+    assert.doesNotMatch(first.words, /again|really angry/);
+    assert.match(again.words, /again.*really angry/);
     assert.deepEqual(plain(again.bubbles), [again.words], 'the bubble says the same');
     assert.equal(later.words, first.words);
-    assert.deepEqual([first, again, later].map(({ change }) => change.happiness), [-12, -18, -12]);
+    assert.deepEqual([first, again, later].map(({ change }) => change.happiness), [-17, -22, -17]);
   }
 });

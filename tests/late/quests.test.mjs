@@ -12,7 +12,7 @@ function kingdomWith(id, { seed = 1, day = 30, amounts = {}, deals = [] } = {}) 
   const run = loadRules(seed);
   run('LATE_RULES.richFrom = Infinity');
   run('Object.assign(CROWN_RULES, { richFrom: Infinity, lastQuietDay: Infinity })');
-  run('TRIBUTE_RULES.leastPurse = Infinity'); // his soldiers would take gold in between
+  run('Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity })'); // his soldiers would take gold and people in between
   run('GUEST_STORY_RULES.firstDay = Infinity');
   const kingdom = new TestKingdom({ seed, day: 1, amounts: { ...RICH, ...amounts }, run });
   kingdom.day = day;

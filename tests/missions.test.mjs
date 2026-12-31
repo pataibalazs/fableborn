@@ -30,11 +30,11 @@ function playEvenings(audience, most = LONG) {
 test('every deal goes on until the king ends it, and brings and costs the same on each evening', () => {
   const open = Object.entries(MISSIONS).filter(([, { isInvention }]) => !isInvention);
   assert.ok(open.every(([, { isOpen }]) => isOpen));
-  const alwaysTheSame = open.filter(([, { mostGold }]) => !mostGold);
+  const alwaysTheSame = open.filter(([id, { mostGold }]) => !mostGold && id !== 'cole-digwell'); // the mine can fall in
   assert.ok(alwaysTheSame.length >= 6);
   alwaysTheSame.forEach(([id, { everyEvening }]) => {
-    assert.equal(visitsOf(id).length, everyEvening.length);
-    everyEvening.forEach(({ gold = 0, happiness = 0 }, visit) => {
+    const { gold = 0, happiness = 0 } = everyEvening;
+    visitsOf(id).forEach((_, visit) => {
       const audience = run('new Audience()');
       audience.begin(requestOf(id, visit), 1);
       const played = playEvenings(audience);
@@ -45,7 +45,7 @@ test('every deal goes on until the king ends it, and brings and costs the same o
   });
 });
 
-test('the boulder bar brings 12 to 18 gold and a little happiness every evening, and the save knows how the next one will go', async () => {
+test('the boulder bar brings 10 to 15 gold and a little happiness every evening, and the save knows how the next one will go', async () => {
   const page = await openPage();
   const { effects } = page.audience;
   page.audience.begin(requestOf('adam-wondra'), 1);
@@ -56,11 +56,11 @@ test('the boulder bar brings 12 to 18 gold and a little happiness every evening,
   const played = playEvenings(audience);
   assert.equal(played.length, LONG);
   assert.equal(played[0].gold, ahead[0].gold);
-  assert.ok(played.every(({ gold, happiness }) => gold >= 12 && gold <= 18 && happiness === 1));
+  assert.ok(played.every(({ gold, happiness }) => gold >= 10 && gold <= 15 && happiness === 1));
   assert.ok(new Set(played.map(({ gold }) => gold)).size > 1, 'not every evening is the same');
 });
 
-test('a deal of an older kingdom that would have ended goes on, with the same numbers and the days that it has had', async () => {
+test('a deal of an older kingdom that would have ended goes on, with the numbers of today and the days that it has had', async () => {
   const page = await openPage();
   const saved = page.save();
   const old = { isMission: true, atOnce: { happiness: -8 }, soFar: { gold: 60 } };
@@ -77,7 +77,7 @@ test('a deal of an older kingdom that would have ended goes on, with the same nu
   const deals = plain(audience.effects.running);
   assert.ok(deals.every(({ isOpen, left }) => isOpen && Object.keys(left).length === 0));
   assert.deepEqual(deals.map(({ lived }) => lived), [2, 9, 9, 9]);
-  assert.deepEqual(deals.map(({ cost }) => cost), [{ gold: 30, happiness: -2 }, { gold: 15, happiness: -3 }, { gold: -10, happiness: 2 }, undefined]);
+  assert.deepEqual(deals.map(({ cost }) => cost), [{ gold: 20, happiness: -3 }, { gold: 25, happiness: -3 }, { gold: -3, happiness: 4 }, undefined]);
   assert.deepEqual([deals[1].isQuiet, deals[2].isStopping, deals[3].nights, deals[3].ahead.length], [true, true, undefined, 1]);
   assert.ok(deals.every(({ soFar, atOnce }) => soFar.gold === 60 && atOnce.happiness === -8));
   assert.equal('evenings' in plain(audience.effects.arrived).at(-1), false);
@@ -200,16 +200,16 @@ test('a deal that the king cannot pay in full rests on that evening: it takes no
   audience.begin(requestOf('barnaby-bugg'), 1);
   audience.begin(requestOf('doctor-downside'), 1);
   const { effects } = audience;
-  const poor = { ...START, gold: -185 };
+  const poor = { ...START, gold: -295 };
   const after = plain(effects.endDay(1, poor, []));
-  assert.deepEqual([after.gold, after.happiness], [-195, 52], 'the museum is paid, and then there is not enough for the machine');
+  assert.deepEqual([after.gold, after.happiness], [-298, 54], 'the museum is paid, and then there is not enough for the machine');
   const [museum, machine] = plain(effects.arrived);
-  assert.deepEqual([museum.change, museum.isUnpaid], [{ gold: -10, happiness: 2 }, undefined]);
+  assert.deepEqual([museum.change, museum.isUnpaid], [{ gold: -3, happiness: 4 }, undefined]);
   assert.deepEqual([machine.change, machine.isUnpaid, machine.line], [{}, true, run('UNPAID_WORDS').card]);
   assert.deepEqual(plain(effects.endDay(2, after, [])), after, 'now nobody is paid, and nobody makes anybody happy');
-  assert.deepEqual(plain(effects.missionOf('barnaby-bugg').soFar), { gold: -10, happiness: 2 });
+  assert.deepEqual(plain(effects.missionOf('barnaby-bugg').soFar), { gold: -3, happiness: 4 });
   const rich = plain(effects.endDay(3, START, []));
-  assert.deepEqual([rich.gold, rich.happiness], [START.gold - 25, START.happiness + 2], 'with money everything runs again');
+  assert.deepEqual([rich.gold, rich.happiness], [START.gold - 18, START.happiness + 4], 'with money everything runs again');
   assert.ok(effects.arrived.every(({ isUnpaid }) => !isUnpaid));
 });
 
@@ -217,14 +217,14 @@ test('what other deals bring this evening can pay for those that cost something'
   const audience = run('new Audience()');
   audience.begin(requestOf('barnaby-bugg'), 1);
   audience.begin(requestOf('sven-sweatson'), 1);
-  const after = plain(audience.effects.endDay(1, { ...START, gold: -200 }, []));
-  assert.deepEqual([after.gold, after.happiness], [-195, 55]);
+  const after = plain(audience.effects.endDay(1, { ...START, gold: -300 }, []));
+  assert.deepEqual([after.gold, after.happiness], [-293, 56]);
 });
 
 test('an invention that is not paid keeps its evenings', () => {
   const effects = run('new RunningEffects()');
   effects.begin('professor-oops', { left: {}, cost: { gold: -8 }, evenings: 3, isMission: true, title: 'Coin eater' });
-  effects.endDay(1, { ...START, gold: -200 }, []);
+  effects.endDay(1, { ...START, gold: -300 }, []);
   assert.equal(effects.missionOf('professor-oops').evenings, 3);
   assert.equal(effects.arrived[0].isUnpaid, true);
 });

@@ -9,12 +9,23 @@ const { loadGame } = require('../../tools/balance/load-game.js');
 // Debts, taxes and happiness, in games that have them (src/realm-rules.js).
 const REALM_NAMES = '{ readyRequest, missingGoodFor, changeOfAnswer, amountsOfMorning, realmVisitorsAfter }';
 const SECOND = 1000;
-// The judge only looks at the closed ranking of the first game. The bakery and its taxes came later, so nobody there has them.
-const TAX_OF_JUDGED_GAMES = 'TAX_STEPS.splice(0, TAX_STEPS.length, { to: Infinity, gold: 50 })';
+// The judge only looks at the closed ranking of the first game. The taxes of the bakery and everything of 3.0 came later, so nobody there
+// has them. The numbers of the judge are those of 2.0, the last game that they were written for.
+const GOLD_OF_JUDGED_DEALS = { 'telon-pusk': 15, 'shady-sid': 30, 'zark-muckerberg': 15, 'cole-digwell': 25, 'sven-sweatson': 5, 'baron-bubbles': 5 };
+const LAST_JUDGED_GAME = `{
+  TAX_STEPS.splice(0, TAX_STEPS.length, { to: Infinity, gold: 50 });
+  STOCK_LIMITS.gold = -200;
+  offerOfCollector = () => ({ change: { gold: 200, happiness: -12 }, changeIfRefused: { happiness: 1 } });
+  Object.values(FOUNDERS).forEach((founder) => { founder.first = 99999; });
+  Object.entries(${JSON.stringify(GOLD_OF_JUDGED_DEALS)}).forEach(([id, gold]) => { MISSIONS[id].everyEvening.gold = gold; });
+  ['shady-sid', 'zark-muckerberg'].forEach((id) => { TODAYS_CAST.get(id).visits.forEach(({ change }) => { delete change.gold; }); });
+  ENVOYS.forEach((envoy) => { envoy.stays = false; });
+  ENVOY_RULES.chance = 0.25;
+}`;
 
 export function openGame(seed) {
   const game = loadGame();
-  vm.runInContext(TAX_OF_JUDGED_GAMES, game.sandbox);
+  vm.runInContext(LAST_JUDGED_GAME, game.sandbox);
   game.useSeed(seed);
   Object.assign(game, vm.runInContext('({ packAudience, unpackAudience, OldPlaces, SAVE_VERSION })', game.sandbox));
   game.realm = vm.runInContext(`typeof DEBT_RULES === 'undefined' ? null : (${REALM_NAMES})`, game.sandbox);

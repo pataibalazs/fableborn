@@ -48,7 +48,8 @@ test('luck chooses among the outcomes by their shares', () => {
 });
 
 test('every idea has a short label, all its answers, shares that make one whole, and a rich king can pay it', () => {
-  IDEAS.forEach((id) => {
+  const possible = IDEAS.filter((id) => id !== 'tax-collector'); // he leaves no choice any more, so he never has a third button
+  possible.forEach((id) => {
     const third = thirdOf(id, RICH);
     assert.ok(third, id);
     const { label, outcomes = [{ ...third, share: 1 }] } = third;

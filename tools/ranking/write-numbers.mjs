@@ -1,6 +1,6 @@
 // Writes lib/ranking-numbers.mjs: what the ranking has to know about the game, taken from the game's own files.
-// Run it whenever guests or prices have changed; tests/server/ranking-rules.test.mjs notices when somebody forgot:
-//   node tools/ranking/write-numbers.mjs
+// The ranking of the first game is closed, and 2.0 was the last game that it had to know. So nobody has to run it any more, and it only
+// understands the rules of the games up to 2.0: put the folder of such a game into the variable GAME_FOLDER.
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';

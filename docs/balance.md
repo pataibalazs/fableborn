@@ -24,6 +24,26 @@ amounts and morning gifts in every line (`validate.js` prints SAME).
 `node tools/balance/difficulty.js 200 careful,sensible,saver,yes,no` plays 200 kingdoms x 60 days with the bigger amounts, the
 debts, the taxes of the evening, the growth and the happiness. All rules are in `src/realm-rules.js`; `tests/economy.test.mjs` and `tests/realm/` watch the limits.
 
+**What 3.0 has changed** (December 31, 2026). The numbers below this part were measured before it.
+- A new kingdom has 150 gold, 40 bread, 20 wood and 15 people, and neither a lumber yard nor a bakery (`src/quests/founders.js`).
+- The bakery and the yard (`src/yard.js`) grow for gold and wood. The deals cost gold and wood once, bring the same in every town, and
+  grow in levels (`src/quests/deal-levels.js`). Below 30 happiness they pay half of the gold, below 10 none.
+- The king can owe 300 gold. The tax collector cannot be refused: he fills the purse up to 100 gold, and that costs 15 happiness, 20 for the
+  second time within a week and 25 after that, and 1 more for every 50 gold.
+- The tax grows once more above 10,000 people. The Great Kingdom takes 5% of the gold every second evening and asks every week; a no is a war
+  that costs half of the gold and a quarter of the people on the same evening.
+
+Measured with `tests/economy.test.mjs` (30 kingdoms x 60 days, the same players in both games):
+
+| | evenings of unrest, 2.0 | 3.0 | visits of the collector in a kingdom, 2.0 | 3.0 |
+|---|---|---|---|---|
+| Sensible | 0.1% | 2.3% | 11.4 | 12.4 |
+| Careful | 0.1% | 0.3% | 0 | 0 |
+| Always yes | 2.6% | 11.8% | 23.0 | 31.3 |
+| Random | 2.6% | 33.8% | 12.3 | 19.7 |
+
+That comes from the strict tax collector alone: with 8, 12 and 16 happiness and nothing for the amount it is 7.1% for the random king.
+
 **How hard it should be:** 6.5, where Sort the Court is 5. For us this means, for a king who thinks a little ("sensible"):
 one to three short troubles a month, a calm evening on most days, several answers a day that are not obvious (also after day 30), a thing
 of 100 to 250 gold about once a week, one of 300 to 500 after two or three weeks of saving, and a way out of the worst state.

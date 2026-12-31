@@ -91,7 +91,7 @@ test('somebody comes whom the king can pay', () => {
   const audience = run('new Audience()');
   const { planner } = audience.guestBook;
   planner.markPlanned('timber-tom', 3); // so Lumber Jill has the longer rest, but she wants 20 gold
-  const poor = { ...LITTLE, gold: -185, bread: 0, wood: -20 };
+  const poor = { ...LITTLE, gold: -285, bread: 0, wood: -20 };
   audience.noteMood(poor);
   const helpers = audience.helpersFor([], 5).map(({ request }) => request);
   assert.equal(helpers.length, 2);

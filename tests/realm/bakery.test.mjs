@@ -19,8 +19,9 @@ test('everything that is bought bakes more, and in the end there is bread for 10
   assert.deepEqual([loavesWith({ oven: 1 }), loavesWith({ worker: 1 }), loavesWith({ shelf: 1 })], [60, 30, 25]);
   assert.equal(loavesWith({ oven: 6, worker: 6, shelf: 6 }), 2155);
   assert.equal(bakeryWith({ bought: { oven: 6, worker: 6, shelf: 6 } }).mostPeople, 10775);
-  Object.values(PARTS).forEach((list) => list.slice(1).forEach(({ loaves, price }, index) => {
-    assert.ok(loaves > list[index].loaves && price > list[index].price, 'the next one is larger and dearer');
+  Object.values(PARTS).forEach((list) => list.slice(1).forEach(({ loaves, gold, wood }, index) => {
+    const last = list[index];
+    assert.ok(loaves > last.loaves && gold > last.gold && wood > last.wood, 'the next one is larger and dearer');
   }));
 });
 
@@ -77,14 +78,15 @@ test('new people come as long as the bakery has bread for them', () => {
 
 test('the king can buy whatever he can pay, until everything is there', () => {
   const bakery = bakeryWith();
-  assert.equal(bakery.canBuy('worker', { gold: 79 }), false);
-  assert.equal(bakery.canBuy('worker', { gold: 80 }), true);
-  assert.deepEqual(plain(bakery.buy('worker')), { gold: -80 });
+  assert.equal(bakery.canBuy('worker', { gold: 59, wood: 20 }), false);
+  assert.equal(bakery.canBuy('worker', { gold: 60, wood: 19 }), false);
+  assert.equal(bakery.canBuy('worker', { gold: 60, wood: 20 }), true);
+  assert.deepEqual(plain(bakery.buy('worker')), { gold: -60, wood: -20 });
   assert.equal(bakery.mostLoaves, 30);
   assert.deepEqual([bakery.levelOf('worker'), bakery.levelOf('oven')], [2, 1]);
-  assert.equal(bakery.nextOf('worker').price, 200);
+  assert.deepEqual(plain(bakery.nextOf('worker')), { loaves: 20, gold: 160, wood: 40 });
   const complete = bakeryWith({ bought: { oven: 6, worker: 6, shelf: 6 } });
-  assert.deepEqual(Object.keys(PARTS).map((part) => complete.canBuy(part, { gold: 1e6 })), [false, false, false]);
+  assert.deepEqual(Object.keys(PARTS).map((part) => complete.canBuy(part, { gold: 1e6, wood: 1e6 })), [false, false, false]);
 });
 
 test('the people of an older kingdom go on baking for themselves, and nobody owes bread any more', () => {
@@ -107,11 +109,6 @@ test('everything of the bakery is in the save', () => {
     assert.deepEqual(plain(kingdom.audience.bakery.pack()), before);
     kingdom.sleep();
   }
-});
-
-test('a deal brings more in a larger town, and costs the same', () => {
-  const part = run('partBeforeWage')({ left: { gold: 20, happiness: -2 }, evenings: 1, cost: { wood: -3 }, factor: 1.5 });
-  assert.deepEqual(plain(part), { gold: 30, happiness: -2, wood: -3 });
 });
 
 test('a supper that only has the bread of a guest stands in the list of the evening', () => {

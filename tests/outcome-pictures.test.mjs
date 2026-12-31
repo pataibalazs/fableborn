@@ -43,21 +43,23 @@ test('an illness is an outcome as well, and what happens in any case has none', 
   assert.equal('outcome' in cardOf(page, 'glitchy-glenn'), false);
 });
 
-test('the picture of Al Liance shows whom he brings tomorrow, one after the other', async () => {
+test('the picture of Al Liance shows whom he brings tomorrow, and there is none on an evening without news', async () => {
   const page = await openPage();
+  page.run('ENVOY_RULES').chance = 0.5;
   const envoys = plain(page.run('ENVOYS').map(({ id, look }) => ({ id, look })));
   page.audience.begin(requestOf(page, 'al-liance'), 1);
-  const seen = [];
-  for (let day = 1; day <= envoys.length * 4; day += 1) {
+  let newsCount = 0;
+  for (let day = 1; day <= 40; day += 1) {
     page.audience.endDay(day, START);
     const card = cardOf(page, 'al-liance');
-    if (!card) continue;
     const [coming] = plain(page.audience.effects.envoysOfTomorrow());
+    assert.equal(coming !== undefined, card !== undefined, `day ${day}`);
+    if (!card) continue;
+    newsCount += 1;
     assert.equal(envoys.find(({ look }) => look === card.outcome).id, coming.id);
-    seen.push(card.outcome);
     page.audience.record(coming, day + 1, true, 1);
   }
-  assert.deepEqual(seen, envoys.map(({ look }) => look));
+  assert.ok(newsCount > 8 && newsCount < 32, `${newsCount} of 40 evenings`);
 });
 
 test('a save keeps the outcome before the evening and in the middle of it', async () => {

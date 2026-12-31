@@ -27,6 +27,12 @@ const navigator = { languages: ['en-US'] };
 const location = { pathname: '/play', search: '', hash: '' };
 const EMPTY_WORLD = { console, setTimeout, clearTimeout, AbortController, window: { matchMedia }, matchMedia, document, navigator, location };
 
+// Most tests are about a town that has its lumber yard and its bakery already, so nobody has to come and open them. For "after" below.
+export const WITH_BOTH_PLACES = {
+  'src/yard.js': 'Yard = class extends Yard { constructor() { super(); this.isOpen = true; } };',
+  'src/bakery.js': 'Bakery = class extends Bakery { constructor() { super(); this.isOpen = true; } };',
+};
+
 // Returns a function that evaluates a piece of code among the game's constants.
 // "world" has the few things of a browser that a test wants to play with, "before" is code that runs first,
 // "after" has code that runs after a file, and "replace" (a Map) has another code for some files.

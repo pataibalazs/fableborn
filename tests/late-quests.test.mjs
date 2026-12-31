@@ -10,6 +10,7 @@ const TOWN = { gold: 1500, bread: 60, wood: 60, people: 200, happiness: 70 };
 function withQuest(id, { seed = 1, days = 24, amounts = TOWN } = {}) {
   const run = loadRules(seed);
   run(`[...LATE_STORIES.keys()].filter((id) => id !== '${id}').forEach((id) => LATE_STORIES.delete(id)); LATE_RULES.chance = 0;`);
+  run('Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity })'); // no war with the Great Kingdom, so nobody else takes people
   const kingdom = new TestKingdom({ seed, run, amounts });
   for (let day = 1; day < days; day += 1) {
     kingdom.playDay(alwaysNo);

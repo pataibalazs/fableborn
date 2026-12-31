@@ -113,7 +113,7 @@ test('whoever had a deal before asks for it again', () => {
   ALL_WITH_ACCIDENT.forEach((id) => {
     const later = cast.get(id).visits.slice(1);
     assert.ok(later.length > 0, id);
-    later.forEach(({ words }) => assert.match(words, /again|once more/, id));
+    later.forEach(({ words }) => assert.match(words, /again|once more|New poles/, id));
   });
 });
 
