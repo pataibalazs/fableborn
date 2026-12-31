@@ -29,7 +29,7 @@ const isDifference = (change) => isObject(change) && Object.entries(change).ever
 const isGain = (change) => isDifference(change) && Object.values(change).every((amount) => amount > 0);
 const isOutcome = (outcome) => typeof outcome === 'string' || Number.isInteger(outcome); // see drawLuck()
 const EFFECTS_EXAMPLE = {
-  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), factor: maybe(0), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe('') }],
+  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), factor: maybe(0), level: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), works: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), goldShare: maybe(0), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe('') }],
   heard: maybe(listed(wholeFrom(0))),
 };
 // What the Dark One asks today, see quests/riddles.js.
@@ -50,6 +50,9 @@ const countOfGuests = wholeFrom(0, 999);
 const isMix = (mix) => fits(mix, { villager: countOfGuests, funny: countOfGuests, trade: countOfGuests, lasting: countOfGuests }) || fits(mix, { plain: countOfGuests, odd: countOfGuests }); // the second one is older
 const countOfPart = (part) => wholeFrom(0, BAKERY_PARTS[part].length);
 const BOUGHT_EXAMPLE = { oven: countOfPart('oven'), worker: countOfPart('worker'), shelf: countOfPart('shelf') };
+const countOfYardPart = (part) => wholeFrom(0, YARD_PARTS[part].length);
+const YARD_BOUGHT_EXAMPLE = { cart: countOfYardPart('cart'), axe: countOfYardPart('axe'), cutter: countOfYardPart('cutter') };
+const FOUNDER_EXAMPLE = { refused: wholeFrom(0), day: wholeFrom(1) };
 const SAVE_EXAMPLE = {
   savedAt: 0, day: wholeFrom(1), decisions: 0, today: maybe([{ id: '', accepted: false, isForced: maybe(false), carries: maybe(''), news: maybe(''), change: maybe(isDifference), outcome: maybe(isOutcome) }]), stock: AMOUNTS_EXAMPLE, morning: AMOUNTS_EXAMPLE, queue: [isWaiting], known: [''], shown: [''],
   stories: {
@@ -67,8 +70,10 @@ const SAVE_EXAMPLE = {
   paid: { kitchen: 0, forest: 0, inn: 0 },
   effects: maybe(EFFECTS_EXAMPLE), // older kingdoms have none
   late: maybe(LATE_EXAMPLE), // and no traps
-  bakery: maybe({ bought: BOUGHT_EXAMPLE, bakedToday: wholeFrom(0), isAutomatic: false, ownBakers: wholeFrom(0), hungryEvenings: wholeFrom(0), isHungry: false, isFull: false }), // and no bakery
-  tribute: maybe({ isNoticed: false, isPaying: false, askedDay: wholeFrom(0), paid: maybe(wholeFrom(0)) }), // and the Great Kingdom does not know them
+  bakery: maybe({ isOpen: maybe(false), bought: BOUGHT_EXAMPLE, bakedToday: wholeFrom(0), isAutomatic: false, ownBakers: wholeFrom(0), hungryEvenings: wholeFrom(0), isHungry: false, isFull: false }), // and no bakery
+  tribute: maybe({ isNoticed: false, isPaying: false, askedDay: wholeFrom(0), isWar: maybe(false), sinceDay: maybe(wholeFrom(0)), size: maybe(wholeFrom(0)), paid: maybe(wholeFrom(0)) }), // and the Great Kingdom does not know them
+  yard: maybe({ isOpen: false, bought: YARD_BOUGHT_EXAMPLE, cutToday: wholeFrom(0) }), // older kingdoms have none, see withThirdGame()
+  founders: maybe({ yard: FOUNDER_EXAMPLE, bakery: FOUNDER_EXAMPLE }),
   magic: maybe({ effect: '' }), // only while the picture is strange
   riddle: (value) => value === undefined || isRiddle(value), // only while the Dark One stands there
   lastAnswers: maybe(listed(false)), // only of guests who remember them, see quests/talks.js
@@ -119,6 +124,20 @@ function withTown(saved) {
   return { ...saved, leastTown };
 }
 
+// A kingdom from before the lumber yard keeps its bakery open, and it has woodcutters already. Only on the very first day they still
+// come and ask. Its deals have grown with the town by themselves, so they begin with the level that this town can fill.
+function withThirdGame(saved) {
+  if (saved.yard !== undefined) return saved;
+  const hadBakery = saved.bakery !== undefined;
+  const converted = withBakery(saved);
+  const isNew = saved.day === 1;
+  const isBakeryOpen = hadBakery || !isNew;
+  const bakery = { ...converted.bakery, isOpen: isBakeryOpen };
+  const yard = { ...new Yard().pack(), isOpen: !isNew };
+  const effects = withDealLevels(converted.effects, converted.stock);
+  return { ...converted, bakery, yard, effects };
+}
+
 // After "Start a new kingdom" only the book of faces is there, see startOver().
 function isOnlyBook(text) {
   try {
@@ -158,7 +177,7 @@ const kingdomSave = {
       this.panelChanges = saved.panelChanges ?? 0;
       const converted = withHappiness(saved);
       const withHouses = withTown(converted);
-      return withBakery(withHouses);
+      return withThirdGame(withHouses);
     } catch {
       putAside(this.text);
       return null;
@@ -214,7 +233,7 @@ function packWaiting(request) {
   return { id };
 }
 
-function packAudience({ guestBook, storybook, effects, late, bakery, tribute, magic, riddle, lastAnswers, called, day, place, taxDays, angryDay }, queue) {
+function packAudience({ guestBook, storybook, effects, late, bakery, yard, founders, tribute, magic, riddle, lastAnswers, called, day, place, taxDays, angryDay }, queue) {
   const stillCalled = [...new Set(called)].filter((calledId) => queue.some(({ id }) => id === calledId));
   const { planner, requests, guestCounts, plannedDay, morningGifts } = guestBook;
   return {
@@ -223,6 +242,8 @@ function packAudience({ guestBook, storybook, effects, late, bakery, tribute, ma
     effects: effects.pack(),
     late: late.pack(),
     bakery: bakery.pack(),
+    yard: yard.pack(),
+    founders: { ...founders },
     tribute: { ...tribute },
     ...(magic && { magic }),
     ...(riddle && { riddle }),
@@ -255,13 +276,15 @@ const VISITS_ABOUT_DEALS = /^(stop|revenge|plea)-/;
 const guestOfOldVisit = ({ id = '' }) => id.replace(VISITS_ABOUT_DEALS, '');
 const isAboutOldDeal = ({ id = '' }) => VISITS_ABOUT_DEALS.test(id) && !isKnownDeal({ id: guestOfOldVisit({ id }) });
 
-function unpackAudience(audience, { queue, stories, guests, effects, late, bakery, tribute = createTribute(), magic = null, riddle = null, lastAnswers = {}, called = [], taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
+function unpackAudience(audience, { queue, stories, guests, effects, late, bakery, yard, founders = {}, tribute = createTribute(), magic = null, riddle = null, lastAnswers = {}, called = [], taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
   const { guestBook, storybook } = audience;
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
   audience.effects.unpack(effects);
   audience.late.unpack(late);
   audience.bakery.unpack(bakery);
+  audience.yard.unpack(yard);
+  audience.founders = { ...createFounderPlans(), ...founders };
   audience.tribute = { ...createTribute(), ...tribute };
   Object.assign(audience, { magic, riddle, lastAnswers: { ...lastAnswers }, called: [...called], taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);

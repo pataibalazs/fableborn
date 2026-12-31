@@ -421,6 +421,21 @@ class Game {
     if (this.state === 'arriving') queue.stepForward();
   }
 
+  // The king enlarges a deal, see quests/deal-levels.js. Returns whether that was possible.
+  payForDeal(guestId) {
+    const { effects } = this.audience;
+    const deal = effects.missionOf(guestId);
+    const amounts = this.stock.amounts();
+    if (!this.canVisitBaker || !deal || !canGrowDeal(deal, amounts)) return false;
+    this.changeAtBaker(effects.growDeal(guestId));
+    effects.followTown(this.stock.amounts());
+    return true;
+  }
+
+  growDeal(guestId) {
+    if (this.payForDeal(guestId)) this.onProgress();
+  }
+
   // ---- the bakery, see food/place.js. When the day is over the ovens are cold.
   get canVisitBaker() {
     return !this.isDayOver;
@@ -444,6 +459,21 @@ class Game {
     const { bakery } = this.audience;
     if (!this.canVisitBaker || !bakery.canBuy(part, this.stock.amounts())) return;
     this.changeAtBaker(bakery.buy(part));
+    this.onProgress();
+  }
+
+  // ---- the lumber yard. The woodcutters work as long as the baker does.
+  cutWood(count) {
+    const { yard } = this.audience;
+    if (!this.canVisitBaker || count < 1 || count > yard.mostToCut(this.stock.amounts())) return;
+    this.changeAtBaker(yard.cut(count));
+    this.onProgress();
+  }
+
+  growYard(part) {
+    const { yard } = this.audience;
+    if (!this.canVisitBaker || !yard.canBuy(part, this.stock.amounts())) return;
+    this.changeAtBaker(yard.buy(part));
     this.onProgress();
   }
 

@@ -128,6 +128,7 @@ class DistantAudience extends Audience {
     this.late = { announcement: view.herald };
     this.magic = view.magic ?? null;
     this.bakery.unpack(view.bakery);
+    this.yard.unpack(view.yard);
     this.effects.running = view.deals.map((deal) => ({ ...deal }));
     this.effects.arrived = view.evening?.arrived ?? [];
     this.storybook.facts = new Set(view.facts);
@@ -272,8 +273,8 @@ class DistantGame extends Game {
   take(view) {
     const { audience } = this;
     const isEveningNew = view.evening !== undefined && !this.isEveningTold;
-    const { deals, papers, bakery, breadToCome } = audience.view;
-    const untilEvening = { ...view, deals, papers, bakery, breadToCome, evening: undefined };
+    const { deals, papers, bakery, yard, breadToCome } = audience.view;
+    const untilEvening = { ...view, deals, papers, bakery, yard, breadToCome, evening: undefined };
     this.view = view;
     audience.take(isEveningNew ? untilEvening : view);
   }
@@ -327,6 +328,12 @@ class DistantGame extends Game {
     if (!view.evening) this.takeQueueAfterDeal(view, words); // in the evening they are all from tomorrow
   }
 
+  async growDeal(guestId) {
+    if (!this.payForDeal(guestId)) return;
+    await this.tellBaker({ type: 'growDeal', deal: guestId });
+    this.onDealsChanged();
+  }
+
   // ---- the bakery. An answer that is still on its way can end the day, so the baker waits for it.
   get canVisitBaker() {
     return super.canVisitBaker && this.state !== 'sending';
@@ -350,6 +357,20 @@ class DistantGame extends Game {
     if (!this.canVisitBaker || !bakery.canBuy(part, this.stock.amounts())) return;
     this.changeAtBaker(bakery.buy(part));
     await this.tellBaker({ type: 'grow', part });
+  }
+
+  async cutWood(count) {
+    const { yard } = this.audience;
+    if (!this.canVisitBaker || count < 1 || count > yard.mostToCut(this.stock.amounts())) return;
+    this.changeAtBaker(yard.cut(count));
+    await this.tellBaker({ type: 'cut', count });
+  }
+
+  async growYard(part) {
+    const { yard } = this.audience;
+    if (!this.canVisitBaker || !yard.canBuy(part, this.stock.amounts())) return;
+    this.changeAtBaker(yard.buy(part));
+    await this.tellBaker({ type: 'growYard', part });
   }
 
   // The page has shown it already. With another amount of gold or bread the guest can say something else.

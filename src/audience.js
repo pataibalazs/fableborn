@@ -13,6 +13,8 @@ class Audience {
     this.effects = new RunningEffects(); // what guests still bring
     this.late = new LateStories(this); // the traps and quests of a rich king
     this.bakery = new Bakery();
+    this.yard = new Yard();
+    this.founders = createFounderPlans(); // when the woodcutter and the baker come
     this.tribute = createTribute(); // what the Great Kingdom has heard from the king
     this.day = 1; // of the next one who joins the queue
     this.place = 0;
@@ -33,6 +35,19 @@ class Audience {
     planner.extraRestOf = (id) => (isPeacemaker(id) && !this.isRestless ? PEACEMAKER.restInGoodTimes : 0);
     planner.isBusy = (id) => this.isBusy(id);
     planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.isMourning(id);
+    this.inviteFirstFounder();
+  }
+
+  // The woodcutter comes on the very first day, which nobody has prepared the evening before.
+  inviteFirstFounder() {
+    const { guestBook, day } = this;
+    const founders = this.foundersFor(day);
+    guestBook.requests = this.withPlacesFor(founders, guestBook.requests, day);
+  }
+
+  foundersFor(day) {
+    const isOpen = (place) => this[place].isOpen;
+    return foundersOf(this.founders, day, isOpen);
   }
 
   // Who does not come now, also not when somebody has planned it for this date: nobody sells a second deal while the first one
@@ -66,9 +81,10 @@ class Audience {
   endDay(day, amounts) {
     if (this.effects.isPaid(day)) return amounts;
     const presentsForEver = [...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
-    this.followTown(day, amounts);
-    const { bakery } = this;
+    this.effects.followTown(amounts);
+    const { bakery, yard } = this;
     const plan = bakery.planFor(amounts, this.breadToCome);
+    yard.endDay();
     const giftsByThemselves = giftsOfRealm(amounts, plan);
     const giftsOnTheRoad = giftsByThemselves.filter(({ id }) => id !== NEWCOMERS);
     const isRoadBlocked = this.late.isRoadBlocked;
@@ -76,7 +92,7 @@ class Audience {
     const presents = [...gifts, ...presentsForEver];
     const newcomers = giftsByThemselves.find(({ id }) => id === NEWCOMERS);
     this.effects.closeRoad(isRoadBlocked, newcomers?.change.people);
-    const afterFirstBread = this.effects.endDay(day, amounts, presents);
+    const afterFirstBread = this.effects.endDay(day, amounts, presents, this.friendsWhoCanCome);
     const eatenAtOnce = Math.min(plan.loaves, amounts.bread + plan.baked);
     const afterGuests = this.eatLateBread(afterFirstBread, plan, plan.loaves - eatenAtOnce);
     const receive = (before, gift) => this.effects.receive(before, gift);
@@ -84,10 +100,26 @@ class Audience {
     const tribute = tributeOfEvening(this.tribute, { gold: goldForTribute }, day);
     const afterTribute = tribute.reduce(receive, afterGuests);
     this.tribute.paid += afterGuests.gold - afterTribute.gold;
-    const evening = this.late.endDay({ day, amounts: afterTribute, receive });
+    const afterWar = this.fightWar(afterTribute, receive);
+    const evening = this.late.endDay({ day, amounts: afterWar, receive });
     this.noteMood(evening);
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
     return evening;
+  }
+
+  // The soldiers of the Great Kingdom come on the evening after a no. A town that they have made smaller hears nothing about its size.
+  fightWar(amounts, receive) {
+    const war = warOfEvening(this.tribute, amounts);
+    if (war.length === 0) return amounts;
+    const afterWar = war.reduce(receive, amounts);
+    Object.assign(this.tribute, { isWar: false, size: levelForTown(afterWar) });
+    return afterWar;
+  }
+
+  get friendsWhoCanCome() {
+    const places = { bakery: this.bakery, yard: this.yard };
+    const hasKenji = this.storybook.facts.has(KENJI_LIVES_HERE);
+    return envoysWhoCanCome({ places, hasKenji, isRoadBlocked: this.late.isRoadBlocked });
   }
 
   // The bread that guests bring every evening, or take.
@@ -105,12 +137,6 @@ class Audience {
     return this.effects.takeMore(SUPPER, amounts, { bread: -eaten });
   }
 
-  // The deals bring more in a larger town, by the same factor by which everything costs more there.
-  followTown(day, amounts) {
-    const factor = townFactor(amounts, day);
-    this.effects.growDeals(factor);
-  }
-
   // Everything that goes on for some days and that the king cannot end, for the board of the quests.
   questPapers(day, amounts) {
     const ofStories = this.late.papers(day, amounts);
@@ -122,6 +148,7 @@ class Audience {
     this.isRestless = moodOf(amounts) !== 'calm';
     this.people = amounts.people;
     this.amounts = amounts;
+    this.effects.followTown(amounts);
     noticeWealth(this.tribute, amounts);
   }
 
@@ -138,15 +165,23 @@ class Audience {
   begin(request, day) {
     if (request.mission) this.effects.begin(request.id, { ...effectOfMission(request.mission), atOnce: request.change });
     if (request.isInvention) this.effects.begin(request.id, { ...inventionOf(request.id), atOnce: request.change });
-    if (request.mission && this.people !== undefined) this.followTown(day, this.amounts);
+    if (request.mission && this.people !== undefined) this.effects.followTown(this.amounts);
     if (request.event) this.effects.begin(request.id, effectOfLuck(request.event));
     if (request.isIll) this.effects.begin(request.id, illnessOf(request.id));
     const luck = drawLuck(request, day);
     if (luck) this.effects.begin(request.id, effectOfLuck(luck));
     if (request.id in BROTHERS) this.settleKnight(request.id, luck?.isDead);
     if (request.keepsCalm) this.effects.begin(request.id, calmOf());
+    if (request.teaches) this.learn(request.teaches);
+    if (request.stays) this.storybook.facts.add(KENJI_LIVES_HERE);
     const leavesForEver = luck?.isLast || request.isWedding;
     if (leavesForEver) this.storybook.facts.add(goneFact(request.id));
+  }
+
+  // A friend has shown something. Since he was announced the king can have bought the last one of it.
+  learn({ place, part }) {
+    const own = this[place];
+    if (own.canGetBetter(part)) own.addPart(part);
   }
 
   // What the third button starts for this evening, see quests/third-answer.js.
@@ -173,6 +208,7 @@ class Audience {
     this.noteMood(amounts);
     if (isLateVisitor(request)) return this.late.readyRequest(request, day, amounts);
     if (isTributeEnvoy(request)) return tributeRequest(request, amounts, this.tribute);
+    if (isFounder(request)) return founderRequest(request, amounts, this.founders);
     if (isRescue(request)) return rescueRequest(request, this.effects.missionOf(MINE.guest), amounts);
     const ready = readyRequest(request, day, amounts, this.taxDays);
     const onOpenRoad = this.late.isRoadBlocked ? withoutNewPeople(ready) : ready;
@@ -235,7 +271,8 @@ class Audience {
   // The same for tomorrow, in the evening before: then it is also decided who comes because of a trap or a quest.
   prepareDay(visitors, requests, day) {
     const envoys = isEnvoyDue(this.tribute, this.amounts, day) ? [{ id: TRIBUTE_RULES.visitor }] : [];
-    const coming = this.prepareWithHelp([...visitors, ...envoys], requests, day);
+    const founders = this.foundersFor(day);
+    const coming = this.prepareWithHelp([...visitors, ...envoys, ...founders], requests, day);
     return this.withLateVisitors(coming, day);
   }
 
@@ -375,6 +412,8 @@ class Audience {
     if (wasHere || !isInDebt(amounts)) return requests;
     const ofToday = requests.slice(0, count);
     const later = requests.slice(count);
+    const areOnlyFounders = count > 0 && ofToday.every(isFounder);
+    if (areOnlyFounders) return [realmRequest({ id: TAX_COLLECTOR }), ...ofToday.slice(1), ...later]; // this founder comes tomorrow
     const coming = this.makeRoomFor([{ id: TAX_COLLECTOR }], ofToday, day);
     return [...coming, ...later];
   }
@@ -558,11 +597,19 @@ class Audience {
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
     if (request.id === TAX_COLLECTOR) this.noteCollector(day, accepted);
     if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
-    if (isTributeEnvoy(request)) Object.assign(this.tribute, { askedDay: day, isPaying: accepted });
+    if (isTributeEnvoy(request)) this.tribute = tributeAfterAnswer(this.tribute, { accepted, day, amounts: this.amounts });
+    if (isFounder(request)) this.settleFounder(request, day, accepted);
     if (request.id === RIDDLES.guest) this.riddle = null;
     rememberAnswer(this, request, accepted);
     this.late.record(request, { day, accepted, amounts: this.amounts });
     this.storybook.record(request, accepted);
+  }
+
+  // With the yes the place is there. After a no he comes back some days later.
+  settleFounder(request, day, accepted) {
+    const place = placeOfFounder(request);
+    if (accepted) this[place].isOpen = true;
+    else this.founders[place] = planAfterNo(this.founders[place], day);
   }
 
   noteCollector(day, accepted) {
@@ -579,8 +626,12 @@ class Audience {
     if (this.riddle) this.riddle.day += difference;
     this.taxDays = this.taxDays.map((day) => day + difference).filter((day) => day > 0);
     if (this.angryDay !== NO_EVENING) this.angryDay = Math.max(NO_EVENING, this.angryDay + difference);
-    const { askedDay } = this.tribute;
-    if (askedDay !== NEVER_ASKED) this.tribute.askedDay = Math.max(1, askedDay + difference);
+    const moved = (day) => Math.max(1, day + difference);
+    const { askedDay, sinceDay } = this.tribute;
+    if (askedDay !== NEVER_ASKED) this.tribute.askedDay = moved(askedDay);
+    if (sinceDay !== NEVER_ASKED) this.tribute.sinceDay = moved(sinceDay);
+    const plans = Object.entries(this.founders).map(([place, plan]) => [place, { ...plan, day: moved(plan.day) }]);
+    this.founders = Object.fromEntries(plans);
   }
 
   // The deals that a yes to this request would end, because there is not enough power for both.
