@@ -81,6 +81,9 @@
 @media (min-resolution: 2dppx) {
   .panel-picture { --dot: .5px; }
 }
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  .admin-panel { width: 85em; margin-left: calc(max(0px, 50vw - 50em) + 13em); } /* the amounts are larger there, see phone.css */
+}
 @media (max-aspect-ratio: 1/1) {
   .admin-panel { width: 96vw; height: 75dvh; margin: auto auto 2dvh; } /* below the amounts */
   .admin-panel[open] { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
