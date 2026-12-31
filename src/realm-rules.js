@@ -2,7 +2,7 @@
 // so the simulator in tools/balance and the server can use this file as well. "amounts" is always { gold, bread, wood, people, happiness }.
 
 // No amount ever falls below its limit. A yes may lead into debt, but not further than this.
-const STOCK_LIMITS = { gold: -200, bread: 0, wood: -20, people: 0, happiness: 0 };
+const STOCK_LIMITS = { gold: -300, bread: 0, wood: -20, people: 0, happiness: 0 };
 const STOCK_MOST = 1e12; // of anything; the ranking believes no more, see lib/ranking-rules.mjs
 const PRICE_GOODS = ['gold', 'bread', 'wood', 'people']; // what a guest can ask for
 
@@ -27,7 +27,7 @@ const GOLD_FOR_FULL_JOY = 40;
 const TAX_STEPS = [ // of people
   { to: 199, gold: 55 }, { to: 599, gold: 150 }, { to: 1000, gold: 240 }, { to: 1500, gold: 330 }, { to: 2000, gold: 430 }, { to: 3000, gold: 630 },
   { to: 4000, gold: 830 }, { to: 5000, gold: 1030 }, { to: 6000, gold: 1230 }, { to: 7000, gold: 1430 }, { to: 8000, gold: 1630 },
-  { to: 9000, gold: 1830 }, { to: Infinity, gold: 2030 },
+  { to: 9000, gold: 1830 }, { to: 10000, gold: 2030 }, { to: Infinity, gold: 2230 },
 ];
 const TAX_PER_PERSON = 2; // and never more than this
 
@@ -42,13 +42,13 @@ const GROWTH = {
   factors: [{ happiness: 30, factor: 0.1 }, { happiness: 50, factor: 0.5 }, { happiness: 75, factor: 1 }, { happiness: 100, factor: 2 }],
 };
 
-// The tax collector comes to everybody who owes gold, once a day.
+// The tax collector comes to everybody who owes gold, once a day. The king has no choice, and hears that.
 const DEBT_RULES = {
-  gold: 200, // what he collects, however large the debt is
-  unhappiness: [12, 18, 25], // what that costs: more than any no, and more again when he has collected something lately
+  fillsUpTo: 100, // gold in the purse: he collects so much that this is there afterwards
+  unhappiness: [15, 20, 25], // what that costs: more again when he has collected something lately ...
+  goldPerSadness: 50, // ... and one more for every so much gold that he has collected
   lately: 7, // days
-  relief: 1, // what the people feel when the king sends him away
-  nearLimit: 10, // so near to the limit nothing can be bought any more, and the king has no choice
+  nearLimit: 10, // so near to the limit nothing can be bought any more
   takesPlaceOf: 'trade',
 };
 
@@ -91,6 +91,7 @@ const BAKERY = 'bakery';
 const NEWCOMERS = 'newcomers';
 const LEAVERS = 'leavers';
 const TRIBUTE = 'tribute'; // see quests/tribute.js
+const WAR = 'war'; // the same
 
 function stepFor(total, { share, least }) {
   const step = Math.round(total * share);
@@ -292,11 +293,13 @@ function realmVisitorsAfter(evening) {
 // "taxDays" are the days on which he has collected something: the more of them lately, the angrier the people are.
 const countOfLateTaxes = (taxDays, day) => taxDays.filter((taxDay) => day - taxDay <= DEBT_RULES.lately).length;
 
-function offerOfCollector(taxDays = [], day = 1) {
-  const { gold, unhappiness, relief } = DEBT_RULES;
+function offerOfCollector({ gold: purse }, taxDays = [], day = 1) {
+  const { fillsUpTo, unhappiness, goldPerSadness } = DEBT_RULES;
+  const gold = Math.max(0, fillsUpTo - purse);
   const times = countOfLateTaxes(taxDays, day);
   const step = Math.min(times, unhappiness.length - 1);
-  return { change: { gold, happiness: -unhappiness[step] }, changeIfRefused: { happiness: relief } };
+  const moreSadness = Math.floor(gold / goldPerSadness);
+  return { change: { gold, happiness: -(unhappiness[step] + moreSadness) }, changeIfRefused: {} };
 }
 
 // The gold that the angry villagers want, or 0 when there is not enough in the purse. They never lead a king into debt.

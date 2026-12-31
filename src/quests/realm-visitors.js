@@ -25,17 +25,15 @@ function realmRequest({ id }) {
   return { id, name, rank, look, ...voice, words, bubbles, thanks, sorry, change: {}, changeIfRefused: {} };
 }
 
-// The king has no choice when nobody lends him anything any more.
+// The king never has a choice here.
 function taxRequest(request, day, amounts, taxDays = []) {
-  const { visits, forcedVisits } = realmVisitorsById.get(TAX_COLLECTOR);
-  const isForced = !canStillBorrow(amounts);
-  const list = isForced ? forcedVisits : visits;
-  const visit = inTurn(list, day);
-  const { change, changeIfRefused } = offerOfCollector(taxDays, day);
+  const { visits } = realmVisitorsById.get(TAX_COLLECTOR);
+  const visit = inTurn(visits, day);
+  const { change, changeIfRefused } = offerOfCollector(amounts, taxDays, day);
   const hasJustPaid = countOfLateTaxes(taxDays, day) > 0;
-  const words = hasJustPaid && visit.again ? spokenWords(visit.again) : {}; // then the people get angry, and he says so
+  const words = hasJustPaid ? spokenWords(visit.again) : {}; // then the people get angry, and he says so
   const said = saidWithNumbers({ ...visit, ...words }, { gold: change.gold });
-  return { ...request, ...said, change, changeIfRefused, isForced };
+  return { ...request, ...said, change, changeIfRefused, isForced: true };
 }
 
 function angryRequest(request, day, amounts) {
@@ -123,6 +121,7 @@ function roleToReplace(visitor) {
   if (isEnvoy(visitor) || isAboutMission(visitor) || isRescue(visitor)) return ENVOY_RULES.takesPlaceOf;
   if (isLateVisitor(visitor)) return LATE_RULES.takesPlaceOf;
   if (isTributeEnvoy(visitor)) return TRIBUTE_RULES.takesPlaceOf;
+  if (isFounder(visitor)) return FOUNDER_RULES.takesPlaceOf;
   if (visitor.isHelp) return HELP_RULES.takesPlaceOf;
   return UNREST_RULES.takesPlaceOf;
 }
@@ -170,6 +169,7 @@ const ROWS_OF_REALM = new Map([
   [NEWCOMERS, { name: 'New people', look: REALM_LOOKS[NEWCOMERS] }],
   [LEAVERS, { name: 'People who left', look: REALM_LOOKS[LEAVERS] }],
   [TRIBUTE, { name: 'Tribute to the Great Kingdom', look: REALM_LOOKS[TRIBUTE_RULES.visitor] }],
+  [WAR, { name: 'War with the Great Kingdom', look: REALM_LOOKS[TRIBUTE_RULES.visitor] }],
 ]);
 const isGiftOfRealm = ({ id }) => ROWS_OF_REALM.has(id);
 
@@ -187,9 +187,10 @@ function morningLine(evening, hunger = 0) {
 // ---- lines about the bread and the mood
 // Before the people get hungry the king hears it, and also when the town cannot grow any more.
 function breadWarning(evening, bakery) {
-  const { shortTomorrow, bakeryFull } = REALM_WORDS;
+  const { shortTomorrow, bakeryFull, noBakery } = REALM_WORDS;
   if (bakery.isShortFor(evening)) return shortTomorrow;
-  return bakery.isFull ? bakeryFull : null;
+  if (!bakery.isFull) return null;
+  return bakery.isOpen ? bakeryFull : noBakery;
 }
 
 // One line in the evening is enough. An unrest that goes on is told by those whom it drives away: "leftCount" is how many of them

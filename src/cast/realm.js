@@ -1,59 +1,51 @@
 // The two who come because of the state of the kingdom: the tax collector and the angry villagers. They are not in the
 // guest book, so nobody plans them, and the book of faces does not count them. When they come and what they take or bring
 // stands in realm-rules.js, their looks in realm-looks.js. {gold} and {price} become whole numbers, see quests/realm-visitors.js.
-// "again" is what the tax collector says instead when the people have paid him within the last week.
+// The tax collector leaves no choice, so nobody refuses him. "again" is what he says when the people have paid him within the last week.
 const REALM_VISITORS = [
   {
     id: 'tax-collector', name: 'Bill Overdue', rank: 'court', voice: { voice: 'ambrose', tone: 2 },
     visits: [
       {
-        words: 'You owe gold, Your Majesty! Let me collect the taxes. A tax brings you {gold} gold, but your people will be less happy. Shall I do it?',
-        again: 'You owe gold again! That is why I am back. A tax brings you {gold} gold, but your people have just paid, so they will be angry. Shall I do it?',
-        thanks: 'I must run fast. They throw turnips at me.', sorry: 'Your people are glad. Your purse stays empty.',
+        words: 'You owe gold, Your Majesty! So today your people pay you {gold} gold, and they will be less happy. You cannot say no here. I am already on my way.',
+        again: 'You owe gold again! So your people pay you {gold} gold once more, and now they are really angry. You cannot say no here. I am already on my way.',
+        thanks: 'I must run fast. They throw turnips at me.',
       },
       {
-        words: 'You owe gold, Your Majesty! I can collect the taxes and knock on every door! By supper your people pay you {gold} gold, but they will be less happy. Shall I go?',
-        again: 'You owe gold again! I can collect the taxes and knock on every door! By supper your people pay you {gold} gold, but they have just paid, so they will be angry. Shall I go?',
-        thanks: 'I knock with my hand. If nobody opens, I use my foot.', sorry: 'Then I go home. Nobody opens the door there, either.',
+        words: 'You owe gold, Your Majesty! I knock on every door, and by supper your people pay you {gold} gold. They will be less happy. There is no choice, you can only nod.',
+        again: 'You owe gold again! I knock on every door once more, and your people pay you {gold} gold. Now they are really angry. There is no choice, you can only nod.',
+        thanks: 'I knock with my hand. If nobody opens, I use my foot.',
       },
       {
-        words: 'You owe gold, Your Majesty! I have a new tax: whoever has a chimney must pay! It brings you {gold} gold, but your people will be less happy. Shall I collect it?',
-        again: 'You owe gold again! I have a new tax: whoever has a chimney must pay! It brings you {gold} gold, but your people have just paid, so they will be angry. Shall I collect it?',
-        thanks: 'I counted the chimneys already. Now I am stuck in one.', sorry: 'Then smoke stays free. It never says thank you.',
+        words: 'You owe gold, Your Majesty! From today whoever has a chimney pays. It brings you {gold} gold, but your people will be less happy. You have no choice, and they have none, either.',
+        again: 'You owe gold again! So whoever has a chimney pays once more. It brings you {gold} gold, but your people are really angry now. You have no choice, and they have none, either.',
+        thanks: 'I counted the chimneys already. Now I am stuck in one.',
       },
       {
-        words: 'You owe gold, Your Majesty! Beards grow for free! I want a new tax: a beard costs money. It brings you {gold} gold, but your people will be less happy. Shall I collect it?',
-        again: 'You owe gold again! Beards grow for free! I want a new tax: a beard costs money. It brings you {gold} gold, but your people have just paid, so they will be angry. Shall I?',
-        thanks: 'I measure every beard. I wear a helmet, to be safe.', sorry: 'What a pity. I cut off my own beard for this.',
+        words: 'You owe gold, Your Majesty! Beards grow for free, so now a beard costs money. It brings you {gold} gold, but your people will be less happy. You can say yes, or you can say yes.',
+        again: 'You owe gold again! So a beard costs money once more. It brings you {gold} gold, but your people are really angry now. You can say yes, or you can say yes.',
+        thanks: 'I measure every beard. I wear a helmet, to be safe.',
       },
       {
-        words: 'You owe gold, Your Majesty! I have a new tax: whoever sneezes must pay! I bring the pepper. The tax brings you {gold} gold, but your people will be less happy. May I?',
-        again: 'You owe gold again! I have a new tax: whoever sneezes must pay! I bring the pepper. The tax brings you {gold} gold, but your people have just paid, so they will be angry. May I?',
-        thanks: 'Bless you all! One coin each, please.', sorry: 'What a pity. Now I have so much pepper.',
+        words: 'You owe gold, Your Majesty! Whoever sneezes must pay, and I bring the pepper. It brings you {gold} gold, but your people will be less happy. Nobody can say no to this tax.',
+        again: 'You owe gold again! I still have a lot of pepper, and whoever sneezes must pay. It brings you {gold} gold, but your people are really angry now. Nobody can say no.',
+        thanks: 'Bless you all! One coin each, please.',
       },
       {
-        words: 'You owe gold, Your Majesty! I wrote a tax letter. It asks your people for {gold} gold, all for you. But they will be less happy. May I send it?',
-        again: 'You owe gold again! I wrote a tax letter. It asks your people for {gold} gold, all for you. But they have just paid, so they will be angry. May I send it?',
-        thanks: 'I drew a flower on the letter. Maybe that helps.', sorry: 'Then I send only the flower.',
+        words: 'The word \'no\' is broken today, Your Majesty. I checked it. You owe gold, so your people pay you {gold} gold, and they will be less happy. That is how it is.',
+        again: 'The word \'no\' is still broken, and you owe gold again! So your people pay you {gold} gold, and now they are really angry. That is how it is.',
+        thanks: 'The word \'no\' will work again when you have more gold.',
       },
       {
-        words: 'You owe gold, Your Majesty! Sitting in the shade is still free! I want a tax on it. It brings you {gold} gold, but your people will be less happy. Shall I collect it?',
-        again: 'You owe gold again! Sitting in the shade is still free! I want a tax on it. It brings you {gold} gold, but your people have just paid, so they will be angry. Shall I collect it?',
-        thanks: 'I measure the shade in the evening. It is longer then.', sorry: 'Then I will lie in the shade, too. It is free!',
+        words: 'You owe gold to everybody, Your Majesty. Even to the geese! So your people pay you {gold} gold, and they will be less happy. Nobody asks you, and nobody asks the geese.',
+        again: 'You owe gold to the geese again! So your people pay you {gold} gold, and now they are really angry. Nobody asks you, and nobody asks the geese.',
+        thanks: 'The geese are calm again. The people are not.',
       },
       {
-        words: 'You owe gold, Your Majesty! Your people look out of the window for free! I want a tax on it. It brings you {gold} gold, but they will be less happy. Shall I collect it?',
-        again: 'You owe gold again! Your people look out of the window for free! I want a tax on it. It brings you {gold} gold, but they have just paid, so they will be angry. Shall I collect it?',
-        thanks: 'One man closed his eyes. He does not want to pay.', sorry: 'Then they can look for free. I will wave to them.',
+        words: 'You owe gold, Your Majesty! Your people look out of the window for free. That is over. It brings you {gold} gold, but they will be less happy. You have no choice.',
+        again: 'You owe gold again! So looking out of the window costs money once more. It brings you {gold} gold, but your people are really angry now. You have no choice.',
+        thanks: 'One man closed his eyes. He does not want to pay.',
       },
-    ],
-    forcedVisits: [
-      { words: 'You owe too much, and nobody lends you anything now. So your people pay you {gold} gold, and they will be less happy. You have to say yes. Okay?', thanks: 'Very good. There was no other way.' },
-      { words: 'You owe so much that I cannot count it on my fingers! A tax brings you {gold} gold, but your people will be less happy. You have to say yes. Okay?', thanks: 'See? That was easy.' },
-      { words: 'You owe a lot of gold. A tax brings you {gold} gold, but your people will be less happy. You can say yes, or you can say yes. Do you say yes?', thanks: 'You took the first yes. Most kings do.' },
-      { words: 'You owe gold to everybody. Even to the geese! A tax brings you {gold} gold, but your people will be less happy. You have to say yes. Okay?', thanks: 'The geese are calm again. The people are not.' },
-      { words: 'You owe a lot of gold. So today your people pay you {gold} gold, and they will be less happy. You cannot say no. You can only nod. Do you nod?', thanks: 'That was a very nice nod! Thank you.' },
-      { words: 'The word \'no\' is broken today. I checked it. A tax brings you {gold} gold, but your people will be less happy. So you have to say yes. Okay?', thanks: 'The word \'no\' will work again when you have more gold.' },
     ],
   },
   {
@@ -70,9 +62,8 @@ const REALM_VISITORS = [
 ];
 
 // The words of a visit can be several speech bubbles, see quests/bubbles.js.
-REALM_VISITORS.forEach(({ visits, forcedVisits = [] }) => {
-  const all = [...visits, ...forcedVisits];
-  all.forEach((visit) => {
+REALM_VISITORS.forEach(({ visits }) => {
+  visits.forEach((visit) => {
     const said = spokenWords(visit.words);
     Object.assign(visit, said);
   });
@@ -126,6 +117,7 @@ const REALM_WORDS = {
   // see breadWarning()
   shortTomorrow: 'There is not enough bread for tomorrow.',
   bakeryFull: 'New people turned back. Your bakery cannot feed more of them.',
+  noBakery: 'New people turned back. They look for a town with a bakery.',
   leaving: [
     '{count} people have packed their carts and left.',
     '{count} people moved to a king with better soup.',
