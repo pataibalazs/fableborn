@@ -1,6 +1,6 @@
 // Writes lib/ranking-numbers.mjs: what the ranking has to know about the game, taken from the game's own files.
-// The ranking of the first game is closed, and 2.0 was the last game that it had to know. So nobody has to run it any more, and it only
-// understands the rules of the games up to 2.0: put the folder of such a game into the variable GAME_FOLDER.
+// The ranking of the first game is closed, and 2.0 was the last game that it had to know. So it only has to be run again when something in
+// this file changes, with the folder of 2.0 (commit 95b7acb) in the variable GAME_FOLDER. Never run it with the game of now.
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -161,9 +161,7 @@ function readPurseGift(game) {
 }
 
 // ---- what the end of every day brings by itself (src/realm-rules.js)
-// The tax of the last game that the judge has to know. The taxes that grow with the town came with the bakery, after that ranking was closed.
-const LAST_JUDGED_TAX = 50;
-const readEveningTax = (game) => readOrNull(game, 'EVENING_TAX') ?? LAST_JUDGED_TAX;
+const readEveningTax = (game) => readOrNull(game, 'EVENING_TAX') ?? 0;
 
 // The deals that go on until the king ends them, and the most gold that each of them brings in one evening.
 function readDeals(game) {
