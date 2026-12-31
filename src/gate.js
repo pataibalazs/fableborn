@@ -20,6 +20,7 @@ const NAME_TROUBLES = {
   kingdom_name_mixed: 'Please use only one alphabet.',
   too_many: 'That was enough for today. Come back tomorrow.',
 };
+const TROUBLE_OF_STATUS = { 400: NAME_RULE, 401: GATE_WORDS.signedOut.words }; // what the server says itself is English only
 const NO_ANSWER = 'This did not get through. Please try again.';
 
 // What the server says: { loginReady, user: null | { name, picture, isAdmin, kingdomName } }. Null when it does not answer.
@@ -241,7 +242,7 @@ class PlayGate {
     try {
       const { status, body } = await sendToServer('/api/me', 'PUT', { kingdomName });
       if (status === 200) return body;
-      return { trouble: NAME_TROUBLES[body.trouble] ?? body.error ?? NO_ANSWER };
+      return { trouble: NAME_TROUBLES[body.trouble] ?? TROUBLE_OF_STATUS[status] ?? NO_ANSWER };
     } catch {
       return { trouble: NO_ANSWER };
     }

@@ -18,6 +18,8 @@ class TrophyPlace extends Place {
     this.camera = 0; // how far the king has walked, in room squares
     this.square = 0; // the size of a room square on the screen
     this.wordsLeft = 0;
+    this.joke = null; // the one that is told right now: { seconds, sound, tell, time }, see jokes.js
+    this.lookedAt = null; // the place whose thing lies on the card
     this.buildView();
     this.buildBar();
     this.buildCard();
@@ -86,6 +88,7 @@ class TrophyPlace extends Place {
       <h2 id="trophy-title"></h2><p class="trophy-words"></p><p class="trophy-giver"></p>
       <button class="answer accept" type="button"><span class="face">${translated('Put it back')}</span></button>`;
     this.card.setAttribute('aria-labelledby', 'trophy-title');
+    this.card.querySelector('canvas').addEventListener('click', () => this.tellJoke());
     this.card.querySelector('button').addEventListener('click', () => this.card.close());
     this.card.addEventListener('close', () => sound.play('button'));
     this.card.addEventListener('click', (event) => {
@@ -192,9 +195,12 @@ class TrophyPlace extends Place {
     this.card.querySelector('h2').textContent = translated(title);
     this.card.querySelector('.trophy-words').textContent = translated(words);
     this.card.querySelector('.trophy-giver').textContent = translated(this.giverText(spot));
-    this.drawCard(spot);
+    this.lookedAt = spot;
+    this.joke = null;
+    this.drawCard();
     this.card.showModal();
     sound.play('panel', { volume: 0.6 });
+    this.tellJoke();
   }
 
   giverText({ gift }) {
@@ -203,7 +209,27 @@ class TrophyPlace extends Place {
     return `Brought by ${name}`;
   }
 
-  drawCard({ gift, seal, row }) {
+  // The seals are too solemn for a joke.
+  tellJoke() {
+    const { gift } = this.lookedAt;
+    const canTell = gift && this.joke === null && !wantsLessMotion.matches;
+    if (!canTell) return;
+    const joke = TROPHY_JOKES[gift.drawing];
+    this.joke = { ...joke, time: -JOKE_PAUSE };
+    sound.play(joke.sound, { volume: 0.35, delay: JOKE_PAUSE });
+  }
+
+  updateJoke(delta) {
+    const { joke } = this;
+    if (joke === null) return;
+    joke.time += delta;
+    const isOver = joke.time >= joke.seconds || !this.card.open;
+    if (isOver) this.joke = null;
+    this.drawCard();
+  }
+
+  drawCard() {
+    const { gift, seal, row } = this.lookedAt;
     const canvas = this.card.querySelector('canvas');
     const picture = new PixelLayer(40, 34);
     const { plaster, wood, purple } = PALETTE;
@@ -214,7 +240,10 @@ class TrophyPlace extends Place {
       picture.rect(0, 28, 40, 1, wood[4]);
       picture.stamp(cushion, 8, 22);
       const thing = trophyLayer(gift, true);
-      picture.stamp(thing, 9, 6);
+      const stage = new JokeStage(picture, thing);
+      const isTelling = this.joke !== null && this.joke.time > 0;
+      if (isTelling) this.joke.tell(stage, this.joke.time / this.joke.seconds);
+      else stage.drawThing();
     } else {
       const drawing = sealLayer(seal, true);
       picture.stamp(drawing, 6, 1);
@@ -229,6 +258,7 @@ class TrophyPlace extends Place {
     super.update(delta);
     this.followView();
     this.wordsLeft -= delta;
+    this.updateJoke(delta);
     if (this.wordsLeft <= 0) this.showCount();
     const column = Math.round(this.camera / TROPHY_ROOM.columnWidth);
     this.backButton.disabled = column <= 0;

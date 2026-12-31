@@ -38,6 +38,7 @@ async function beginGame() {
   } catch {
     askToLoadAgain();
   }
+  document.querySelector('.coming').remove(); // the picture for a slow net, see motion.css
 }
 
 // A page can stay open for days. On a new date it begins again from what was saved, so that the guests of this date come

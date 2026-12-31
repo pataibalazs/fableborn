@@ -32,7 +32,7 @@
 /* ---- one thing from close by */
 .trophy-card { width: 44em; height: max-content; padding: 2em 2.4em 2em; text-align: center; }
 .trophy-card[open] { display: grid; justify-items: center; gap: .7em; }
-.trophy-picture { width: calc(40 * 1.5 * var(--p)); height: auto; image-rendering: pixelated; box-shadow: 0 0 0 var(--p) #1d1230; margin: var(--p) 0 .6em; }
+.trophy-picture { cursor: pointer; width: calc(40 * 1.5 * var(--p)); height: auto; image-rendering: pixelated; box-shadow: 0 0 0 var(--p) #1d1230; margin: var(--p) 0 .6em; }
 .trophy-card h2 { font-size: 2.7em; line-height: 1.05; font-weight: 800; text-wrap: balance; }
 .trophy-words { font-size: 1.95em; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .trophy-giver { font-size: 1.6em; font-weight: 700; color: #8a6f70; }

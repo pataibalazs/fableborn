@@ -64,6 +64,23 @@
   position: absolute; left: 0; top: 0; width: calc(9 * var(--p)); height: calc(9 * var(--p));
   background-repeat: no-repeat; image-rendering: pixelated; will-change: transform;
 }
+/* the thing for the shelf in the king's hand, see trophies/gift-flight.js */
+.gift-in-hand { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: calc(28 * var(--p)); height: calc(28 * var(--p)); }
+.stage:not([data-place='hall']) .gift-in-hand { visibility: hidden; }
+.gift-in-hand img { width: calc(22 * var(--p)); height: auto; image-rendering: pixelated; }
+.gift-in-hand b { position: absolute; left: calc(13.25 * var(--p)); top: calc(11 * var(--p)); width: calc(1.5 * var(--p)); height: calc(6 * var(--p)); background: #ffe27a; opacity: 0; }
+.gift-in-hand.is-held b { animation: gift-ray 1.1s both; }
+@keyframes gift-ray {
+  0% { opacity: 0; transform: rotate(var(--turn)) translateY(calc(-10 * var(--p))); }
+  25%, 70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--turn)) translateY(calc(-17 * var(--p))); }
+}
+.trophies-button.has-news img { animation: pop-in .4s var(--spring); }
+
+/* A picture instead of a dark page when the game needs long to arrive. It goes away as soon as the game begins, see start.js. */
+.coming { position: absolute; left: calc(50% - 4em); top: calc(50% - 4em); width: 8em; height: 8em; pointer-events: none; animation: coming 1.6s 2s infinite alternate both; }
+.stage:has(dialog[open]) .coming { visibility: hidden; } /* a window tells more */
+@keyframes coming { from { opacity: 0; } to { opacity: 1; } }
 .stock-label img, .stock-label b { will-change: transform; }
 .stock-change { animation: badge 1.9s both; }
 @keyframes badge {
