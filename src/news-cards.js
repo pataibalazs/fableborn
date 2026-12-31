@@ -22,7 +22,7 @@ function dealTitle({ id, title, evenings, isOnce }) {
   line.className = 'deal-title';
   name.textContent = translated(title);
   const untilTheEnd = evenings === 0 ? translated('the last time') : eveningsText(evenings);
-  const howLong = id === DIPLOMAT ? translated('every 4th day') : untilTheEnd;
+  const howLong = id === DIPLOMAT ? translated('now and then') : untilTheEnd;
   until.textContent = isOnce ? '' : howLong;
   line.append(name, until);
   return line;

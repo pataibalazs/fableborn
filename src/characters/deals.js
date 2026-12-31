@@ -61,9 +61,9 @@ function atOnceOfDeal({ requests, role }) {
 // What it brings in the evening: [label, parts]
 function eveningRow({ id }) {
   const { everyEvening, mostGold, isInvention } = MISSIONS[id];
-  if (id === DIPLOMAT) return ['Result', ['every fourth evening', ': ', 'somebody comes with an offer']];
+  if (id === DIPLOMAT) return ['Result', ['now and then', ': ', 'a friend comes with a present']];
   if (isInvention) return ['Every evening', [`one of these ${INVENTIONS.good.length + INVENTIONS.bad.length} inventions`]];
-  return ['Every evening', changesWithOr(everyEvening, mostGold)];
+  return ['Every evening', changesWithOr([everyEvening], mostGold)];
 }
 
 function dealRows(guest) {

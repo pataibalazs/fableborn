@@ -27,7 +27,7 @@ const MISSION_WORDS = {
   },
   'cole-digwell': {
     voice: { voice: 'gus', tone: -2 },
-    stop: { words: 'You closed my mine, Your Majesty! There is still so much gold in the hill! Sign here, and we go in again. Then I bring you gold and wood every evening. Will you sign?', thanks: 'Good! We take our lamps and go in again.', sorry: 'Then we close the way in. The hill keeps its gold.' },
+    stop: { words: 'You closed my mine, Your Majesty! There is still so much gold in the hill! Sign here, and we go in again. Then I bring you gold every evening. Will you sign?', thanks: 'Good! We take our lamps and go in again.', sorry: 'Then we close the way in. The hill keeps its gold.' },
   },
   'zark-muckerberg': {
     voice: { voice: 'ben', tone: 1 },
@@ -43,7 +43,7 @@ const MISSION_WORDS = {
   },
   'al-liance': {
     voice: { voice: 'robin', tone: -2 },
-    stop: { words: 'You sent my friends home, Your Majesty! They came from so far away! Shall they come again with their offers?', thanks: 'Wonderful! They were all still waiting at the door.', sorry: 'Then I say goodbye to them for you.' },
+    stop: { words: 'You sent my friends home, Your Majesty! They came from so far away! Shall they come again with their presents?', thanks: 'Wonderful! They were all still waiting at the door.', sorry: 'Then I say goodbye to them for you.' },
   },
   'doctor-downside': {
     voice: { voice: 'ambrose', tone: 5 },

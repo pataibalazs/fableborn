@@ -82,16 +82,18 @@ function paperTable(lines) {
   return table;
 }
 
-// The button of such a room. labelFor(count) is what a screen reader says, and badgeFor(count) what stands in the corner.
+// The button of such a room. isThere(): whether the town has this place already. labelFor(count) is what a screen reader says, and badgeFor(count) what stands in the corner.
 class BoardButton {
-  constructor(button, places, { place, label, countNow, labelFor, badgeFor = String }) {
-    Object.assign(this, { button, countNow, label, labelFor, badgeFor });
+  constructor(button, places, { place, label, countNow, labelFor, badgeFor = String, isThere = () => true }) {
+    Object.assign(this, { button, countNow, label, labelFor, badgeFor, isThere });
     this.shownCount = null;
     this.button.innerHTML = `${pictureOf(drawIcon(place))}<span>${translated(label)}</span>`;
     this.button.addEventListener('click', () => places.go(place));
   }
 
   showCount() {
+    const isOpen = this.isThere();
+    this.button.classList.toggle('is-not-there', !isOpen);
     const count = this.countNow();
     if (count === this.shownCount) return;
     this.shownCount = count;

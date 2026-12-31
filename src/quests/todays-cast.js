@@ -127,9 +127,9 @@ I found a dragon with a chest full of gold, Your Majesty! I need 60 gold for the
 A dragon sleeps on a chest full of gold, behind seven locks, Your Majesty. I need 80 gold for tools. I fight it tonight. If I win, the chest is yours. May I go? | Seven locks! Maybe one of them is open. | Then the dragon stays in there. Alone with its gold. | g-80
 I know a dragon with a chest full of gold and only five teeth. Give me 50 gold, and I fight it tonight. If I win, the chest is yours. May I go? | Five teeth! I counted them from very far away. | Then it keeps its teeth. And the gold. | g-50
 # telon-pusk | Telon Pusk | special |  | trade | 5 | now
-I want to build a data center, Your Majesty: a barn full of thinking boxes. It hums all night, and people hate that. I need 40 wood, but I pay you now and every evening. May I? | It hums. *It will always hum.* You get used to it. Or not. | Then I build it on the moon. Next year! | g100 w-40
-My data center was good for both of us, Your Majesty. Shall we try it again? It drinks a whole lake, and people get angry. I need 50 wood, but I pay now and every evening. | The small lake is empty now. We still have the big one. | One day you will be sorry. I have seen the future! | g150 w-50
-Shall we build my data center once more, Your Majesty? This one is as big as your town, and nobody can sleep. I need 60 wood, but I pay very well, now and every evening. | Do you know what the boxes think about? Cats! | Then I sell hats again. | g200 w-60
+I want to build a data center, Your Majesty: a barn full of thinking boxes. It hums, and people hate that. I need 40 wood, but I pay 100 gold now, and more every evening. May I? | It hums. *It will always hum.* You get used to it. Or not. | Then I build it on the moon. Next year! | g100 w-40
+My data center was good for both of us, Your Majesty. Shall we try it again? It drinks a lake, and people get angry. I need 40 wood, but I pay 100 gold now, and more every evening. | The small lake is empty now. We still have the big one. | One day you will be sorry. I have seen the future! | g100 w-40
+Shall we build my data center once more, Your Majesty? This one is as big as your town, and nobody can sleep. I need 40 wood, but I pay 100 gold now, and more every evening. | Do you know what the boxes think about? Cats! | Then I sell hats again. | g100 w-40
 # dozy-dave | Dozy Dave | village |  | funny | 4 | now
 Today I NEARLY got up, Your Majesty. Give me a few coins, and I stay in bed. That makes the others laugh. Yes? | Good night. What time is it? Never mind. | Then I sleep here on the floor. Good night. | g-20 h6
 My bed has a hole, Your Majesty. I fell through it and slept on. Give me a few coins for a new bed, and the whole town will laugh. Yes? | I will test the new bed. For a whole week. | Then I sleep in the hole. It is warm, too. | g-30 h6
@@ -138,9 +138,9 @@ I want to run in the snail race, as a snail, Your Majesty. I need a few coins fo
 My rooster wakes me every morning, and I only want to sleep, Your Majesty. Give me a few coins for a nightcap for him, and the whole town will laugh. Yes? | Now he sleeps until noon. I am so proud of him. | Then I put a pillow on my head. Or two. | g-30 h6
 I want wheels on my bed, so I can go for a walk, Your Majesty. They cost a few coins, and the whole town will laugh. Yes? | Push me, please! Not so fast, I am asleep. | Then the walk has to come to me. I can wait. | g-30 h6
 # shady-sid | Shady Sid | special |  | trade | 5 | now
-Psst! You never saw me. I want to open a secret market at night. The people will not like it, but you get gold every evening. Deal? | You did not see me. I did not see you. Lovely. | What market? I said nothing. Good night. | h-8
-Psst! The night market was good for both of us. Shall we open it again? I sell a clock made of cheese. People will be angry, but you get gold every evening. Deal? | Keep the cheese clock out of the sun. It melts. | Then I was never here. I am only a coat stand. | h-8
-Psst! Shall we hold the secret market once more? I sell a statue. Do not ask where it is from! People will be angry, but you get gold every evening. Deal? | The statue looks a bit like you. In the dark. | Then I put the statue back. Nearly in the same place. | h-8
+Psst! You never saw me. I want to open a secret market at night. The stalls cost 50 gold and 20 wood. The people will not like it, but you get gold every evening. Deal? | You did not see me. I did not see you. Lovely. | What market? I said nothing. Good night. | g-50 w-20 h-8
+Psst! Shall we open the night market again for 50 gold and 20 wood? I sell a clock made of cheese. People will be angry, but you get gold every evening. Deal? | Keep the cheese clock out of the sun. It melts. | Then I was never here. I am only a coat stand. | g-50 w-20 h-8
+Psst! Shall we hold the secret market once more, for 50 gold and 20 wood? I sell a statue. Do not ask! People will be angry, but you get gold every evening. Deal? | The statue looks a bit like you. In the dark. | Then I put the statue back. Nearly in the same place. | g-50 w-20 h-8
 # coughing-carl | Coughing Carl | village |  | trade | 6 | now
 I am a bit ill, Your Majesty. I cough, and I have green spots. Others can catch it, and some may die. But I pay very well if you let me into the town. May I come in? | Thank you! Where is the well? I am so thirsty. | All right. Then I cough at the next castle. | g100 h-2 / h2
 I am ill, Your Majesty, but it is much better! Only my left half is green now. I hope nobody catches it. I pay well for a bed in your town. May I come in? | Thank you! Now I shake hands with EVERYBODY. | Then I sleep outside. Even the frogs run away from me. | g100 h-2 / h2
@@ -202,11 +202,11 @@ I want to build my bar with the climbing wall again, Your Majesty. The new wall 
 I have FOUR THOUSAND beetles, Your Majesty. A museum for them costs 80 gold and 30 wood. People will love it! But you pay for the beetles' food every evening. Yes? | We open at nine. Watch the floor. It moves. | Then they all come home with me again. All of them. | g-80 w-30 h0
 Horst, my best beetle, misses the museum, Your Majesty. For 80 gold and 30 wood I build it again. You pay for the beetles' food every evening, and people will love it. Yes? | Horst says thank you. Did you hear the click? | I will tell him. Please do not look him in the eyes. | g-80 w-30 h0
 # cole-digwell | Cole Digwell | special |  | trade | 9 | now
-There is gold in the hill behind your castle, Your Majesty! A mine costs 150 gold and 60 wood. Then I bring you gold and wood every evening. But it can fall in. Shall we dig? | Good! We go in tonight. I bring you gold and wood every evening. | Then the gold stays in the hill, Your Majesty. | g-150 w-60 h0
-There is still a lot of gold in the hill, Your Majesty! A new mine costs 150 gold and 60 wood. Then I bring you gold and wood every evening. It can fall in, too. Shall we dig? | Good! We go in tonight, and we are careful. | Then we leave the gold where it is, Your Majesty. | g-150 w-60 h0
+There is gold in the hill behind your castle, Your Majesty! A mine costs 150 gold and 60 wood, and a little wood every evening. It brings gold, but it can fall in. Shall we dig? | Good! We go in tonight. I bring you gold every evening. | Then the gold stays in the hill, Your Majesty. | g-150 w-60 h0
+There is still a lot of gold in the hill, Your Majesty! A new mine costs 150 gold and 60 wood, and a little wood every evening. It brings gold, but it can fall in. Dig? | Good! We go in tonight, and we are careful. | Then we leave the gold where it is, Your Majesty. | g-150 w-60 h0
 # zark-muckerberg | Zark Muckerberg | special |  | trade | 9 | now
-I want to build a network for your people, Your Majesty. Everybody can see what the others eat. Some will be jealous and sad, but I pay you every evening. May I? | Great. Now nobody talks to anybody any more. | Then I tell the other villages *bad things about your people*. | h0 / h1
-My network misses your people, Your Majesty. Shall we start it again? They will see big castles and cry in their small huts, but I pay you every evening. Yes? | Perfect. Now they only look at my network. | A pity. Then the other villages hear bad things about you again. | h0 / h1
+I want to build a network for your people, Your Majesty. The poles cost 50 gold and 40 wood. Some people will be jealous and sad, but I pay you every evening. May I? | Great. Now nobody talks to anybody any more. | Then I tell the other villages *bad things about your people*. | g-50 w-40 h0 / h1
+My network misses your people, Your Majesty. New poles cost 50 gold and 40 wood. They will see big castles and cry in small huts, but I pay you every evening. Yes? | Perfect. Now they only look at my network. | A pity. Then the other villages hear bad things about you again. | g-50 w-40 h0 / h1
 # sven-sweatson | Sven Sweatson | special |  | trade | 9 | now
 I want to build a sauna, Your Majesty: a hot room where people sit and sweat. It needs a lot of power, 100 gold and 40 wood. But then I pay you every evening. Yes? | Come in, but leave the crown outside. It gets hot. | Then I go home and sweat there. Alone. | g-100 w-40 h0
 The town is cold without my sauna, Your Majesty! Shall we build it again? It needs a lot of power, 100 gold and 40 wood. Then I pay you every evening. Yes? | Good! Two hours in the heat, then a jump into the snow. | What a cold answer. I know a hot room against that. | g-100 w-40 h0
@@ -276,9 +276,9 @@ There is a big fight behind the bakery, Your Majesty! For 60 gold I stop it with
 Twelve men are fighting over one bucket, Your Majesty! For 60 gold I stop them with my stick. Then it is quiet for days. Shall I? | Done. The bucket has said sorry. | All right. They will stop when they are tired. | g-60 h8
 I hear shouting in the east, Your Majesty! For 60 gold my stick and I make it quiet for days. Shall we go? | It is quiet again! And nobody was hurt. | My stick is sad now. It wanted to help. | g-60 h8
 # al-liance | Al Liance | court | court | trade | 12 | now
-I have a friend in every country, Your Majesty. Nobody knows why! Pay me 120 gold, and every few days I bring you one with an offer. Yes? | Great! My bag is already packed. It always is. | Then I will be friends with your neighbours. | g-120 h0
-My friends in other countries miss you, Your Majesty! Shall I call them again? For 120 gold I send you one every few days. They want to buy or sell things. Yes? | Thank you! I shake both hands at once. That is faster. | My friends will be sad. I will tell them slowly. | g-120 h0
-They still ask about you in nine countries, Your Majesty! Shall we start again? For 120 gold I say nice things. Then every few days one comes with an offer. Yes? | I will say that you are tall. | Then I only say that there is a king here. | g-120 h0
+I have a friend in every country, Your Majesty. Nobody knows why! For 120 gold and 50 wood I build them a guest house. Now and then one comes with a present. Yes? | Great! My bag is already packed. It always is. | Then I will be friends with your neighbours. | g-120 w-50 h0
+My friends in other countries miss you, Your Majesty! Shall I call them again? For 120 gold and 50 wood they get a new guest house. Now and then one comes with a present. Yes? | Thank you! I shake both hands at once. That is faster. | My friends will be sad. I will tell them slowly. | g-120 w-50 h0
+They still ask about you in nine countries, Your Majesty! Shall we start again? It costs 120 gold and 50 wood. Then now and then one of them comes with a present. Yes? | I will say that you are tall. | Then I only say that there is a king here. | g-120 w-50 h0
 # sir-rave-of-the-crab | Sir Rave of the Crab | animals |  | funny | 8 | evening
 Clack! (This crab loves parties and wants to give one for the whole town. It costs 200 gold. Do we dance?) | CLACK! (He is already dancing. Sideways.) | Clack. (He turns the music off. It was very quiet music.) | g-200 h12 | The whole town danced until morning. Everybody walks sideways now.
 Clack clack! (This crab gives the best parties. The last one is still going on! For 200 gold the whole town can dance. Shall he start?) | Clack! (Everybody is invited. The hens, too.) | Clack... (He takes his shells and goes home.) | g-200 h12 | Even the hens danced. One of them was really good.
@@ -288,9 +288,9 @@ I look just like you, Your Majesty! For 80 gold I talk to the town for you, and 
 I look just like you, Your Majesty. For 80 gold I talk to the town, and all think it is you. I will tell them that their hats are ugly! Shall I? | I will be very honest. They will think it was you! | Then I take my crown and go home. | g-80 h0 / h1
 I look just like you, Your Majesty. For 80 gold I give a speech, and everybody thinks it is you. I will talk about their funny faces! May I? | I did not write it down. I just say what I think! | The other king is sad now. | g-80 h0 / h1
 # doctor-downside | Doctor Downside | special |  | trade | 10 | now
-With my machine even hats and chairs float, Your Majesty! It costs 150 gold, and a few coins every evening. Shall I switch it on? | Now hold on tight! But not to me. | Then stay down there. Or up there. I never know! | g-150 h0
-Shall we let your chair float again, Your Majesty? My machine is ready! Maybe people pay to see it. It costs 150 gold, and a few coins every evening. Yes? | It works! But I do not know what it is good for. | What a pity! Your chair wanted to fly. | g-150 h0
-I built my machine again, Your Majesty, and now whole houses float! It costs 150 gold, and a few coins every evening. Shall we switch it on once more? | Please do not look for the switch. There is none. | I would shake my head. But then I start to spin. | g-150 h0
+With my machine even hats and chairs float, Your Majesty! It costs 150 gold and 30 wood, and a few coins every evening. Shall I switch it on? | Now hold on tight! But not to me. | Then stay down there. Or up there. I never know! | g-150 w-30 h0
+Shall we let your chair float again, Your Majesty? My machine is ready! Maybe people pay to see it. It costs 150 gold and 30 wood, and a few coins every evening. Yes? | It works! But I do not know what it is good for. | What a pity! Your chair wanted to fly. | g-150 w-30 h0
+I built my machine again, Your Majesty, and now whole houses float! It costs 150 gold and 30 wood, and a few coins every evening. Shall we switch it on once more? | Please do not look for the switch. There is none. | I would shake my head. But then I start to spin. | g-150 w-30 h0
 # madame-dusa | Madame Dusa | special |  | trade | 8 | evening
 People I look at turn into gold for ever, Your Majesty. Give me five of your people, and tonight you get the gold. Do you agree? | This way, please. Smile! You will stay like that for ever. | As you like. Then they all stay soft and warm. | p-5 h-2 / h1
 People I look at turn into gold for ever, Your Majesty. Give me ten of your people, and tonight the gold is yours. May I? | Look at me, everybody. Not at the snakes. They are shy. | Then I look at a turnip. The turnip does not mind. | p-10 h-2 / h1
@@ -374,22 +374,22 @@ const TAKES_ALL = {
   poor: { words: 'Bro, you have no gold? A king needs gold! It just looks better. I give you a bit of mine, for free. Do you want it?', thanks: 'Now we are both businessmen, bro.', sorry: 'You are poor, but proud. I like that, bro.', change: { gold: 10 } },
 };
 
-// Long missions: with a yes they run until the king ends them, see missions.js. "everyEvening" has one entry for each visit.
+// Long missions: with a yes they run until the king ends them, see missions.js. "everyEvening" is what an evening on the first level brings.
 // mostGold: the gold is another amount on every evening, from the one in "everyEvening" up to this one. isOpen: it never ends by
 // itself; only an invention does.
 const OPEN_END = 999; // evenings
 const MISSIONS = {
-  'telon-pusk': { title: 'Data center', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 10, happiness: -3 }, { gold: 12, happiness: -3 }, { gold: 15, happiness: -3 }] },
-  'shady-sid': { title: 'Night market', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 25, happiness: -2 }, { gold: 30, happiness: -2 }, { gold: 35, happiness: -2 }] },
+  'telon-pusk': { title: 'Data center', evenings: OPEN_END, isOpen: true, everyEvening: { gold: 25, happiness: -3 } },
+  'shady-sid': { title: 'Night market', evenings: OPEN_END, isOpen: true, everyEvening: { gold: 20, happiness: -3 } },
   'professor-oops': { title: 'An invention', evenings: 10, isInvention: true },
-  'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 12, happiness: 1 }, { gold: 12, happiness: 1 }], mostGold: 18 },
-  'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -10, happiness: 2 }, { gold: -10, happiness: 2 }] },
-  'cole-digwell': { title: 'Gold mine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 25, wood: 5 }, { gold: 25, wood: 5 }], mostGold: 35 }, // it can fall in, see mine.js
-  'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 30, happiness: -3 }, { gold: 30, happiness: -3 }] },
-  'sven-sweatson': { title: 'Sauna', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 15, happiness: 3 }, { gold: 15, happiness: 3 }] },
-  'baron-bubbles': { title: 'Town bath', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: 5, happiness: 6 }, { gold: 5, happiness: 6 }] },
-  'al-liance': { title: 'Friends everywhere', evenings: OPEN_END, isOpen: true, everyEvening: [{}, {}, {}] }, // he only brings people, see envoys.js
-  'doctor-downside': { title: 'Floating machine', evenings: OPEN_END, isOpen: true, everyEvening: [{ gold: -15 }, { gold: -15 }, { gold: -15 }] },
+  'adam-wondra': { title: 'Boulder bar', evenings: OPEN_END, isOpen: true, everyEvening: { gold: 10, happiness: 1 }, mostGold: 15 },
+  'barnaby-bugg': { title: 'Beetle museum', evenings: OPEN_END, isOpen: true, everyEvening: { gold: -3, happiness: 4 } },
+  'cole-digwell': { title: 'Gold mine', evenings: OPEN_END, isOpen: true, everyEvening: { gold: 20, wood: -5 } }, // it can fall in, see mine.js
+  'zark-muckerberg': { title: 'Fakebook and Instaglum', evenings: OPEN_END, isOpen: true, everyEvening: { gold: 25, happiness: -5 } },
+  'sven-sweatson': { title: 'Sauna', evenings: OPEN_END, isOpen: true, everyEvening: { gold: 10, happiness: 2 } },
+  'baron-bubbles': { title: 'Town bath', evenings: OPEN_END, isOpen: true, everyEvening: { gold: 5, happiness: 5 } },
+  'al-liance': { title: 'Friends everywhere', evenings: OPEN_END, isOpen: true, everyEvening: {} }, // he only brings people, see envoys.js
+  'doctor-downside': { title: 'Floating machine', evenings: OPEN_END, isOpen: true, everyEvening: { gold: -15 } },
 };
 
 // What the owner of a mission says on every evening of it.
@@ -422,7 +422,7 @@ const EVENING_LINES_OF_MISSIONS = {
     'We dug all day, and we found gold. Here is your part.',
     'It was a good day in the mine. Everybody came out again.',
     'Today we went deeper into the hill. There is more gold there.',
-    'We cut more trees than the roof needs. The rest of the wood is yours.',
+    'We put new wood under the roof of the mine. It holds, and we found gold.',
   ],
   'zark-muckerberg': [
     'Every house is in the network now. People talk less to each other.',
@@ -612,9 +612,9 @@ function mostLuckOf(id, visit) {
 }
 
 // What a mission brings and costs on every evening of it.
-function missionOf(id, index) {
+function missionOf(id) {
   const { evenings, everyEvening, mostGold, isOpen = false } = MISSIONS[id];
-  const mission = { evenings, everyEvening: everyEvening[index], isOpen };
+  const mission = { evenings, everyEvening, isOpen };
   if (mostGold) mission.mostGold = mostGold;
   return mission;
 }
@@ -627,12 +627,13 @@ const mostGoldOfInventions = () => {
 
 const goldOfMission = ({ evenings, everyEvening }) => evenings * Math.max(0, everyEvening.gold ?? 0);
 
-// The most gold that each deal without an end can bring in one evening, for the ranking: { 'shady-sid': 35 }
+// The most gold that each deal without an end can bring in one evening, on its last level, for the ranking: { 'shady-sid': 80 }
 function goldOfDeals() {
   const open = Object.entries(MISSIONS).filter(([, { isOpen }]) => isOpen);
   const amounts = open.map(([id, { everyEvening, mostGold = 0 }]) => {
-    const golds = everyEvening.map(({ gold = 0 }) => gold);
-    return [id, Math.max(mostGold, ...golds)];
+    const { gold = 0 } = everyEvening;
+    const mostOnFirstLevel = Math.max(mostGold, gold);
+    return [id, mostOnFirstLevel * MOST_DEAL_LEVEL];
   });
   const paying = amounts.filter(([, gold]) => gold > 0);
   return Object.fromEntries(paying);
@@ -655,7 +656,8 @@ function mostPriceOf(id, visit) {
   const perEvening = worstEvenings.map(({ gold: amount = 0 }) => amount);
   const mostPerEvening = Math.max(0, ...perEvening.map((amount) => -amount));
   const repairs = id === MINE_GUEST ? MOST_REPAIRS : 0;
-  return atOnce + mostPerEvening * evenings + repairs;
+  const levels = isOpen ? MOST_DEAL_LEVEL : 1;
+  return atOnce + mostPerEvening * levels * evenings + repairs;
 }
 
 // isLucky: the evening shows it. isLuckyAtOnce: the guest says it at once.
@@ -679,7 +681,7 @@ function addTodaysExtras(id, visit, index) {
   if (id === PEACEMAKER.guest) visit.keepsCalm = true;
   if (MISSIONS[id]?.isInvention) Object.assign(visit, { isInvention: true, mostLuck: { gold: mostGoldOfInventions() } });
   else if (id in MISSIONS) {
-    const mission = missionOf(id, index);
+    const mission = missionOf(id);
     visit.mission = mission; // what it brings in the evenings is no gain of the visit, see goldOfDeals()
   }
   if (id in EVENING_EVENTS) {

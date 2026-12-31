@@ -4,8 +4,8 @@
 Object.assign(BACKGROUND, { deals: { 'music-night': 0.2, hall: 0.12 } }); // what can be heard there, see sound.js
 
 const EVERY_EVENING = 'every evening';
-const EVERY_FOURTH_EVENING = 'every fourth evening'; // see ENVOY_RULES
-const SOMEBODY_COMES = 'somebody comes with an offer';
+const NOW_AND_THEN = 'now and then'; // see ENVOY_RULES
+const SOMEBODY_COMES = 'a friend comes with a present';
 
 const SECRETARY_WORDS = {
   none: 'No deals today, Your Majesty. I was a little bored.',
@@ -71,16 +71,18 @@ function dealChanges(change, mostGold) {
 function dealEvening(deal) {
   const { id, ahead } = deal;
   if (!ahead) return ['Each time', partOfEvening(deal)];
-  const { everyEvening: [everyEvening], mostGold } = MISSIONS[id];
+  const { everyEvening, mostGold } = MISSIONS[id];
+  const least = changeOfDeal(everyEvening, deal);
+  const most = changeOfDeal({ gold: mostGold }, deal);
   const { wage = 0 } = deal;
-  return ['Each time', withoutWage(everyEvening, deal), mostGold - wage];
+  return ['Each time', withoutWage(least, deal), most.gold - wage];
 }
 
 // The lines on a paper: [label, parts].
 function dealLines(deal, today) {
   const { atOnce = {}, isSecret, soFar, strike } = deal;
   const since = Math.max(1, today - eveningsBehind(deal));
-  const lines = [[`Since day ${since}`, [eveningsAhead(deal)]], ['Result', [isFriendship(deal) ? EVERY_FOURTH_EVENING : EVERY_EVENING]]];
+  const lines = [[`Since day ${since}`, [eveningsAhead(deal)]], ['Result', [isFriendship(deal) ? NOW_AND_THEN : EVERY_EVENING]]];
   if (strike) lines.push(['On strike', [strike === 1 ? '1 more evening' : `${strike} more evenings`]]);
   const [label, change, mostGold] = dealEvening(deal);
   if (isSecret) lines.push(['Each time', ['we will see tonight']]);

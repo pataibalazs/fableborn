@@ -22,7 +22,7 @@ function askedRequest(audience, { request, next, day, amounts }) {
   return withTalk(ready, { audience, amounts, next });
 }
 
-// Which answers are possible. Refusing always is, only the tax collector sometimes leaves no choice.
+// Which answers are possible. Refusing always is, only the tax collector leaves no choice.
 function choiceOf(request, amounts) {
   const whyNoYes = whyNotPayable(request.change, amounts);
   const canAccept = whyNoYes === '';

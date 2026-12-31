@@ -32,7 +32,7 @@ function priceOfStatue({ share, least }, { gold }) {
 function addStatue(id, { story, name, voice, title, leastGold, price, everyEvening, words, thanks, sorry, stop, evenings, fall }) {
   const look = lateLook(id);
   const stopVisit = { ...stop, ...spokenWords(stop.words) };
-  MISSIONS[id] = { title, evenings: OPEN_END, isOpen: true, everyEvening: [everyEvening] };
+  MISSIONS[id] = { title, evenings: OPEN_END, isOpen: true, everyEvening };
   EVENING_LINES_OF_MISSIONS[id] = evenings;
   MISSION_WORDS[id] = { voice, stop: stopVisit };
   addLateVisitor(id, { name, voice, look });
@@ -60,7 +60,7 @@ function addStatue(id, { story, name, voice, title, leastGold, price, everyEveni
     },
 
     requestOf({ amounts }) {
-      const mission = missionOf(id, 0);
+      const mission = missionOf(id);
       const gold = priceOfStatue(price, amounts);
       return { words: filled(words, { price: gold }), thanks, sorry, change: { gold: -gold }, changeIfRefused: {}, mission };
     },

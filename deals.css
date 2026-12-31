@@ -4,7 +4,7 @@
 .deals-button.deals-button {
   position: relative; inset: auto; margin: 0; display: flex; align-items: center; gap: .8em; width: auto; height: 4.8em; padding: .5em 1.5em .5em 1em; font-family: inherit;
 }
-.deals-button.deals-button[hidden] { display: none; }
+.deals-button.deals-button[hidden], .deals-button.is-not-there { display: none; }
 .deals-button img { width: auto; height: 3.6em; }
 .deals-button span { font-size: 2em; line-height: 1; font-weight: 800; }
 .deals-button:focus-visible { color: #1d1230; }
