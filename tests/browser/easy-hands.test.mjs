@@ -128,6 +128,7 @@ test('the way to switch off a picture stands in the corner, never where the way 
   for (const size of Object.values(SIZES)) {
     const tab = await page.open(size);
     await tab.run("goTo('asking'); for (const id of ['shady-sid', 'telon-pusk']) audience.begin({ ...audience.guestBook.guests.get(id).visits[0], id }, game.day); { for (let i = 0; i < 4000 && game.state !== 'news'; i += 1) { if (game.state === 'announcing') game.goOn(); if (game.state === 'asking') game.decide(!game.choice.canRefuse); places.update(1 / 20); } }");
+    await tab.run("Promise.all(document.querySelector('.news-cards').getAnimations().map((opening) => opening.finished)).then(() => true)"); // the window has risen to its place
     const skip = await boxOf(tab, '#skip-news');
     let seen = 0;
     for (let i = 0; i < 20; i += 1) {
