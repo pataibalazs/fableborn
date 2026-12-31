@@ -278,7 +278,8 @@ test('two right guesses bring a fifth of the gold from the Dark One and are one 
   const before = await now();
   const buttons = () => tab.run("[...document.querySelectorAll('.answers .answer')].filter((button) => button.offsetWidth > 0).map((button) => button.querySelector('.face').textContent.trim())");
   const [firstAnswers, secondAnswers] = await tab.run('game.queue.first.request.questions.answers');
-  assert.deepEqual(await buttons(), firstAnswers);
+  const doors = await tab.run("[...document.querySelectorAll('.door')].map((door) => door.getAttribute('aria-label'))");
+  assert.deepEqual([await buttons(), doors], [[], firstAnswers], 'the first time the answers are doors, see doors.test.mjs');
   await tab.run('game.answer(true); game.answer(false); audience.riddle.right.splice(0, 2, 1, 2)'); // a yes or a no is no answer to him
   assert.deepEqual(await now(), before);
   const press = (key) => tab.run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true }))`);
@@ -287,6 +288,7 @@ test('two right guesses bring a fifth of the gold from the Dark One and are one 
   assert.deepEqual(await now(), before);
   await press('b');
   assert.deepEqual(await now(), before);
+  await tab.run('step(3)'); // the door opens
   assert.deepEqual(await buttons(), secondAnswers);
   assert.match(await tab.run("document.querySelector('.words').textContent"), /last question/);
   await press('3');

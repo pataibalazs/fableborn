@@ -269,10 +269,8 @@ class DistantGame extends Game {
     first.request = { ...first.request, ...this.audience.asked };
     this.state = 'asking';
     this.timedSeconds = 0;
-    sound.answer(true);
-    this.king.nod();
     this.bubble.release();
-    this.bubble.askNext(view.guest.words, view.guest.questions.answers);
+    this.bubble.askNext(view.guest.words, view.guest.questions.answers, () => this.greetRightGuess());
   }
 
   // After the last answer the server has counted the evening already. The boards in the other rooms hear of it when the evening comes.

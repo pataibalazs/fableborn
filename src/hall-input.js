@@ -38,6 +38,7 @@ class HallInput {
     this.refuseButton.addEventListener('click', () => this.answer(false));
     this.thirdButton.addEventListener('click', () => this.answerThird());
     this.guessButtons.forEach((button, index) => button.addEventListener('click', () => this.guess(index)));
+    this.game.bubble.doors.onChoose = (index) => this.guess(index);
     this.bakeButton.addEventListener('click', () => this.bakeForGuest());
     this.nextDayButton.addEventListener('click', () => this.goToSleep());
     this.nextNewsButton.addEventListener('click', () => this.readOn());
@@ -67,7 +68,8 @@ class HallInput {
 
   get canAnswer() {
     const isReady = this.game.stateTime >= SECONDS_BEFORE_ANSWER;
-    return !this.isTooSoon && isReady && !this.isLeftBehind();
+    const { isDoorOpening } = this.game.bubble;
+    return !this.isTooSoon && isReady && !isDoorOpening && !this.isLeftBehind();
   }
 
   answer(accepted) {
@@ -79,7 +81,9 @@ class HallInput {
   }
 
   guess(index) {
-    if (this.canAnswer) this.game.guess(index);
+    if (!this.canAnswer) return;
+    this.game.bubble.doors.choose(index);
+    this.game.guess(index);
   }
 
   bakeForGuest() {

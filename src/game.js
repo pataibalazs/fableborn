@@ -328,10 +328,13 @@ class Game {
     this.questionsDone += 1;
     this.timedSeconds = 0;
     this.audience.noteRightGuess();
+    this.bubble.askNext(asks[this.questionsDone], answers[this.questionsDone], () => this.greetRightGuess());
+    this.onProgress();
+  }
+
+  greetRightGuess() {
     sound.answer(true);
     this.king.nod();
-    this.bubble.askNext(asks[this.questionsDone], answers[this.questionsDone]);
-    this.onProgress();
   }
 
   // The first yes opens the field for the number, the second one buys so many.
@@ -375,14 +378,20 @@ class Game {
     this.decisions += 1;
     this.showDay();
     const isThrowing = diceOfAnswer(request, accepted) !== undefined;
+    const { isDoorOpening } = this.bubble;
     const throwSeconds = isThrowing ? REACTION_DELAY + DICE_SECONDS : 0;
-    this.reactionLeft = REACTION_SECONDS + throwSeconds + moreTimeToRead(request, accepted);
+    const doorSeconds = isDoorOpening ? DOOR_TIMES.all : 0;
+    this.reactionLeft = REACTION_SECONDS + throwSeconds + doorSeconds + moreTimeToRead(request, accepted);
     this.wisdomLeft = accepted ? request.wisdom ?? null : null;
     this.riddleLeft = accepted ? request.riddle ?? null : null;
     const isFriendly = moodOfAnswer(request, accepted) === 'happy';
-    sound.answer(isFriendly);
-    if (isFriendly) this.king.nod();
-    else this.king.shakeHead();
+    const answerLikeKing = () => {
+      sound.answer(isFriendly);
+      if (isFriendly) this.king.nod();
+      else this.king.shakeHead();
+    };
+    if (isDoorOpening) this.bubble.doors.reveal(accepted, answerLikeKing);
+    else answerLikeKing();
     const differences = this.stock.apply(now);
     this.bubble.reply(accepted, REACTION_DELAY, promise, guess);
     const showWhatCame = () => {
@@ -390,6 +399,7 @@ class Game {
       this.goods.carry(differences, visitor.hands);
     };
     if (isThrowing) Object.assign(this, { afterThrow: showWhatCame, throwLeft: throwSeconds });
+    else if (isDoorOpening) Object.assign(this, { afterThrow: showWhatCame, throwLeft: DOOR_TIMES.light });
     else showWhatCame();
     if (accepted && request.isLast) sound.play('storyend', { volume: 0.3, delay: 1 });
   }
