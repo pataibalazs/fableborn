@@ -2,6 +2,7 @@
 // the way between them, no answer counts twice and none gets lost.
 import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { CHROME, openBrowser, pause } from './browser.mjs';
 import { startWholeSite } from './whole-site.mjs';
 
@@ -251,6 +252,36 @@ test('a deal that the king ends is over on the paper at once, and on the server'
   await tab.reload();
   await tab.until("typeof game === 'object' && typeof PANEL_SCRIPTS === 'object'");
   assert.equal(await tab.run(`audience.effects.missionOf('${id}')?.isStopping ?? true`), true);
+});
+
+test('a deal that grows in its room has grown on the server, and costs the same there', options, async () => {
+  const canSomebodyGrow = 'audience.effects.workingMissions.some(({ id }) => DEALS_WITH_LEVELS.includes(id))';
+  await site.database.postgres.exec('UPDATE kingdoms SET asks = -100000');
+  for (let i = 1; !await tab.run(canSomebodyGrow); i += 1) {
+    assert.ok(i < 200, 'nobody came with a deal that has levels');
+    await tab.run('takeTurn(1)');
+  }
+  const { rows } = await site.database.postgres.query('SELECT state FROM kingdoms');
+  const unpacked = gunzipSync(rows[0].state);
+  const state = JSON.parse(unpacked);
+  Object.assign(state.stock, { gold: 900, wood: 400, people: 640, happiness: 60 });
+  const packed = gzipSync(JSON.stringify(state));
+  await site.database.postgres.query('UPDATE kingdoms SET state = $1', [packed]);
+  await tab.reload();
+  await ready();
+  const id = await tab.run('audience.effects.workingMissions.find(({ id }) => DEALS_WITH_LEVELS.includes(id)).id');
+  const seen = `[audience.effects.missionOf('${id}').level, stockBar.amountOf('gold'), stockBar.amountOf('wood')]`;
+  await tab.click('#deals-button');
+  await tab.until("places.now === 'deals'");
+  await tab.click(`.deal-tile[data-deal="${id}"]`);
+  await tab.click('.deal-grow');
+  assert.deepEqual(await tab.run(seen), [2, 800, 350], 'at once');
+  await tab.until('distantKingdom.messenger.waiting === 0');
+  assert.deepEqual(await tab.run(seen), [2, 800, 350], 'and after the answer');
+  await tab.reload();
+  await ready();
+  assert.deepEqual(await tab.run(seen), [2, 800, 350], 'and after loading again');
+  assert.deepEqual(tab.problems, []);
 });
 
 test('a session that ends in the middle of the game is told, and after the sign-in the same guest stands there', options, async () => {

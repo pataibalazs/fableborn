@@ -16,22 +16,37 @@ const leaveRoom = async (tab) => {
   await tab.click('#home');
   await tab.until("places.now === 'hall' && !places.veil.isActive");
 };
-const PAPERS = "[...document.querySelectorAll('.deal-list li')].map((paper) => paper.innerText)";
+const SHEET = "document.querySelector('.deal-sheet').innerText";
+const TILES = "[...document.querySelectorAll('.deal-tile')].map((tile) => tile.getAttribute('aria-label'))";
+const BADGE = "document.querySelector('#deals-button').dataset.count";
+const callDeal = (tab, id) => tab.click(`.deal-tile[data-deal="${id}"]`);
 const firstNow = (tab) => tab.run('({ id: game.queue.first.request.id, words: game.queue.first.request.words, canRefuse: game.choice.canRefuse })');
 
-// The first tap asks, the second one ends the deal.
-async function endDeal(tab, button) {
-  await tab.click(button);
-  await pause(650);
-  await tab.click(button);
+async function openQuestion(tab) {
+  await tab.click('.deal-leave');
+  await tab.until("document.querySelector('.deal-question').open");
+  await pause(300); // it springs open
 }
+
+// The button asks in a window, and only the answer there ends the deal.
+async function endDeal(tab) {
+  await openQuestion(tab);
+  await tab.click('.deal-sure');
+}
+
+// Deals that run already: { id: level }.
+const withDeals = (levels, amounts) => `goTo('asking'); setStock(${JSON.stringify({ gold: 600, people: 30, happiness: 50, ...amounts })});
+  Object.entries(${JSON.stringify(levels)}).forEach(([id, level]) => { audience.begin(audience.guestBook.requestOf(id), game.day); audience.effects.missionOf(id).level = level; });
+  setStock(${JSON.stringify(amounts)}); places.update(1 / 20);`;
+const EIGHT_DEALS = { 'cole-digwell': 4, 'telon-pusk': 3, 'zark-muckerberg': 2, 'adam-wondra': 2, 'shady-sid': 3, 'barnaby-bugg': 1, 'doctor-downside': 1, 'al-liance': 1 };
 
 test('nothing runs at first, and the board says so', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
   await openRoom(tab);
-  assert.equal(await tab.run("document.querySelectorAll('.deal-list li').length"), 0);
-  assert.equal(await tab.run("document.querySelector('.deal-empty').hidden"), false);
+  assert.deepEqual(await tab.run(TILES), []);
+  assert.match(await tab.run(SHEET), /No deals now/);
+  await tab.press('ArrowRight');
   assertNoProblems(tab);
 });
 
@@ -39,26 +54,21 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   const tab = await page.open();
   await tab.run('Object.keys(EATERS).forEach((id) => { delete EATERS[id]; })'); // an attacker keeps his place, and then the owner comes after him
   await tab.run(START);
-  await tab.until("document.querySelector('#deals-button').dataset.count === '2'"); // written with the next frame
   await openRoom(tab);
-  const papers = await tab.run(PAPERS);
-  assert.match(papers[0], /Data center[^]*with Telon Pusk[^]*Since day 1[^]*every evening[^]*\+10[^]*−3[^]*End the deal/);
-  assert.match(papers[1], /Night market[^]*with Shady Sid[^]*Since day 1[^]*\+25[^]*End the deal/);
-  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
-  await tab.click('.deal-list li:first-child .deal-end');
-  assert.match((await tab.run(PAPERS))[0], /Really end it\?/);
-  await tab.click('.deal-list li:first-child .deal-end'); // the second half of a double click
-  assert.equal(await tab.run("audience.effects.missionOf('telon-pusk').isStopping === undefined"), true);
-  await tab.run('places.room.takeQuestionBack()'); // as after some seconds
-  assert.match((await tab.run(PAPERS))[0], /End the deal/);
-  await endDeal(tab, '.deal-list li:first-child .deal-end');
-  assert.match((await tab.run(PAPERS))[0], /Over\. An angry visit is coming/);
-  assert.equal(await tab.run("document.querySelector('.deal-end').disabled"), true);
-  assert.match(await tab.run("document.querySelector('.secretary-words').textContent"), /Telon Pusk knows it/);
-  await leaveRoom(tab);
-  await tab.until("document.querySelector('#deals-button').dataset.count === '1'"); // the ended one does not count
-  await openRoom(tab);
-  assert.match(await tab.run("document.querySelector('.secretary-words').textContent"), /^One deal/);
+  assert.deepEqual(await tab.run(TILES), ['Data center, Level 1', 'Night market, Level 1']);
+  assert.match(await tab.run(SHEET), /Data center[^]*What it brings each evening[^]*\+25[^]*\u22123[^]*End the deal/);
+  await callDeal(tab, 'shady-sid');
+  assert.match(await tab.run(SHEET), /Night market[^]*\+20[^]*End the deal/);
+  await callDeal(tab, 'telon-pusk');
+  await openQuestion(tab);
+  assert.match(await tab.run("document.querySelector('.deal-question').innerText"), /Really end it\?[^]*Data center, each evening[^]*\u221225[^]*\+3/);
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/end-deal.png`);
+  await tab.click('.deal-stay');
+  assert.deepEqual(await tab.run("[document.querySelector('.deal-question').open, audience.effects.missionOf('telon-pusk').isStopping === undefined]"), [false, true]);
+  await endDeal(tab);
+  assert.deepEqual(await tab.run(TILES), ['Data center, Level 1, Closed', 'Night market, Level 1']);
+  assert.match(await tab.run(SHEET), /The owner is on the way to you[^]*Ended/);
+  assert.equal(await tab.run("document.querySelector('button.deal-leave') === null && document.querySelector('.deal-grow').disabled"), true);
   await leaveRoom(tab);
   await tab.run("game.decide(false); goTo('reacting'); goTo('asking')");
   const angry = await firstNow(tab);
@@ -72,33 +82,124 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   await tab.run("game.decide(false); goTo('asking')");
   assert.notEqual((await firstNow(tab)).id, 'stop-telon-pusk'); // nobody comes back for it
   assert.equal(await tab.run('stockBar.amounts().gold'), before);
-  await tab.until("document.querySelector('#deals-button').dataset.count === '1'");
+  assert.equal(await tab.run("audience.effects.missionOf('telon-pusk') === undefined"), true);
   await tab.run('finishDay(false)');
   assert.equal(await tab.run('game.decisions'), 7);
   assertNoProblems(tab);
 });
 
-test('the papers scroll, every one has its button, and nothing covers the secretary', options, async () => {
+test('the king enlarges a deal, and the number on the button says how many can grow', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock({ gold: 900, people: 30, happiness: 50 });
-    ['telon-pusk', 'shady-sid', 'barnaby-bugg', 'adam-wondra', 'al-liance', 'zark-muckerberg', 'doctor-downside'].forEach((id) => audience.begin(audience.guestBook.requestOf(id), game.day)); places.update(1 / 20);`);
+  await tab.run(withDeals({ 'cole-digwell': 2, 'sven-sweatson': 1, 'shady-sid': 1 }, { gold: 420, wood: 130, people: 640, happiness: 50 }));
+  await tab.until(`${BADGE} === '2'`);
+  assert.equal(await tab.run("document.querySelector('#deals-button').getAttribute('aria-label')"), 'Deals, 2 can grow');
   await openRoom(tab);
-  const seen = await tab.run(`(() => {
+  assert.deepEqual(await tab.run(TILES), ['Gold mine, Level 2', 'Sauna, Level 1, can grow', 'Night market, Level 1, can grow']);
+  assert.match(await tab.run(SHEET), /^Sauna/, 'the first one that can grow is open');
+  assert.equal(await tab.run("[...document.querySelectorAll('.deal-can-grow')].map((mark) => mark.parentElement.dataset.deal).join()"), 'shady-sid', 'no sign on the open tile');
+  await tab.click('.deal-grow');
+  assert.deepEqual(await tab.run("[audience.effects.missionOf('sven-sweatson').level, stockBar.amounts().gold, stockBar.amounts().wood]"), [2, 320, 80]);
+  assert.match(await tab.run("document.querySelector('.deal-level.is-now').innerText"), /\+20[^]*\+3/);
+  assert.match(await tab.run(SHEET), /Level 3 needs[^]*640 \/ 1000/);
+  assert.equal(await tab.run("document.querySelector('.deal-grow').disabled"), true);
+  await leaveRoom(tab);
+  await tab.until(`${BADGE} === '1'`);
+  assertNoProblems(tab);
+});
+
+test('a level rests while the town is too small, and a sad town pays less', options, async () => {
+  const tab = await page.open();
+  await tab.run(withDeals({ 'cole-digwell': 3, 'doctor-downside': 1, 'al-liance': 1 }, { gold: 300, wood: 90, people: 940, happiness: 50 }));
+  await openRoom(tab);
+  assert.match(await tab.run(SHEET), /Level 3 rests now[^]*940 \/ 1000/);
+  assert.match(await tab.run("document.querySelector('.deal-level.is-now').innerText"), /\+40/);
+  await tab.run('setStock({ happiness: 20 }); places.room.write()');
+  assert.match(await tab.run(SHEET), /Sad town: half the gold/);
+  assert.match(await tab.run("document.querySelector('.deal-level.is-now').innerText"), /\+20/);
+  await tab.run('setStock({ happiness: 5 }); places.room.write()');
+  assert.match(await tab.run(SHEET), /Sad town: no gold/);
+  await callDeal(tab, 'doctor-downside');
+  assert.match(await tab.run(SHEET), /Floating machine[^]*What it costs each evening[^]*\u221215/);
+  assert.equal(await tab.run("document.querySelector('.deal-grow') === null"), true, 'it has no levels');
+  await callDeal(tab, 'al-liance');
+  assert.match(await tab.run(SHEET), /Now and then a friend comes with a present/);
+  assertNoProblems(tab);
+});
+
+test('the board with the keys: the arrows go from deal to deal, Escape takes only the question away', options, async () => {
+  const tab = await page.open();
+  await tab.run(withDeals({ 'cole-digwell': 1, 'shady-sid': 1 }, { gold: 10, wood: 10, people: 100, happiness: 50 }));
+  await openRoom(tab);
+  const inUse = () => tab.run('document.activeElement.dataset.part ?? document.activeElement.className');
+  await tab.press('ArrowRight');
+  assert.equal(await inUse(), 'shady-sid');
+  await tab.press('ArrowRight');
+  assert.equal(await inUse(), 'cole-digwell');
+  await tab.run("document.querySelector('.deal-leave').focus()");
+  await tab.press('Enter');
+  await tab.until("document.querySelector('.deal-question').open");
+  assert.equal(await inUse(), 'deal-stay', 'a slip ends nothing');
+  await tab.press('Escape');
+  await tab.until("!document.querySelector('.deal-question').open");
+  assert.deepEqual([await inUse(), await tab.run('places.now'), await tab.run('audience.effects.workingMissions.length')], ['end', 'deals', 2]);
+  assertNoProblems(tab);
+});
+
+test('with less motion everybody on the board stands still', options, async () => {
+  const tab = await page.open();
+  await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await tab.run(withDeals({ 'cole-digwell': 1, 'shady-sid': 1 }, { gold: 900, wood: 90, people: 300, happiness: 50 }));
+  await openRoom(tab);
+  await callDeal(tab, 'shady-sid');
+  const looks = "[...document.querySelectorAll('.deals-board canvas, #room')].map((canvas) => canvas.toDataURL()).join()";
+  const first = await tab.run(looks);
+  for (let i = 0; i < 12; i += 1) {
+    await tab.run('places.update(0.4)');
+    assert.ok(await tab.run(looks) === first, `something moved in step ${i}`);
+  }
+  assertNoProblems(tab);
+});
+
+test('up to ten deals hang on the board, everything on it is in its place, and nothing covers the secretary', options, async () => {
+  const tab = await page.open();
+  const BOXES = `(() => {
     const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
-    const board = document.querySelector('.deal-board');
     const stage = document.querySelector('#room').getBoundingClientRect();
     const square = stage.width / VIEW.width;
-    const desk = { left: stage.left + DEAL_DESK.x * square, right: stage.left + (DEAL_DESK.x + DEAL_DESK.width) * square, top: stage.top + (SECRETARY.footY - 28) * square, bottom: stage.bottom };
-    const others = ['.deal-board', '.secretary-words', '#home', '.hud'].map((name) => box(document.querySelector(name)));
-    const buttons = [...document.querySelectorAll('.deal-end')].map(box);
-    return { desk, others, buttons, board: box(board), papers: document.querySelectorAll('.deal-list li').length, canScroll: board.scrollHeight > board.clientHeight + 50, isWide: board.scrollWidth > board.clientWidth };
-  })()`);
-  assert.deepEqual([seen.papers, seen.buttons.length, seen.canScroll, seen.isWide], [7, 7, true, false]);
+    const clerk = { left: stage.left + CLERK.x * square, right: stage.left + (CLERK.x + CLERK.width) * square, top: stage.top + CLERK.y * square, bottom: stage.top + (CLERK.y + CLERK.height) * square };
+    const others = ['.deal-scene', '.deal-tiles', '.deal-sheet', '#home', '.hud'].map((name) => box(document.querySelector(name)));
+    const tiles = [...document.querySelectorAll('.deal-tile')].map((tile) => ({ tile: box(tile), owner: box(tile.querySelector('canvas')) }));
+    const sheet = document.querySelector('.deal-sheet');
+    return { clerk, others, tiles, isFull: sheet.scrollHeight > sheet.clientHeight + 1 };
+  })()`;
   const isApart = (one, other) => one.right <= other.left + 1 || other.right <= one.left + 1 || one.bottom <= other.top + 1 || other.bottom <= one.top + 1;
-  seen.others.forEach((other, i) => assert.ok(isApart(seen.desk, other), `${i} covers the secretary ${JSON.stringify([seen.desk, other])}`));
-  seen.buttons.slice(0, 3).forEach(({ bottom }) => assert.ok(bottom <= seen.board.bottom, 'the first buttons are in sight at once'));
-  await tab.run("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))");
-  await tab.until("document.querySelector('.deal-board').scrollTop > 50");
+  const middleOf = ({ left, right, top, bottom }) => [(left + right) / 2, (top + bottom) / 2];
+  await tab.run(withDeals({ 'cole-digwell': 2, 'telon-pusk': 1 }, { gold: 900, wood: 900, people: 4200, happiness: 20 }));
+  await openRoom(tab);
+  const look = async (count, rows) => {
+    const { clerk, others, tiles, isFull } = await tab.run(BOXES);
+    const [scene, , sheet] = others;
+    others.forEach((other, i) => assert.ok(isApart(clerk, other), `${i} covers the secretary ${JSON.stringify([clerk, other])}`));
+    assert.deepEqual([tiles.length, new Set(tiles.map(({ tile }) => tile.top)).size, isFull], [count, rows, false]);
+    assert.ok(Math.abs(scene.top - sheet.top) < 1 && Math.abs(tiles.at(-1).tile.bottom - sheet.bottom) < 1, 'both sides are equally high');
+    tiles.forEach(({ tile, owner }) => {
+      const [x, y] = middleOf(tile);
+      const [ownerX, ownerY] = middleOf(owner);
+      assert.ok(Math.abs(x - ownerX) < 1 && Math.abs(y - ownerY) < 1, 'he stands in the middle');
+      assert.ok(owner.left > tile.left && owner.right < tile.right && owner.top > tile.top && owner.bottom < tile.bottom, 'nothing of him touches the edge');
+    });
+  };
+  await look(2, 1);
+  const begin = (levels) => tab.run(`Object.entries(${JSON.stringify(levels)}).forEach(([id, level]) => { if (!audience.effects.missionOf(id)) audience.begin(audience.guestBook.requestOf(id), game.day); audience.effects.missionOf(id).level = level; }); places.room.write()`);
+  await begin(EIGHT_DEALS);
+  await look(8, 2);
+  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/deals.png`);
+  await tab.run("['telon-pusk', 'zark-muckerberg'].forEach((id) => audience.effects.cutOff(id))"); // there is not enough power for ten
+  await begin({ 'sven-sweatson': 1, 'baron-bubbles': 1 });
+  await look(10, 2);
+  await callDeal(tab, 'telon-pusk');
+  assert.match(await tab.run("document.querySelector('.deal-scene').innerText"), /No power/);
+  assert.match(await tab.run(SHEET), /The owner comes tomorrow/);
   assertNoProblems(tab);
 });
 
@@ -131,7 +232,7 @@ test('the king says how many logs he wants, with the keys, the buttons and the f
   assert.equal(await tab.run('game.decisions'), before.decisions); // nothing is decided yet
   const type = (text) => tab.run(`{ const input = document.querySelector('.pieces input'); input.value = '${text}'; input.dispatchEvent(new Event('input')); }`);
   await type('99');
-  assert.equal((await field()).value, '20'); // the king can borrow forty gold more
+  assert.equal((await field()).value, '70'); // the king can borrow 140 gold more
   await type('x');
   await tab.run('game.answer(true)');
   assert.equal(await tab.run('game.state'), 'asking'); // without a number nothing is bought
@@ -201,36 +302,6 @@ test('two right guesses bring a fifth of the gold from the Dark One and are one 
   assertNoProblems(tab);
 });
 
-test('an invention is shown only after its first evening, and the device that floats can be ended', options, async () => {
-  const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock({ gold: 600, people: 30, happiness: 50 });
-    ['professor-oops', 'doctor-downside'].forEach((id) => audience.begin(audience.guestBook.requestOf(id), game.day)); places.update(1 / 20);`);
-  await tab.until("document.querySelector('#deals-button').dataset.count === '2'");
-  await openRoom(tab);
-  const rows = () => tab.run(PAPERS);
-  const [secret, device] = await rows();
-  assert.match(secret, /An invention[^]*we will see tonight/);
-  assert.match(secret, /At once[^]*−60/);
-  assert.match(device, /Floating machine[^]*until you end it[^]*Each time[^]*−15/);
-  if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/missions-more.png`);
-  await endDeal(tab, '.deal-list li:last-child .deal-end');
-  await leaveRoom(tab);
-  await tab.run("game.decide(false); goTo('reacting'); goTo('asking')");
-  assert.equal((await firstNow(tab)).id, 'stop-doctor-downside');
-  await tab.run("game.decide(false); goTo('asking')");
-  await tab.run('finishDay(false); goOn()');
-  await openRoom(tab);
-  const [known, ...others] = await rows();
-  assert.deepEqual(others, []);
-  assert.match(known, /9 more evenings/);
-  assert.doesNotMatch(known, /An invention/);
-  assert.match(known, /So far[^]*−|So far[^]*\+/);
-  const sum = await tab.run('sumOfMission(audience.effects.missions[0])');
-  const [mission] = await tab.run('audience.effects.missions');
-  Object.entries(sum).forEach(([key, amount]) => assert.equal(amount, (mission.atOnce[key] ?? 0) + (mission.soFar[key] ?? 0)));
-  assertNoProblems(tab);
-});
-
 test('with the last guest of the day the owner is the first one of tomorrow', options, async () => {
   const tab = await page.open();
   await tab.run(START);
@@ -249,18 +320,18 @@ test('the mine can be closed while people are inside, and that costs them at onc
     Object.assign(audience.effects.missionOf(MINE.guest), { isCollapsed: true, isBuried: true, isAsking: true });
     places.update(1 / 20);`);
   await openRoom(tab);
-  assert.match((await tab.run(PAPERS))[0], /Close the mine/);
-  await tab.click('.deal-end');
-  assert.match((await tab.run(PAPERS))[0], /Eight people are inside! Close it\?/);
+  assert.match(await tab.run(SHEET), /Eight people are inside![^]*\u22125[^]*Close the mine/);
+  await openQuestion(tab);
+  assert.match(await tab.run("document.querySelector('.deal-question').innerText"), /Really close the mine\?[^]*\u22128[^]*\u221210/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/close-mine.png`);
-  assert.equal(await tab.run('stockBar.amounts().people'), 60, 'one tap closes nothing');
-  await pause(650);
-  await tab.click('.deal-end');
+  assert.equal(await tab.run('stockBar.amounts().people'), 60, 'the question closes nothing');
+  await tab.click('.deal-sure');
   assert.deepEqual(await tab.run('[stockBar.amounts().people, stockBar.amounts().happiness]'), [52, 40]);
-  assert.match(await tab.run("document.querySelector('.secretary-words').textContent"), /did not come home/);
+  assert.match(await tab.run(SHEET), /It brings nothing until you pay for the repair/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/closed-mine.png`);
-  await endDeal(tab, '.deal-end');
+  await endDeal(tab);
   assert.equal(await tab.run('audience.effects.missionOf(MINE.guest) === undefined'), true, 'then the deal can be ended as well');
+  assert.match(await tab.run(SHEET), /No deals now/);
   assert.equal(await tab.run('stockBar.amounts().people'), 52);
   await leaveRoom(tab);
   assertNoProblems(tab);
@@ -268,7 +339,7 @@ test('the mine can be closed while people are inside, and that costs them at onc
 
 test('a deal that is not paid says so on its card, and in the list when its picture is hidden', options, async () => {
   const tab = await page.open();
-  await tab.run(`goTo('asking'); setStock({ gold: -200, people: 5, happiness: 50, bread: 50 });
+  await tab.run(`goTo('asking'); setStock({ gold: -300, people: 5, happiness: 50, bread: 50 });
     ['barnaby-bugg', 'doctor-downside'].forEach((id) => { const [visit] = audience.guestBook.guests.get(id).visits; audience.begin({ ...visit, id }, game.day); });
     audience.effects.hidePicture('doctor-downside');
     audience.effects.endDay(game.day, stockBar.amounts(), []);`);
@@ -296,11 +367,14 @@ test('on an upright phone the whole board can be seen, down to the button of the
     assert.ok(left >= 0 && right <= width, `the line goes from ${left} to ${right} of ${width}`);
     await openRoom(tab);
     const button = await tab.run(`(() => {
-      const board = document.querySelector('.place-deals .deal-board');
+      const board = document.querySelector('.deals-board');
       board.scrollTop = board.scrollHeight;
-      const { top, bottom } = [...board.querySelectorAll('.deal-end')].at(-1).getBoundingClientRect();
-      return { top, bottom };
+      const { top, bottom } = document.querySelector('.deal-leave').getBoundingClientRect();
+      const home = document.querySelector('#home').getBoundingClientRect();
+      const isWide = board.scrollWidth > board.clientWidth;
+      return { top, bottom, homeTop: home.top, homeRight: home.right, boardTop: board.getBoundingClientRect().top, homeBottom: home.bottom, isWide };
     })()`);
+    assert.ok(button.homeTop >= 0 && button.homeRight <= width && button.homeBottom <= button.boardTop && !button.isWide, JSON.stringify(button));
     assert.ok(button.top > 0 && button.bottom <= height, `${width} x ${height}: the button ends at ${button.bottom}`);
     assertNoProblems(tab);
   }
