@@ -245,6 +245,7 @@ function levelPaper(deal, { amounts, canBuy, acts }) {
   const levels = levelsOf(deal, amounts, canBuy);
   const rows = levels.map((level) => levelRow(deal, amounts, level));
   const list = dealPart('ol', 'deal-levels', ...rows);
+  list.classList.toggle('has-range', MISSIONS[deal.id].mostGold !== undefined); // longer numbers
   const next = nextLevelParts(deal, amounts, canBuy, acts.grow);
   const hint = dealHint(deal, amounts);
   return [hint, list, ...next];

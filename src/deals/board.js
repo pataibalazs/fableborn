@@ -1,5 +1,5 @@
-// What the rooms of the deals, of the quests and of the food have in common: a wall with a board for papers, somebody who helps
-// below it, and a button at the foot of the hall with the number of papers.
+// What the rooms of the quests and of the food have in common: a wall with a board for papers and somebody who helps below it. The
+// button at the foot of the hall is the same for the room of the deals.
 const DEAL_SCROLL_STEP = 120; // pixels for one arrow key
 
 class BoardPlace extends Place {
