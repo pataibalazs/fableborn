@@ -46,7 +46,11 @@
 [data-place='yard'] .toast { top: auto; bottom: .8em; left: 74%; }
 
 @media (max-aspect-ratio: 1/1) {
-  .workshop .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #ecdcc6; }
+  /* The room goes up to the edge of the page (--lift) and right under the numbers (--closer), so that the paper below it has more room.
+     The way back stands beside the day, as in the room of the deals. */
+  :is([data-place='food'], [data-place='yard']) { --lift: max(0px, calc(50dvh - 84vw)); --closer: 15.5vw; translate: 0 calc(-1 * (var(--lift) + var(--closer))); }
+  :is([data-place='food'], [data-place='yard']) .hud { translate: 0 var(--closer); }
+  .workshop .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em + var(--lift) + var(--closer))); background: #ecdcc6; }
   .workshop-paper { gap: 1.1em; padding: 1.8em 2em; }
   .workshop-paper h3 { font-size: 3.4em; }
   .workshop-left { font-size: 2.8em; }
@@ -57,7 +61,8 @@
   .workshop-slider { height: calc(16 * var(--p)); }
   .workshop-slider::-webkit-slider-thumb { width: calc(10 * var(--p)); height: calc(12 * var(--p)); margin-top: calc(-4.5 * var(--p)); }
   .workshop-slider::-moz-range-thumb { width: calc(10 * var(--p)); height: calc(12 * var(--p)); }
-  [data-place='yard'] .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
+  :is([data-place='food'], [data-place='yard']) .home { left: auto; right: calc(var(--stage-width) - 118vw); bottom: calc(100% + 10vw); width: 24vw; font-size: 4vw; }
+  :is([data-place='food'], [data-place='yard']) .home .face { height: 9.4vw; }
   [data-place='yard'] .toast { left: calc(19vw + 50vw); }
   .workshop-paper .workshop-part .face { flex-direction: row; gap: .55em; font-size: .92em; }
   .workshop-part .deal-change { grid-template-columns: 1.6em auto; gap: .2em; }

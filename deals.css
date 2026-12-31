@@ -85,7 +85,7 @@
   .stage .deals-button { height: 7em; }
   .deals-button img { height: 5em; }
   .deals-button span { font-size: 3em; }
-  :is([data-place='deals'], [data-place='quests'], [data-place='food']) .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
+  :is([data-place='deals'], [data-place='quests']) .home { left: calc(19vw + .5em); bottom: calc(100% + 1em); }
   :is([data-place='deals'], [data-place='quests'], [data-place='food']) .toast { left: calc(19vw + 50vw); }
   /* the board of the picture is too small for a finger, so the papers hang below it */
   .deal-board { left: 19vw; top: calc(100% + 1em); width: 100vw; height: max(8em, calc(50dvh - 47vw - 3.5em)); background: #e5aa56; }
