@@ -166,9 +166,9 @@ export class HonestPlayer {
     audience.storybook.takeNews();
     this.day += 1;
     this.decisions = 0;
-    this.morning = evening;
     if (realm) stock.changeTo(realm.amountsOfMorning(evening));
     else stock.apply(audience.morningGifts);
+    this.morning = stock.amounts();
   }
 
   playDay() {

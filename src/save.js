@@ -1,6 +1,7 @@
 // Remembers the kingdom in this browser: the stock, the day, the queue, the stories and everything in the harbour.
 const SAVE_KEY = 'king-game-kingdom';
 const DAMAGED_KEY = 'king-game-damaged'; // a kingdom that could not be read any more
+const GAME_RELEASE = 3; // goes up with every version whose rules an open page of an older one does not know, see playTurn() in lib/kingdom.mjs
 const SAVE_VERSION = 2; // goes up when older saves cannot be used any more; they are left out then
 const SAVE_EVERY = 5; // seconds
 
@@ -29,7 +30,7 @@ const isDifference = (change) => isObject(change) && Object.entries(change).ever
 const isGain = (change) => isDifference(change) && Object.values(change).every((amount) => amount > 0);
 const isOutcome = (outcome) => typeof outcome === 'string' || Number.isInteger(outcome); // see drawLuck()
 const EFFECTS_EXAMPLE = {
-  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), factor: maybe(0), level: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), works: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), goldShare: maybe(0), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe('') }],
+  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), factor: maybe(0), level: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), works: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), goldShare: maybe(0), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe(''), wanted: maybe(wholeFrom(1)) }],
   heard: maybe(listed(wholeFrom(0))),
 };
 // What the Dark One asks today, see quests/riddles.js.
@@ -70,7 +71,7 @@ const SAVE_EXAMPLE = {
   paid: { kitchen: 0, forest: 0, inn: 0 },
   effects: maybe(EFFECTS_EXAMPLE), // older kingdoms have none
   late: maybe(LATE_EXAMPLE), // and no traps
-  bakery: maybe({ isOpen: maybe(false), bought: BOUGHT_EXAMPLE, bakedToday: wholeFrom(0), isAutomatic: false, ownBakers: wholeFrom(0), hungryEvenings: wholeFrom(0), isHungry: false, isFull: false }), // and no bakery
+  bakery: maybe({ isOpen: maybe(false), bought: BOUGHT_EXAMPLE, bakedToday: wholeFrom(0), isAutomatic: false, ownBakers: wholeFrom(0), hungryEvenings: wholeFrom(0), isHungry: false, areFewHungry: maybe(false), isFull: false, fullEvenings: maybe(wholeFrom(0)) }), // and no bakery
   tribute: maybe({ isNoticed: false, isPaying: false, askedDay: wholeFrom(0), isWar: maybe(false), sinceDay: maybe(wholeFrom(0)), size: maybe(wholeFrom(0)), paid: maybe(wholeFrom(0)) }), // and the Great Kingdom does not know them
   yard: maybe({ isOpen: false, bought: YARD_BOUGHT_EXAMPLE, cutToday: wholeFrom(0) }), // older kingdoms have none, see withThirdGame()
   founders: maybe({ yard: FOUNDER_EXAMPLE, bakery: FOUNDER_EXAMPLE }),
@@ -82,6 +83,7 @@ const SAVE_EXAMPLE = {
   angryDay: maybe(wholeFrom(0)),
   happinessScale: maybe(wholeFrom(1)), // where the scale of the happiness ends; older kingdoms have none, see withHappiness()
   leastTown: maybe(wholeFrom(0)), // older kingdoms have none, see withTown()
+  morningNews: maybe(''), // only until the first answer of a day, and only on the server
   panelChanges: maybe(wholeFrom(1)), // only in a kingdom that the admin panel has changed, see src/panel; a ranking leaves it out
 };
 

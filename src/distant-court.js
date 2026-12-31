@@ -176,6 +176,10 @@ class DistantAudience extends Audience {
     return this.view.breadToCome;
   }
 
+  goldToCome() {
+    return this.view.goldToCome;
+  }
+
   personOf(id, carries) {
     const person = super.personOf(id, carries);
     const name = this.view.evening?.names[id];
@@ -207,6 +211,8 @@ class DistantGame extends Game {
     this.wasOpenedInEvening = view.evening !== undefined; // then the evening is in the amounts already
     this.isEveningTold = this.wasOpenedInEvening;
     this.newDay = null; // what the server has said about the night
+    this.newsOfMorning = view.morningNews ?? '';
+    this.purchases = 0; // how many of them the server has not answered yet
     this.onDealsChanged = () => {};
     this.onBakeryChanged = () => {};
   }
@@ -273,10 +279,19 @@ class DistantGame extends Game {
   take(view) {
     const { audience } = this;
     const isEveningNew = view.evening !== undefined && !this.isEveningTold;
-    const { deals, papers, bakery, yard, breadToCome } = audience.view;
-    const untilEvening = { ...view, deals, papers, bakery, yard, breadToCome, evening: undefined };
+    const { papers, bakery, yard, breadToCome, goldToCome, facts } = audience.view;
+    const deals = this.dealsUntilEvening;
+    const untilEvening = { ...view, facts, deals, papers, bakery, yard, breadToCome, goldToCome, evening: undefined };
     this.view = view;
     audience.take(isEveningNew ? untilEvening : view);
+  }
+
+  // As they were before the last answer. But what the king has ended since then stays ended.
+  get dealsUntilEvening() {
+    const { audience } = this;
+    const ended = audience.effects.missions.filter(({ isStopping }) => isStopping);
+    const endedIds = ended.map(({ id }) => id);
+    return audience.view.deals.map((deal) => (endedIds.includes(deal.id) ? { ...deal, isStopping: true } : deal));
   }
 
   hearReply(view, { accepted, said, now, promise, visit }, guess) {
@@ -373,11 +388,16 @@ class DistantGame extends Game {
     await this.tellBaker({ type: 'growYard', part });
   }
 
-  // The page has shown it already. With another amount of gold or bread the guest can say something else.
+  // The page has shown it already. With another amount of gold or bread the guest can say something else. When the king buys faster than
+  // the server answers, only the last answer knows everything, and all the others would take back what he has bought since.
   async tellBaker(action) {
     const { words } = this.audience.view.guest ?? {};
+    this.purchases += 1;
     const { view } = await this.messenger.send(action);
+    this.purchases -= 1;
+    if (this.purchases > 0) return;
     this.take(view);
+    if (!view.evening) this.stock.changeTo(view.stock);
     this.onBakeryChanged();
     if (!view.evening) this.takeQueueAfterDeal(view, words);
   }
@@ -413,7 +433,7 @@ class DistantGame extends Game {
   // The night begins at once. When the server needs longer, it is dark a bit longer.
   async prepareTomorrow() {
     this.newDay = null;
-    this.newDay = await this.messenger.send({ type: 'sleep' });
+    this.newDay = await this.messenger.send({ type: 'sleep', release: GAME_RELEASE });
   }
 
   updateNight(delta) {
