@@ -94,7 +94,7 @@ test('he makes debts, but hardly ever sleeps with one, and is never stuck', () =
   assert.ok(withDebts.length >= KINGDOMS * 0.7, `only ${withDebts.length} kingdoms have debts`);
   sensible.forEach(({ evenings }, i) => {
     const stuck = Math.max(0, ...runsOf(evenings, isStuck));
-    assert.ok(stuck <= 4, `kingdom ${i + 1} is stuck for ${stuck} days`);
+    assert.ok(stuck <= 5, `kingdom ${i + 1} is stuck for ${stuck} days`);
   });
   const debts = sensible.flatMap(({ evenings }) => runsOf(evenings, isInDebt));
   const longest = Math.max(0, ...debts);

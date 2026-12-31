@@ -6,6 +6,8 @@ if (HAS_STORY_PEOPLE) TODAYS_PEOPLE.forEach(({ id }) => { STORIES[id].chance = '
 const NEVER = 99999; // a day
 const QUEUE_LENGTH = 6; // as many as QUEUE_PLACES in visitors.js
 const goneFact = (id) => `gone-${id}`; // among the facts of the stories, because they are saved
+const TREASURE_HUNTER = 'scarlet-the-pirate';
+const TREASURE_IS_FOUND = 'treasure-is-found'; // the same
 class Audience {
   constructor() {
     this.guestBook = new GuestBook();
@@ -82,9 +84,8 @@ class Audience {
     if (this.effects.isPaid(day)) return amounts;
     const presentsForEver = [...this.guestBook.presentsOfEvening(), ...this.presentsOfQueen()];
     this.effects.followTown(amounts);
-    const { bakery, yard } = this;
-    const plan = bakery.planFor(amounts, this.breadToCome);
-    yard.endDay();
+    const plan = this.planOfEvening(amounts);
+    this.yard.endDay();
     const giftsByThemselves = giftsOfRealm(amounts, plan);
     const giftsOnTheRoad = giftsByThemselves.filter(({ id }) => id !== NEWCOMERS);
     const isRoadBlocked = this.late.isRoadBlocked;
@@ -103,8 +104,15 @@ class Audience {
     const afterWar = this.fightWar(afterTribute, receive);
     const evening = this.late.endDay({ day, amounts: afterWar, receive });
     this.noteMood(evening);
+    this.noteTreasure();
     this.magic = null; // over with the day, so nobody wakes up in a strange hall
     return evening;
+  }
+
+  // The captain has found his treasure and never comes back, but he leaves his map, see trophies/gifts.js. Nobody hears of it before this evening.
+  noteTreasure() {
+    const { facts } = this.storybook;
+    if (facts.has(goneFact(TREASURE_HUNTER))) facts.add(TREASURE_IS_FOUND);
   }
 
   // The soldiers of the Great Kingdom come on the evening after a no. A town that they have made smaller hears nothing about its size.
@@ -129,12 +137,26 @@ class Audience {
     return breadForEver + this.effects.breadTonight;
   }
 
+  // The gold of the deals, see goldTonight() in effects.js.
+  goldToCome(amounts) {
+    return this.effects.goldTonight(amounts);
+  }
+
+  // What this evening does with the bread when nothing changes any more before it.
+  planOfEvening(amounts, alsoBaked = 0) {
+    const { bakery, breadToCome } = this;
+    const goldToCome = this.goldToCome(amounts);
+    return bakery.planFor(amounts, breadToCome, goldToCome, alsoBaked);
+  }
+
   // Whoever found nothing at the supper eats what the guests have brought after it. What is still missing makes the people hungry.
   eatLateBread(amounts, plan, missing) {
     const eaten = Math.min(missing, amounts.bread);
-    this.bakery.endDay(plan, missing - eaten);
-    if (eaten === 0) return amounts;
-    return this.effects.takeMore(SUPPER, amounts, { bread: -eaten });
+    const stillMissing = missing - eaten;
+    this.bakery.endDay(plan, stillMissing);
+    const after = eaten === 0 ? amounts : this.effects.takeMore(SUPPER, amounts, { bread: -eaten });
+    if (stillMissing > 0) this.effects.noteShortSupper(plan.loaves);
+    return after;
   }
 
   // Everything that goes on for some days and that the king cannot end, for the board of the quests.
@@ -211,7 +233,7 @@ class Audience {
     if (isFounder(request)) return founderRequest(request, amounts, this.founders);
     if (isRescue(request)) return rescueRequest(request, this.effects.missionOf(MINE.guest), amounts);
     const ready = readyRequest(request, day, amounts, this.taxDays);
-    const onOpenRoad = this.late.isRoadBlocked ? withoutNewPeople(ready) : ready;
+    const onOpenRoad = this.late.isRoadClosedToday ? withoutNewPeople(ready) : ready;
     return request.id === RIDDLES.guest ? this.withRiddleOf(day, onOpenRoad) : onOpenRoad;
   }
 
@@ -593,7 +615,7 @@ class Audience {
     if (this.guestBook.guests.has(request.id)) this.recordGuest(request, day, accepted, decisionsToday);
     if (isAboutMission(request)) this.settleMission(request, accepted);
     if (isRescue(request)) this.effects.settleRescue(accepted);
-    if (accepted) this.cutOffRivals(request);
+    if (accepted) this.cutOffRivals(request, day);
     if (isEnvoy(request)) this.effects.noteEnvoy(request);
     if (request.id === TAX_COLLECTOR) this.noteCollector(day, accepted);
     if (request.id === ANGRY_VILLAGERS) this.angryDay = day;
@@ -640,9 +662,20 @@ class Audience {
     return guestId ? this.effects.rivalsOf(guestId) : [];
   }
 
-  cutOffRivals(request) {
+  // Whoever has lost his power comes back angry only once. When he gets it again, the deal of the other one ends without a word.
+  cutOffRivals(request, day) {
     const rivals = this.rivalsOf(request);
-    rivals.forEach(({ id }) => this.effects.cutOff(id));
+    const isQuiet = endsRivalsQuietly(request);
+    rivals.forEach(({ id }) => {
+      if (isQuiet) this.endQuietly(id, day);
+      else this.effects.cutOff(id);
+    });
+  }
+
+  // His owner can come with a new offer when he has rested as long as after every yes.
+  endQuietly(id, day) {
+    this.effects.stop(id);
+    this.guestBook.planner.rest(id, day);
   }
 
   // The answer to somebody whose deal the king has ended. He asks for the opposite, so with a no it stays ended.

@@ -189,7 +189,7 @@ function morningLine(evening, hunger = 0) {
 function breadWarning(evening, bakery) {
   const { shortTomorrow, bakeryFull, noBakery } = REALM_WORDS;
   if (bakery.isShortFor(evening)) return shortTomorrow;
-  if (!bakery.isFull) return null;
+  if (!bakery.isFullNews) return null;
   return bakery.isOpen ? bakeryFull : noBakery;
 }
 

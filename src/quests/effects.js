@@ -55,16 +55,33 @@ function aheadOf({ everyEvening, mostGold }) {
   return [tonight];
 }
 
+// What everybody says instead of its owner when the people are so sad that they leave their gold at home, see SAD_DEALS.
+const SAD_EVENING_WORDS = {
+  few: 'The people are angry. Only a few came today.',
+  nobody: 'The people are angry. Nobody came today.',
+};
+
+function lineOfSadEvening({ id, goldShare = 1 }) {
+  const { gold = 0 } = MISSIONS[id].everyEvening ?? {};
+  if (gold <= 0 || goldShare === 1) return undefined;
+  return goldShare > 0 ? SAD_EVENING_WORDS.few : SAD_EVENING_WORDS.nobody;
+}
+
 // What its owner says in the evening. "lastGifts" is what came the evening before: nobody says the same again on the next evening.
 // "envoy" is whom Al Liance brings tomorrow, undefined on most evenings.
-function lineOfEvening({ id, line, isMission, reopened }, lastGifts, envoy) {
+function lineOfEvening(effect, lastGifts, envoy) {
+  const { id, line, isMission, reopened } = effect;
   if (reopened) return RESCUE_WORDS[reopened];
   const everyEvening = isMission ? EVENING_LINES_OF_MISSIONS[id] : undefined;
   if (isFriendship({ id, isMission })) return envoy?.announced;
   if (!everyEvening) return line;
+  const sadLine = lineOfSadEvening(effect);
+  if (sadLine) return sadLine;
+  const { wood = 0 } = partOfEvening(effect);
+  const lines = everyEvening.map((one) => filled(one, { wood: -wood }));
   const lastGift = lastGifts.find((gift) => gift.isDeal && gift.id === id);
-  const otherLines = everyEvening.filter((one) => one !== lastGift?.line);
-  return pickLine(otherLines.length > 0 ? otherLines : everyEvening);
+  const otherLines = lines.filter((one) => one !== lastGift?.line);
+  return pickLine(otherLines.length > 0 ? otherLines : lines);
 }
 
 // How it went, for the picture of the evening: what luck has decided, or whom Al Liance brings tomorrow.
@@ -93,6 +110,13 @@ function partBeforeWage(effect) {
   const parts = Object.entries(left).map(([key, amount]) => [key, Math.ceil(amount / evenings)]);
   const part = { ...Object.fromEntries(parts), ...cost };
   return isOpen ? changeOfDeal(part, effect) : part;
+}
+
+// The least that a deal brings this evening.
+function sureChangeOf(effect) {
+  if (!effect.ahead) return partOfEvening(effect);
+  const { everyEvening } = missionOf(effect.id);
+  return partOfEvening({ ...effect, ahead: [everyEvening] });
 }
 
 function afterEvening(effect) {
@@ -473,11 +497,35 @@ class RunningEffects {
     return after;
   }
 
+  // There was not enough for everybody: the row of the supper also says how many loaves it needed, and it is there when nobody ate.
+  noteShortSupper(wanted) {
+    const known = this.arrived.find(({ id }) => id === SUPPER);
+    if (known) {
+      known.wanted = wanted;
+      return;
+    }
+    const place = this.arrived.findLastIndex(({ id }) => id === TAXES || id === BAKERY) + 1;
+    this.arrived.splice(place, 0, { id: SUPPER, change: {}, evenings: 0, wanted });
+  }
+
   // How much bread guests bring this evening, or take: they may still save the supper.
   get breadTonight() {
     const working = this.running.filter((effect) => !isResting(effect));
     const loaves = working.map((effect) => partOfEvening(effect).bread ?? 0);
     return loaves.reduce((sum, count) => sum + count, 0);
+  }
+
+  // How much gold the deals bring this evening for sure, because the baker is paid with it as well. What nobody can know before the evening
+  // is not in it: the extra gold of some deals, an invention that is still a surprise, and a mine that falls in.
+  goldTonight(amounts) {
+    const isSure = ({ isSecret, isShaken }) => !isSecret && !isShaken;
+    const sure = this.workingMissions.filter(isSure);
+    const parts = sure.map((effect) => ({ id: effect.id, change: sureChangeOf(effect), isDeal: true }));
+    const inOrder = inOrderOfPaying(parts);
+    const unpaid = unpaidDeals(inOrder, amounts);
+    const paid = inOrder.filter(({ id }) => !unpaid.includes(id));
+    const gold = paid.reduce((sum, { change }) => sum + (change.gold ?? 0), 0);
+    return Math.max(0, gold);
   }
 
   // Returns the amounts after the evening of this day. "presents" are those that never end: [{ id, change }]. They come first.

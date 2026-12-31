@@ -69,7 +69,7 @@ function textsOfDeals() {
   const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
   const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => textsOfVisit(stop));
   const cutOffs = Object.values(constant('POWER_WORDS')).flatMap(textsOfVisit);
-  return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...cutOffs, ...allTexts(constant('UNPAID_WORDS'))];
+  return [...titles, ...lines, ...envoys, ...pictures, ...stops, ...cutOffs, ...allTexts(constant('UNPAID_WORDS')), ...allTexts(constant('SAD_EVENING_WORDS'))];
 }
 
 // The riddles of the Dark One, the miner who comes for help, and what only the real beast says.

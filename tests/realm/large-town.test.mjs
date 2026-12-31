@@ -111,7 +111,10 @@ test('the king hears it when the bread of tomorrow is not enough, and when the b
   const lineWith = (values, bread) => run('eveningLineAbout')(RICH, { ...RICH, people: 100, bread }, { day: 5, bakery: bakeryFor(values) });
   assert.equal(lineWith({ isAutomatic: false }, 19), 'There is not enough bread for tomorrow.');
   assert.equal(lineWith({ isAutomatic: false }, 20), null);
-  assert.equal(lineWith({ isFull: true }, 0), 'New people turned back. Your bakery cannot feed more of them.');
+  const turnedBack = 'New people turned back. Your bakery cannot feed more of them.';
+  assert.equal(lineWith({ isFull: true, fullEvenings: 1 }, 0), turnedBack);
+  assert.equal(lineWith({ isFull: true, fullEvenings: 2 }, 0), null, 'he has heard it');
+  assert.equal(lineWith({ isFull: true, fullEvenings: 1, bought: { oven: 99, store: 99 } }, 0), null, 'there is nothing left to buy');
 });
 
 test('above 300 people the baker sells up to a hundred loaves, and he says so', () => {

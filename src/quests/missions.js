@@ -78,6 +78,9 @@ function rivalsInPower(guestId) {
   return needsPower ? others.flat() : [];
 }
 
+// The yes to somebody who has come back angry because of the power: then the others do not come back as well, or it would never end.
+const endsRivalsQuietly = ({ id }) => id.startsWith(POWER_VISIT);
+
 // They stand beside the tax collector and the angry villagers: nobody plans them.
 function addMissionVisitor(id, { name, rank, voice, look, visit }) {
   REALM_VISITORS.push({ id, name, rank, voice, visits: [visit] });
