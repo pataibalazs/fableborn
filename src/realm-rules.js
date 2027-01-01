@@ -15,7 +15,7 @@ const HAPPINESS_RULES = {
   unrestBelow: 30, // and below this they are angry, and some of them leave
   yes: { villager: 6, funny: 6, trade: 1, lasting: 2 }, // a joke pays in happiness
   yesToHappy: { share: 0.2, least: 1 }, // so much of the step for a yes is left from the average on
-  everyNight: 5, // lost every night, because people get used to good things, but never below the average
+  everyNight: 5, // so far the mood goes back to the average every night: joy fades, and sad people feel a little better
 };
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
 
@@ -35,11 +35,11 @@ const TAX_PER_PERSON = 2; // and never more than this
 const PEOPLE_PER_LOAF = 5;
 
 // Every evening the town grows by a share of its people, times a factor of the happiness, and always rounded up. Between two
-// points there is a straight line, and above them it stays the same. An average small town grows by 5% and a very happy one by 20%.
+// points there is a straight line, and above them it stays the same. An average small town grows by 8% and a very happy one by 20%.
 // Below the unrest nobody comes.
 const GROWTH = {
   shares: [{ people: 100, share: 0.1 }, { people: 1000, share: 0.05 }, { people: 3000, share: 0.03 }],
-  factors: [{ happiness: 30, factor: 0.1 }, { happiness: 50, factor: 0.5 }, { happiness: 75, factor: 1 }, { happiness: 100, factor: 2 }],
+  factors: [{ happiness: 30, factor: 0.1 }, { happiness: 50, factor: 0.8 }, { happiness: 75, factor: 1.2 }, { happiness: 100, factor: 2 }],
 };
 
 // The tax collector comes to everybody who owes gold, once a day. The king has no choice, and hears that.
@@ -262,6 +262,14 @@ function happinessThatMelts({ happiness }) {
   return Math.min(everyNight, above);
 }
 
+// And a bad day is half forgotten in the morning, but not by somebody who went to bed without bread.
+function comfortOfNight({ happiness }, hunger) {
+  if (hunger > 0) return 0;
+  const { average, everyNight } = HAPPINESS_RULES;
+  const below = Math.max(0, average - happiness);
+  return Math.min(everyNight, below);
+}
+
 // Why the people are less happy in the morning: { melted, hungry }. "hunger" is what the supper costs, see bakery.js.
 function sadnessOfNight(evening, hunger = 0) {
   const melted = happinessThatMelts(evening);
@@ -270,12 +278,13 @@ function sadnessOfNight(evening, hunger = 0) {
   return { melted, hungry };
 }
 
-// What the kingdom has in the morning: the joy of yesterday is smaller, and the hungry have slept badly. Everything else was
+// What the kingdom has in the morning: joy and sadness of yesterday are smaller, and the hungry have slept badly. Everything else was
 // there in the evening already, see quests/effects.js.
 function amountsOfMorning(evening, hunger = 0) {
   const { melted, hungry } = sadnessOfNight(evening, hunger);
-  const sadness = melted + hungry;
-  return amountsAfter(evening, { happiness: -sadness });
+  const comfort = comfortOfNight(evening, hunger);
+  const difference = comfort - melted - hungry;
+  return amountsAfter(evening, { happiness: difference });
 }
 
 function canStillBorrow({ gold }) {

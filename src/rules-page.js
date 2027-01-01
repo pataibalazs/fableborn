@@ -104,8 +104,8 @@ function writeHappiness() {
   const { average, everyNight } = HAPPINESS_RULES;
   writeRules('happiness-rules', [
     `It goes from 0 to ${HAPPINESS_RULES.most}.`,
-    'Almost every yes makes your people happier.',
-    `Every night it falls by ${everyNight}, but never below ${average}.`,
+    'Every no costs 1. Some answers cost or bring much more.',
+    `Every night it goes ${everyNight} back towards ${average}.`,
   ]);
 }
 

@@ -112,13 +112,14 @@ test('between the ends of the scale every yes to everybody can be seen', () => {
   });
 });
 
-test('people get used to good things: every night takes five, but never below the average', () => {
+test('every night the mood goes five back to the average, from above and from below', () => {
   const morningAfter = (happiness) => rules.amountsOfMorning({ ...RICH, happiness }).happiness;
   assert.equal(morningAfter(90), 85);
   assert.equal(morningAfter(53), 50);
   assert.equal(morningAfter(51), 50);
   assert.equal(morningAfter(50), 50);
-  assert.equal(morningAfter(40), 40);
+  assert.deepEqual([48, 40, 0].map(morningAfter), [50, 45, 5]);
+  assert.equal(rules.amountsOfMorning({ ...RICH, happiness: 40 }, 5).happiness, 35, 'who is hungry sleeps badly');
   const hungry = rules.amountsOfMorning({ ...RICH, happiness: 90 }, 5);
   assert.equal(hungry.happiness, 80, 'hunger comes on top of it');
 });
@@ -132,16 +133,16 @@ test('calm, grumbling and unrest begin exactly where they should, however many p
   assert.equal(moodAt(3, 0), 'calm', 'an empty kingdom has nobody who could be angry');
 });
 
-test('an average town grows by a twentieth of its people up to a hundred, more slowly above, and always rounded up', () => {
+test('an average town grows by 8 of 100 people up to a hundred, more slowly above, and always rounded up', () => {
   const arriving = (people, happiness = 50) => rules.arrivalsFor({ people, happiness });
-  assert.deepEqual([1, 10, 20, 21, 99, 100].map((people) => arriving(people)), [1, 1, 1, 2, 5, 5]);
+  assert.deepEqual([1, 10, 20, 21, 99, 100].map((people) => arriving(people)), [1, 1, 2, 2, 8, 8]);
   assert.deepEqual([1000, 2000, 3000, 20000, 400000].map((people) => arriving(people)), [25, 40, 45, 300, 6000]);
   for (let people = 1; people <= 4000; people += 1) assert.ok(people + arriving(people) >= people - 1 + arriving(people - 1), `${people} people`);
 });
 
 test('happiness multiplies the growth: it hardly grows at 30, and nobody comes below it', () => {
   const arriving = (people, happiness) => rules.arrivalsFor({ people, happiness });
-  assert.deepEqual([100, 75, 50, 40, 30, 29, 0].map((happiness) => arriving(1000, happiness)), [100, 50, 25, 15, 5, 0, 0]);
+  assert.deepEqual([100, 75, 50, 40, 30, 29, 0].map((happiness) => arriving(1000, happiness)), [100, 60, 40, 23, 5, 0, 0]);
   assert.equal(arriving(5, 30), 1, 'as long as anybody comes, there is at least one');
   assert.equal(arriving(0, 50), 1, 'also into an empty town');
   for (let happiness = 1; happiness <= 100; happiness += 1) {

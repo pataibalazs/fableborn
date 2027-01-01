@@ -57,7 +57,7 @@ test('below 40 the window tells what helps', options, async () => {
     await openWindow(tab);
     const help = await tab.run("(({ textContent, offsetParent }) => ({ textContent, isSeen: offsetParent !== null }))(document.querySelector('.mood-help'))");
     assert.equal(help.isSeen, isHelping, `at ${happiness}`);
-    assert.equal(help.textContent, 'Almost every yes makes them happier. Some deals make them sad every evening.');
+    assert.equal(help.textContent, 'Every no makes them a little sadder. Some deals make them sad every evening.');
     const isScrolling = await tab.run("(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight + 1)(document.querySelector('#mood .mood-page'))");
     assert.equal(isScrolling, false, `everything is seen at once at ${happiness}`);
     await tab.click('#mood-close');
