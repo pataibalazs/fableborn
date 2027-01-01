@@ -276,7 +276,7 @@ test('a seller takes only a number that the king can pay', async () => {
   const counts = [0, -5, 1.5, most + 1, 1e9, '3', true];
   await refusesAll(turn, [...counts.map((count) => ({ type: 'buy', count })), { type: 'buy' }, { type: 'answer', accepted: true, isConfirmed: true }]);
   const { body } = await send({ turn, action: { type: 'buy', count: 1 } });
-  assert.equal(body.reply.now.gold, -price);
+  assert.equal(body.reply.now.gold, -Math.ceil(price)); // one log costs half a coin, and nobody has half a coin
 });
 
 test('a guess is one of three, a yes is no guess, and the right one is told to nobody', async () => {

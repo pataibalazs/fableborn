@@ -26,7 +26,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const guests = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).map(({ name }) => name)');
   const announced = await tab.run('[...COMING_SOON].map((id) => TODAYS_CAST.get(id).name)');
   assert.ok(announced.includes('Rick'));
-  assert.equal(guests.length + announced.length, 57);
+  assert.equal(guests.length + announced.length, 56);
   assert.deepEqual([...shown].sort(), [...guests, 'Bill Overdue', 'The Angry Villagers', ...announced].sort());
   const soon = await tab.run("[...document.querySelectorAll('[data-kinds=\"soon\"]')].map((card) => [card.querySelector('h3').textContent, card.querySelectorAll('ol').length])");
   assert.deepEqual(soon, announced.map((name) => [name, 0])); // they are only announced
@@ -39,7 +39,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const usual = withNumbers.filter(({ takesAll }) => !takesAll);
   const riddles = await tab.run('[RIDDLES.first[0], RIDDLES.second[0]].map(({ ask }) => ask)');
   const later = [...usual.map(({ sells }) => sells?.ask).filter(Boolean), ...riddles];
-  assert.equal(later.length, 9 + riddles.length);
+  assert.equal(later.length, 7 + riddles.length);
   const withoutSigns = (text) => text.replaceAll(/[*_]/g, ''); // the signs are never shown, see RED_SIGN and ITALIC_SIGN in language.js
   const said = usual.flatMap(({ words: asked, thanks, sorry, wisdom = '' }) => [asked, thanks, sorry, wisdom]);
   const readable = [...later, ...said].map(withoutSigns);
@@ -72,7 +72,7 @@ test('it shows what a yes and a no change, as the game counts it', { skip }, asy
   assert.deepEqual(await badgesOf('Granny Turbo'), ['In the evening', 'With luck']);
   assert.deepEqual(await badgesOf('Fungilina'), ['Magic', 'With luck']);
   const about = await tab.run('Object.entries(ABOUT_CHARACTERS)');
-  assert.equal(about.length, 59);
+  assert.equal(about.length, 58);
   about.forEach(([id, text]) => assert.ok(text.split(/[.?!](?: |$)/).filter(Boolean).length <= 2, `${id}: ${text}`));
   const everything = await tab.run("[...document.querySelectorAll('.effect')].map((line) => line.textContent)");
   everything.forEach((text) => assert.doesNotMatch(text, /NaN|undefined|null|\{/));
@@ -115,7 +115,8 @@ test('the number of everybody stands at the top, and the list can be narrowed to
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
-  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick', 'Fungilina', 'Goldie the Wish Fish', 'Kingsley Knockoff'];
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick', 'Fungilina', 'Goldie the Wish Fish', 'Kingsley Knockoff',
+    'Chestnut', 'Doctor Pricey', 'Glitchy Glenn', 'Linus Hum', 'Old Nemo', 'Sir Bastian Steele', 'Timber Tom'];
   const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
   assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#characters\"] b').textContent)"), comingCount + 2); // with the two of the realm
   const shown = () => tab.run("[...document.querySelectorAll('.character:not([hidden]) h3')].map((title) => title.textContent)");

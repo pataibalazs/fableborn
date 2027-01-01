@@ -398,7 +398,7 @@ for (const [name, size, language] of SCREENS) {
   test(`${name}, ${language}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
     const { tab } = await openDay(FOUR, size, language);
     const count = await tab.run(`(() => {
-      const linesOfLuck = Object.values(LUCK).flat().filter(Boolean).flatMap(({ good, bad, outcomes = [good, bad] }) => outcomes.flatMap(({ lines }) => lines)); // some have one luck for each visit
+      const linesOfLuck = Object.values(LUCK).flat().filter((luck) => luck && !luck.isAtOnce).flatMap(({ good, bad, outcomes = [good, bad] }) => outcomes.flatMap(({ lines }) => lines)); // some have one luck for each visit, and what happens at once is told in the hall
       const linesOfIllness = Object.values(ILLNESS).flatMap(({ lines }) => lines);
       const linesOfEvents = Object.values(EVENING_EVENTS).flatMap(({ lines }) => lines);
       const lines = [...linesOfLuck, ...linesOfIllness, ...linesOfEvents, ...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words), ...ENVOYS.map(({ announced }) => announced)];

@@ -28,6 +28,9 @@ const FrontMoments = {
       Object.entries(stock).forEach(([key, amount]) => { if (this.hasGood(key)) kingdom.setGood(key, amount); });
       Object.entries(yeses).forEach(([id, count]) => kingdom.setYesCount(id, count));
     });
+    const { bakery, yard } = audience; // both are open, as in every town of this age
+    Object.assign(bakery, { isOpen: true, bought: { oven: 1, worker: 1, shelf: 1 } });
+    yard.isOpen = true;
     kingdom.showChanges();
     game.startDay(day, stockBar.amounts(), 0); // the hall as it is on the morning after
     game.room = game.nextRoom ?? game.room;
@@ -87,7 +90,9 @@ const FrontMoments = {
       this.stepUntil(() => game.state === 'asking' || game.state === 'summary');
       if (game.state === 'summary') break;
       const isYes = answers[given % answers.length];
-      game.answer(isYes);
+      const { request } = game.queue.first;
+      if (isGuessing(request)) game.guess(0); // he has three answers and no yes
+      else game.answer(isYes);
       given += 1;
       this.step(0.5);
     }

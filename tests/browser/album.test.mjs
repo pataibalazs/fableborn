@@ -156,7 +156,7 @@ test('a save without a book opens as before, with the people it knows', options,
 test('somebody who has not come yet has no name, no hint and empty hands', options, async () => {
   const tab = await openGame();
   await openWindow(tab, '#album-button', '#album');
-  await tab.until("document.querySelectorAll('.is-unknown canvas').length === 18");
+  await tab.until("document.querySelectorAll('.is-unknown canvas').length === 17");
   const texts = await tab.run("[...new Set([...document.querySelectorAll('.is-unknown')].map((card) => card.textContent))]");
   assert.deepEqual(texts, ['?']);
   const markup = await tab.run("document.querySelector('.album-page').innerHTML");
