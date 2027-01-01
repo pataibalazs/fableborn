@@ -90,6 +90,7 @@ class Game {
     this.nextRoom = null; // the richer room that is just appearing
     this.renewalTime = 0;
     this.hasGuard = morning.people >= PEOPLE_NEEDED_FOR_GUARD;
+    this.shows = new HallShows(this);
     this.light = new HallLight(this);
     this.lasting = new Lasting(this); // what stays from the king's guests
     this.town.lasting = this.lasting;
@@ -98,6 +99,7 @@ class Game {
     if (this.isDayOver) this.startEvening();
     if (areDoorsClosed) this.state = 'waiting';
     else this.queue.stepForward();
+    this.shows.prepare();
   }
 
   // The room only changes in the morning, so nothing jumps while people are talking.
@@ -233,6 +235,7 @@ class Game {
   letGuestsIn() {
     this.state = 'arriving';
     this.queue.beginDay(this.decisionsWanted);
+    this.shows.prepare();
   }
 
   startAsking() {
@@ -246,6 +249,8 @@ class Game {
     this.bubble.ask(first, this.choice.whyNot, second);
     this.shownChoice = null;
     this.showChoice();
+    this.shows.prepare();
+    this.shows.beginWhileAsking();
   }
 
   // Which answers are possible now.
@@ -377,6 +382,7 @@ class Game {
     this.state = 'reacting';
     this.decisions += 1;
     this.showDay();
+    this.shows.chooseAfter(request, accepted);
     const isThrowing = diceOfAnswer(request, accepted) !== undefined;
     const { isDoorOpening } = this.bubble;
     const throwSeconds = isThrowing ? REACTION_DELAY + DICE_SECONDS : 0;
@@ -519,6 +525,11 @@ class Game {
 
   // After the thanks some guests have one more thought, then they go.
   goOnAfterAnswer() {
+    if (this.shows.isAfterAnswer) { // its time is over, or somebody has tapped
+      this.shows.end();
+      this.sendGuestAway();
+      return;
+    }
     if (this.riddleLeft !== null) {
       this.tellRiddle();
       return;
@@ -540,10 +551,19 @@ class Game {
     this.bubble.sayRiddle(riddle);
   }
 
+  // Before he goes, some guests still do something that is nice to see, see hall-shows.js.
   finishReaction() {
+    this.bubble.close();
+    if (this.shows.beginAfterAnswer()) {
+      this.reactionLeft = this.shows.seconds;
+      return;
+    }
+    this.sendGuestAway();
+  }
+
+  sendGuestAway() {
     if (this.isDayOver) this.startEvening();
     else this.state = 'arriving';
-    this.bubble.close();
     this.queue.sendFirstAway();
   }
 
@@ -809,6 +829,7 @@ class Game {
     this.lasting.update(delta);
     this.town.update(delta);
     this.queue.update(delta);
+    this.shows.update(delta);
     this.light.update(delta);
     this.bubble.update(delta);
     this.goods.update(delta);
@@ -939,9 +960,14 @@ class Game {
   }
 
   draw() {
-    this.town.draw(this.painter, smooth(this.viewDarkness));
+    const { painter, output, shows } = this;
+    shows.shakePicture(output);
+    this.town.draw(painter, smooth(this.viewDarkness));
+    shows.drawOutside(painter);
     if (this.nextRoom && this.renewalTime > 0) this.drawRenewal();
     else this.drawRoom(this.room);
+    shows.drawInFront(painter);
+    shows.changePicture(output);
   }
 
   drawRoom(room) {
@@ -999,8 +1025,11 @@ class Game {
     this.king.y = seatLayers.kingY;
     stampSeat(seatLayers.behind);
     const { gold } = this.stock.amounts();
-    this.king.draw(stamp, levels, false, gold);
-    if (lit > 0) painter.faded(lit, () => this.king.draw(stamp, levels, true, gold));
+    const kingStyle = this.king.style && { noShadow: true, middle: 22, ...this.king.style };
+    drawStyled(painter, kingStyle, KING_PLACE, () => {
+      this.king.draw(stamp, levels, false, gold);
+      if (lit > 0) painter.faded(lit, () => this.king.draw(stamp, levels, true, gold));
+    });
     stampSeat(seatLayers.front);
   }
 }

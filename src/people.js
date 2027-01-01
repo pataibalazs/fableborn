@@ -200,7 +200,10 @@ function stampPerson(painter, sprite, x, y, { lift = 0, sink = 0, headDrop = 0 }
   if (lit > 0) painter.faded(lit, () => stampParts(litParts(sprite, PERSON_BEAM)));
 }
 
+const SHADOWS = { areDrawn: true }; // off for a moment in drawStyled(), see hall-shows.js
+
 function drawShadow(painter, x, y, radius, strength = 0.35) {
+  if (!SHADOWS.areDrawn) return;
   for (let row = -2; row <= 1; row += 1) {
     const half = Math.round(radius * Math.sqrt(1 - (row / 2.6) ** 2));
     painter.rect(x - half, y + row, half * 2, 1, `rgba(30, 12, 48, ${strength})`);

@@ -231,6 +231,8 @@ class DistantGame extends Game {
     this.bubble.ask(first, this.choice.whyNot, second);
     this.shownChoice = null;
     this.showChoice();
+    this.shows.prepare();
+    this.shows.beginWhileAsking();
   }
 
   // ---- answers

@@ -5,6 +5,7 @@ const SOUND_FOLDER = 'sound/';
 const DECODING_RATE = 48000; // of most loudspeakers
 const MUSIC_FADE_SPEED = 0.8; // per second
 const PICTURE_DELAY = 0.02; // seconds from a change in the game until it can be seen
+const NEARLY_SILENT = 0.0001; // a volume that fades cannot reach 0
 const SOFT_KNOB = 0.03; // seconds; a knob that jumps would click
 const BACKGROUND = {
   day: { 'music-day': 0.3, hall: 0.12 },
@@ -96,6 +97,11 @@ class GameSound {
   // Where nothing can be decoded at least the file gets ready.
   prepare(name) {
     return this.canDecode ? this.load(name) : this.fileOf(name);
+  }
+
+  // For a show in the hall, see hall-shows.js.
+  prepareAll(names = []) {
+    if (!this.isMuted) names.forEach((name) => this.prepare(name));
   }
 
   // Gives the decoded sound, or null when that is not possible.
@@ -196,6 +202,48 @@ class GameSound {
     audio.preservesPitch = false;
     audio.playbackRate = speed;
     audio.play().catch(() => {});
+  }
+
+  // ---- sounds that are made on the spot, for the shows in the hall
+  // One tone that slides from one height (Hz) to another and fades away. shape: sine | triangle | square | sawtooth
+  slide({ from, to = from, seconds = 0.3, shape = 'sine', volume = 0.3, delay = 0 }) {
+    if (this.isSilent) return;
+    const start = this.context.currentTime + delay;
+    const end = start + seconds;
+    const source = this.context.createOscillator();
+    source.type = shape;
+    source.frequency.setValueAtTime(from, start);
+    source.frequency.exponentialRampToValueAtTime(Math.max(1, to), end);
+    const gain = this.context.createGain();
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(NEARLY_SILENT, end);
+    source.connect(gain).connect(this.knob);
+    source.start(start);
+    source.stop(end);
+  }
+
+  // Wind and wings: noise through a filter that slides from one height (Hz) to another. "attack" is how long it gets louder.
+  hiss({ from = 800, to = from, seconds = 0.5, volume = 0.3, delay = 0, attack = 0.02 }) {
+    if (this.isSilent) return;
+    const { context } = this;
+    const start = context.currentTime + delay;
+    const end = start + seconds;
+    const length = Math.ceil(context.sampleRate * seconds);
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const noise = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) noise[i] = Math.random() * 2 - 1;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(from, start);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(20, to), end);
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(NEARLY_SILENT, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + Math.min(attack, seconds / 2));
+    gain.gain.exponentialRampToValueAtTime(NEARLY_SILENT, end);
+    source.connect(filter).connect(gain).connect(this.knob);
+    source.start(start);
   }
 
   // How long a sound is in seconds, or null when it is not known yet.

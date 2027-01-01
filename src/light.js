@@ -120,11 +120,11 @@ class HallLight {
   }
 
   update(delta) {
-    const { state, queue, announcement } = this.game;
+    const { state, queue, announcement, shows } = this.game;
     const inFront = announcement?.herald ?? queue.first;
     const step = delta * LIGHT_SPEED;
     if (this.strength === 0) this.speaker = inFront;
-    const isTalk = ['announcing', 'asking', 'reacting'].includes(state);
+    const isTalk = ['announcing', 'asking', 'reacting'].includes(state) && !shows.isAfterAnswer; // then everybody can be seen
     const isOn = isTalk && this.speaker === inFront;
     const isDay = !NIGHT_STATES.includes(state);
     this.strength = clamp(this.strength + (isOn ? step : -step), 0, 1);
@@ -144,10 +144,13 @@ class HallLight {
     const standing = [...game.queue.visitors, { y: ROPE.frontY, ...still(room.frontRope) }];
     if (game.hasGuard) standing.push(game.guard);
     if (game.hen && game.lasting.isHenHere) standing.push(game.hen);
-    standing.push(...game.lasting.residents);
+    standing.push(...game.lasting.residents, ...game.shows.actors);
     const fromBackToFront = [...standing.sort((a, b) => a.y - b.y), ...game.queue.leaving]; // those who walk away are in front of everybody
     const lit = smooth(this.strength);
-    fromBackToFront.forEach((thing) => thing.draw(painter, levels, thing === this.speaker ? { lit } : { dim }));
+    fromBackToFront.forEach((thing) => {
+      const light = thing === this.speaker ? { lit } : { dim };
+      drawStyled(painter, thing.style, thing, () => thing.draw(painter, levels, light));
+    });
   }
 
   draw(painter, room) {
