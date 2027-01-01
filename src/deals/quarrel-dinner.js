@@ -102,28 +102,24 @@
     brush(-4, 26, 3, 2, SOUP[3]);
     brush(-4, 24, 1, 4, SOUP[3]);
   };
-  // The bowl has landed upside down on the crown of the other one, a little aslant, and the soup runs down.
-  const drawBowlTurnedOver = (part, x, y, slope = 0) => { // x is its middle and y its rim
-    for (let right = -5; right <= 5; right += 1) {
-      const rim = y + Math.round(right * slope);
-      const aside = Math.abs(right);
-      const side = right < 2 ? P.white[3] : P.white[2];
-      if (aside < 3) part.rect(x + right, rim - 6, 1, 2, P.white[1]); // its foot is up
-      if (aside < 4) part.rect(x + right, rim - 4, 1, 1, side);
-      if (aside < 5) part.rect(x + right, rim - 3, 1, 2, side);
-      part.rect(x + right, rim - 1, 1, 1, P.white[4]);
-      if (aside < 5) part.rect(x + right, rim, 1, 1, SOUP[3]);
-    }
+  // The bowl has landed upside down on the points of the other one's crown, and the soup drips from its rim.
+  const drawBowlTurnedOver = (part, x, y) => { // x is its middle and y its rim
+    part.rect(x - 2, y - 6, 5, 2, P.white[1]); // its foot is up
+    part.rect(x - 3, y - 4, 7, 1, P.white[3]);
+    part.rect(x - 4, y - 3, 9, 2, P.white[3]);
+    part.rect(x + 2, y - 4, 2, 1, P.white[2]);
+    part.rect(x + 2, y - 3, 3, 2, P.white[2]);
+    part.rect(x - 5, y - 1, 11, 2, P.white[4]);
   };
   const drawBowlOnKing = (layer, x, floor, isFlipped, higher = 0) => {
     const middle = isFlipped ? x - 1 : x;
+    layer.outlined((part) => drawBowlTurnedOver(part, middle, floor - 30 - higher));
     const brush = kingBrush(layer, x, floor, isFlipped);
-    brush(-4, 27, 2, 4, SOUP[3]);
-    brush(-5, 23, 2, 6, SOUP[3]);
-    brush(2, 27, 2, 3, SOUP[3]);
-    layer.outlined((part) => drawBowlTurnedOver(part, middle, floor - 27 - higher, isFlipped ? 0.28 : -0.28));
-    brush(-4, 27, 1, 3, SOUP[3]);
-    brush(-5, 20, 1, 3, SOUP[3]);
+    const rimBrush = kingBrush(layer, x, floor - higher, isFlipped);
+    rimBrush(-6, 30, 2, 2, SOUP[3]);
+    rimBrush(5, 30, 1, 3, SOUP[3]);
+    brush(-6, 28, 1, 9, SOUP[3]);
+    [[-3, 2], [0, 3]].forEach(([forward, wide]) => brush(forward, 28, wide, 2, OUTLINE)); // the shadow under the bowl
   };
 
   // Al Liance has no friends any more, and one of his feathers hangs down.
