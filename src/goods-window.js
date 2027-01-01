@@ -22,8 +22,8 @@ function supperNewsFor(amounts, { bakery }) {
 
 // From how much gold or wood on something looks better: the king with his throne and his crown, and the hall.
 const LOOKS = {
-  gold: { starts: [...LEVEL_STARTS.gold, ...CROWN_STARTS], next: (amount) => `From ${amount} gold on your king looks richer.`, best: 'Your king cannot look richer.' },
-  wood: { starts: LEVEL_STARTS.wood, next: (amount) => `From ${amount} wood on your hall gets nicer.`, best: 'Your hall cannot get nicer.' },
+  gold: { starts: [...LEVEL_STARTS.gold, ...CROWN_STARTS], next: (amount) => `The next beauty level of your king comes at ${amount} gold.`, best: 'Your king has the highest beauty level.' },
+  wood: { starts: LEVEL_STARTS.wood, next: (amount) => `The next beauty level of your hall comes at ${amount} wood.`, best: 'Your hall has the highest beauty level.' },
 };
 
 function nextLookFor(key, amounts) {

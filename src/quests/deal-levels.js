@@ -1,6 +1,6 @@
 // The king can enlarge a deal in the room of the deals: every level brings and takes all goods once more, and the mood changes by one step
 // more. A level only counts while the town has the people that it needs. Not every deal has levels.
-const DEAL_LEVELS = [{ gold: 100, wood: 50, people: 200 }, { gold: 250, wood: 125, people: 1000 }, { gold: 500, wood: 250, people: 3000 }]; // the second one, the third one, the fourth one
+const DEAL_LEVELS = [{ gold: 100, wood: 50, people: 200 }, { gold: 250, wood: 125, people: 1000 }, { gold: 500, wood: 250, people: 2500 }]; // the second one, the third one, the fourth one
 const MOST_DEAL_LEVEL = 1 + DEAL_LEVELS.length;
 const DEALS_WITH_LEVELS = ['telon-pusk', 'zark-muckerberg', 'sven-sweatson', 'baron-bubbles', 'cole-digwell', 'shady-sid', 'adam-wondra', 'barnaby-bugg'];
 // In a sad town the deals pay less gold, and in a very sad one none.

@@ -31,11 +31,6 @@
     const rest = place - index;
     return [mix(fromX, toX, rest), mix(fromY, toY, rest)];
   };
-  // Somebody jumps or something is thrown: from one place to another, "high" squares above the straight line.
-  const inArc = ([fromX, fromY], [toX, toY], high, share) => {
-    const lift = arch(share) * high;
-    return [mix(fromX, toX, share), mix(fromY, toY, share) - lift];
-  };
   // Like layer.outlined(), but quick enough for every frame.
   const INK_PART = new PixelLayer(WIDE, TALL);
   const INK_SHAPE = new PixelLayer(WIDE, TALL);
@@ -97,17 +92,6 @@
     }
     return puffs;
   };
-  // Sparks that fly up from a fire and go out.
-  const drawSparks = (layer, x, y, { time, loop, count, wide = 14, high = 24, rounds = 2, seed = 0 }) => {
-    for (let i = 0; i < count; i += 1) {
-      const share = cycle(time, loop, rounds + (i % 2), noiseAt(i, seed + 1));
-      const start = x + (noiseAt(i, seed + 2) - 0.5) * wide;
-      const drift = Math.sin(share * 7 + i) * 2;
-      const up = share * high * (0.6 + noiseAt(i, seed + 3) * 0.5);
-      const color = share < 0.35 ? P.gold[4] : share < 0.7 ? P.orange[3] : P.red[2];
-      if (share < 0.92) layer.dot(Math.round(start + drift), Math.round(y - up), color);
-    }
-  };
   // A person on the grid of the people kit (x 0-11 is the body, y 0 the top of the head, y 24 the floor, looking to the right) whose
   // arms, head and hat can move. look: { skin, cloth, legs, shoe, arms, chin, tall, hair(head), clothes(body), behind(body, pose),
   // hat(head), extra(body, pose) }. pose: { legs, isFlipped, isTurned, sink, nod, lean, lift, left, right, hatUp, hatOff,
@@ -153,20 +137,6 @@
     if (right) drawArm(body, [10, 11], right, sleeve, skin);
     pose.hold?.(body, skin);
   });
-  // The legs of somebody who has walked so many squares.
-  const STEPS = ['pass', 'reach', 'stride', 'push'];
-  const stepOf = (walked) => {
-    const step = Math.floor(Math.abs(walked) / 3);
-    return STEPS[step % STEPS.length];
-  };
-  // Somebody walks from one place to another: where he is, and the pose of his legs.
-  const walkTo = (from, to, share) => {
-    const x = mix(from, to, share);
-    const isWalking = share > 0 && share < 1;
-    const legs = isWalking ? stepOf(x - from) : 'stand';
-    const sink = legs === 'stride' ? 1 : 0;
-    return { x, legs, sink, isFlipped: to < from };
-  };
   const CREAM = ['#8d7f86', '#b9aca6', '#dccfbf', '#f3ead9', '#fffaf0']; // felt and terry cloth
   const redCheeks = (brush) => {
     brush(3, 6, 2, 1, P.red[3]);
@@ -256,41 +226,6 @@
       part.rect(left - swung - 1, y + 4, 3, 1, skin[3]);
     });
   });
-  // A wall of steam for the whole picture, share 0 (nothing) to 1 (nothing else is seen). It grows from one place.
-  Array.from({ length: 46 }, (_, i) => {
-    const column = i % 8;
-    const row = Math.floor(i / 8);
-    const x = column * 14 + (row % 2) * 7 - 2 + noiseAt(i, 11) * 4;
-    const y = row * 11 - 2 + noiseAt(i, 12) * 4;
-    return [x, y, 11 + noiseAt(i, 13) * 4];
-  });
-  // A drawing that can be turned around a point without losing its squares: turning(...)(part, x, y, angle).
-  const turning = (width, height, [pivotX, pivotY], draw) => {
-    const sprite = new PixelLayer(width, height);
-    draw(sprite);
-    const source = new Uint32Array(sprite.context.getImageData(0, 0, width, height).data.buffer);
-    const reach = Math.ceil(Math.hypot(Math.max(pivotX, width - pivotX), Math.max(pivotY, height - pivotY)));
-    const size = reach * 2 + 1;
-    const turned = new PixelLayer(size, size);
-    const image = new ImageData(size, size);
-    const target = new Uint32Array(image.data.buffer);
-    return (part, x, y, angle) => {
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      for (let row = 0; row < size; row += 1) {
-        for (let column = 0; column < size; column += 1) {
-          const right = column - reach;
-          const down = row - reach;
-          const fromX = Math.round(right * cos + down * sin + pivotX);
-          const fromY = Math.round(down * cos - right * sin + pivotY);
-          const isInside = fromX >= 0 && fromY >= 0 && fromX < width && fromY < height;
-          target[row * size + column] = isInside ? source[fromY * width + fromX] : 0;
-        }
-      }
-      turned.context.putImageData(image, 0, 0);
-      part.stamp(turned, Math.round(x) - reach, Math.round(y) - reach);
-    };
-  };
 
   // ==== the room
   const STOVE_STONES = [[47, 28, 3], [51, 27, 2], [55, 28, 3], [58, 28, 2]];
@@ -382,89 +317,23 @@
     });
   };
 
-  // ==== 2. Sven makes a fire in the cold sauna, and the guests come
-  const drawLog = (layer, x, y) => inked(layer, (part) => {
-    part.rect(x - 4, y - 1, 8, 3, P.wood[3]);
-    part.rect(x - 4, y - 1, 8, 1, P.wood[4]);
-    part.rect(x + 3, y - 1, 2, 3, P.plaster[3]);
-  });
-  const BUCKET_LOOK = (brush) => {
-    brush(18, 9, 2, 6, P.wood[4]);
-    brush(19, 9, 1, 6, P.wood[3]);
-    bucketRows(brush);
-  };
-  const STEP_UP = 0.35; // seconds of a jump onto the bench
-  const comeIn = (layer, look, seat, time, start) => {
-    const walking = shareOf(time, start, 0.9);
-    const jumping = shareOf(time, start + 0.9, STEP_UP);
-    if (walking <= 0) return false;
-    if (jumping >= 1) return true;
-    const beside = [seat.x + 7, 48];
-    const walk = walkTo(108, beside[0], walking);
-    const [x, floor] = inArc(beside, [seat.x, seat.y + 3], 4, jumping);
-    const isInAir = jumping > 0;
-    const pose = isInAir ? { isFlipped: true, smiling: true, left: [-1, 8], right: [11, 8] } : { ...walk, smiling: true };
-    drawDoll(layer, look, isInAir ? x : walk.x, isInAir ? floor : 48, pose);
-    return false;
-  };
-  const svenWithLog = (layer, time) => {
-    const walking = shareOf(time, 0, 0.9);
-    const leaning = shareOf(time, 0.9, 0.25);
-    const flying = shareOf(time, 1.15, 0.25);
-    const back = shareOf(time, 1.6, 0.6);
-    const walk = back > 0 ? walkTo(36, 22, back) : walkTo(-8, 36, walking);
-    const isBack = back >= 1;
-    const hands = flying > 0 ? [13, 12] : [11 - leaning * 7, 12 - leaning * 2];
-    const pose = { ...walk, isFlipped: back > 0 && !isBack, hasNoBucket: true, smiling: back > 0 };
-    if (back <= 0) Object.assign(pose, { left: [hands[0] - 2, hands[1] + 1], right: hands, lean: leaning > 0 && flying <= 0 ? -1 : 0 });
-    drawDoll(layer, SVEN, walk.x, 48, pose);
-    const handX = walk.x - 6 + hands[0];
-    const [logX, logY] = inArc([handX + 3, 24 + hands[1]], [54, 41], 9, flying);
-    if (flying < 1) drawLog(layer, Math.round(logX), Math.round(logY));
-  };
-  const heatUp = {
-    intro: 4,
+  // The sauna is warm from the first moment: this picture is seen often, so nothing has to begin first.
+  MOVING_PICTURES['sven-sweatson'] = {
+    intro: 0,
     loop: 4,
     make() {
       const { loop } = this;
       const room = stillLayer(drawEmptyRoom);
       return (layer, time) => {
-        const catching = shareOf(time, 1.4, 0.5);
-        const fire = catching <= 0 ? 0 : overshoot(catching);
-        const warmth = smooth(shareOf(time, 1.4, 0.7));
-        const steam = smooth(shareOf(time, 2.8, 1.2));
-        const isSvenBack = time >= 2.3;
         layer.stamp(room);
         drawWindowNight(layer, time, loop);
-        const isDarkSeated = comeIn(layer, GUESTS.dark, SEATS.dark, time, 1.9);
-        if (isDarkSeated) drawDark(layer, time, loop);
-        const isRedheadSeated = comeIn(layer, GUESTS.redhead, SEATS.redhead, time, 2.5);
-        if (isRedheadSeated) drawRedhead(layer, time, loop);
-        drawStove(layer, time, loop, fire);
-        if (catching > 0 && catching < 1) drawSparks(layer, 54, 36, { time, loop, count: 9, high: 20 });
-        if (steam > 0.5) drawDancingDrops(layer, time, loop);
-        if (isSvenBack) drawSven(layer, time, loop);
-        else {
-          inked(layer, (part) => BUCKET_LOOK(gridBrush(part, 16, 24, false)));
-          svenWithLog(layer, time);
-        }
-        drawWarmSteam(layer, time, loop, { size: 5 * steam });
-        if (warmth < 1) faded(layer, 0.56 * (1 - warmth), () => layer.rect(0, 0, WIDE, TALL, '#151a52'));
+        drawDark(layer, time, loop);
+        drawRedhead(layer, time, loop);
+        drawStove(layer, time, loop);
+        drawDancingDrops(layer, time, loop);
+        drawSven(layer, time, loop);
+        drawWarmSteam(layer, time, loop);
       };
     },
   };
-  turning(64, 34, [42, 16], (part) => {
-    part.rect(0, 11, 32, 4, P.wood[3]);
-    part.rect(0, 11, 32, 1, P.wood[4]);
-    part.rect(0, 14, 32, 1, P.wood[2]);
-    for (let row = 0; row < 11; row += 1) {
-      const half = Math.round(13 * Math.sqrt(1 - (row / 11.5) ** 2));
-      part.rect(42 - half, 11 + row, half * 2, 1, row > 7 ? P.wood[2] : P.wood[3]);
-      part.rect(42 - half, 11 + row, 4, 1, P.wood[4]);
-    }
-    part.rect(30, 11, 24, 2, P.blue[3]);
-    part.rect(33, 11, 9, 1, P.blue[4]);
-  });
-
-  MOVING_PICTURES['sven-sweatson'] = heatUp;
 }
