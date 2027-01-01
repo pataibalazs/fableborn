@@ -66,14 +66,15 @@
   .news-guest canvas { --dot: .5px; }
 }
 @media (max-aspect-ratio: 1/1) {
-  .news-guest { height: 16em; }
+  .news-guest { height: 23em; }
+  .has-deal .news-guest canvas { --fitting: min(100cqw / var(--row-width), 88cqh / var(--row-height)); } /* a moving picture has to be seen on a phone, too */
   .news-words { max-width: 15em; min-height: 3.75em; font-size: 3em; }
   .has-long-words .news-words { max-width: calc(15em / .85); min-height: calc(3.75em / .85); font-size: calc(3em * .85); }
   .news-changes { gap: 1.2em; margin-inline: -2.5em; }
   .news-changes li { gap: .3em; }
   .news-changes img { width: 4.6em; height: 3em; }
   .news-changes .change { font-size: 2.8em; }
-  .news-arrivals { gap: .5em 1em; height: 29.2em; max-width: none; margin-inline: -2em; }
+  .news-arrivals { gap: .5em 1em; height: 36.2em; max-width: none; margin-inline: -2em; }
   .arrival-name { font-size: 2.1em; }
   .arrival-goods { gap: .6em; }
   .arrival-goods .change { font-size: 2em; }
