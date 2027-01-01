@@ -265,10 +265,6 @@
   };
   TODAYS_LOOKS['timber-tom'] = person({ hair: P.roof, beard: 3, cloth: P.red, legsOf: P.blue, clothes: (brush) => checks(brush, P.red[1]), onHead: (brush) => { brush(1, -3, 10, 4, P.green[2]); brush(1, 0, 10, 1, P.green[3]); brush(2, -3, 5, 1, P.green[3]); }, extra: (brush, skin) => { largeAxe(brush, 9, -8); brush(13, 13, 3, 2, skin[3]); } });
 
-  // ---- Crumbs
-  const curl = (brush, ramp) => { brush(4, 6, 6, 1, ramp[2]); dots(brush, [[3, 5], [10, 5], [2, 6]], ramp[2]); };
-  TODAYS_LOOKS.crumbs = person({ hair: P.black, cloth: P.white, legsOf: P.black, clothes: (brush) => { [11, 13, 15, 17].forEach((y) => brush(2, y, 8, 1, P.blue[2])); brush(3, 10, 6, 1, P.red[2]); }, onHead: (brush) => { brush(-1, -2, 12, 3, P.black[2]); brush(-2, -1, 5, 2, P.black[2]); brush(5, -4, 1, 2, P.black[2]); curl(brush, P.black); }, extra: (brush, skin) => { [[13, 0], [16, -2], [19, 1]].forEach(([x, y]) => { brush(x, y, 3, 17, P.orange[2]); brush(x, y, 1, 16, P.orange[4]); [3, 7, 11].forEach((step) => brush(x + 1, y + step, 2, 1, P.plaster[2])); }); brush(13, 11, 9, 5, P.plaster[3]); brush(12, 13, 2, 2, skin[3]); } });
-
   // ---- Doctor Pricey
   const longCoat = (ramp) => (brush) => { brush(1, 10, 10, 12, ramp[3]); brush(1, 10, 2, 11, ramp[4]); brush(8, 11, 3, 11, ramp[2]); brush(5, 10, 1, 12, ramp[1]); brush(8, 13, 5, 2, ramp[3]); brush(8, 15, 5, 1, ramp[1]); };
   TODAYS_LOOKS['doctor-pricey'] = figure((brush, pose, legs) => { // the one with the beak
@@ -397,6 +393,6 @@
     [[23, 11], [26, 12], [24, 14], [26, 16]].forEach(([x, y]) => brush(x, y, 1, 2, OUTLINE));
   }, { raised: undefined });
 
-  const NEW_ONES = ['odo-bigpumpkin carrot', 'odo-bigpumpkin cabbage', 'odo-bigpumpkin small-carrot', 'odo-bigpumpkin small-cabbage', 'odo-bigpumpkin small-pumpkin', 'odo-bigpumpkin melon', 'grumbold', 'horrible-beast', 'horrible-beast real', 'timber-tom', 'crumbs', 'doctor-pricey', 'glitchy-glenn', 'just-norman', 'the-dark-one'];
+  const NEW_ONES = ['odo-bigpumpkin carrot', 'odo-bigpumpkin cabbage', 'odo-bigpumpkin small-carrot', 'odo-bigpumpkin small-cabbage', 'odo-bigpumpkin small-pumpkin', 'odo-bigpumpkin melon', 'grumbold', 'horrible-beast', 'horrible-beast real', 'timber-tom', 'doctor-pricey', 'glitchy-glenn', 'just-norman', 'the-dark-one'];
   NEW_ONES.forEach((id) => { TODAYS_LOOKS[id].id = `today-${id.replace(' ', '-')}`; });
 }

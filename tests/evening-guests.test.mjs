@@ -10,9 +10,9 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const { guests } = run('new GuestBook()');
 const START = { gold: 500, bread: 50, wood: 50, people: 100, happiness: 50 };
 const requestOf = (id, visit = 0) => ({ ...guests.get(id).visits[visit], id });
-const NEW_ONES = ['grumbold', 'horrible-beast', 'timber-tom', 'crumbs', 'doctor-pricey', 'glitchy-glenn', 'just-norman', 'the-dark-one'];
+const NEW_ONES = ['grumbold', 'horrible-beast', 'timber-tom', 'doctor-pricey', 'glitchy-glenn', 'just-norman', 'the-dark-one'];
 
-test('all eight come to the court, and what they say fits into the bubble', () => {
+test('all seven come to the court, and what they say fits into the bubble', () => {
   NEW_ONES.forEach((id) => {
     const { comesToCourt, visits } = guests.get(id);
     assert.equal(comesToCourt, true, id);
@@ -24,13 +24,11 @@ test('all eight come to the court, and what they say fits into the bubble', () =
   });
 });
 
-test('loaves cost two gold, two logs one, and nobody can buy more than he can pay: thirty loaves at most and two hundred logs', () => {
+test('two logs cost one gold, and nobody can buy more than he can pay: two hundred logs at most', () => {
   const mostWith = (id, gold) => run('mostPiecesOf')(requestOf(id), { ...START, gold });
   assert.deepEqual([500, 0, -250, -299, -300].map((gold) => mostWith('timber-tom', gold)), [200, 200, 100, 2, 0]);
-  assert.deepEqual([500, 0, -250].map((gold) => mostWith('crumbs', gold)), [30, 30, 25]);
   const logs = run('withPieces')(requestOf('timber-tom'), 13);
-  const loaves = run('withPieces')(requestOf('crumbs'), 30);
-  assert.deepEqual(plain([logs.change, loaves.change]), [{ gold: -7, wood: 13, happiness: 0 }, { gold: -60, bread: 30, happiness: 1 }]);
+  assert.deepEqual(plain(logs.change), { gold: -7, wood: 13, happiness: 0 });
 });
 
 test('Grumbold eats a tenth of the people, at least two, but never the last five', () => {

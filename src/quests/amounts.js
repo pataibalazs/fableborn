@@ -167,4 +167,8 @@ function luckNow(luck, { amounts, chance, stake = 0 }) {
   return { ...luck, good, bad };
 }
 
-const prizeOf = ({ good }) => good?.change.gold;
+// What he can win is gold, or else wood or bread.
+function prizeOf({ good }) {
+  const { gold, wood, bread } = good?.change ?? {};
+  return gold ?? wood ?? bread;
+}

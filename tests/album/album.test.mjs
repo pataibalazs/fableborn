@@ -6,7 +6,7 @@ import { Device, memoryStorage, SAVE_KEY } from './device.mjs';
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const membersOf = (device, group) => plain(device.run(`album.membersOf('${group}').map(({ id }) => id)`));
 const everybody = (device) => plain(device.run('album.members.map(({ id }) => id)'));
-const EVERYBODY_KNOWN = 57; // with those who are only announced, see COMING_SOON
+const EVERYBODY_KNOWN = 56; // with those who are only announced, see COMING_SOON
 const countOfGuests = (device) => EVERYBODY_KNOWN - device.run('COMING_SOON.size');
 const sealsOf = (device) => Object.keys(device.album.seals).sort();
 

@@ -13,8 +13,17 @@ const NEVER_SEEN = -9; // a day
 // Older kingdoms do not know which visits have got a yes, but the first one always came first.
 const yesFromBefore = (visitsDone) => (visitsDone > 0 ? [0] : []);
 
+// Once through the whole list, and then round and round from "again" to the end.
+function placeInRounds(timesHeard, length, again) {
+  if (timesHeard < length) return timesHeard;
+  const roundLength = length - again;
+  const stepsInRounds = timesHeard - length;
+  const step = stepsInRounds % roundLength;
+  return again + step;
+}
+
 class DayPlanner {
-  // members: ids; settingsOf(id) gives { kind, days, visits, movesOn, beginsAgain, order, isRare, comesToCourt }
+  // members: ids; settingsOf(id) gives { kind, days, visits, movesOn, beginsAgain, order, isRare, comesToCourt, wordsAfterNo }
   // isRare: never before his "nextDay"; isAttacking: not soon after another one; order: which visits have to wait, see VISIT_ORDER in
   // guest-book.js
   // random: like Math.random; the admin page has one that can be repeated
@@ -30,7 +39,8 @@ class DayPlanner {
 
   // "lastBefore" is the last planned day before the last one, for a day that is planned again. "nextDay" says when he would like to come
   // again. Until "awayUntil", which is only there sometimes, he does not come at all. Whoever has an order of his visits also has
-  // "lastVisit", the place of the last one in his list, and "yesTo", the places of those that have got a yes.
+  // "lastVisit", the place of the last one in his list, and "yesTo", the places of those that have got a yes. "saidNo" counts the
+  // refusals since the last yes, for those who have other words after a no.
   static newHistory() {
     return { visitsDone: 0, refused: 0, nextDay: 1, lastPlanned: NEVER_SEEN, lastBefore: NEVER_SEEN, isFinished: false, ending: 1 };
   }
@@ -66,9 +76,9 @@ class DayPlanner {
   // the yes to an earlier one.
   visitInOrder(id) {
     const { visitsDone, refused = 0, lastVisit, yesTo } = this.history.get(id);
-    const { visits, order: { once = [], needs = {}, last } } = this.settingsOf(id);
+    const { visits, order: { once = [], needs = {}, again } } = this.settingsOf(id);
     const timesHeard = visitsDone + refused;
-    if (last !== undefined) return Math.min(timesHeard, last);
+    if (again !== undefined) return placeInRounds(timesHeard, visits.length, again);
     const granted = yesTo ?? yesFromBefore(visitsDone);
     const before = lastVisit ?? (timesHeard - 1) % visits.length; // older kingdoms have only counted
     const inTurn = visits.map((visit, step) => (before + 1 + step) % visits.length);
@@ -93,14 +103,16 @@ class DayPlanner {
   // After a no "nextDay" is one day later, so that everybody can see what it was, see saidYesOn().
   record(id, day, accepted) {
     const past = this.history.get(id);
-    const { days, movesOn } = this.settingsOf(id);
+    const { days, movesOn, wordsAfterNo } = this.settingsOf(id);
     this.noteVisit(id, accepted);
     if (!accepted) {
       past.nextDay = day + days + 1;
       if (movesOn) past.refused = (past.refused ?? 0) + 1; // nobody has to hear the same words again
+      if (wordsAfterNo) past.saidNo = (past.saidNo ?? 0) + 1;
       return;
     }
     past.visitsDone += 1;
+    delete past.saidNo;
     past.nextDay = day + days;
     past.ending = this.random() < 0.5 ? 1 : 2; // a gamble ends well or badly
     past.isFinished = this.isStoryTold(id, past.visitsDone);

@@ -42,7 +42,6 @@ const ABOUT_CHARACTERS = {
   'osmund-threeroof': 'Mayor of a village with three houses, and one belongs to the hen. He wants to be one country with you, and everybody laughs about it.',
   'old-nemo': 'The fish jump into his boat by themselves. He has far too many of them, so your people get a lot to eat for little gold.',
   'lumber-jill': 'Sells wood, two pieces for one gold, and you say how many. You can say sweet things to her, but she only loves wood.',
-  crumbs: 'Sells fresh bread, as much as you like. You say the number, and you pay two gold for each loaf.',
   'doctor-pricey': 'Cures the whole town in one day. It costs a lot of gold, but your people love it.',
   'professor-oops': 'A tired genius who builds something for you, and only the evening shows what it is. Six of ten inventions help you for ten evenings, the others do the opposite.',
   'glitchy-glenn': 'A man who sometimes falls apart. He pays well to live here, but that evening everybody screams.',

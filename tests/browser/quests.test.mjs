@@ -6,7 +6,7 @@ import { SIZES, assertNoProblems, options, pressKey, reopen, useBrowser } from '
 const page = useBrowser();
 const LANGUAGES = ['en', 'hu', 'es', 'de'];
 const BET = '{ beginDay: 1, evenings: 3, rival: 86, isOn: true }';
-const WINTER = '{ beginDay: 1, coldDay: 4, evenings: 5, ruined: 0, wasHungry: false, isKnown: true, isPrepared: true }';
+const ROAD = '{ days: 1, missed: 2, taken: 10, tried: 0, order: [], coming: [], fights: [] }';
 const beginQuest = (tab, id, own) => tab.run(`goTo('asking'); audience.late.running['${id}'] = ${own}; places.update(1 / 20); 0`);
 const openRoom = async (tab) => {
   await tab.click('#quests-button');
@@ -23,11 +23,11 @@ test('without a quest the board has one sentence, and the button has no number',
   assertNoProblems(tab);
 });
 
-test('the winter counts only when the king has heard of it', options, async () => {
+test('the bet counts only when the king has said yes to it', options, async () => {
   const tab = await page.open();
-  await beginQuest(tab, 'winter', '{ beginDay: 2, coldDay: 5, evenings: 5, ruined: 0, wasHungry: false }');
+  await beginQuest(tab, 'neighbour', '{ beginDay: 2, evenings: 5, rival: 86, isOn: false }');
   assert.equal(await tab.run("document.querySelector('#quests-button').dataset.count"), '');
-  await beginQuest(tab, 'winter', WINTER);
+  await beginQuest(tab, 'neighbour', BET);
   await tab.until("document.querySelector('#quests-button').dataset.count === '1'");
   assert.equal(await tab.run("document.querySelector('#deals-button').dataset.count"), '', 'a quest is no deal');
   assertNoProblems(tab);
@@ -54,7 +54,7 @@ test('button and papers fit on a narrow phone in every language', options, async
     await beginQuest(tab, 'neighbour', BET);
     const buttons = await tab.run("['#deals-button', '#quests-button'].map((id) => { const { left, right, top } = document.querySelector(id).getBoundingClientRect(); return { left, right, top }; })");
     assert.ok(buttons[1].right <= SIZES.upright.width && buttons[0].right <= buttons[1].left && buttons[0].top === buttons[1].top, `${language}: ${JSON.stringify(buttons)}`);
-    await beginQuest(tab, 'winter', WINTER);
+    await beginQuest(tab, 'blocker', ROAD);
     await openRoom(tab);
     const papers = await tab.run("[...document.querySelectorAll('.quest-paper')].map((paper) => { const { left, right } = paper.getBoundingClientRect(); return { left, right, isCut: paper.scrollWidth > paper.clientWidth + 1 }; })");
     assert.equal(papers.length, 2);
