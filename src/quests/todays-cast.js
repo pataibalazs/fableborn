@@ -177,13 +177,13 @@ There is a big old tree in the market square, Your Majesty. I can cut it down, a
 My axe is sharp today, Your Majesty! For one gold I cut you two logs. You say how many. Do you want some? | Done. The forest asked who sent me. I said you. | Then I cut my toenails. It is louder. | g-0.5 w1 h0
 This tree is so tall that I cannot see where it ends, Your Majesty. There are {prize} logs in it! But it can fall on the storeroom. Shall I cut it down? |  | Good. My neck hurts anyway. | h0
 I have ten helpers today, Your Majesty, and all ten are hungry. Give us {bread} bread, and we bring you {wood} wood. But they eat with their hands! Yes? | They are done. They ate the plates, too. | Then we chew on the bark. It is dry. | b-10%s(6:15:30:50:70) w25:45:80:120:160 h0
-It is lonely in the forest, Your Majesty. Give me {people} people who stay with me for ever, and we cut {wood} wood for you today. Will you give them to me? | I hope that they like trees. And only trees. | Then I go on talking to my axe. | p-2:3:4:6:8 w50:90:150:220:300 h0
+It is lonely in the forest, Your Majesty. Give me {people} people who stay with me for ever, and we cut {wood} wood for you today. Will you give them to me? | I hope that they like trees. And only trees. | Then I go on talking to my axe. | p-1:2:4:6:8 w30:70:150:220:300 h0
 # doctor-pricey | Doctor Pricey | village |  | trade | 11 | now
 I can make everybody in town healthy today, Your Majesty. It costs {gold} gold. Shall I start? | Say aah! Very good. Who is next? | Then stay healthy. All of you. Good luck. | g-15%g(40:60:90:120:150) h12
 Your people are ill, Your Majesty. I can hear them sneeze! For {gold} gold I make them all healthy today. Shall I? | The next one, please! And the next BILL! | Then your people stay ill. I can only leave you an apple. | g-15%g(40:60:90:120:150) h12
 I found this medicine under my bed, Your Majesty. It cures everything, or it makes everybody green. For {gold} gold the whole town can try it. Shall I? |  | Then I drink it myself. Tomorrow. | g-5%g(15:25:40:55:70) h0
 Your people need no medicine today, Your Majesty, they need soup! I can cook it from {bread} bread, and this once I take no gold. Shall I? | It needs salt. Salt is not on the bill. | Then I write down: hungry. Next, please! | b-30%s(15:35:75:130:180) h9
-A rich man wants to have me for the whole day, Your Majesty. His toe hurts. He pays you {gold} gold, but all the others must wait. Shall I go to him? | I looked at the toe. It is a very rich toe. | Then his toe must wait like all other toes. | g30%t(60:100:150:200:250) h-8
+A rich man wants to have me for the whole day, Your Majesty. His toe hurts. He pays you {gold} gold, but all the others must wait. Shall I go to him? | I looked at the toe. It is a very rich toe. | Then his toe must wait like all other toes. | g30%t(60:100:150:200:250) h-6
 # professor-oops | Rick | special |  | trade | 6 | now
 I built something, Your Majesty. You would not understand it. 60 gold. Can we get this over with? | Do not touch it. Do not thank me, either. | Fine. I had already forgotten you. | g-60
 The last one was perfect, Your Majesty. You held it wrong. 60 gold for a better one. Yes? | It works. Of course it works. Probably. | Then stay in the dark ages. It suits you. | g-60
@@ -267,7 +267,7 @@ My bees made too much honey, Your Majesty! A big pot costs {gold} gold. It is as
 My bees visited your roses and made their best honey, Your Majesty! A big pot costs {gold} gold. It is as good as {bread} bread. Do you want it? | The bees say thank you for the roses. | I will tell the bees. They will be a little sad. | g-5%g(10:20:35:45:55) b10%g(20:40:70:90:110) h2
 The honey of my bees is so thick that it stands without a pot, Your Majesty! It costs {gold} gold and is as good as {bread} bread. Do you want it? | Do not touch it. I got stuck to it! | Then I take it home again. It is heavy. | g-5%g(10:20:35:45:55) b10%g(20:40:70:90:110) h2
 My bees flew away, Your Majesty! For {gold} gold I run after them. Maybe I come back with honey for {prize} bread, maybe only with stings. Shall I run? |  | Then I leave the window open and wait. | g-5%g(10:20:35:45:55) h0
-My bees live in the church bell now, Your Majesty. There is honey for {bread} bread in it! But when I take it out, they will sting half of the town. Shall I? | I have it! And please do not ring the bell. | Good. Now the bell hums very softly. | b20%s(20:45:90:150:200) h-6
+My bees live in the church bell now, Your Majesty. There is honey for {bread} bread in it! But when I take it out, they will sting half of the town. Shall I? | I have it! And please do not ring the bell. | Good. Now the bell hums very softly. | b20%s(20:45:90:150:200) h-5
 My bees are cold at night, Your Majesty. From {wood} wood I build them a warm house with a balcony, and they hum for the town every evening. Shall I? | They are fighting over the balcony already. | Then they all sleep in my bed again. | w-15%w(20:35:60:90:120) h6
 # nanette-slick | Nanette Slick | special |  | trade | 7 | evening
 This is Thunder, Your Majesty, the fastest racing snail of all! He costs {gold} gold, and he races today. If he wins, you get {prize} gold. Do you buy him? | He likes you! He has just MOVED! Did you see it? | Tomorrow you will be sorry that you have no snail! | g-15%g(40:60:100:150:200) h0
@@ -275,7 +275,7 @@ This is Lightning, Your Majesty, a very fast racing snail. He costs {gold} gold.
 This is the Emperor, Your Majesty! He is a bit dusty, because he has not moved for ten years. He costs {gold} gold. If he wins today, you get {prize} gold. Do you buy him? | Sold! I must go! Do not ask me where! | Nobody wants him. Look at his little face. | g-15%g(40:60:100:150:200) h0
 This is Rocket, Your Majesty! He turned round twice today, and both times it was the wrong way. So he costs only {gold} gold. If he wins, you get {prize} gold! Do you buy him? | He is off! No, that is the cook. | Nobody believes in him. Only his mother. | g-5%g(15:25:40:60:80) h0
 This is Comet, Your Majesty. Please do not look under his shell! He costs {gold} gold and nearly always wins. Then you get {prize} gold. But if the judge looks... Do you buy him? | Shh! Did you hear wheels? I heard no wheels. | Then I go out at the back. Very quietly. | g-15%g(40:60:100:150:200) h0
-Tonight all my snails race through your hall, Your Majesty! I pay you {gold} gold for it. But the whole town will slip on the slime for days. May they? | They start here and finish at your crown. | Then they race at the baker's. He does not know yet. | g30%t(50:90:140:200:260) h-6
+Tonight all my snails race through your hall, Your Majesty! I pay you {gold} gold for it. But the whole town will slip on the slime for days. May they? | They start here and finish at your crown. | Then they race at the baker's. He does not know yet. | g30%t(50:90:140:200:260) h-5
 # osmund-threeroof | Osmund Threeroof | village |  | funny | 14 | now
 Our village Nook has only three houses, Your Majesty. Let us be one country! We need {gold} gold for a flag. Everybody will cheer. Yes? | Now we are one country! I must tell the hen. | The hen said you would say no. She is never wrong. | g-8%g(20:30:50:65:80) h6
 We are one country now, Your Majesty! May we have {gold} gold for a big feast for everybody? The hen will dance, too. | All of Nook will come. We need four chairs. | What a pity. The hen has already signed with her foot. | g-8%g(20:30:50:65:80) h6
@@ -287,9 +287,9 @@ The fish jump into my boat by themselves, Your Majesty! They are as good as {bre
 Today a fish brought its whole family, even the uncle, Your Majesty! They are as good as {bread} bread. Will you buy them all for {gold} gold? | The uncle talks a lot. Eat him first. | I will tell them that the king is shy. | g-15:20:25 b18:25:35 h0
 My boat is so full of fish that I have to swim, Your Majesty! Give me {wood} wood for a bigger boat, and you get fish for {bread} bread. Yes? | The first fish are already on your table! | Then I keep swimming. The water is nice. | w-10:20:40:60:80 b5%s(15:25:45:73:100) h0
 The sea brought {wood} wood to the beach, Your Majesty! For {gold} gold I bring it to you in my boat. Do you want it? | It is still wet. Put it in the sun first. | Then I make a fire with it and fry my fish. | g-15:20:25 w12 h0
-A whale is lying on the beach, Your Majesty! It is as good as {bread} bread. But the children have given it a name already. Do we eat it? | I will not tell you the name. It is better so. | Everybody push! Look, it waves with its tail. | b50%s(40:90:180:300:400) h-8
+A whale is lying on the beach, Your Majesty! It is as good as {bread} bread. But the children have given it a name already. Do we eat it? | I will not tell you the name. It is better so. | Everybody push! Look, it waves with its tail. | b50%s(40:90:180:300:400) h-6
 I know where the biggest fish of all sleeps, Your Majesty! It is as good as {prize} bread. But when it wakes up, it eats some of my helpers. Shall we go? |  | Then we let it sleep. It snores, by the way. | h0
-There was a gold ring in a fish today, Your Majesty! It is worth {gold} gold. But the miller's wife has been looking for it for a year. Do you keep it? | I will tell her to go on looking. | She is crying for joy! It smells a bit of fish. | g25%t(40:70:110:160:210) h-5
+There was a gold ring in a fish today, Your Majesty! It is worth {gold} gold. But the miller's wife has been looking for it for a year. Do you keep it? | I will tell her to go on looking. | She is crying for joy! It smells a bit of fish. | g25%t(40:70:110:160:210) h-4
 # mawrice | Mawrice | special |  | trade | 14 | evening
 I am hungry, Your Majesty! I eat wood, because it is so crunchy. Give me {wood} pieces! No wood? Then I eat your people. They only crack. Do I get it? | Hmm! Oak. A bit of bark, but very good. | Then I open your town gate. Like a tin of fish. | w-20%w(10:25:50:75:100)! h0
 I am on a diet today, Your Majesty: only wood. I need {wood} pieces. If I do not get them, I stop my diet. Will you give them to me? | Thank you! I can feel how slim I am getting. | Good. I hate this diet anyway. | w-20%w(10:25:50:75:100)! h0
@@ -318,7 +318,7 @@ Clack clack! (This crab gives the best parties. The last one is still going on! 
 Clack! (This crab wants to give a very loud party for the whole town. It costs {gold} gold and {wood} wood. A few windows may break! Shall he start?) | CLACK CLACK! (The first window is broken. What a party!) | Clack. (His fans are very sad.) | g-20%g(50:80:120:160:200) w-10%w(25) h12 / h-5:5:10:15:15 | The party was heard on the other side of the hills. They asked for more.
 Clack! (This crab has no gold for music today. From {wood} wood he builds drums, and everybody may drum until morning. Shall he?) | Clack, clack, clackclack! (He is trying the first one.) | Clack. (He drums on his own shell. It hurts.) | w-20%w(30:50:80:120:160) h6 | Everybody drummed until morning. Nobody had the same beat.
 CLACK! (This crab wants the biggest party in the world! It costs {gold} gold, and the guests eat {bread} bread. Nobody will ever forget it. Do you want it?) | CLACK CLACK CLACK! (He stands on a table. Now on two.) | Clack. (He folds up a very long guest list.) | g-30%g(100:160:240:320:400) b-30%s(15:35:75:130:180) h20 / h-5:5:10:15:15 | They danced on the roofs, too. The roofs are a little lower now.
-Clack clack! (People from other towns pay to dance with this crab. You get {gold} gold, but your own people will not sleep at all. May they come?) | Clack! (He sells tickets. He has hands for it.) | Clack. (He sends them home. They walk sideways already.) | g30%t(50:90:140:200:260) h-7 | Strangers danced all night. The baker fell asleep in his dough.
+Clack clack! (People from other towns pay to dance with this crab. You get {gold} gold, but your own people will not sleep at all. May they come?) | Clack! (He sells tickets. He has hands for it.) | Clack. (He sends them home. They walk sideways already.) | g30%t(50:90:140:200:260) h-5 | Strangers danced all night. The baker fell asleep in his dough.
 # kingsley-knockoff | Kingsley Knockoff | special |  | trade | 9 | evening
 I look just like you, Your Majesty! For {gold} gold I talk to the town for you, and you can rest. But I ALWAYS say what I think of people! They pay, or they throw eggs. Shall I? | Very good! Now I am the king. Only for today. | Then I am only a man with a crown. Again. | g-5%g(10:20:30:40:50) h0
 I look just like you, Your Majesty. For {gold} gold I talk to the town, and all think it is you. I will tell them that their hats are ugly! They pay, or they throw eggs. Shall I? | I will be very honest. They will think it was you! | Then I take my crown and go home. | g-5%g(10:20:30:40:50) h0
@@ -478,7 +478,7 @@ const LUCK = {
     {
       share: 0.6, isAtOnce: true,
       good: { change: 'b40%s(30:70:140:230:320)', lines: ['(He is back already.) We have it! It is still asleep. Please be quiet in the kitchen.'] },
-      bad: { change: 'p-2%p(3)', lines: ['(He is back already, in a smaller boat.) It woke up. It was not in a good mood.'] },
+      bad: { change: 'p-2%p(1)', lines: ['(He is back already, in a smaller boat.) It woke up. It was not in a good mood.'] },
     },
   ],
   chestnut: [
@@ -508,7 +508,7 @@ const LUCK = {
     { share: 0.5, returnsStake: true, good: { change: SNAIL_WIN, lines: ['Lightning won! He is still tired.'] }, bad: { change: '-', lines: ['Lightning stopped for a salad.'] } },
     { share: 0, returnsStake: true, good: { change: SNAIL_WIN, lines: [] }, bad: { change: '-', lines: ['The Emperor never started. I think it is only a shell.'] } },
     { share: 0.2, returnsStake: true, good: { change: 'g20%g(70:110:180:270:360)', lines: ['Rocket won! He ran backwards, and nobody saw it.'] }, bad: { change: '-', lines: ['Rocket turned round again. He is home already.'] } },
-    { share: 0.75, returnsStake: true, good: { change: 'g12%g(30:50:80:120:160)', lines: ['Comet won! He is still rolling.'] }, bad: { change: 'h-8', lines: ['The judge found wheels under Comet. Everybody is angry with you.'] } },
+    { share: 0.75, returnsStake: true, good: { change: 'g12%g(30:50:80:120:160)', lines: ['Comet won! He is still rolling.'] }, bad: { change: 'h-6', lines: ['The judge found wheels under Comet. Everybody is angry with you.'] } },
     null, // nobody bets on the race in the hall
   ],
   // He says what he thinks in the name of the king, and the people pay for it or throw something.
@@ -631,7 +631,7 @@ const OLD_DEBT = 'g30%t(25:45:70:135:200)';
 const RENT_OF_GLENN = 'g20%t(60:100:150:200:250) p-3%p(3) h-8';
 const EVENING_EVENTS = {
   'glitchy-glenn': {
-    title: 'A house for Glenn', changes: [RENT_OF_GLENN, RENT_OF_GLENN, 'g40%t(120:200:300:400:500) p-6%p(6) h-14'],
+    title: 'A house for Glenn', changes: [RENT_OF_GLENN, RENT_OF_GLENN, 'g40%t(120:200:300:400:500) p-6%p(4) h-12'],
     lines: [
       'I moved in! Here is the r-rent. Everybody is screaming. That is n-normal.',
       'My neighbours saw my new half and ran away. Without shoes! Here is the r-rent.',
