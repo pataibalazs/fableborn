@@ -136,7 +136,7 @@ test('calm, grumbling and unrest begin exactly where they should, however many p
 test('an average town grows by 8 of 100 people up to a hundred, more slowly above, and always rounded up', () => {
   const arriving = (people, happiness = 50) => rules.arrivalsFor({ people, happiness });
   assert.deepEqual([1, 10, 20, 21, 99, 100].map((people) => arriving(people)), [1, 1, 2, 2, 8, 8]);
-  assert.deepEqual([1000, 2000, 3000, 20000, 400000].map((people) => arriving(people)), [25, 40, 45, 300, 6000]);
+  assert.deepEqual([1000, 2000, 3000, 20000, 400000].map((people) => arriving(people)), [40, 64, 72, 480, 9600]);
   for (let people = 1; people <= 4000; people += 1) assert.ok(people + arriving(people) >= people - 1 + arriving(people - 1), `${people} people`);
 });
 
