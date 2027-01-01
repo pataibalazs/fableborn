@@ -60,9 +60,24 @@ test('on a very slow net a crown shows that something is coming, and it goes whe
   await tab.send('Page.navigate', { url: `${page.server.address}/play` });
   await tab.until("document.querySelector('.coming')?.complete && Number(getComputedStyle(document.querySelector('.coming')).opacity) > 0.5", 15);
   assert.equal(await tab.run("typeof game === 'undefined'"), true, 'it is there before the game');
+  const seen = await tab.run("['.hud', '#gear', '#deals-button', '#yard-button'].map((part) => getComputedStyle(document.querySelector(part)).visibility)");
+  assert.deepEqual(seen, ['hidden', 'hidden', 'hidden', 'hidden'], 'nothing stands there empty');
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/coming.png`);
   await tab.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await tab.until("typeof game === 'object' && document.querySelector('.coming') === null", 30);
+  assert.equal(await tab.run("getComputedStyle(document.querySelector('.hud')).visibility"), 'visible');
+});
+
+test('everything that is heard rises slowly out of the silence after the first tap', options, async () => {
+  const tab = await page.open();
+  await tab.until("['music-day', 'hall'].every((name) => sound.buffers.has(name))", 15);
+  await tab.click('#gear');
+  await tab.until("sound.context?.state === 'running'");
+  const [first, hasMusic] = await tab.run("[sound.opening.gain.value, sound.loops.get('music-day').isOn]");
+  assert.ok(first < 0.5, `it began at ${first}`);
+  await tab.until('sound.isOpening === false');
+  await tab.until('sound.opening.gain.value === 1');
+  assert.equal(hasMusic || await tab.run("sound.loops.get('music-day').isOn"), true);
 });
 
 test('it speaks the language of the player', options, async () => {

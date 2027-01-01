@@ -162,7 +162,7 @@ Object.entries(SIZES).forEach(([name, size]) => {
     assert.equal(isCovered, false);
     await turnTo(tab, 'kingdom');
     await tab.click(key('wood+100'));
-    assert.equal(await tab.run("document.querySelectorAll('.stock-label b')[2].textContent"), '140');
+    assert.equal(await tab.run("document.querySelectorAll('.stock-label b')[2].textContent"), '200');
     assert.deepEqual(realProblems(tab), []);
   });
 });

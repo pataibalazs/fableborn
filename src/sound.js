@@ -6,6 +6,7 @@ const DECODING_RATE = 48000; // of most loudspeakers
 const MUSIC_FADE_SPEED = 0.8; // per second
 const PICTURE_DELAY = 0.02; // seconds from a change in the game until it can be seen
 const NEARLY_SILENT = 0.0001; // a volume that fades cannot reach 0
+const OPENING = { silence: 0.25, rise: 0.9 }; // seconds, see openSlowly()
 const SOFT_KNOB = 0.03; // seconds; a knob that jumps would click
 const BACKGROUND = {
   day: { 'music-day': 0.3, hall: 0.12 },
@@ -35,6 +36,7 @@ class GameSound {
     this.buffers = new Map(); // decoded sounds: they start exactly on time
     this.files = new Map(); // the same as audio elements, for a page opened from a file, where nothing can be decoded
     this.context = null;
+    this.opening = null; // everything that is heard goes through it
     this.knob = null; // for all short sounds
     this.voice = null; // the last sentence that somebody has begun
     this.isMuted = this.savedMute();
@@ -64,10 +66,26 @@ class GameSound {
     if (this.context && (this.isSilent || this.context.state === 'running')) return;
     if (!this.context) {
       this.context = new AudioContext();
+      this.openSlowly();
       this.turnKnob();
       this.isAllowed = true;
     }
     this.updatePlaying();
+  }
+
+  // The clock of a new context hardly moves at first, so the sounds of this moment would all be heard at once, as one crack. They
+  // stay silent, and after them everything rises together.
+  openSlowly() {
+    const { silence, rise } = OPENING;
+    this.opening = this.context.createGain();
+    this.opening.gain.setValueAtTime(0, 0);
+    this.opening.gain.setValueAtTime(0, silence);
+    this.opening.gain.linearRampToValueAtTime(1, silence + rise);
+    this.opening.connect(this.context.destination);
+  }
+
+  get isOpening() {
+    return this.context.currentTime < OPENING.silence + OPENING.rise;
   }
 
   // What is needed first comes first. With the sound off nothing is loaded.
@@ -78,6 +96,8 @@ class GameSound {
     this.isReady = true;
     this.speakers().slice(0, 1).forEach((first) => this.prepareVoice(first)); // the others follow with the next frame
     await Promise.all(EFFECTS.map((name) => this.prepare(name)));
+    const firstLoops = Object.keys(BACKGROUND.day); // so they begin together with the first tap
+    await Promise.all(firstLoops.map((name) => this.load(name)));
     PLACE_EFFECTS.forEach((name) => this.prepare(name));
   }
 
@@ -144,7 +164,7 @@ class GameSound {
   turnKnob() {
     this.knob?.disconnect();
     this.knob = this.context.createGain();
-    this.knob.connect(this.context.destination);
+    this.knob.connect(this.opening);
   }
 
   get isSilent() {
@@ -196,7 +216,7 @@ class GameSound {
   }
 
   playFile(name, volume, speed) {
-    if (this.isSilent) return;
+    if (this.isSilent || this.isOpening) return;
     const audio = this.fileOf(name).cloneNode();
     audio.volume = volume;
     audio.preservesPitch = false;
@@ -355,7 +375,7 @@ class SoundLoop {
     const { context } = this.owner;
     this.knob = context.createGain();
     this.knob.gain.value = 0;
-    this.knob.connect(context.destination);
+    this.knob.connect(this.owner.opening);
     this.source = context.createBufferSource();
     this.source.buffer = buffer;
     this.source.loop = true;
