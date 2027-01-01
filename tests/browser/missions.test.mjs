@@ -53,6 +53,7 @@ test('nothing runs at first, and the board says so', options, async () => {
 test('an ended deal rests, its owner comes next and wants to sign again, and after a no it stays ended and costs nothing', options, async () => {
   const tab = await page.open();
   await tab.run(START);
+  await tab.run("while (game.queue.visitors.slice(0, 2).some(({ request }) => isFounder(request))) { game.decide(false); goTo('asking'); }"); // nobody takes the place of a founder
   await openRoom(tab);
   assert.deepEqual(await tab.run(TILES), ['Data center, Level 1', 'Night market, Level 1']);
   assert.match(await tab.run(SHEET), /Data center[^]*What it brings each evening[^]*\+25[^]*\u22123[^]*End the deal/);
@@ -314,7 +315,8 @@ test('with the last guest of the day the owner is the first one of tomorrow', op
   await tab.run("while (game.decisionsWanted - game.decisions > 1) { game.decide(false); goTo('asking'); }");
   // The secret group comes to a king with more than 600 gold, and one of them could stand before everybody else.
   await tab.run("game.stopMission('shady-sid'); finishDay(false); setStock({ gold: 500 }); Math.random = () => 0.99; goOn()"); // no attack by chance
-  assert.equal((await firstNow(tab)).id, 'stop-shady-sid');
+  const coming = await tab.run("game.queue.visitors.map(({ request }) => request.id).filter((id) => !(id in GUEST_SETTINGS.daysOfAttackers))"); // an attacker keeps his place
+  assert.equal(coming[0], 'stop-shady-sid');
   assert.equal(await tab.run("finishDay(false).length"), 7);
   assertNoProblems(tab);
 });

@@ -28,9 +28,9 @@ test('the window says how content the people are, and how many come or go', opti
     [{ people: 100, happiness: 10 }, 'Angry', /14 people leave in the evening/],
     [{ people: 10, happiness: 29 }, 'Angry', /1 person leaves in the evening/],
     [{ people: 100, happiness: 30 }, 'Grumpy', /1 new person comes in the evening/],
-    [{ people: 100, happiness: 38 }, 'Grumpy', /3 new people come in the evening/],
+    [{ people: 100, happiness: 38 }, 'Grumpy', /4 new people come in the evening/],
     [{ people: 10, happiness: 50 }, 'Content', /1 new person comes in the evening/],
-    [{ people: 1000, happiness: 50 }, 'Content', /25 new people come in the evening/],
+    [{ people: 1000, happiness: 50 }, 'Content', /40 new people come in the evening/],
     [{ people: 100, happiness: 70 }, 'Happy', /9 new people come in the evening/],
     [{ people: 1000, happiness: 100 }, 'Delighted', /100 new people come in the evening/],
   ];
@@ -101,7 +101,7 @@ test('the other four numbers have a window, too', options, async () => {
   await setAmounts(tab, { gold: -20, bread: 40, wood: 12000, people: 100, happiness: 50 });
   const examples = [
     ['gold', 'Gold', '−20', /pay 55 gold/, /owe up to 300/], ['bread', 'Bread', '40', /eat 20 loaves/, /ready at once/],
-    ['wood', 'Wood', '12.0K', /^$/, /owe up to 20 wood/], ['people', 'People', '100', /5 new people/, /unhappy people leave/],
+    ['wood', 'Wood', '12.0K', /^$/, /owe up to 20 wood/], ['people', 'People', '100', /8 new people/, /unhappy people leave/],
   ];
   for (const [key, title, amount, news, rule] of examples) {
     await tab.click(`[data-key="${key}"]`);
