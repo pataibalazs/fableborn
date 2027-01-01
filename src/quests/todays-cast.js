@@ -154,7 +154,7 @@ Your people work hard, Your Majesty. I want to make them happy with a good line 
 I met a man who was angry with everybody. We talked all night. Then a line from the Bible helped him. May I read it to your people, Your Majesty? | (He reads. It ended well.) | Then I will tell you another day. Peace. | h5
 I do not want anything from you, Your Majesty. I only read a good line from the Bible to your people, and then I walk on. May I? | (He reads. The door stays open for a while.) | Then I only walk on. God bless you. | h5
 # grumbold | Grumbold | special |  | trade | settings | now
-I AM HUNGRY, SMALL KING. GIVE ME {bread} BREAD, OR I EAT SOME OF YOUR PEOPLE. DO I GET IT? | MMH. CRUSTY. I LIKE YOU. | THEN I EAT PEOPLE. THEY ARE CRUSTY, TOO. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
+I AM HUNGRY, SMALL KING. GIVE ME {bread} BREAD, OR I EAT {lost} OF YOUR PEOPLE. DO I GET IT? | MMH. CRUSTY. I LIKE YOU. | THEN I EAT PEOPLE. THEY ARE CRUSTY, TOO. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
 I AM HUNGRY, KING. I WANTED TO EAT YOUR GARDENER, BUT HE RAN AWAY. GIVE ME {bread} BREAD, OR I EAT PEOPLE. DO I GET BREAD? | GOOD. THE GARDENER SAYS THANK YOU. | THEN I EAT SOME OF YOUR PEOPLE. RIGHT NOW. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
 TODAY I AM SIX HUNDRED YEARS OLD. I WANT {bread} BREAD WITH CANDLES, OR I EAT YOUR PEOPLE. DO I GET IT, KING? | NOBODY EVER BAKED FOR ME. NOW I MUST CRY. | THEN I EAT YOUR PEOPLE. THEY ARE MY CAKE. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
 I AM HUNGRY, KING. I ATE A TREE. IT TASTED LIKE A TREE. GIVE ME {bread} BREAD, OR I EAT YOUR PEOPLE. DO I GET BREAD? | MMH. MUCH BETTER THAN TREE. | THEN I EAT PEOPLE. THEY DO NOT TASTE LIKE A TREE. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10

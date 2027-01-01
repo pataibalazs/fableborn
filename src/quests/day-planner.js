@@ -121,7 +121,19 @@ class DayPlanner {
   // "away" are people who cannot come on this day.
   buildDay(day, away = []) {
     const guests = this.fillDay(day, [], away);
-    return this.shuffle(guests);
+    const inAnyOrder = this.shuffle(guests);
+    return this.withMagicEarlier(inAnyOrder);
+  }
+
+  // The magic of a guest ends in the evening, so after the last guest of the day nobody would see it. He changes places with the one
+  // before him.
+  withMagicEarlier(ids) {
+    const last = ids.at(-1);
+    const isMagicLast = last in MAGIC_OF_GUESTS;
+    if (!isMagicLast || ids.length < 2) return ids;
+    const beforeLast = ids.at(-2);
+    const others = ids.slice(0, -2);
+    return [...others, last, beforeLast];
   }
 
   // The first day of a new kingdom.

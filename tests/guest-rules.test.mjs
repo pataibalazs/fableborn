@@ -80,3 +80,30 @@ test('the attackers keep away from each other, and each of them comes about ever
   const daysBetween = DAYS / attacks.length;
   assert.ok(daysBetween > 3.5 && daysBetween < 6, `one every ${daysBetween} days`);
 });
+
+test('the magic of a guest is never the last thing of a day, because nobody would see it', () => {
+  const MAGICIANS = ['fungilina', 'doc-tremor'];
+  let seen = 0;
+  for (let seed = 1; seed <= 6; seed += 1) {
+    const { visits } = playLong(() => false, { seed });
+    const ofMagic = visits.filter(({ id }) => MAGICIANS.includes(id));
+    ofMagic.forEach((visit) => {
+      const sameDay = visits.filter(({ day }) => day === visit.day);
+      const isLast = sameDay.at(-1) === visit;
+      assert.equal(isLast, false, `seed ${seed}, day ${visit.day}: ${visit.id}`);
+      seen += 1;
+    });
+  }
+  assert.ok(seen > 20, `${seen} visits`);
+});
+
+test('Grumbold says how many people he eats, and he eats exactly so many', () => {
+  const { visits } = playLong(() => false);
+  const ofGrumbold = visits.map(({ request }) => request).filter(({ id }) => id === 'grumbold');
+  const saidExactly = ofGrumbold.filter(({ words }) => /I EAT \d+ OF/.test(words));
+  assert.ok(saidExactly.length > 0);
+  saidExactly.forEach(({ words, changeIfRefused }) => {
+    const [, said] = words.match(/I EAT (\d+) OF/);
+    assert.equal(Number(said), -changeIfRefused.people);
+  });
+});

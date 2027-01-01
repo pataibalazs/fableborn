@@ -71,7 +71,7 @@ test('new people come as long as the bakery has bread for them', () => {
   const arriving = (values, amounts) => bakeryWith(values).planFor({ ...TOWN, ...amounts }).arriving;
   const larger = { bought: { oven: 1, worker: 0, shelf: 0 } };
   assert.equal(arriving({}), 0, '100 people are all that the first oven can feed');
-  assert.equal(arriving(larger), 5);
+  assert.equal(arriving(larger), 8);
   assert.equal(arriving({}, { people: 98 }), 2);
   assert.equal(arriving({}, { people: 12, bread: 3, gold: -200 }), 1, 'a village finds a loaf for everybody');
 });

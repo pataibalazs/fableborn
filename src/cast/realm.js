@@ -12,7 +12,7 @@ const REALM_VISITORS = [
         thanks: 'I must run fast. They throw turnips at me.',
       },
       {
-        words: 'You owe gold, Your Majesty! I knock on every door, and by supper your people pay you {gold} gold. They will be less happy. There is no choice, you can only nod.',
+        words: 'You owe gold, Your Majesty! I knock on every door, and your people pay you {gold} gold right now. They will be less happy. There is no choice, you can only nod.',
         again: 'You owe gold again! I knock on every door once more, and your people pay you {gold} gold. Now they are really angry. There is no choice, you can only nod.',
         thanks: 'I knock with my hand. If nobody opens, I use my foot.',
       },

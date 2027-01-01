@@ -127,6 +127,8 @@ function visitNow(visit, amounts, chance) {
   const changeIfRefused = changeNow(plan.changeIfRefused, amounts, chance);
   const ready = { change, changeIfRefused };
   const numbers = numbersOf(change);
+  const { people: lostAfterNo = 0 } = changeIfRefused;
+  numbers.lost = Math.abs(lostAfterNo); // so many people the king loses with a no
   if (plan.luck) {
     const stake = plan.luck.returnsStake ? Math.abs(change.gold) : 0;
     ready.luck = luckNow(plan.luck, { amounts, chance, stake });
