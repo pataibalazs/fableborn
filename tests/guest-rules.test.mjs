@@ -106,3 +106,16 @@ test('Grumbold says how many people he eats, and he eats exactly so many', () =>
     assert.equal(Number(said), -changeIfRefused.people);
   });
 });
+
+test('six rare guests come for the first time only between day 10 and day 45', () => {
+  for (let seed = 1; seed <= 4; seed += 1) {
+    const { visits, kingdom } = playLong(() => false, { seed });
+    const firstDays = Object.entries(kingdom.run('GUEST_SETTINGS').firstDays);
+    assert.equal(firstDays.length, 6);
+    firstDays.forEach(([id, firstDay]) => {
+      const first = visits.find((visit) => visit.id === id);
+      assert.ok(firstDay >= 10 && firstDay <= 45);
+      if (first) assert.ok(first.day >= firstDay, `${id} on day ${first.day}`);
+    });
+  }
+});

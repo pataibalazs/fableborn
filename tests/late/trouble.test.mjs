@@ -141,7 +141,7 @@ test('whoever had a deal before asks for it again', () => {
   });
 });
 
-test('the guests keep 45 days between them, and nobody comes to a king with less than two deals', () => {
+test('the guests keep 10 days between them, and nobody comes to a king with less than two deals', () => {
   const king = kingdomWithDeals(ALL_WITH_GUEST, { guestChance: 1 });
   const days = [];
   for (let played = 0; played < 110; played += 1) {
@@ -150,7 +150,7 @@ test('the guests keep 45 days between them, and nobody comes to a king with less
     nextDay(king);
   }
   assert.ok(days.length >= 2, String(days));
-  days.slice(1).forEach((day, index) => assert.ok(day - days[index] >= 45, String(days)));
+  days.slice(1).forEach((day, index) => assert.ok(day - days[index] >= 10, String(days)));
 
   [[], ['baron-bubbles']].forEach((deals) => {
     const calm = kingdomWithDeals(deals, { guestChance: 1 });

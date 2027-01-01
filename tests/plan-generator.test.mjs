@@ -101,10 +101,12 @@ test('stories go on: whoever has more to tell comes back soon after his days', (
   context.diagnostic(`on average ${average.toFixed(1)} days after the earliest day; ${lost} of ${lateness.length + lost} not in time`);
 });
 
-test('nobody comes more often than every second day, and everybody of today comes', () => {
+test('nobody comes more often than every second day, and everybody of today comes who may be seen in the first month', () => {
+  const firstDays = run('GUEST_SETTINGS').firstDays;
+  const isOfFirstMonth = (id) => isOfToday(id) && (firstDays[id] ?? 1) <= 30;
   for (let seed = 1; seed <= 40; seed += 1) {
     const plan = generate({ dates: datesFrom(FIRST, 30), seed });
-    assert.equal(visitsIn(plan).size, [...guests.keys()].filter(isOfToday).length);
+    assert.equal(visitsIn(plan).size, [...guests.keys()].filter(isOfFirstMonth).length);
     visitsIn(plan).forEach((dates, id) => {
       assert.ok(dates.length <= 15, `${id}: ${dates.length} visits in a month`);
     });

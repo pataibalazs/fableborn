@@ -151,7 +151,7 @@ class DayPlanner {
   // The first day of a new kingdom.
   buildFirstDay(day) {
     const { first, last } = FIRST_GOLD.places;
-    const payer = this.pick(this.members.filter((id) => this.bringsFirstGold(id)));
+    const payer = this.pick(this.members.filter((id) => this.bringsFirstGold(id, day)));
     if (!payer) return this.buildDay(day);
     const guests = this.fillDay(day, [payer], []);
     const others = this.shuffle(guests.filter((id) => id !== payer));
@@ -159,7 +159,8 @@ class DayPlanner {
     return [...others.slice(0, place), payer, ...others.slice(place)];
   }
 
-  bringsFirstGold(id) {
+  bringsFirstGold(id, day) {
+    if (this.isStillUnknown(id, day)) return false;
     const { visits } = this.settingsOf(id);
     const [{ change, isIll, mission, prizes }] = visits;
     if (isIll || mission || prizes) return false; // a new kingdom should not begin with an illness, a deal that makes the people sad, or a riddle
@@ -250,8 +251,14 @@ class DayPlanner {
     const { awayUntil = 0, nextDay, isFinished } = this.history.get(id);
     const { isRare = false } = this.settingsOf(id);
     const isTooSoon = isRare && day < nextDay;
-    const isAway = day < awayUntil || isTooSoon || isFinished;
+    const isAway = day < awayUntil || isTooSoon || isFinished || this.isStillUnknown(id, day);
     return !isAway && this.mayCome(id) && !this.isTooEarlyFor(id, day);
+  }
+
+  // Some rare ones come for the first time only when the kingdom is older.
+  isStillUnknown(id, day) {
+    const { [id]: firstDay = 1 } = GUEST_SETTINGS.firstDays;
+    return day < firstDay && !this.hasBeenHere(id);
   }
 
   // Most guests may come before their time when a day needs somebody, but never so soon.

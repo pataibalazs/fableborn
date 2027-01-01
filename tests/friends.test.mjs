@@ -171,3 +171,65 @@ test('while Kenji is away the others offer themselves for the road', () => {
   assert.deepEqual(visitorsWith({ askDay: 9 }), [ON_ROAD]);
   assert.equal(visitorsWith({ askDay: 9, homeDay: 5 }).includes(ON_ROAD), false);
 });
+
+// ---- the two ways, and the tower
+const IN_TOWER = 'kenji-tower';
+const kenjiStory = (kingdom) => kingdom.run('LATE_STORIES').get('kenji');
+const askedKenji = (kingdom, own, visitorId, accepted, day = 20) => plain(kenjiStory(kingdom).answer({ visitorId, accepted, day, own }));
+const eveningOfKenji = (kingdom, own, day) => plain(kenjiStory(kingdom).evening({ day, own }));
+const SECOND_ASK = { askDay: 20, asked: 1, hasTrap: false };
+
+test('every second time Kenji asks which way he takes: much gold over the bridge, or less for sure', () => {
+  const kingdom = kingdomWithKenji(5);
+  const story = kenjiStory(kingdom);
+  const { words, changeIfRefused } = plain(story.requestOf({ visitorId: ON_MISSION, own: SECOND_ASK }));
+  assert.match(words, /two ways/);
+  assert.deepEqual(changeIfRefused, { happiness: -1 });
+  const overBridge = askedKenji(kingdom, SECOND_ASK, ON_MISSION, true);
+  assert.deepEqual([overBridge.homeDay, overBridge.askDay, overBridge.asked], [23, 32, 2]);
+  assert.deepEqual(eveningOfKenji(kingdom, overBridge, 22).change, {});
+  assert.deepEqual(eveningOfKenji(kingdom, overBridge, 23).change, { gold: 300 });
+  const throughValley = askedKenji(kingdom, { ...SECOND_ASK, hasTrap: true }, ON_MISSION, false);
+  assert.deepEqual(eveningOfKenji(kingdom, throughValley, 23).change, { gold: 80 }, 'there is no trap in the valley');
+  const next = plain(story.requestOf({ visitorId: ON_MISSION, own: overBridge }));
+  assert.match(next.words, /robbers in a village/);
+});
+
+test('whoever is caught on the bridge sits in the tower until the king pays or Kenji has dug himself out', () => {
+  const kingdom = kingdomWithKenji(5);
+  const story = kenjiStory(kingdom);
+  const isHome = (kenji) => kingdom.run('isKenjiHome')({ running: { kenji } });
+  const gone = askedKenji(kingdom, { ...SECOND_ASK, hasTrap: true }, ON_MISSION, true);
+  const { own: caught, change, title } = eveningOfKenji(kingdom, gone, 23);
+  assert.deepEqual([change, title, isHome(caught)], [{}, 'Where is Kenji?', false]);
+  const visitors = plain(story.visitorsOf({ audience: kingdom.audience, day: 24, own: caught }));
+  assert.deepEqual(visitors, [IN_TOWER]);
+  const letter = plain(story.requestOf({ visitorId: IN_TOWER, own: caught }));
+  assert.deepEqual([letter.change, letter.changeIfRefused], [{ gold: -120 }, { happiness: -1 }]);
+  const paid = askedKenji(kingdom, caught, IN_TOWER, true, 24);
+  const { own: free, line } = eveningOfKenji(kingdom, paid, 24);
+  assert.deepEqual([isHome(free), free.askDay], [true, 32]);
+  assert.match(line, /Kenji is free/);
+  const digging = askedKenji(kingdom, caught, IN_TOWER, false, 24);
+  assert.equal(isHome(digging), false);
+  assert.equal(isHome(eveningOfKenji(kingdom, digging, 33).own), false);
+  const { own: out, line: soup } = eveningOfKenji(kingdom, digging, 34);
+  assert.deepEqual([isHome(out), out.askDay], [true, 39]);
+  assert.match(soup, /with a spoon/);
+});
+
+test('a whole game with Kenji sees both ways, the tower and every way home, also when the page is closed in between', () => {
+  const lines = new Set();
+  for (let seed = 1; seed <= 4; seed += 1) {
+    const kingdom = kingdomWithKenji(seed);
+    for (let i = 0; i < 90; i += 1) {
+      kingdom.amounts = { ...TOWN };
+      kingdom.playDay(({ id }) => id === ON_MISSION || (id === IN_TOWER && seed % 2 === 0));
+      const card = kingdom.audience.effects.arrived.find(({ id }) => id === 'late-kenji');
+      if (card) lines.add(card.line.slice(0, 18));
+      kingdom.reopen();
+      kingdom.sleep();
+    }
+  }
+  assert.ok(lines.size >= 5, [...lines].join(' | '));
+});

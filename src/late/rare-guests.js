@@ -6,7 +6,7 @@ const RARE_DAYS = {
   seer: { restDays: 12, chance: 1 / 2 }, // Blind Odile: every 14 days
   tribute: { afterYes: 7, afterNo: 7 }, // the envoy of the Great Kingdom
   crown: { between: 5, wobble: 1, restDays: 3 }, // the secret group: nine people one by one, so each of them comes about every 48 days
-  dealGuest: { restDays: 45, chance: 1 / 5, leastDeals: 2 }, // whoever harms a deal: about every 50 days
+  dealGuest: { restDays: 10, chance: 1 / 5, leastDeals: 2 }, // whoever harms a deal: one of them about every 15 days
 };
 const isLuckyEvening = ({ chance }) => Math.random() < chance;
 
