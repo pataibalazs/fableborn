@@ -901,7 +901,7 @@ class Game {
     else this.letGuestsIn();
   }
 
-  // Why the people are less happy than in the evening.
+  // Why the people are more or less happy than in the evening.
   tellMorning() {
     if (this.newsOfMorning) this.onMorningNews(this.newsOfMorning);
     this.newsOfMorning = '';

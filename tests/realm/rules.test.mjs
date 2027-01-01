@@ -201,6 +201,13 @@ test('the morning says why the people are less happy, with the number that is re
   assert.match(lines[2], /joy is gone, and there was no bread/);
 });
 
+test('the morning also says when a sad people feels better, but not after a night without bread', () => {
+  const lineAfter = (happiness, hunger) => rules.morningLine({ ...RICH, happiness }, hunger);
+  assert.equal(lineAfter(20, 0), 'The people slept well: +5 happiness');
+  assert.equal(lineAfter(48, 0), 'The people slept well: +2 happiness');
+  assert.match(lineAfter(20, 5), /no bread/);
+});
+
 test('whoever takes at least 40 gold for joy gives all of it, also to happy people', () => {
   const joyOf = (gold, happiness) => rules.changeOfAnswer({ id: 'x', change: { gold: -gold, happiness: 10 } }, true, 'trade', { ...RICH, happiness }).happiness;
   assert.deepEqual([joyOf(40, 40), joyOf(40, 90), joyOf(39, 40), joyOf(39, 90)], [10, 10, 10, 2]);

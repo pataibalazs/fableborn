@@ -1313,6 +1313,7 @@ learnLanguage({
     'What came in this evening': 'Was heute Abend reinkam',
     'Taxes': 'Steuern',
     'Supper': 'Abendessen',
+    'The people slept well: {more} happiness': 'Die Leute haben gut geschlafen: {more} Glück',
     'Yesterday\'s joy is gone: {less} happiness': 'Die Freude von gestern ist weg: {less} Glück',
     'There was no bread for supper: {less} happiness': 'Es gab kein Brot zum Abendessen: {less} Glück',
     'The joy is gone, and there was no bread: {less} happiness': 'Die Freude ist weg, und es gab kein Brot: {less} Glück',

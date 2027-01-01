@@ -161,11 +161,13 @@ const ROWS_OF_REALM = new Map([
 ]);
 const isGiftOfRealm = ({ id }) => ROWS_OF_REALM.has(id);
 
-// ---- the morning: why the people are less happy than in the evening
+// ---- the morning: why the people are more or less happy than in the evening
 // One line, or '' when nothing has changed.
 function morningLine(evening, hunger = 0) {
   const { melted, hungry } = sadnessOfNight(evening, hunger);
-  const { faded, noBread, both } = REALM_WORDS.morning;
+  const { rested, faded, noBread, both } = REALM_WORDS.morning;
+  const comfort = comfortOfNight(evening, hunger);
+  if (comfort > 0) return filled(rested, { more: `+${comfort}` });
   const less = `\u2212${melted + hungry}`;
   if (melted > 0 && hungry > 0) return filled(both, { less });
   if (melted > 0) return filled(faded, { less });

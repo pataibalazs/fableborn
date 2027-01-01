@@ -1313,6 +1313,7 @@ learnLanguage({
     'What came in this evening': 'Lo que ha llegado esta noche',
     'Taxes': 'Impuestos',
     'Supper': 'Cena',
+    'The people slept well: {more} happiness': 'La gente ha dormido bien: {more} de felicidad',
     'Yesterday\'s joy is gone: {less} happiness': 'La alegría de ayer se ha ido: {less} de felicidad',
     'There was no bread for supper: {less} happiness': 'No hubo pan para la cena: {less} de felicidad',
     'The joy is gone, and there was no bread: {less} happiness': 'La alegría se ha ido, y no hubo pan: {less} de felicidad',

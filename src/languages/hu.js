@@ -1313,6 +1313,7 @@ learnLanguage({
     'What came in this evening': 'Ami ma este befolyt',
     'Taxes': 'Adó',
     'Supper': 'Vacsora',
+    'The people slept well: {more} happiness': 'Jót aludt a nép: {more} boldogság',
     'Yesterday\'s joy is gone: {less} happiness': 'A tegnapi öröm elmúlt: {less} boldogság',
     'There was no bread for supper: {less} happiness': 'Nem jutott kenyér vacsorára: {less} boldogság',
     'The joy is gone, and there was no bread: {less} happiness': 'Elmúlt az öröm, és kenyér sem volt: {less} boldogság',
