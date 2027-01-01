@@ -1,11 +1,11 @@
-// Max Iznop: a polite and punctual young man who borrows gold and brings back more on the same evening. Twice he keeps his word, and
-// he pays with what others have given him. Then he asks for most of the gold and is never seen again. Whoever stops in time has won.
+// Max Iznop: a polite and punctual young man who borrows gold and brings back more on the same evening. Once he keeps his word, and he
+// pays with what others have given him. From the second time on it can happen that he is never seen again. Whoever stops in time has won.
 const MACS = 'late-macs';
 const MACS_RULES = {
-  small: [{ takes: 100, brings: 150 }, { takes: 150, brings: 200 }],
-  large: { share: 0.7, times: 2, step: 10, leastGold: 700 }, // the share of the gold that he wants, and what he promises for it
-  pause: 2, // days between his payment and his next visit
-  restDays: 25,
+  takes: 'g-10~25%g(30:60:100:125:150)', // see quests/amounts.js
+  profit: 'g10%t(15:30:40:65:85)',
+  safeVisits: 1,
+  runsAway: 1 / 3, // the chance, on every evening after those
 };
 
 const MACS_WORDS = {
@@ -17,35 +17,44 @@ const MACS_WORDS = {
   ],
   paid: 'Max Iznop brought you {brings} gold. On time, as he promised.',
   gone: 'Max Iznop did not come. He has run away with your {takes} gold!',
-  goneWithoutYours: 'Max Iznop has run away with the gold of half the town. Not with yours!',
 };
 
-const isLargeStep = ({ step }) => step >= MACS_RULES.small.length;
-
-// What he asks for on this visit: { takes, brings }.
-function offerOfMacs(own, { gold }) {
-  if (!isLargeStep(own)) return MACS_RULES.small[own.step];
-  const { share, times, step } = MACS_RULES.large;
-  const takes = Math.floor((gold * share) / step) * step;
-  return { takes, brings: takes * times };
+// What he asks for on this visit: { takes, brings }. "chance" is that of the moment when he began to speak.
+function offerOfMacs(amounts) {
+  const loan = changeOfText(MACS_RULES.takes, amounts, amounts.chance);
+  const profit = changeOfText(MACS_RULES.profit, amounts);
+  const takes = -loan.gold;
+  return { takes, brings: takes + profit.gold };
 }
 
-function answerToMacs({ accepted, amounts, own }) {
-  const { takes, brings } = offerOfMacs(own, amounts);
-  if (accepted) return { ...own, takes, brings, isAnswered: true };
-  return isLargeStep(own) ? { ...own, isRefused: true, isAnswered: true } : null;
+// Only when he would not have to borrow it himself.
+function canLendToMacs(amounts) {
+  const { takes } = offerOfMacs(amounts);
+  return amounts.gold >= takes;
+}
+
+const nextDayOfMacs = (day) => day + GUEST_SETTINGS.daysOfStories.macs;
+
+// On his later visits he says the other two things in turn.
+function visitOfMacs({ step }) {
+  const [first, ...others] = MACS_WORDS.visits;
+  return step === 0 ? first : inTurn(others, step - 1);
+}
+
+function answerToMacs({ request, accepted, day, own }) {
+  if (!accepted) return { step: own.step, comesDay: nextDayOfMacs(day) };
+  return { ...own, ...request.loan, isAnswered: true };
 }
 
 function eveningOfMacs({ day, own }) {
-  const { step, takes, brings, isAnswered, isRefused } = own;
+  const { step, takes, brings, isAnswered } = own;
   if (!isAnswered) return null;
-  const { paid, gone, goneWithoutYours } = MACS_WORDS;
+  const { paid, gone } = MACS_WORDS;
   const card = { look: MACS, title: MACS_WORDS.name };
-  if (isLargeStep(own)) {
-    const line = isRefused ? goneWithoutYours : filled(gone, { takes });
-    return { ...card, own: { isGone: true }, line, picture: 'macs-bad' }; // he stays away for ever
-  }
-  const next = { step: step + 1, comesDay: day + MACS_RULES.pause };
+  const { safeVisits, runsAway } = MACS_RULES;
+  const isGone = step >= safeVisits && Math.random() < runsAway;
+  if (isGone) return { ...card, own: { isGone: true }, line: filled(gone, { takes }), picture: 'macs-bad' }; // he stays away for ever
+  const next = { step: step + 1, comesDay: nextDayOfMacs(day) };
   return { ...card, own: next, change: { gold: brings }, line: filled(paid, { brings }), picture: 'macs-good' };
 }
 
@@ -54,20 +63,19 @@ addLateStory({
   id: 'macs',
   face: MACS,
   isQuest: false,
-  most: { gold: 350, price: 1000 }, // from the beginning to the end
-  restDays: MACS_RULES.restDays,
+  most: { gold: 100, price: 500 }, // on one visit
+  restDays: restOfStory('macs'),
   words: MACS_WORDS,
-  isReady: () => true,
+  isReady: ({ amounts }) => canLendToMacs(amounts),
   begin: ({ day }) => ({ step: 0, comesDay: day }),
   visitorsOf({ day, amounts, own }) {
     const isWaiting = own.isGone || day < own.comesDay;
-    const isTooPoor = isLargeStep(own) && amounts.gold <= MACS_RULES.large.leastGold; // he has time
-    return isWaiting || isTooPoor ? [] : [MACS];
+    return isWaiting || !canLendToMacs(amounts) ? [] : [MACS];
   },
   requestOf({ amounts, own }) {
-    const offer = offerOfMacs(own, amounts);
-    const { words, thanks, sorry } = MACS_WORDS.visits[own.step];
-    return { words: filled(words, offer), thanks, sorry, change: { gold: -offer.takes }, changeIfRefused: {} };
+    const loan = offerOfMacs(amounts);
+    const { words, thanks, sorry } = visitOfMacs(own);
+    return { words: filled(words, loan), thanks, sorry, change: { gold: -loan.takes }, changeIfRefused: {}, loan };
   },
   answer: answerToMacs,
   evening: eveningOfMacs,

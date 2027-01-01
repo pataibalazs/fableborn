@@ -317,17 +317,18 @@ class Game {
     this.decide(false);
   }
 
-  // One of the three answers to a riddle, see quests/riddles.js. All questions together are one decision: with a wrong guess it is over
-  // at once, and the last right one is the yes. After each question the buttons need a calm moment again.
+  // One of the answers to a riddle, see quests/riddles.js. The whole game is one decision: with a wrong guess it is over at once, and
+  // whoever takes a prize has said yes. After each step the buttons need a calm moment again.
   guess(index) {
     if (this.state !== 'asking' || this.bubble.hasMore) return;
-    const { request } = this.queue.first;
+    const { first } = this.queue;
+    const { request } = first;
     if (!isGuessing(request)) return;
-    const { asks, answers, right } = request.questions;
-    const isRight = index === right[this.questionsDone];
-    const isLast = this.questionsDone === asks.length - 1;
-    if (!isRight || isLast) {
-      this.decide(isRight, index);
+    const { asks, answers } = request.questions;
+    const { goesOn, accepted, gold } = resultOfGuess(request, this.questionsDone, index);
+    if (!goesOn) {
+      if (accepted) first.request = withPrize(request, gold);
+      this.decide(accepted, index);
       return;
     }
     this.questionsDone += 1;
@@ -648,9 +649,11 @@ class Game {
     const known = arrived.filter(({ id, line, isDeal, isLate }) => line && !isDeal && !isLate && this.audience.personOf(id));
     return known.map(({ id, change, line, outcome }) => {
       const { name, look } = this.audience.personOf(id);
-      const card = { name, look, accepted: true, words: line, changes: this.changesOf(change) };
+      const accepted = !(id in EVENINGS_AFTER_NO);
+      const card = { name, look, accepted, words: line, changes: this.changesOf(change) };
       const event = EVENING_EVENTS[id];
-      if (event) return { ...card, deal: { id, look, title: event.title, isOnce: true } };
+      const hasDrawing = EVENT_PICTURES[id] !== undefined;
+      if (event && hasDrawing) return { ...card, deal: { id, look, title: event.title, isOnce: true } };
       return this.withOutcomePicture(card, { id, outcome });
     });
   }

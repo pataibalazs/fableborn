@@ -59,7 +59,7 @@ class PieceCounter {
     const text = String(count);
     if (this.field.value !== text) this.field.value = text;
     const pieces = this.count ?? 0;
-    const price = pieces * this.sells.price;
+    const price = Math.ceil(pieces * this.sells.price);
     this.cost.innerHTML = iconPicture('gold');
     this.cost.prepend(`= ${price} `);
   }

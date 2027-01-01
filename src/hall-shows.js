@@ -14,7 +14,7 @@
 const HALL_SHOWS = {};
 const SHOW_PICTURE = { width: 676, height: 380 };
 const SOMETIMES = 0.25; // so that it stays a surprise
-const GEESE_ARE_HERE = 'forty geese'; // the wish fish has other requests, too
+const GEESE_ARE_HERE = 'I make a wish come true'; // the wish fish has other requests, too, and she often understands "geese"
 
 // "names": one of them, chosen by chance.
 const SHOWS_AFTER_YES = {
@@ -24,7 +24,7 @@ const SHOWS_AFTER_YES = {
   'sir-rave-of-the-crab': { names: ['claws'], chance: SOMETIMES },
   'brother-gabriel': { names: ['dove'], chance: SOMETIMES },
   'dozy-dave': { names: ['yawn'], chance: SOMETIMES },
-  'goldie-the-wish-fish': { names: ['geese'], chance: 1, words: GEESE_ARE_HERE },
+  'goldie-the-wish-fish': { names: ['geese'], chance: SOMETIMES, words: GEESE_ARE_HERE },
 };
 // While he speaks the picture trembles a little, and now and then he comes apart.
 const SHOWS_WHILE_ASKING = {

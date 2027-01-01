@@ -148,9 +148,9 @@ function sitWithVillagers({ request }) {
 }
 
 // His bet for twice as much. The answer reaches the story, see neighbour.js.
-function doubleBet({ amounts }) {
-  const prize = NEIGHBOUR_RULES.prize * THIRD_RULES.bet.times;
-  const canPay = takenFromPurse(amounts, prize) === prize;
+function doubleBet({ request, amounts }) {
+  const stake = request.bet.lose * THIRD_RULES.bet.times;
+  const canPay = amounts.gold >= stake;
   return canPay ? { ...THIRD_WORDS.bet } : null;
 }
 

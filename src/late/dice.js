@@ -1,13 +1,13 @@
-// Gambling Gene throws two dice. With "luckySum" or less the king wins, with more he loses the same sum. It sounds like an even game,
-// but only 15 of the 36 throws are so low, so whoever plays often loses in the long run. After a win he wants to play again.
+// Gambling Gene throws two dice. With "luckySum" or less the king wins, with more he loses. Only 15 of the 36 throws are so low, but he can
+// win more than he loses. After a win Gene wants to play again on the next day.
 const DICE = 'late-dice';
-const DICE_RULES = { luckySum: 6, rounds: 3, share: 0.2, least: 200, most: 1000, step: 10, restDays: 9 }; // the share of the gold
+const DICE_RULES = { luckySum: 6, rounds: 3, loses: 'g-20%g(100:120:150:200:250)', wins: 'g30%t(200:200:250:325:400)' }; // see quests/amounts.js
 
 const DICE_WORDS = {
   name: 'Gambling Gene',
   words: {
-    first: 'I throw two dice, Your Majesty. If they make {lucky} or less, you get {stake} gold. If they make more, you pay me {stake} gold. Do we play?',
-    again: 'You won yesterday, so I want to play again! With {lucky} or less you get {stake} gold. With more you pay me {stake} gold. Do we throw?',
+    first: 'I throw two dice, Your Majesty. If they make {lucky} or less, you win {win} gold. If they make more, you pay me {stake} gold. Do we play?',
+    again: 'You won yesterday, so I want to play again! With {lucky} or less you win {win} gold. With more you pay me {stake} gold. Do we throw?',
   },
   won: 'That makes {sum}. You win, Your Majesty! Here is your gold.',
   lost: 'That makes {sum}. This time I win! Thank you for the game.',
@@ -24,26 +24,28 @@ function newDiceRound(round, day) {
   return { round, faces, comesDay: day };
 }
 
-function stakeOfDice({ gold }) {
-  const { share, least, most, step } = DICE_RULES;
-  const part = Math.round((gold * share) / step) * step;
-  return Math.min(most, Math.max(least, part));
+// The gold that he wants when the king loses, and the one that he pays when he wins.
+function sumsOfDice(amounts) {
+  const { loses, wins } = DICE_RULES;
+  const lost = changeOfText(loses, amounts);
+  const won = changeOfText(wins, amounts);
+  return { stake: -lost.gold, win: won.gold };
 }
 
-const canPayDice = (amounts) => amounts.gold >= 2 * stakeOfDice(amounts); // nobody loses more than half of his gold
+const canPayDice = (amounts) => amounts.gold >= sumsOfDice(amounts).stake;
 
 function diceRequest({ own, amounts }) {
   const { round, faces } = own;
   const { words: asked, won, lost, sorry } = DICE_WORDS;
   const words = round === 0 ? asked.first : asked.again;
-  const stake = stakeOfDice(amounts);
+  const { stake, win } = sumsOfDice(amounts);
   const sum = sumOfDice(faces);
   const isWon = isDiceWon(faces);
   const request = {
-    words: filled(words, { lucky: DICE_RULES.luckySum, stake }), thanks: filled(isWon ? won : lost, { sum }), sorry,
+    words: filled(words, { lucky: DICE_RULES.luckySum, stake, win }), thanks: filled(isWon ? won : lost, { sum }), sorry,
     change: { gold: -stake }, changeIfRefused: {}, dice: { faces },
   };
-  return isWon ? { ...request, luckChange: { gold: 2 * stake } } : request; // his own stake comes back, too
+  return isWon ? { ...request, luckChange: { gold: stake + win } } : request; // his own stake comes back, too
 }
 
 function answerToDice({ accepted, day, own }) {
@@ -58,10 +60,10 @@ addLateStory({
   id: 'dice',
   face: DICE,
   isQuest: false,
-  most: { gold: DICE_RULES.rounds * DICE_RULES.most, price: DICE_RULES.most }, // from the beginning to the end
-  restDays: DICE_RULES.restDays,
+  most: { gold: 1200, price: 1000 }, // from the beginning to the end
+  restDays: restOfStory('dice'),
   words: DICE_WORDS,
-  isReady: () => true,
+  isReady: ({ amounts }) => canPayDice(amounts),
   begin: ({ day }) => newDiceRound(0, day),
   visitorsOf: ({ day, amounts, own }) => (day >= own.comesDay && canPayDice(amounts) ? [DICE] : []),
   requestOf: diceRequest,

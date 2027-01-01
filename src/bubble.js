@@ -144,8 +144,8 @@ class SpeechBubble {
     this.refuseButton.hidden = !hasYesAndNo;
     this.thirdButton.hidden = !hasYesAndNo || !third;
     if (third) this.thirdButton.querySelector('.face').textContent = translated(third.label);
-    this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
-    if (questions) this.nameGuesses(questions.answers[questions.done]);
+    this.guessButtons.forEach((button) => { button.hidden = true; });
+    if (hasGuesses) this.nameGuesses(questions.answers[questions.done]);
     if (hasContinue) this.hideReason();
   }
 
@@ -199,9 +199,12 @@ class SpeechBubble {
     this.roomElement.replaceChildren(...elements);
   }
 
+  // Sometimes there are only two of them.
   nameGuesses(answers) {
     this.guessButtons.forEach((button, index) => {
-      button.querySelector('.face').textContent = translated(answers[index]);
+      const answer = answers[index];
+      button.hidden = answer === undefined;
+      if (answer) button.querySelector('.face').textContent = translated(answer);
     });
   }
 

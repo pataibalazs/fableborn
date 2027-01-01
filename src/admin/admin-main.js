@@ -43,13 +43,12 @@ class AdminPage {
     this.today = dateToday();
     this.first = this.today; // of the 30 days that are shown
     this.guests = plannableGuests();
-    this.mix = { ...DAY_MIX };
     this.board = new PlanBoard(locks.read(this.today));
     this.isSaving = false;
-    const { board, guests, mix } = this;
-    this.calendar = new CalendarView(byId('calendar'), { board, guests, mix, actions: this.dayActions() });
+    const { board, guests } = this;
+    this.calendar = new CalendarView(byId('calendar'), { board, guests, actions: this.dayActions() });
     this.picker = new GuestPicker(byId('picker'), { board, guests, actions: this.guestActions() });
-    this.summary = new SummaryView(byId('summary'), { board, guests, mix, onDay: (date) => this.goToDay(date) });
+    this.summary = new SummaryView(byId('summary'), { board, guests, onDay: (date) => this.goToDay(date) });
     this.prepareButtons();
   }
 
@@ -122,8 +121,8 @@ class AdminPage {
   }
 
   roll(dates) {
-    const { guests, mix, board } = this;
-    const plan = generatePlan({ guests, mix, days: board.days, dates, seed: newSeed() });
+    const { guests, board } = this;
+    const plan = generatePlan({ guests, days: board.days, dates, seed: newSeed() });
     this.change(plan);
     if (dates.length === 1) this.focusButton(dates[0], 'roll');
   }

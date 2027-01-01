@@ -15,7 +15,7 @@ const PAPER_WORDS = {
   end: 'End the deal',
   closeMine: 'Close the mine',
   untilRepair: 'It brings nothing until you pay for the repair.',
-  peopleInside: 'Eight people are inside!',
+  peopleInside: 'The miners are inside!',
   minerComes: 'The miner is on his way to you',
   ownerComes: 'The owner is on the way to you',
   ownerComesTomorrow: 'The owner comes tomorrow',
@@ -251,13 +251,13 @@ function levelPaper(deal, { amounts, canBuy, acts }) {
   return [hint, list, ...next];
 }
 
-// The mine that has fallen in brings only fear, and the deals without levels are told in one line.
+// The mine that has fallen in brings nothing, and the deals without levels are told in one line.
 function plainPaper(deal, { amounts }) {
   const { isBuried, isCollapsed, isSecret, isOpen, evenings } = deal;
   const space = dealPart('span', 'deal-space');
   const hint = dealHint(deal, amounts);
   const rest = restOfDeal(deal);
-  if (isBuried) return [hint, eveningLine({ change: MINE.fear }), space];
+  if (isBuried) return [hint, dealText('p', 'deal-tale', RESCUE_WORDS.inside), space];
   if (isCollapsed) return [hint, space];
   if (rest) return [hint, space];
   if (isSecret) return [dealText('p', 'deal-tale', PAPER_WORDS.secret), space];

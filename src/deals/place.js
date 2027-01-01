@@ -11,7 +11,7 @@ const DEALS_WORDS = {
   close: 'Really close the mine?',
   lost: (title) => `${title}, each evening`,
   noFriends: 'Then no more friends come to visit.',
-  inside: 'Eight people are inside!',
+  inside: 'The miners are inside!',
   stay: 'No, keep it',
 };
 const ONE_ROW = 5; // more tiles than these hang in two rows
@@ -261,7 +261,7 @@ class DealsPlace extends Place {
     const { isBuried, isCollapsed } = deal;
     const title = titleOfDeal(deal);
     if (isBuried) {
-      const goods = dealGoods({ change: changeWhenLost() });
+      const goods = dealGoods({ change: changeWhenLost(deal) });
       const words = dealText('span', 'deal-hint', DEALS_WORDS.inside);
       return dealPart('p', 'deal-lost', words, ...goods);
     }

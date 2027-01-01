@@ -199,10 +199,10 @@ class PanelKingdom {
     planner.history.forEach((past, id) => {
       if (!planner.hasBeenHere(id)) return;
       past.nextDay = moved(past.nextDay, 1);
+      if (past.awayUntil) past.awayUntil = moved(past.awayUntil, 0);
       if (past.lastPlanned > NEVER_SEEN) past.lastPlanned = moved(past.lastPlanned, LAST_BEFORE_ANY_DAY);
       if (past.lastBefore > NEVER_SEEN) past.lastBefore = moved(past.lastBefore, LAST_BEFORE_ANY_DAY);
     });
-    planner.bigDays = planner.bigDays.map((bigDay) => bigDay + difference).filter((bigDay) => bigDay > 0);
     const counts = [...guestBook.guestCounts].map(([plannedDay, count]) => [plannedDay + difference, count]);
     guestBook.guestCounts = new Map(counts.filter(([plannedDay]) => plannedDay > 0));
     guestBook.plannedDay += difference;

@@ -5,12 +5,12 @@ import { longDate } from './plan-dates.js';
 import { summaryOf } from './plan-summary.js';
 
 export class SummaryView {
-  constructor(root, { board, guests, mix, onDay }) {
-    Object.assign(this, { root, board, guests, mix, onDay });
+  constructor(root, { board, guests, onDay }) {
+    Object.assign(this, { root, board, guests, onDay });
   }
 
   show(dates) {
-    const summary = summaryOf(dates, this.board, this.guests, this.mix);
+    const summary = summaryOf(dates, this.board, this.guests);
     const readyCount = dates.length - summary.emptyCount;
     const facts = [
       [readyCount, 'kész nap'], [summary.emptyCount, 'üres nap'], [summary.coming.length, 'vendég jön'],
@@ -29,7 +29,7 @@ export class SummaryView {
   }
 
   unusualDays({ unusual }) {
-    if (unusual.length === 0) return element('p', { className: 'quiet', text: 'Minden kész napon 2 falusi, 2 vicces, 2 döntős és 1 maradandó vendég jön.' });
+    if (unusual.length === 0) return element('p', { className: 'quiet', text: `Minden kész napon ${GUEST_SETTINGS.guestsPerDay} vendég jön.` });
     const items = unusual.map(({ date, remarks }) => element('li', {}, [
       element('button', { type: 'button', className: 'link', text: longDate(date), onClick: () => this.onDay(date) }),
       element('span', { text: remarks.join(', ') }),

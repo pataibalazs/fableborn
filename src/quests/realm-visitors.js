@@ -2,21 +2,6 @@
 // decision, and whoever loses his place has not been seen and comes on a later day.
 const realmVisitorsById = new Map(REALM_VISITORS.map((visitor) => [visitor.id, visitor]));
 
-const inTurn = (list, day) => list[day % list.length];
-
-function filled(text = '', numbers = {}) {
-  const parts = Object.entries(numbers);
-  return parts.reduce((words, [name, number]) => words.replaceAll(`{${name}}`, String(number)), text);
-}
-
-// Everything that is said on a visit, with the numbers of now.
-function saidWithNumbers({ words, bubbles, thanks, sorry }, numbers) {
-  return {
-    words: filled(words, numbers), bubbles: bubbles.map((bubble) => filled(bubble, numbers)),
-    thanks: filled(thanks, numbers), sorry: filled(sorry, numbers),
-  };
-}
-
 // Somebody of the realm in the queue. What he says and takes is decided when he stands before the king, see readyRequest().
 function realmRequest({ id }) {
   const { name, rank, voice, visits } = realmVisitorsById.get(id);
@@ -56,26 +41,25 @@ function sellingRequest(request, { people }) {
   return { ...request, sells: { ...usual, most, ask } };
 }
 
-// The request as it is asked now, before anybody has looked at the size of the town. All the others are ready already.
-function requestOfNow(request, day, amounts, taxDays) {
+// The request as he asks it now. "amounts" are those of this moment, and "asked" those from the moment when he began to speak, with the
+// chance that was drawn then, see amountsWhenAsked() in audience.js. So nobody changes his price while he stands there.
+function readyRequest(request, day, amounts, { taxDays, asked = { ...amounts, chance: MIDDLE_CHANCE } } = {}) {
   if (request.id === TAX_COLLECTOR) return taxRequest(request, day, amounts, taxDays);
-  if (request.id === ANGRY_VILLAGERS) return angryRequest(request, day, amounts);
+  if (request.id === ANGRY_VILLAGERS) return angryRequest(request, day, asked);
   if (isAboutMission(request)) return missionRequest(request, amounts);
-  if (isEnvoy(request)) return envoyRequest(request);
-  if (request.takesAll) return requestForAll(request, amounts);
-  if (request.givesShare) return giftForAnswers(request, amounts);
-  if (request.eats) return hungryRequest(request, amounts);
-  if (request.sells) return sellingRequest(request, amounts);
-  if (request.isLuckyAtOnce) return withLuckAtOnce(request, day);
-  return request;
+  if (isEnvoy(request)) return envoyRequest(request, asked);
+  const ready = requestWithNumbers(request, asked);
+  if (ready.sells) return sellingRequest(ready, amounts);
+  if (ready.isLuckyAtOnce) return withLuckAtOnce(ready, day);
+  return ready;
 }
 
-function readyRequest(request, day, amounts, taxDays) {
-  const asked = requestOfNow(request, day, amounts, taxDays);
-  const isOwnPrice = request.id === TAX_COLLECTOR || request.id === ANGRY_VILLAGERS;
-  if (isOwnPrice) return asked;
-  const priced = withTownPrices(asked, amounts, day);
-  return asked.eats ? withBreadInStore(priced, asked, amounts) : priced;
+// Whoever has no plan has the same numbers everywhere.
+function requestWithNumbers(request, { chance = MIDDLE_CHANCE, ...amounts }) {
+  if (!request.plan) return request;
+  const asked = inMoodOfTown(request, amounts);
+  const numbers = visitNow(asked, amounts, chance);
+  return { ...asked, ...numbers };
 }
 
 // ---- why the king cannot say yes
@@ -115,9 +99,14 @@ function placeToTake(requests, wantedRole, roleOf) {
   return roles.findLastIndex((role) => role !== 'taken');
 }
 
+// Somebody who asks for nothing takes the place of the one who does not either, because one of them a day is enough.
+function placeForFree(requests, wantedRole, roleOf) {
+  const sameKind = requests.findLastIndex(({ isForFree }) => isForFree);
+  return sameKind >= 0 ? sameKind : placeToTake(requests, wantedRole, roleOf);
+}
+
 function roleToReplace(visitor) {
   if (visitor.id === TAX_COLLECTOR) return DEBT_RULES.takesPlaceOf;
-  if (visitor.id in EATERS) return ATTACK_RULES.takesPlaceOf;
   if (isEnvoy(visitor) || isAboutMission(visitor) || isRescue(visitor)) return ENVOY_RULES.takesPlaceOf;
   if (isLateVisitor(visitor)) return LATE_RULES.takesPlaceOf;
   if (isTributeEnvoy(visitor)) return TRIBUTE_RULES.takesPlaceOf;
@@ -127,7 +116,7 @@ function roleToReplace(visitor) {
 }
 
 // Puts the visitors into the guests who are still to come on a day. The tax collector is always the next one, before a trade can
-// fill the purse that he calls empty. The others stand where the guest stood. A visitor who is a guest himself, see attackersFor() and
+// fill the purse that he calls empty. The others stand where the guest stood. A visitor who is a guest himself, see
 // helpersFor() in audience.js, has his request with him. Returns { requests, leaving }.
 function withRealmVisitors(requests, visitors, roleOf) {
   let coming = [...requests];
@@ -135,7 +124,7 @@ function withRealmVisitors(requests, visitors, roleOf) {
   visitors.forEach((visitor) => {
     const isCollector = visitor.id === TAX_COLLECTOR;
     const takesPlaceOf = roleToReplace(visitor);
-    const index = placeToTake(coming, takesPlaceOf, roleOf);
+    const index = visitor.isForFree ? placeForFree(coming, takesPlaceOf, roleOf) : placeToTake(coming, takesPlaceOf, roleOf);
     if (index < 0) return;
     const request = visitor.request ?? realmRequest(visitor);
     const [guest] = coming.splice(index, 1);
@@ -152,7 +141,7 @@ function withRealmVisitors(requests, visitors, roleOf) {
 function withVisitorNext(requests, id, from) {
   const visitor = realmRequest({ id });
   const isBehindHimself = (index) => index > 0 && requests[index - 1].name === visitor.name;
-  const canLeave = (request, index) => index >= from && !isOfTheRealm(request) && !(request.id in EATERS) && !isBehindHimself(index);
+  const canLeave = (request, index) => index >= from && !isOfTheRealm(request) && !isAttacker(request) && !isBehindHimself(index);
   const isEnvoyToo = id === `${STOP_VISIT}${DIPLOMAT}`;
   const envoyPlace = requests.findIndex((request, index) => isEnvoyToo && index >= from && isEnvoy(request));
   const place = envoyPlace >= 0 ? envoyPlace : requests.findIndex(canLeave);

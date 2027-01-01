@@ -1,11 +1,9 @@
-// Al Kemist wants to make gold out of wood. He comes when there is a lot of it, and only smoke comes out. The hints: his coat is full
+// Al Kemist wants to make gold out of wood. Only smoke comes out. The hints: his coat is full
 // of patches, and it has "almost" worked.
 const ALCHEMIST = 'late-alchemist';
 const ALCHEMIST_RULES = {
-  goldShare: 0.15, leastGold: 200, // what he takes
-  woodShare: 0.4, leastWood: 100,
-  comesFrom: { gold: 700, wood: 150 },
-  restDays: 40,
+  peopleFrom: 200,
+  takes: 'g-15%g(50:50:100:150:200) w-40:40:60:80:100', // see quests/amounts.js
 };
 
 const ALCHEMIST_WORDS = {
@@ -16,16 +14,11 @@ const ALCHEMIST_WORDS = {
   smoke: 'The gold and the wood are only smoke now. Al Kemist is gone, too.',
 };
 
-function priceOfAlchemist(amounts) {
-  const { goldShare, leastGold, woodShare, leastWood } = ALCHEMIST_RULES;
-  const shareOfGold = Math.round((amounts.gold * goldShare) / 10) * 10;
-  const shareOfWood = Math.round((amounts.wood * woodShare) / 10) * 10;
-  return { gold: Math.max(leastGold, shareOfGold), wood: Math.max(leastWood, shareOfWood) };
-}
+const priceOfAlchemist = (amounts) => changeOfText(ALCHEMIST_RULES.takes, amounts);
 
 function isWorthAVisit(amounts) {
-  const { gold, wood } = ALCHEMIST_RULES.comesFrom;
-  return amounts.gold > gold && amounts.wood >= wood;
+  const price = priceOfAlchemist(amounts);
+  return amounts.people >= ALCHEMIST_RULES.peopleFrom && hasEnoughFor(price, amounts);
 }
 
 addLateVisitor(ALCHEMIST, { name: ALCHEMIST_WORDS.name, voice: { voice: 'ambrose', tone: 3 }, look: lateLook('alchemist') });
@@ -33,16 +26,16 @@ addLateStory({
   id: 'alchemist',
   face: ALCHEMIST,
   isQuest: false,
-  most: { price: ALCHEMIST_RULES.leastGold }, // whoever has more gold pays a share of it, so nobody falls deeper into debt by it
-  restDays: ALCHEMIST_RULES.restDays,
+  most: { price: 200 }, // whoever has more gold pays a share of it, so nobody falls deeper into debt by it
+  restDays: restOfStory('alchemist'),
   words: ALCHEMIST_WORDS,
   isReady: ({ amounts }) => isWorthAVisit(amounts),
   begin: () => ({ isBurning: false }),
   visitorsOf: ({ amounts }) => (isWorthAVisit(amounts) ? [ALCHEMIST] : []),
   requestOf({ amounts }) {
-    const { gold, wood } = priceOfAlchemist(amounts);
+    const change = priceOfAlchemist(amounts);
     const { words, thanks, sorry } = ALCHEMIST_WORDS;
-    return { words: filled(words, { gold, wood }), thanks, sorry, change: { gold: -gold, wood: -wood }, changeIfRefused: {} };
+    return { words: filled(words, numbersOf(change)), thanks, sorry, change, changeIfRefused: {} };
   },
   answer: ({ accepted }) => (accepted ? { isBurning: true } : null),
   evening({ own }) {

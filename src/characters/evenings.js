@@ -19,7 +19,8 @@ function titleOfOutcome(id, outcome) {
   if (id === MINE.guest) return MINE_TITLES[outcome];
   const isLuck = outcome === 'good' || outcome === 'bad';
   if (!isLuck) return ONLY_EVENING_TITLE;
-  const titles = titlesOfLuck(LUCK[id]);
+  const [luck] = allLuckOf(id);
+  const titles = titlesOfLuck(luck);
   return titles[outcome];
 }
 

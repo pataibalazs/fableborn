@@ -161,5 +161,5 @@ const LASTING_SIZES = {
   'chancellor-quillby': 'small',
 };
 
-// How many of each role come on a day.
-const DAY_MIX = { villager: 2, funny: 3, trade: 2, lasting: 0 };
+// Kingdoms are saved with these numbers. How many guests really come stands in guest-settings.js, and nobody counts their roles.
+const DAY_MIX = { villager: 2, funny: 2, trade: 2, lasting: 0 };

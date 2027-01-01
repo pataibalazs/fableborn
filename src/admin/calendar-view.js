@@ -8,8 +8,8 @@ import { remarksOn } from './plan-summary.js';
 
 export class CalendarView {
   // actions: { roll(date), clear(date), lock(date), open(date, index), add(date), move(date, from, to) }
-  constructor(root, { board, guests, mix, actions }) {
-    Object.assign(this, { root, board, guests, mix, actions });
+  constructor(root, { board, guests, actions }) {
+    Object.assign(this, { root, board, guests, actions });
     this.dragged = null; // { date, index }
   }
 
@@ -28,7 +28,7 @@ export class CalendarView {
     const states = { 'is-past': isPast, 'is-today': date === today, 'is-locked': isLocked, 'is-changed': isChanged, 'is-empty': board.isEmpty(date) };
     const classes = Object.keys(states).filter((name) => states[name]);
     const isFixed = isPast || isLocked;
-    const remarks = remarksOn(date, board, this.guests, this.mix);
+    const remarks = remarksOn(date, board, this.guests);
     const remarkLines = remarks.map((text) => element('p', { className: 'remark', text }));
     return element('article', { className: ['day', ...classes].join(' '), data: { date }, 'aria-label': longDate(date) }, [
       this.head(date, { today, isPast, isLocked, isChanged }),

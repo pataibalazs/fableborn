@@ -1,67 +1,54 @@
-// A quest: cockroaches in a storeroom that is full of bread. On the first morning the herald tells the king about it. Every evening one
-// loaf in five has to be thrown away. On every other day or so the exterminator comes, and he wants a quarter of the gold: whoever
-// pays him is rid of them on the same evening.
+// A quest: cockroaches in the storeroom. The herald tells the king about it in the morning, and on the same day the exterminator comes.
+// Whoever pays him is rid of them on the same evening. Otherwise they eat of the bread every evening, until they move on by themselves.
 const ROACH_RULES = {
-  suppers: 5, // they only come when the bread is enough for so many evenings ...
-  leastBread: 100, // ... and never for less than this
-  thrownAway: 0.2, // of the bread, every evening
-  chanceOfVisit: 0.5, // of the exterminator, on every day
-  shareOfGold: 0.25, // what he wants
-  leastPrice: 20,
-  tooLittle: 5, // with less bread than this they move on
+  peopleFrom: 200,
+  price: 'g-20%g(80:80:120:160:200)', // see quests/amounts.js
+  eaten: 'b-4%s(2)', // every evening: a part of what the people eat at their supper
+  evenings: { least: 2, most: 8 },
+  suppers: 2, // they only come when the bread is enough for so many evenings
 };
 const EXTERMINATOR = 'exterminator';
 
 const ROACH_WORDS = {
   name: 'Rocco Roachbane',
-  begins: 'Trouble, Your Majesty! There are roaches in your storeroom. Every evening we have to throw away one loaf in five, until somebody drives them out!',
-  words: {
-    exact: 'Roaches eat your bread, Your Majesty! Every evening you throw away one loaf in five. For {price} gold I drive out every single one today. Shall I?',
-    cheap: 'Roaches eat your bread, Your Majesty! Every evening you throw away one loaf in five. For a small purse I drive out every single one today. Shall I?',
-  },
+  begins: 'Trouble, Your Majesty! There are roaches in your storeroom. They will eat some of your bread every evening, until somebody drives them out!',
+  words: 'Roaches eat {bread} loaves of your bread every evening, Your Majesty! They stay for some days. For {gold} gold I drive out every single one today. Shall I?',
   thanks: 'Good. Please keep the door of the storeroom closed.',
-  sorry: 'Then they stay. I do not come by every day, so think about it.',
+  sorry: 'Then they stay. They like it here.',
   title: 'Roaches in the storeroom',
-  goal: 'Rocco Roachbane can drive them out. He comes by on about every second day.',
-  found: 'There are roaches in the storeroom! One loaf in five had to be thrown away.',
+  goal: 'They eat your bread every evening. In some days they move on.',
+  found: 'There are roaches in the storeroom! They have eaten some of the bread.',
   gone: 'The last roach is gone. The storeroom is clean again.',
-  starved: 'There was hardly any bread left, so the roaches moved on.',
-  rows: { thrown: 'Bread thrown away so far', tonight: 'Tonight we throw away' },
+  movedOn: 'The roaches have moved on. They said the bread was good.',
+  rows: { eaten: 'Bread eaten so far', tonight: 'Tonight they eat' },
 };
 
-// Never more than there is, and always at least one loaf.
-function breadForTheBin({ bread }) {
-  const inStore = Math.max(0, bread);
-  return Math.ceil(inStore * ROACH_RULES.thrownAway);
+// Never more than there is.
+function breadOfRoaches(amounts) {
+  const { bread } = changeOfText(`${ROACH_RULES.eaten}!`, amounts);
+  return -bread;
 }
-
-function priceOfExterminator({ gold }) {
-  const { shareOfGold, leastPrice } = ROACH_RULES;
-  const share = gold * shareOfGold;
-  const price = Math.floor(share / 10) * 10;
-  return Math.max(leastPrice, price);
-}
-
-const isExterminatorNear = () => Math.random() < ROACH_RULES.chanceOfVisit;
 
 addLateVisitor(EXTERMINATOR, { name: ROACH_WORDS.name, voice: { voice: 'woody', tone: -2 }, look: lateLook('exterminator') });
 
 addLateStory({
   id: 'roaches',
   isQuest: true,
-  restDays: 30,
+  comesFirst: true, // the herald has just told about them
+  restDays: restOfStory('roaches'),
   face: EXTERMINATOR,
   words: ROACH_WORDS,
   most: { price: 200 }, // whoever has little gold pays little, so nobody falls deeper into debt by it
 
   isReady({ amounts, audience }) {
-    const { suppers, leastBread } = ROACH_RULES;
+    const { peopleFrom, price, suppers } = ROACH_RULES;
     const eaten = audience.bakery.loavesFor(amounts) * suppers;
-    return amounts.bread >= leastBread && amounts.bread >= eaten;
+    const canPay = hasEnoughFor(changeOfText(price, amounts), amounts);
+    return amounts.people >= peopleFrom && amounts.bread >= eaten && canPay;
   },
 
   begin() {
-    return { thrown: 0, isNew: true, isComing: isExterminatorNear() };
+    return { eaten: 0, isNew: true, evenings: wholeBetween(ROACH_RULES.evenings) };
   },
 
   // What the herald says on the first morning.
@@ -70,37 +57,38 @@ addLateStory({
   },
 
   visitorsOf({ own }) {
-    return own.isComing ? [EXTERMINATOR] : [];
+    return own.isAnswered ? [] : [`${COMES_FIRST}${EXTERMINATOR}`];
   },
 
   requestOf({ amounts }) {
-    const price = priceOfExterminator(amounts);
-    const { exact, cheap } = ROACH_WORDS.words;
-    const words = price < EXACT_PRICE_FROM ? cheap : filled(exact, { price });
-    return { words, thanks: ROACH_WORDS.thanks, sorry: ROACH_WORDS.sorry, change: { gold: -price }, changeIfRefused: {} };
+    const { words, thanks, sorry } = ROACH_WORDS;
+    const change = changeOfText(ROACH_RULES.price, amounts);
+    const numbers = { gold: -change.gold, bread: breadOfRoaches(amounts) };
+    return { words: filled(words, numbers), thanks, sorry, change, changeIfRefused: {} };
   },
 
   answer({ accepted, own }) {
-    return { ...own, isDrivenOut: accepted };
+    return { ...own, isAnswered: true, isDrivenOut: accepted };
   },
 
   evening({ amounts, own }) {
-    const { title, found, gone, starved } = ROACH_WORDS;
+    const { title, found, gone, movedOn } = ROACH_WORDS;
+    const { evenings = ROACH_RULES.evenings.least, isNew, isAnswered, isDrivenOut } = own;
     const card = { title, look: 'roaches' };
     const end = { ...card, own: null, change: {}, picture: 'roaches-good' };
-    if (own.isDrivenOut) return { ...end, line: gone };
-    if (amounts.bread < ROACH_RULES.tooLittle) return { ...end, line: starved };
-    const thrown = breadForTheBin(amounts);
-    const next = { thrown: own.thrown + thrown, isComing: isExterminatorNear() };
-    const news = own.isNew ? { line: found, picture: 'roaches-bad' } : {};
-    return { ...card, own: next, change: { bread: -thrown }, ...news };
+    if (isDrivenOut) return { ...end, line: gone };
+    if (evenings === 0) return { ...end, line: movedOn };
+    const bread = breadOfRoaches(amounts);
+    const next = { eaten: (own.eaten ?? 0) + bread, evenings: evenings - 1, isAnswered };
+    const news = isNew ? { line: found, picture: 'roaches-bad' } : {};
+    return { ...card, own: next, change: { bread: -bread }, ...news };
   },
 
   quest({ amounts, own }) {
     const { title, goal, rows: labels } = ROACH_WORDS;
-    const tonight = breadForTheBin(amounts);
+    const tonight = breadOfRoaches(amounts);
     const rows = [
-      [labels.thrown, String(own.thrown)],
+      [labels.eaten, String(own.eaten ?? 0)],
       [labels.tonight, String(tonight)],
     ];
     return { look: 'roaches', title, goal, rows };

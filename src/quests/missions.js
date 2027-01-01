@@ -2,7 +2,10 @@
 // and it rests at once. The next guest is the one who runs it: angry, and with the same paper to sign once more. After a yes it
 // goes on as before. After a no it is over. Nobody takes anything for it, and its owner can come with a new one on another day.
 const STOP_VISIT = 'stop-';
-const MISSION_MOODS = { stopped: { happiness: 2 }, goesOn: { happiness: -1 } };
+const MISSION_MOODS = { stopped: { happiness: -1 }, goesOn: { happiness: -1 } };
+
+// Who only comes with his offer when there is power and everything else for it, see findsNoRoom() in audience.js.
+const WAITS_FOR_ROOM = ['zark-muckerberg'];
 
 const MISSION_WORDS = {
   'telon-pusk': {
