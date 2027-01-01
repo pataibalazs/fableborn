@@ -9,6 +9,7 @@ const { guests } = run('new GuestBook()');
 const START = { gold: 1000, bread: 100, wood: 50, people: 100, happiness: 50 };
 const LUCKY = ['midnight-mittens', 'sir-osbert-rustwick', 'sir-pip-of-the-pot', 'fungilina'];
 const AT_ONCE = [...LUCKY, 'count-valentin-plumeworth'];
+const LUCKY_SOMETIMES = ['timber-tom', 'doctor-pricey', 'glitchy-glenn', 'linus-hum', 'old-nemo', 'chestnut', 'sir-cedric-clatterby']; // on one of their visits
 const LONGEST_ANSWER = 106; // letters
 const visitsOf = (id) => guests.get(id).visits.map((visit) => ({ ...visit, id }));
 
@@ -36,13 +37,15 @@ test('nothing is left for the evening, on every visit', () => {
 test('none of them speaks of the evening', () => {
   const luck = run('LUCK');
   const requests = AT_ONCE.flatMap(visitsOf).flatMap(({ words, thanks, sorry }) => [words, thanks, sorry]);
-  const answers = LUCKY.flatMap((id) => [...luck[id].good.lines, ...luck[id].bad.lines]);
+  const sidesOf = ({ good, bad }) => [...good.lines, ...bad.lines];
+  const allLuck = [...LUCKY, ...LUCKY_SOMETIMES].flatMap((id) => [luck[id]].flat().filter(Boolean));
+  const answers = allLuck.flatMap(sidesOf);
   [...requests, ...answers].forEach((text) => assert.doesNotMatch(text, /tonight|evening|supper/i));
 });
 
 test('the answer tells what luck has brought with the same yes', () => {
-  LUCKY.forEach((id) => {
-    const request = visitsOf(id).at(-1);
+  [...LUCKY, ...LUCKY_SOMETIMES].forEach((id) => {
+    const request = visitsOf(id).findLast(({ isLuckyAtOnce }) => isLuckyAtOnce);
     const { luck } = run('requestWithNumbers')(request, START);
     const { good, bad, share, keepsThanks } = luck;
     const goodLines = keepsThanks ? [request.thanks] : good.lines;

@@ -63,7 +63,7 @@ const SAVE_EXAMPLE = {
   },
   guests: {
     day: wholeFrom(1), place: wholeFrom(0), plannedDay: wholeFrom(1), mix: isMix, bigDays: maybe([wholeFrom(1)]), coming: [''], planDate: maybe(''),
-    history: listed({ visitsDone: wholeFrom(0), refused: maybe(wholeFrom(0)), nextDay: wholeFrom(0), lastPlanned: wholeFrom(-9), lastBefore: maybe(wholeFrom(-9)), lastVisit: maybe(wholeFrom(0)), yesTo: maybe([wholeFrom(0)]), awayUntil: maybe(wholeFrom(0)), beast: maybe(''), isFinished: false, ending: wholeFrom(1, 2) }),
+    history: listed({ visitsDone: wholeFrom(0), refused: maybe(wholeFrom(0)), saidNo: maybe(wholeFrom(0)), nextDay: wholeFrom(0), lastPlanned: wholeFrom(-9), lastBefore: maybe(wholeFrom(-9)), lastVisit: maybe(wholeFrom(0)), yesTo: maybe([wholeFrom(0)]), awayUntil: maybe(wholeFrom(0)), beast: maybe(''), isFinished: false, ending: wholeFrom(1, 2) }),
     counts: listed(wholeFrom(0, 999)), morningGifts: isGift, brothers: maybe(listed({ count: wholeFrom(1), isNew: false })),
   },
   fleet: {

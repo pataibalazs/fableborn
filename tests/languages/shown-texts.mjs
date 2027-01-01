@@ -50,10 +50,10 @@ function textsOfVisit(visit) {
 }
 
 function textsOfGuests() {
-  return guests.flatMap(({ name, visits: usual, brother }) => {
+  return guests.flatMap(({ name, visits: usual, brother, wordsAfterNo = [] }) => {
     const visits = brother ? [...usual, brother] : usual;
     const names = brother ? Array.from({ length: MOST_BROTHERS }, (_, count) => run('nameOfBrother')(name, count)) : [name];
-    return [...names, ...visits.flatMap(textsOfVisit)];
+    return [...names, ...visits.flatMap(textsOfVisit), ...wordsAfterNo.flatMap(textsOfVisit)];
   });
 }
 
@@ -124,9 +124,10 @@ function textsOfTalks() {
 // Only what is said before an answer.
 export function shownBubbles() {
   const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits])).map(sentencesOf);
+  const wordsAfterNo = guests.flatMap(({ wordsAfterNo: said = [] }) => said);
   const calmVisits = visitsOfGuests.map(({ calm }) => calm?.said).filter(Boolean);
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
-  const usual = [...visitsOfGuests, ...calmVisits, ...visitsOfTheRealm].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
+  const usual = [...visitsOfGuests, ...wordsAfterNo, ...calmVisits, ...visitsOfTheRealm].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
   const { buried, closed } = constant('RESCUE_WORDS');
   const asks = riddles.map(({ ask }) => ask);
   return [...usual, ...asks, ...[...buried, closed].flatMap(bubblesOf), ...wordsOfStories.flatMap(lateBubblesIn)];

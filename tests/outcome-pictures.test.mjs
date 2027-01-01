@@ -19,13 +19,17 @@ const cardOf = (page, id) => plain(page.audience.effects.arrived).find((gift) =>
 
 test('the evening knows the outcome, and it belongs to the line', async () => {
   const page = await openPage();
-  const luck = plain(page.run('LUCK'));
-  const seenInTheEvening = Object.entries(luck).filter(([, { isAtOnce }]) => !isAtOnce);
-  seenInTheEvening.forEach(([id, { outcomes, good, bad }]) => {
+  const everybody = [...page.audience.guestBook.guests.values()];
+  const visits = everybody.flatMap(({ id, visits: ownVisits }) => ownVisits.map((visit) => ({ ...visit, id })));
+  const seenInTheEvening = visits.filter(({ isLucky, plan }) => isLucky && plan.luck.share !== 0); // the dusty snail never wins
+  assert.ok(seenInTheEvening.length > 10);
+  seenInTheEvening.forEach((request) => {
+    const { id, plan } = request;
+    const { outcomes, good, bad } = plan.luck;
     const linesOf = outcomes ? outcomes.map(({ lines }) => lines) : { good: good.lines, bad: bad.lines };
     const seen = new Set();
     for (let day = 1; day <= 200; day += 1) {
-      page.audience.begin(requestOf(page, id), day);
+      page.audience.begin(request, day);
       page.audience.endDay(day, START);
       const { outcome, line } = cardOf(page, id);
       assert.ok(linesOf[outcome].includes(line), `${id}: ${outcome}, ${line}`);
@@ -37,7 +41,9 @@ test('the evening knows the outcome, and it belongs to the line', async () => {
 
 test('an illness is an outcome as well, and what happens in any case has none', async () => {
   const page = await openPage();
-  ['coughing-carl', 'glitchy-glenn'].forEach((id) => page.audience.begin(requestOf(page, id), 1));
+  const [withRent] = page.audience.guestBook.guests.get('glitchy-glenn').visits;
+  const requests = [requestOf(page, 'coughing-carl'), { ...withRent, id: 'glitchy-glenn' }];
+  requests.forEach((request) => page.audience.begin(request, 1));
   page.audience.endDay(1, START);
   assert.equal(cardOf(page, 'coughing-carl').outcome, 'ill');
   assert.equal('outcome' in cardOf(page, 'glitchy-glenn'), false);

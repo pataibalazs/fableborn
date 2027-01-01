@@ -36,12 +36,14 @@ const isSameAsBefore = (request, before) => before.some(({ words }) => words ===
 
 // ---- who comes, and all their requests
 // The list below the requests has all the answers of those whose luck is seen at once, so none is chosen here.
-function requestsOfGuest({ id, name, visits, brother }) {
+function requestsOfGuest({ id, name, visits, brother, wordsAfterNo = [] }) {
   const asGuest = (visit, amounts) => {
     const request = { ...visit, id, name };
     return visit.isLuckyAtOnce ? requestWithNumbers(request, amounts) : readyRequest(request, ANY_DAY, amounts);
   };
-  const allVisits = brother ? [...visits, brother] : visits;
+  const ownVisits = brother ? [...visits, brother] : visits;
+  const visitsAfterNo = wordsAfterNo.map((said, index) => visitAfterNo(visits[0], wordsAfterNo, index + 1));
+  const allVisits = [...ownVisits, ...visitsAfterNo];
   const usual = allVisits.map((visit) => asGuest(visit, EXAMPLE_KINGDOM));
   if (id === DIPLOMAT) return [...usual, ...requestsOfEnvoys()];
   const withOtherWords = allVisits.filter(({ calm }) => calm); // in a sad town he says something else

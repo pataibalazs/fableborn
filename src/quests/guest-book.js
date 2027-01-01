@@ -10,25 +10,29 @@ const ROLE_WITHOUT_ENTRY = 'trade'; // for people who are not in roles.js
 // Whose present still comes every evening in older kingdoms, although his new visits bring something else.
 const FORMER_GIVERS = { bread: 'linus-hum' };
 
-// They ask for the same again until they hear a yes: whoever offers a deal, and whoever tells a story from visit to visit.
-const ASKS_AGAIN = ['bridget-again', 'nanette-slick', 'mawrice', 'madame-dusa', WEDDING.guest];
+// They ask for the same again until they hear a yes: whoever offers a deal, see WORDS_AFTER_NO, and whoever tells a story from visit to visit.
+const ASKS_AGAIN = ['mawrice', 'madame-dusa', WEDDING.guest];
 
 // When they have said everything, they begin with their first words again. The others said who they are in those.
-const BEGIN_AGAIN = ['chancellor-quillby', 'granny-purl', 'a-quiet-stranger', 'just-norman', 'nanette-slick', 'mawrice'];
+const BEGIN_AGAIN = [
+  'chancellor-quillby', 'granny-purl', 'a-quiet-stranger', 'just-norman', 'nanette-slick', 'mawrice', 'sir-rave-of-the-crab', 'doctor-pricey',
+  'linus-hum', 'old-nemo', 'chestnut', 'sir-osbert-rustwick', 'sir-cedric-clatterby',
+];
 
 // Places in their lists of visits. "once": what can happen only once does not come again after a yes. "needs": this visit only comes
-// when that other one has got a yes. "last": he goes through his list once and stays with this visit for ever.
+// when that other one has got a yes. "again": whoever has said everything begins with this visit again, because those before it happen
+// only once.
 const VISIT_ORDER = {
   'timber-tom': { once: [1] }, // there is only one big tree in the market square
   'osmund-threeroof': { once: [0, 2, 3], needs: { 1: 0 } }, // the feast is for the two countries that are one now
-  'bridget-again': { last: 4 }, // after her fifth wedding she gets divorced at breakfast
+  'bridget-again': { again: 1 }, // her first wedding was the first one
 };
 const movesOnAfterNo = (id) => !(id in MISSIONS) && !ASKS_AGAIN.includes(id);
 
 // The guests of today have their own words, roles and days, and some of them a new look.
 function guestOfToday(character) {
   const { id, rank, look } = character;
-  const { name, group, rank: newRank = rank, role, days, visits, brother } = TODAYS_CAST.get(id);
+  const { name, group, rank: newRank = rank, role, days, visits, brother, wordsAfterNo } = TODAYS_CAST.get(id);
   const isStory = id === WEDDING.guest;
   const isRare = isStory || id in GUEST_SETTINGS.daysOfAttackers; // never before the time
   const restDays = isStory ? WEDDING.days.next : days;
@@ -36,7 +40,7 @@ function guestOfToday(character) {
   const beginsAgain = BEGIN_AGAIN.includes(id);
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
-  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days: restDays, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, beginsAgain, order, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
+  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days: restDays, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, beginsAgain, order, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother, wordsAfterNo };
 }
 
 function guestOf(character) {
@@ -159,12 +163,14 @@ class GuestBook {
   }
 
   requestOf(id) {
-    const { rank, givesItem, visits, brother } = this.guests.get(id);
+    const { rank, givesItem, visits, brother, wordsAfterNo } = this.guests.get(id);
     const visitIndex = this.planner.visitIndexOf(id);
     const isNewBrother = this.brothers[id]?.isNew === true;
     const usualVisit = isNewBrother ? brother : visits[visitIndex];
-    const isBeast = id === REAL_BEAST.guest && this.planner.history.get(id).beast === 'comes';
-    const visit = isBeast ? asRealBeast(usualVisit) : usualVisit;
+    const { beast, saidNo = 0 } = this.planner.history.get(id);
+    const isBeast = id === REAL_BEAST.guest && beast === 'comes';
+    const askedVisit = wordsAfterNo ? visitAfterNo(usualVisit, wordsAfterNo, saidNo) : usualVisit;
+    const visit = isBeast ? asRealBeast(askedVisit) : askedVisit;
     const name = this.nameOf(id);
     const handsOver = givesItem && visitIndex === 0; // only the first request is about the thing in the hand
     return { ...visit, id, name, rank, look: this.lookOf(id, visit.carries), givesItem: handsOver };
