@@ -134,6 +134,7 @@ test('a save without a book opens as before, with the people it knows', options,
   const tab = await openGame();
   const name = await answerNext(tab, true);
   await answerNext(tab, true);
+  const decisions = await tab.run('game.decisions'); // three when a founder has come in between
   await tab.run(`(() => {
     saveKingdom();
     kingdomSave.isOff = true;
@@ -142,7 +143,7 @@ test('a save without a book opens as before, with the people it knows', options,
   })()`);
   await tab.reload();
   await whenReady(tab);
-  assert.equal(await tab.run('game.decisions'), 2);
+  assert.equal(await tab.run('game.decisions'), decisions);
   await openWindow(tab, '#album-button', '#album');
   const guestCount = await tab.run('album.members.length');
   assert.equal(await counter(tab), `2 of ${guestCount}`);
