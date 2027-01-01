@@ -53,11 +53,8 @@ class Game {
     this.onAnswer = () => {}; // (request, accepted), after everything about an answer is known
     this.onProgress = () => {}; // after every answer, every right guess, and every step from the evening to the next morning: it is saved now
     this.onConflict = (conflict, signAnyway) => signAnyway(); // ({ newcomer, rivals, isQuiet }, signAnyway), before a yes that ends other deals
-    this.onMorningNews = () => {}; // (line), when the doors open and the people are less happy than in the evening
-    this.newsOfMorning = '';
     this.handsAtWork = () => MORNING_WINDOW; // where the bought goods come from and the price goes to, see places.js
     this.shownChoice = null; // what the bubble says about the two answers now
-    this.morningGoods = [];
     this.debtLine = null; // what this evening says about the first debt
     this.king = new King(THRONE.x, THRONE.y - 3);
     this.seat = royalSteps;
@@ -132,8 +129,7 @@ class Game {
   pack() {
     const { stock, morningStock, day, decisions, today, leastTown } = this;
     if (this.state !== 'night') return { day, decisions, today, leastTown, morning: morningStock, stock: stock.amounts() };
-    const evening = stock.amounts();
-    const nextMorning = amountsOfMorning(evening, this.audience.bakery.hunger); // as in wakeUp()
+    const nextMorning = stock.amounts(); // nothing changes in the night
     return { day: day + 1, decisions: 0, leastTown, morning: nextMorning, stock: nextMorning };
   }
 
@@ -691,7 +687,7 @@ class Game {
       const { id, change, evenings, isUnpaid, wanted } = gift;
       const { name, look } = this.audience.personOfGift(gift);
       const changes = wanted ? this.changesOfShortSupper(gift) : this.changesOf(change);
-      return { name, look, accepted: id !== LEAVERS, evenings, isUnpaid, changes };
+      return { name, look, accepted: ![LEAVERS, HUNGRY].includes(id), evenings, isUnpaid, changes };
     });
     return [{ name: '', words: ARRIVALS_TITLE, changes: [], arrivals }];
   }
@@ -866,13 +862,9 @@ class Game {
   }
 
   wakeUp() {
-    const evening = this.stock.amounts();
-    const { hunger } = this.audience.bakery;
-    const nextMorning = amountsOfMorning(evening, hunger);
-    this.newsOfMorning = morningLine(evening, hunger);
+    const nextMorning = this.stock.amounts();
     this.state = 'morning';
     this.startDay(this.day + 1, nextMorning);
-    this.morningGoods = this.stock.changeTo(nextMorning); // the joy of yesterday is smaller
     sound.breakDay();
     this.onProgress();
   }
@@ -881,7 +873,6 @@ class Game {
   updateMorning(delta) {
     if (this.viewDarkness < 0.2) this.town.build();
     if (this.town.isGrowing) return;
-    this.receiveGifts();
     if (this.darkness > 0) return;
     if (this.nextRoom) this.updateRenewal(delta);
     else if (!this.goods.isBusy) this.openDoors();
@@ -896,16 +887,9 @@ class Game {
       return;
     }
     this.inviteLate();
-    this.tellMorning();
     const { announcement } = this.audience.late;
     if (announcement) this.startAnnouncement(announcement);
     else this.letGuestsIn();
-  }
-
-  // Why the people are more or less happy than in the evening.
-  tellMorning() {
-    if (this.newsOfMorning) this.onMorningNews(this.newsOfMorning);
-    this.newsOfMorning = '';
   }
 
   updateWaiting(delta) {
@@ -922,12 +906,6 @@ class Game {
     queue.replaceRequests(coming);
     this.decisionsWanted = audience.countOf(day);
     this.showDay();
-  }
-
-  // What the night has taken flies out of the window with the first light.
-  receiveGifts() {
-    this.goods.carry(this.morningGoods, MORNING_WINDOW, true);
-    this.morningGoods = [];
   }
 
   updateRenewal(delta) {

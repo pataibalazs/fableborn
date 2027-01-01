@@ -172,13 +172,13 @@ addLateStory({
   },
 
   requestOf({ visitorId, amounts, audience }) {
-    if (visitorId === KENJI_ON_ROAD) return { ...KENJI_WORDS.road, change: {}, changeIfRefused: { ...SAD_ABOUT_NO } };
+    if (visitorId === KENJI_ON_ROAD) return { ...KENJI_WORDS.road, change: {}, changeIfRefused: {} };
     const id = fighterOfVisit(visitorId);
     const { words: [exact, cheap], thanks, sorry } = FIGHTERS_OF_ROAD[id];
     const price = priceOfFight(amounts, id);
     const words = price < EXACT_PRICE_FROM ? cheap : filled(exact, { price });
     const name = audience.guestBook.nameOf(id);
-    return { name, words, thanks, sorry, change: { gold: -price }, changeIfRefused: { ...SAD_ABOUT_NO } };
+    return { name, words, thanks, sorry, change: { gold: -price }, changeIfRefused: {} };
   },
 
   // How the fight goes is decided with the yes, so nobody can try it again by closing the page.

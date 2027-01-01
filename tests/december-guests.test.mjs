@@ -29,7 +29,8 @@ test('Kingsley insults the people, or they pay him for it: one of the two, by ch
     audience.begin(ready, day);
     const after = withoutRealm(run, START, plain(audience.endDay(day, START)));
     const { line, outcome } = audience.effects.arrived.find(({ id }) => id === 'kingsley-knockoff');
-    const expected = [{ ...START, happiness: START.happiness - 8 }, { ...START, gold: START.gold + 25 }];
+    const comfort = 5; // there was enough bread
+    const expected = [{ ...START, happiness: START.happiness - 8 + comfort }, { ...START, gold: START.gold + 25 }];
     assert.deepEqual(after, expected[outcome]);
     assert.ok(line.length > 20);
     outcomes.push(outcome);

@@ -114,7 +114,9 @@ class Audience {
     const afterGuests = this.eatLateBread(afterFirstBread, plan, plan.loaves - eatenAtOnce);
     const receive = (before, gift) => this.effects.receive(before, gift);
     const afterWar = this.fightWar(afterGuests, receive);
-    const evening = this.late.endDay({ day, amounts: afterWar, receive });
+    const afterStories = this.late.endDay({ day, amounts: afterWar, receive });
+    const lastGifts = giftsOfBedtime(afterStories, this.bakery.hunger);
+    const evening = lastGifts.reduce(receive, afterStories);
     this.noteMood(evening);
     this.noteTreasure();
     this.magic = null; // over with the day, so nobody wakes up in a strange hall

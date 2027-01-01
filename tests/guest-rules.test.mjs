@@ -1,4 +1,4 @@
-// The rules of the guests that the owner of the game has written down: what every no costs, what comes only once, how many come for free
+// The rules of the guests that the owner of the game has written down: what a no costs, what comes only once, how many come for free
 // on one day, and when Sir Osbert, Zark and the attackers come.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -25,13 +25,18 @@ function playLong(decide, { seed = 1, amounts = TOWN, days = DAYS } = {}) {
 const yes = playLong(() => true);
 const no = playLong(() => false);
 
-test('every no costs at least 1 happiness, and only those who were named are free', () => {
+test('most noes are free, nobody is happier after one, and only those who are really angry cost happiness', () => {
   const refused = no.visits.filter(({ accepted, before }) => !accepted && before.happiness > 20);
   assert.ok(refused.length > 600);
-  refused.filter(({ id }) => !NO_COSTS_NOTHING.includes(id)).forEach(({ id, request, before, kingdom }) => {
+  const costs = refused.map(({ id, request, before }) => {
     const { happiness = 0 } = no.kingdom.rules.changeOfAnswer(request, false, 'trade', before);
-    assert.ok(happiness <= -1, `${id}: ${happiness}`);
+    return { id, happiness, said: request.changeIfRefused?.happiness ?? 0 };
   });
+  costs.forEach(({ id, happiness, said }) => assert.equal(happiness, said, `${id}: only what stands with the visit`));
+  const free = costs.filter(({ happiness }) => happiness >= 0);
+  const share = free.length / costs.length;
+  assert.ok(share >= 0.6, `${Math.round(share * 100)}% of the noes are free`);
+  costs.filter(({ id }) => NO_COSTS_NOTHING.includes(id)).forEach(({ id, happiness }) => assert.equal(happiness, 0, id));
 });
 
 test('on one day at most one of the planned guests asks for nothing', () => {

@@ -1,7 +1,7 @@
 // Remembers the kingdom in this browser: the stock, the day, the queue, the stories and everything in the harbour.
 const SAVE_KEY = 'king-game-kingdom';
 const DAMAGED_KEY = 'king-game-damaged'; // a kingdom that could not be read any more
-const GAME_RELEASE = 3; // goes up with every version whose rules an open page of an older one does not know, see playTurn() in lib/kingdom.mjs
+const GAME_RELEASE = 4; // goes up with every release, so a page that was left open loads the new game before its next night, see playTurn() in lib/kingdom.mjs
 const SAVE_VERSION = 2; // goes up when older saves cannot be used any more; they are left out then
 const SAVE_EVERY = 5; // seconds
 
@@ -86,7 +86,7 @@ const SAVE_EXAMPLE = {
   angryDay: maybe(wholeFrom(0)),
   happinessScale: maybe(wholeFrom(1)), // where the scale of the happiness ends; older kingdoms have none, see withHappiness()
   leastTown: maybe(wholeFrom(0)), // older kingdoms have none, see withTown()
-  morningNews: maybe(''), // only until the first answer of a day, and only on the server
+  morningNews: maybe(''), // from before January 2, 2027, when the happiness still changed in the night
   panelChanges: maybe(wholeFrom(1)), // only in a kingdom that the admin panel has changed, see src/panel; a ranking leaves it out
 };
 

@@ -100,8 +100,8 @@ addLateStory({
 
   requestOf({ visitorId, own }) {
     const { tower, ways, mission } = KENJI_WORDS;
-    if (visitorId === KENJI_IN_TOWER) return { ...tower, change: { gold: -KENJI_RULES.ransom }, changeIfRefused: { ...SAD_ABOUT_NO } };
-    if (hasTwoWays(own)) return { ...ways, change: {}, changeIfRefused: { ...SAD_ABOUT_NO } };
+    if (visitorId === KENJI_IN_TOWER) return { ...tower, change: { gold: -KENJI_RULES.ransom }, changeIfRefused: {} };
+    if (hasTwoWays(own)) return { ...ways, change: {}, changeIfRefused: {} };
     return { ...mission, change: {}, changeIfRefused: {} };
   },
 

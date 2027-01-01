@@ -211,7 +211,6 @@ class DistantGame extends Game {
     this.wasOpenedInEvening = view.evening !== undefined; // then the evening is in the amounts already
     this.isEveningTold = this.wasOpenedInEvening;
     this.newDay = null; // what the server has said about the night
-    this.newsOfMorning = view.morningNews ?? '';
     this.purchases = 0; // how many of them the server has not answered yet
     this.onDealsChanged = () => {};
     this.onBakeryChanged = () => {};
@@ -447,14 +446,13 @@ class DistantGame extends Game {
   }
 
   wakeUp() {
-    const { view, reply } = this.newDay;
+    const { view } = this.newDay;
     Object.assign(this, { newDay: null, isEveningTold: false });
     this.take(view);
     this.setWaiting(view, { withFirst: false });
-    this.newsOfMorning = reply.morningNews;
     this.state = 'morning';
     this.startDay(view.day, view.morning, view.decisions);
-    this.morningGoods = this.stock.changeTo(view.stock); // the joy of yesterday is smaller
+    this.stock.changeTo(view.stock);
     sound.breakDay();
   }
 

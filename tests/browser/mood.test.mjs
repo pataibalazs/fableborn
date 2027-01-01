@@ -57,7 +57,7 @@ test('below 40 the window tells what helps', options, async () => {
     await openWindow(tab);
     const help = await tab.run("(({ textContent, offsetParent }) => ({ textContent, isSeen: offsetParent !== null }))(document.querySelector('.mood-help'))");
     assert.equal(help.isSeen, isHelping, `at ${happiness}`);
-    assert.equal(help.textContent, 'Every no makes them a little sadder. Some deals make them sad every evening.');
+    assert.equal(help.textContent, 'Some answers make them sad, and some deals do it every evening.');
     const isScrolling = await tab.run("(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight + 1)(document.querySelector('#mood .mood-page'))");
     assert.equal(isScrolling, false, `everything is seen at once at ${happiness}`);
     await tab.click('#mood-close');
@@ -84,14 +84,14 @@ test('the window tells the truth about the evening', options, async () => {
   }
 });
 
-test('the window always tells the rule of the night, with the numbers of the rules', options, async () => {
+test('the window always tells the rule of the evening, with the numbers of the rules', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking')");
   await openWindow(tab);
   const text = await tab.run("document.querySelector('.mood-melt').textContent");
-  const { average, everyNight } = await tab.run('HAPPINESS_RULES');
+  const { average, everyEvening } = await tab.run('HAPPINESS_RULES');
   const numbers = text.match(/\d+/g).map(Number);
-  assert.deepEqual(numbers, [everyNight, average]);
+  assert.deepEqual(numbers, [everyEvening, average, average, everyEvening]);
 });
 
 test('the other four numbers have a window, too', options, async () => {
@@ -169,7 +169,7 @@ for (const [name, size] of Object.entries(SIZES)) {
       });
       const isOnScreen = frame.left >= 0 && frame.top >= 0 && frame.right <= innerWidth && frame.bottom <= innerHeight;
       const wordPage = dialog.querySelector('.mood-page');
-      return { outside: outside.map((part) => part.className || part.tagName), isOnScreen, isScrolled: wordPage.scrollHeight > wordPage.clientHeight + 1, hasEmptyRest: frame.bottom - dialog.querySelector('.mood-rule').getBoundingClientRect().bottom > frame.height / 6 };
+      return { outside: outside.map((part) => part.className || part.tagName), isOnScreen, isScrolled: wordPage.scrollHeight > wordPage.clientHeight + 1, hasEmptyRest: frame.bottom - dialog.querySelector('.mood-melt').getBoundingClientRect().bottom > frame.height / 6 };
     })()`);
     assert.deepEqual(problems, { outside: [], isOnScreen: true, isScrolled: false, hasEmptyRest: false });
     if (folder) {

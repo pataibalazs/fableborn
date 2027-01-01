@@ -184,7 +184,7 @@ test('every second time Kenji asks which way he takes: much gold over the bridge
   const story = kenjiStory(kingdom);
   const { words, changeIfRefused } = plain(story.requestOf({ visitorId: ON_MISSION, own: SECOND_ASK }));
   assert.match(words, /two ways/);
-  assert.deepEqual(changeIfRefused, { happiness: -1 });
+  assert.deepEqual(changeIfRefused, {});
   const overBridge = askedKenji(kingdom, SECOND_ASK, ON_MISSION, true);
   assert.deepEqual([overBridge.homeDay, overBridge.askDay, overBridge.asked], [23, 32, 2]);
   assert.deepEqual(eveningOfKenji(kingdom, overBridge, 22).change, {});
@@ -205,7 +205,7 @@ test('whoever is caught on the bridge sits in the tower until the king pays or K
   const visitors = plain(story.visitorsOf({ audience: kingdom.audience, day: 24, own: caught }));
   assert.deepEqual(visitors, [IN_TOWER]);
   const letter = plain(story.requestOf({ visitorId: IN_TOWER, own: caught }));
-  assert.deepEqual([letter.change, letter.changeIfRefused], [{ gold: -120 }, { happiness: -1 }]);
+  assert.deepEqual([letter.change, letter.changeIfRefused], [{ gold: -120 }, {}]);
   const paid = askedKenji(kingdom, caught, IN_TOWER, true, 24);
   const { own: free, line } = eveningOfKenji(kingdom, paid, 24);
   assert.deepEqual([isHome(free), free.askDay], [true, 32]);

@@ -15,7 +15,7 @@ const HAPPINESS_RULES = {
   unrestBelow: 30, // and below this they are angry, and some of them leave
   yes: { villager: 6, funny: 6, trade: 1, lasting: 2 }, // a joke pays in happiness
   yesToHappy: { share: 0.2, least: 1 }, // so much of the step for a yes is left from the average on
-  everyNight: 5, // so far the mood goes back to the average every night: joy fades, and sad people feel a little better
+  everyEvening: 5, // so far the mood goes back to the average, see giftsOfBedtime()
 };
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
 
@@ -77,6 +77,9 @@ const ANGRY_VILLAGERS = 'angry-villagers';
 // What every evening brings by itself. These names are saved, and the ranking knows the first one.
 const TAXES = 'taxes';
 const SUPPER = 'supper';
+const WELL_FED = 'well-fed';
+const HUNGRY = 'hungry';
+const USED_TO_JOY = 'used-to-joy';
 const BAKERY = 'bakery';
 const NEWCOMERS = 'newcomers';
 const LEAVERS = 'leavers';
@@ -148,24 +151,11 @@ function sellsJoy({ gold = 0, happiness = 0 } = {}) {
 const IDS_OF_THE_REALM = new Set([TAX_COLLECTOR, ANGRY_VILLAGERS]); // and those who come about a mission, see quests/missions.js
 const isOfTheRealm = ({ id }) => IDS_OF_THE_REALM.has(id);
 
-// Nobody likes to hear a no, so every one of them costs some happiness. Only these do not care: the king has no choice with the first
-// one, the second one only blocks the road, a wrong guess is punishment enough, and a no to the last one means war.
-const SADNESS_OF_NO = { least: 1, without: [TAX_COLLECTOR, 'late-blocker', 'the-dark-one', 'mighty-envoy'] };
-
-// The third button is no real no, and neither is the one of a king who cannot pay a guest who waits for him.
-function changeOfNo({ id, changeIfRefused = {}, isThird }) {
-  const isWithout = isThird || SADNESS_OF_NO.without.includes(id);
-  if (isWithout) return { ...changeIfRefused };
-  const { happiness = 0 } = changeIfRefused;
-  const sadness = Math.min(-SADNESS_OF_NO.least, happiness);
-  return { ...changeIfRefused, happiness: sadness };
-}
-
-// Everything that an answer changes. After a no it is what stands with the visit. The happiness after a yes follows from the
+// Everything that an answer changes. After a no it is only what stands with the visit: most guests are not angry about it. The happiness after a yes follows from the
 // role, but some guests and the visitors of the realm know it themselves. With "isWholeJoy" all of it is given, however happy the people are.
 function changeOfAnswer(request, accepted, role, amounts) {
-  if (!accepted) return changeOfNo(request);
-  const { change } = request;
+  const { change, changeIfRefused } = request;
+  if (!accepted) return { ...changeIfRefused };
   const isAsItStands = isOfTheRealm(request) || request.isWholeJoy || sellsJoy(change);
   if (isAsItStands) return { ...change };
   const happiness = happinessOfYes(role, amounts, change?.happiness);
@@ -254,37 +244,21 @@ function giftsOfRealm(amounts, { loaves, baked, arriving }) {
   return gifts;
 }
 
-// ---- the night
-// People get used to good things: every night the same step is gone, until the average is reached.
-function happinessThatMelts({ happiness }) {
-  const { average, everyNight } = HAPPINESS_RULES;
+// ---- how the people go to bed
+// Everything that moves the happiness by itself is a row of the evening with its reason, so nothing changes any more in the night.
+// Enough bread comforts sad people, until the average is reached, and above it they get used to good things. "hunger" is what a
+// supper that was too small costs, see bakery.js.
+function giftsOfBedtime({ happiness }, hunger = 0) {
+  const { average, everyEvening } = HAPPINESS_RULES;
+  const gifts = [];
   const above = Math.max(0, happiness - average);
-  return Math.min(everyNight, above);
-}
-
-// And a bad day is half forgotten in the morning, but not by somebody who went to bed without bread.
-function comfortOfNight({ happiness }, hunger) {
-  if (hunger > 0) return 0;
-  const { average, everyNight } = HAPPINESS_RULES;
   const below = Math.max(0, average - happiness);
-  return Math.min(everyNight, below);
-}
-
-// Why the people are less happy in the morning: { melted, hungry }. "hunger" is what the supper costs, see bakery.js.
-function sadnessOfNight(evening, hunger = 0) {
-  const melted = happinessThatMelts(evening);
-  const left = evening.happiness - melted;
-  const hungry = Math.min(left, hunger);
-  return { melted, hungry };
-}
-
-// What the kingdom has in the morning: joy and sadness of yesterday are smaller, and the hungry have slept badly. Everything else was
-// there in the evening already, see quests/effects.js.
-function amountsOfMorning(evening, hunger = 0) {
-  const { melted, hungry } = sadnessOfNight(evening, hunger);
-  const comfort = comfortOfNight(evening, hunger);
-  const difference = comfort - melted - hungry;
-  return amountsAfter(evening, { happiness: difference });
+  const faded = Math.min(everyEvening, above);
+  const comfort = Math.min(everyEvening, below);
+  if (faded > 0) gifts.push({ id: USED_TO_JOY, change: { happiness: -faded }, evenings: 0 });
+  if (hunger > 0) gifts.push({ id: HUNGRY, change: { happiness: -hunger }, evenings: 0 });
+  else if (comfort > 0) gifts.push({ id: WELL_FED, change: { happiness: comfort }, evenings: 0 });
+  return gifts;
 }
 
 function canStillBorrow({ gold }) {

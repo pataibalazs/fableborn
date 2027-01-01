@@ -84,13 +84,6 @@ const REALM_WORDS = {
     people: 'There are not enough people left for this.',
   },
   forced: 'The king has no choice today.', // why Refuse cannot be pressed
-  // the first line of the morning, why the people are less happy
-  morning: {
-    rested: 'The people slept well: {more} happiness',
-    faded: "Yesterday's joy is gone: {less} happiness",
-    noBread: 'There was no bread for supper: {less} happiness',
-    both: 'The joy is gone, and there was no bread: {less} happiness',
-  },
   firstDebt: 'You owe {debt} gold. You can only borrow {most}. Bill Overdue is coming.', // told once
   // the evening lines
   grumbling: [

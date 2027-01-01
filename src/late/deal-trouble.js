@@ -162,7 +162,7 @@ addLateStory({
 
   requestOf({ visitorId, amounts }) {
     const { words, thanks, sorry, change } = TROUBLE_GUESTS[dealOfTrouble(visitorId)];
-    return { words, thanks, sorry, change: troubleChange(change, amounts), changeIfRefused: { ...SAD_ABOUT_NO } };
+    return { words, thanks, sorry, change: troubleChange(change, amounts), changeIfRefused: {} };
   },
 
   answer({ visitorId, accepted, effects, audience }) {

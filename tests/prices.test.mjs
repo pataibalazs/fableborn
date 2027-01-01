@@ -194,7 +194,7 @@ test('they say the amount exactly where there is one, and the collector says who
 });
 
 test('evening lines and reasons are short', () => {
-  const { blocked, tooMuch, forced, firstDebt, morning, shortTomorrow, bakeryFull, noBakery, ...evening } = REALM_WORDS;
+  const { blocked, tooMuch, forced, firstDebt, shortTomorrow, bakeryFull, noBakery, ...evening } = REALM_WORDS;
   Object.entries(evening).forEach(([kind, lines]) => {
     assert.ok(lines.length >= 2, kind);
     lines.forEach((line) => assert.ok(withNumber(line).length <= 64, line));
@@ -204,7 +204,6 @@ test('evening lines and reasons are short', () => {
   assert.deepEqual(Object.keys(blocked).sort(), ['bread', 'gold', 'people']);
   [...Object.values(blocked), forced].forEach((line) => assert.ok(line.length <= 45, line));
   assert.ok(firstDebt.length <= 95, firstDebt); // two lines
-  Object.values(morning).forEach((line) => assert.ok(line.length <= 64, line));
   Object.values(tooMuch).forEach((line) => assert.ok(line.length <= 80, line));
   assert.doesNotMatch(tooMuch.bread, /[\d{]/, 'nobody says a number for bread');
   [tooMuch.gold, tooMuch.goldInDebt].forEach((line) => assert.match(line, /\{most\} gold/));

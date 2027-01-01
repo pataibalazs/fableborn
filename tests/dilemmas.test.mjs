@@ -250,7 +250,7 @@ test('after a no the miners stay inside, and their friend asks again every day u
   const cards = [1, 2, 3].map(() => {
     const { request, before, after } = answerRescuer(false);
     asked.push(request.words);
-    assert.deepEqual(plain(after), { ...plain(before), happiness: before.happiness - 1 }, 'like after every other no');
+    assert.deepEqual(plain(after), plain(before), 'the no itself costs nothing');
     assert.ok(kingdom.run('fits')(plain(kingdom.audience.effects.pack()), kingdom.run('EFFECTS_EXAMPLE')), 'it can be saved');
     return evening(ALWAYS);
   });

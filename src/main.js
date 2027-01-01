@@ -73,8 +73,6 @@ game.onAnswer = (request, accepted, told = null) => {
   album.meet(visit);
 };
 
-game.onMorningNews = (line) => places.announce(line);
-if (game.state !== 'waiting') game.tellMorning(); // the page was loaded again before the first answer; otherwise the doors are still closed
 goodsWindow.goldOfToday = () => game.sourcesOfGold;
 goodsWindow.onBakery = () => places.go('food');
 goodsWindow.canVisitBakery = () => game.canVisitBaker && places.now !== 'food';

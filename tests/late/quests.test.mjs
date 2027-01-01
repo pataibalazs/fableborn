@@ -198,7 +198,7 @@ test('road: every fighter wins as often as he says, and they want a part of the 
     }
     assert.match(cheap, /better than/);
     const { changeIfRefused } = story.requestOf({ visitorId: `fight-${id}`, amounts: RICH, own, audience });
-    assert.deepEqual(plain(changeIfRefused), { happiness: -1 });
+    assert.deepEqual(plain(changeIfRefused), {});
   });
   assert.deepEqual(FIGHTERS.map((id) => priceFor(id, 2000)), [100, 160, 500, 500, 400], 'a part of the gold');
   assert.deepEqual(FIGHTERS.map((id) => priceFor(id, 50)), [10, 20, 60, 60, 50], 'in a village');

@@ -25,4 +25,3 @@ function rarePrice({ share, least }, amounts) {
   const smallest = amountInTown(least, amounts);
   return Math.max(smallest, part);
 }
-const SAD_ABOUT_NO = { happiness: -1 }; // every no of the king

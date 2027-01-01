@@ -8,8 +8,8 @@ import { alwaysNo, alwaysYes, loadRules, seededRandom, sensibleKing, TestKingdom
 
 const run = loadRules();
 const rules = run(`({
-  STOCK_LIMITS, HAPPINESS_RULES, GROWTH, DEBT_RULES, UNREST_RULES, REALM_VISITORS, REALM_WORDS, amountsAfter, amountsOfMorning, arrivalsFor, calmingFor, bringsHelp, goodsInNeed, changeOfAnswer, countOfLeaving,
-  eveningLineAbout, isKingdom, leavingLine, levelOf, missingGoodFor, moodOf, whyNotPayable, readyRequest, realmRequest, realmVisitorsAfter, giftsOfRealm, withHappiness, morningLine, offerOfCollector,
+  STOCK_LIMITS, HAPPINESS_RULES, GROWTH, DEBT_RULES, UNREST_RULES, REALM_VISITORS, REALM_WORDS, amountsAfter, giftsOfBedtime, arrivalsFor, calmingFor, bringsHelp, goodsInNeed, changeOfAnswer, countOfLeaving,
+  eveningLineAbout, isKingdom, leavingLine, levelOf, missingGoodFor, moodOf, whyNotPayable, readyRequest, realmRequest, realmVisitorsAfter, giftsOfRealm, withHappiness, offerOfCollector,
 })`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const RICH = { gold: 500, bread: 300, wood: 300, people: 100, happiness: 50 };
@@ -80,7 +80,7 @@ test('happiness is a scale from 0 to 100, and people who come or go do not move 
   assert.equal(rules.amountsAfter(amounts, { happiness: -999 }).happiness, 0);
 });
 
-test('every yes moves the happiness, a joke and a villager most, equally in a small and in a big kingdom, and every no costs 1', () => {
+test('every yes moves the happiness, a joke and a villager most, equally in a small and in a big kingdom, and a no costs nothing', () => {
   const stepOf = (role, accepted, people, happiness = 45) => rules.changeOfAnswer({ id: 'x', change: { gold: -3 }, changeIfRefused: {} }, accepted, role, { people, happiness }).happiness;
   const others = ['trade', 'lasting'];
   others.forEach((role) => {
@@ -91,12 +91,10 @@ test('every yes moves the happiness, a joke and a villager most, equally in a sm
   assert.ok(stepOf(undefined, true, 10) > 0, 'somebody without a role');
   ['villager', 'funny', 'trade', 'lasting'].forEach((role) => {
     assert.equal(stepOf(role, true, 5000), stepOf(role, true, 5), role);
-    assert.equal(stepOf(role, false, 10), -1, role);
+    assert.equal(stepOf(role, false, 10) ?? 0, 0, role);
   });
   const hurts = rules.changeOfAnswer({ id: 'x', changeIfRefused: { happiness: -3 } }, false, 'villager', { people: 10, happiness: 50 });
-  assert.equal(hurts.happiness, -3, 'more when somebody is hurt by it, and not one more on top');
-  const isFree = ['tax-collector', 'late-blocker', 'the-dark-one'];
-  isFree.forEach((id) => assert.equal(rules.changeOfAnswer({ id, changeIfRefused: {} }, false, 'villager', { people: 10, happiness: 50 }).happiness ?? 0, 0, id));
+  assert.equal(hurts.happiness, -3, 'only when somebody is hurt by it');
   assert.ok(stepOf('villager', true, 10, 60) < stepOf('villager', true, 10, 40), 'a yes is worth less to happy people');
   const change = rules.changeOfAnswer({ id: 'x', change: { gold: -3 } }, true, 'funny', { people: 10, happiness: 50 });
   assert.equal(change.gold, -3);
@@ -113,16 +111,32 @@ test('between the ends of the scale every yes to everybody can be seen', () => {
   });
 });
 
-test('every night the mood goes five back to the average, from above and from below', () => {
-  const morningAfter = (happiness) => rules.amountsOfMorning({ ...RICH, happiness }).happiness;
-  assert.equal(morningAfter(90), 85);
-  assert.equal(morningAfter(53), 50);
-  assert.equal(morningAfter(51), 50);
-  assert.equal(morningAfter(50), 50);
-  assert.deepEqual([48, 40, 0].map(morningAfter), [50, 45, 5]);
-  assert.equal(rules.amountsOfMorning({ ...RICH, happiness: 40 }, 5).happiness, 35, 'who is hungry sleeps badly');
-  const hungry = rules.amountsOfMorning({ ...RICH, happiness: 90 }, 5);
-  assert.equal(hungry.happiness, 80, 'hunger comes on top of it');
+test('enough bread comforts sad people up to the average, and happy people get used to the joy', () => {
+  const bedtimeAt = (happiness, hunger) => {
+    const gifts = rules.giftsOfBedtime({ ...RICH, happiness }, hunger);
+    return plain(gifts).map(({ id, change }) => [id, change.happiness]);
+  };
+  assert.deepEqual(bedtimeAt(90), [['used-to-joy', -5]]);
+  assert.deepEqual(bedtimeAt(53), [['used-to-joy', -3]]);
+  assert.deepEqual(bedtimeAt(50), []);
+  assert.deepEqual(bedtimeAt(48), [['well-fed', 2]]);
+  assert.deepEqual(bedtimeAt(0), [['well-fed', 5]]);
+  assert.deepEqual(bedtimeAt(40, 10), [['hungry', -10]], 'there is no comfort without bread');
+  assert.deepEqual(bedtimeAt(90, 5), [['used-to-joy', -5], ['hungry', -5]], 'hunger comes on top of it');
+});
+
+test('the evening names the reason, and the last row leads to the happiness of the next morning', () => {
+  const reasonAt = (happiness, bread, gold = 500) => {
+    const { audience } = new TestKingdom({ amounts: { ...RICH, bread, gold, happiness } });
+    const after = audience.endDay(1, { ...RICH, bread, gold, happiness });
+    const last = audience.effects.arrived.at(-1);
+    return [audience.personOfGift(last).name, last.change.happiness, after.happiness];
+  };
+  assert.deepEqual(plain(reasonAt(30, 300)), ['There was enough bread', 5, 35]);
+  assert.deepEqual(plain(reasonAt(80, 300)), ['They got used to the joy', -5, 75]);
+  const [name, lost, left] = reasonAt(30, 0, -300);
+  assert.equal(name, 'There was too little bread');
+  assert.equal(left, 30 + lost);
 });
 
 test('calm, grumbling and unrest begin exactly where they should, however many people there are', () => {
@@ -161,8 +175,6 @@ test('every evening brings the tax and the bread, takes the supper, and brings e
   const poor = { ...RICH, bread: 12 };
   const [, baked] = eveningGifts(poor);
   assert.deepEqual([baked.id, baked.change], ['bakery', { bread: 8, gold: -8 }]);
-  const morning = rules.amountsOfMorning(RICH);
-  assert.deepEqual([morning.gold, morning.people], [RICH.gold, RICH.people], 'nothing more comes in the night');
 });
 
 test('the more people, the more tax, but nobody pays more than 2 gold', () => {
@@ -184,28 +196,6 @@ test('below the average unhappy people pay less and less tax, and at 0 nothing',
 test('every evening one loaf is eaten for 5 people', () => {
   const eatenBy = (people) => run('loavesFor')({ people });
   assert.deepEqual([4, 5, 9, 10, 100, 9000].map(eatenBy), [0, 1, 1, 2, 20, 1800]);
-});
-
-test('the morning says why the people are less happy, with the number that is really missing', () => {
-  const evenings = [[76, 0], [50, 5], [80, 10], [1, 5], [50, 0], [0, 15]];
-  const lines = evenings.map(([happiness, hunger]) => {
-    const before = { ...RICH, happiness };
-    const line = rules.morningLine(before, hunger);
-    const lost = happiness - rules.amountsOfMorning(before, hunger).happiness;
-    if (lost > 0) assert.ok(line.includes(`\u2212${lost} happiness`), line);
-    else assert.equal(line, '');
-    return line;
-  });
-  assert.match(lines[0], /^Yesterday's joy is gone/);
-  assert.match(lines[1], /no bread/);
-  assert.match(lines[2], /joy is gone, and there was no bread/);
-});
-
-test('the morning also says when a sad people feels better, but not after a night without bread', () => {
-  const lineAfter = (happiness, hunger) => rules.morningLine({ ...RICH, happiness }, hunger);
-  assert.equal(lineAfter(20, 0), 'The people slept well: +5 happiness');
-  assert.equal(lineAfter(48, 0), 'The people slept well: +2 happiness');
-  assert.match(lineAfter(20, 5), /no bread/);
 });
 
 test('whoever takes at least 40 gold for joy gives all of it, also to happy people', () => {
@@ -384,7 +374,7 @@ test('unrest brings angry villagers on every third day, empty pockets bring the 
       if (areComing) lastAnger = day + 1;
       assert.equal(coming[0] === 'tax-collector', isOwing);
       assert.equal(coming.length, planned.length);
-      const guests = kingdom.queue.filter(({ id }) => !id.startsWith('tax-') && !id.startsWith('angry-'));
+      const guests = kingdom.queue.filter(({ id }) => !id.startsWith('tax-') && !id.startsWith('angry-') && !id.startsWith('late-')); // the stories invite whom they want
       const staying = guests.map(({ id }) => id).filter((id) => planned.includes(id));
       const newOnes = guests.filter(({ id }) => !planned.includes(id));
       const areAllHelping = newOnes.every((request) => rules.goodsInNeed(evening, kingdom.audience.bakery).some((good) => rules.bringsHelp(request, good)));

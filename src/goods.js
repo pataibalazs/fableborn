@@ -10,7 +10,6 @@ const FLIGHT_SECONDS = [0.62, 0.74];
 const CHANGE_DELAY = 0.42; // the second kind of goods starts a bit later
 const ARCH_HEIGHT = [16, 27];
 const SPIN_SPEED = 15; // drawings of a turning coin per second
-const FAR_AWAY = { size: 0.3, near: 0.4 }; // how large something looks that comes from outside, and on which part of its way it has grown
 const SWING = { speed: 11, angle: 16 }; // the others rock from side to side, in degrees
 const SPARK_SECONDS = 0.32;
 const COIN_TURN = [1, 0.72, 0.2, 0.72]; // how wide the coin looks while it turns
@@ -71,19 +70,19 @@ class GoodsFlight {
   }
 
   // changes: [{ key, difference }]. Gains fly from the hands to the numbers, losses from the numbers to the hands.
-  // What comes from afar is small at first. "wait" is how many seconds pass before the first one leaves.
-  carry(changes, hands, isFromAfar = false, wait = FIRST_TOKEN) {
+  // "wait" is how many seconds pass before the first one leaves.
+  carry(changes, hands, wait = FIRST_TOKEN) {
     if (wantsLessMotion.matches) {
       changes.forEach(({ key, difference }) => this.showAtOnce(key, difference));
       return;
     }
     const place = { x: hands.x, y: hands.y + CEILING_HEIGHT };
-    changes.forEach(({ key, difference }, row) => this.launchRow(key, difference, place, wait + row * CHANGE_DELAY, isFromAfar));
+    changes.forEach(({ key, difference }, row) => this.launchRow(key, difference, place, wait + row * CHANGE_DELAY));
   }
 
   // Somebody works for the king in this moment: nobody has to wait for a seal.
   carryAtOnce(changes, hands) {
-    this.carry(changes, hands, false, 0);
+    this.carry(changes, hands, 0);
   }
 
   showAtOnce(key, difference) {
@@ -92,7 +91,7 @@ class GoodsFlight {
     sound.goods(key, 0, 1, difference > 0, 0);
   }
 
-  launchRow(key, difference, hands, delay, isFromAfar) {
+  launchRow(key, difference, hands, delay) {
     const isGain = difference > 0;
     const count = Math.min(Math.abs(difference), MOST_TOKENS);
     const counter = this.placeOf(this.stockBar.iconOf(key));
@@ -100,7 +99,7 @@ class GoodsFlight {
       const scatter = { x: randomBetween(-3, 3), y: randomBetween(-3, 3) };
       const spot = { x: hands.x + scatter.x, y: hands.y + scatter.y };
       this.flying.push({
-        key, share, index, count, isGain, difference, isFromAfar,
+        key, share, index, count, isGain, difference,
         from: isGain ? spot : counter,
         to: isGain ? counter : spot,
         height: randomBetween(...ARCH_HEIGHT),
@@ -167,8 +166,7 @@ class GoodsFlight {
     const frame = Math.floor(token.time * SPIN_SPEED + token.index) % count;
     const angle = token.key === 'gold' ? 0 : SWING.angle * Math.sin(token.time * SWING.speed + token.index);
     const distanceToCounter = token.isGain ? way : 1 - way;
-    const farAway = token.isFromAfar ? 1 - slowDown(shareOf(share, 0, FAR_AWAY.near)) : 0;
-    const scale = (1 + (TOKEN_SIZE_AT_COUNTER - 1) * distanceToCounter) * (1 + (FAR_AWAY.size - 1) * farAway);
+    const scale = 1 + (TOKEN_SIZE_AT_COUNTER - 1) * distanceToCounter;
     this.move(token.element, { x, y, frame, count, angle, scale });
   }
 

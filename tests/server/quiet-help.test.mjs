@@ -36,17 +36,6 @@ test('the page hears how many loaves are missing for a yes, and after baking the
   assert.deepEqual([baked.stock.bread, baked.stock.gold], [toBake, 200 - toBake]);
 });
 
-test('the news of the morning are still there when the page is loaded again, until the first answer', () => {
-  const happy = (state) => { state.stock.happiness = 90; };
-  const { state, view, turn, seed } = playUntil(({ morningNews, decisions }) => Boolean(morningNews) && decisions === 0, { prepare: happy });
-  assert.equal(rules.look({ state, seed, turn, today, now: NOW }).view.morningNews, view.morningNews);
-  const { guest } = view;
-  const action = guest.questions ? { type: 'guess', index: 0 } : { type: 'answer', accepted: !guest.choice.canRefuse, isConfirmed: true };
-  const after = rules.play({ state, seed, turn, action, today, now: NOW });
-  const isAnswered = after.view.decisions > 0;
-  assert.equal(after.view.morningNews, isAnswered ? undefined : view.morningNews);
-});
-
 test('only the opened pages of the album are read', () => {
   const { state, turn, seed } = playUntil(({ day, guest }) => day === 4 && guest !== undefined && guest !== null);
   const newOnes = (album) => JSON.stringify(album).split('"isNew":true').length;

@@ -69,9 +69,10 @@ test('Glenn is no deal: his rent and the screaming come once, in the same evenin
     assert.equal(audience.effects.missions.length, 0);
     const after = withoutRealm(run, START, plain(audience.endDay(1, START)));
     const changes = [after.gold - START.gold, after.people - START.people, after.happiness - START.happiness];
-    assert.deepEqual(changes, [60, -3, -8]);
-    const { id, line, isDeal } = audience.effects.arrived.at(-1);
-    assert.deepEqual([id, isDeal], ['glitchy-glenn', undefined]);
+    const comfort = 5; // there was enough bread
+    assert.deepEqual(changes, [60, -3, -8 + comfort]);
+    const { line, isDeal } = audience.effects.arrived.find(({ id }) => id === 'glitchy-glenn');
+    assert.equal(isDeal, undefined);
     assert.match(line, /r-rent/);
     assert.deepEqual(withoutRealm(run, START, plain(audience.endDay(2, START))), START);
   });

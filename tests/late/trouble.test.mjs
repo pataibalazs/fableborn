@@ -88,7 +88,7 @@ test('the chance is one percent an evening for each deal', () => {
 
 const isTroubleHere = (seen) => seen.some(({ request }) => isTrouble(request));
 
-test('a yes to the guest ends a deal of the first level, a no leaves it alone and costs one happiness', () => {
+test('a yes to the guest ends a deal of the first level, a no leaves it alone and costs nothing', () => {
   ALL_WITH_GUEST.forEach((id) => {
     const giver = kingdomWithDeals([id, SECOND_DEAL], { guestChance: 1 });
     const visit = playUntil(giver, isTroubleHere, () => true);
@@ -103,7 +103,7 @@ test('a yes to the guest ends a deal of the first level, a no leaves it alone an
     assert.equal(isRunning(keeper, id), true, id);
     assert.equal(giftOf(keeper, 'deal-guest'), null);
     const { request } = seen.find((one) => isTrouble(one.request));
-    assert.deepEqual(plain(request.changeIfRefused), { happiness: -1 });
+    assert.deepEqual(plain(request.changeIfRefused), {});
   });
 });
 

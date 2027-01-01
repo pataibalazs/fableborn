@@ -158,12 +158,12 @@ test('a night in the open game and a night with a closed page end the same', opt
 test('in the evening some leave, the card and a line say so, nothing changes in the night, and the angry villagers can be calmed', options, async () => {
   const tab = await page.open();
   await tab.run("goTo('asking'); game.decide(false); while (game.decisions < 6) { goTo('asking'); game.decide(false); } goTo('asking'); game.audience.effects.running = [];");
-  await tab.run("game.morningStock = { ...game.morningStock, people: 100, happiness: 10 }; setStock({ gold: 400, bread: 50, wood: 50, people: 100, happiness: 11 }); game.queue.first.request.changeIfRefused = {}; game.decide(false); goTo('summary');");
+  await tab.run("game.morningStock = { ...game.morningStock, people: 100, happiness: 10 }; setStock({ gold: 400, bread: 50, wood: 50, people: 100, happiness: 10 }); game.queue.first.request.changeIfRefused = {}; game.decide(false); goTo('summary');");
   const evening = await tab.run('stockBar.amounts()');
   const left = 100 - evening.people;
   assert.ok(left >= 9 && left <= 14, `${left} left`);
   const rows = await tab.run('game.cardOfArrivals()[0].arrivals.map(({ name, changes }) => name + changes.map(({ difference }) => " " + difference))');
-  assert.deepEqual(rows, ['Taxes 11', 'Supper -20', `People who left -${left}`]);
+  assert.deepEqual(rows, ['Taxes 11', 'Food for the people -20', `People who left -${left}`, 'There was enough bread 5']);
   const news = await tab.run("[...document.querySelectorAll('.news li')].map((line) => line.textContent).join(' / ')");
   assert.match(news, new RegExp(`\\b${left} people`));
   await tab.run("goOn(); step(1)");

@@ -105,7 +105,7 @@ test('Odile wants 5 percent of the gold, but at least 100, and 50 in a village',
   const { story, world } = seerBefore();
   const { words, changeIfRefused } = story.requestOf(world);
   assert.match(words, /^I see nothing, Your Majesty, and still I know everything\. For 50 gold/);
-  assert.deepEqual(plain(changeIfRefused), { happiness: -1 });
+  assert.deepEqual(plain(changeIfRefused), {});
 });
 
 test('while the man stands on the road she names the best and the weakest fighter of this day', () => {

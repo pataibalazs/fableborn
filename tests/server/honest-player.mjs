@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { loadGame } = require('../../tools/balance/load-game.js');
 
 // Debts, taxes and happiness, in games that have them (src/realm-rules.js).
-const REALM_NAMES = '{ readyRequest, missingGoodFor, changeOfAnswer, amountsOfMorning, realmVisitorsAfter }';
+const REALM_NAMES = '{ readyRequest, missingGoodFor, changeOfAnswer, realmVisitorsAfter }';
 const SECOND = 1000;
 
 export function openGame(seed) {
@@ -154,8 +154,7 @@ export class HonestPlayer {
     this.day += 1;
     this.decisions = 0;
     this.morning = evening;
-    if (realm) stock.changeTo(realm.amountsOfMorning(evening));
-    else stock.apply(audience.morningGifts);
+    if (!realm) stock.apply(audience.morningGifts);
   }
 
   playDay() {

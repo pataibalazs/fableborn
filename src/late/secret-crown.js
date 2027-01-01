@@ -174,10 +174,12 @@ function damageOfCrown(id, amounts, isFirst = true) {
 }
 
 // "loss" is the change of the evening before. Goods and people weigh more than the bad mood that comes with them.
+// Without a loss there is nothing to tell: their mice found no bread.
 function newsOfLoss(loss) {
   const goods = Object.keys(loss).filter((key) => loss[key] < 0);
-  const good = goods.find((key) => key !== 'happiness') ?? 'happiness';
-  return filled(CROWN_WORDS.struckAgain[good], { count: Math.abs(loss[good] ?? 0) });
+  const good = goods.find((key) => key !== 'happiness') ?? goods[0];
+  if (!good) return undefined;
+  return filled(CROWN_WORDS.struckAgain[good], { count: -loss[good] });
 }
 
 Object.entries(CROWN_PEOPLE).forEach(([id, { name, voice }]) => {
@@ -221,7 +223,7 @@ addLateStory({
 
   requestOf({ visitorId }) {
     const { words, thanks, sorry, change } = CROWN_PEOPLE[visitorId];
-    return { words, thanks, sorry, change, changeIfRefused: { ...SAD_ABOUT_NO }, isWholeJoy: true };
+    return { words, thanks, sorry, change, changeIfRefused: {}, isWholeJoy: true };
   },
 
   answer({ visitorId, accepted, day, own }) {

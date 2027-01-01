@@ -101,11 +101,14 @@ function writeGrowth() {
 
 // ---- happiness
 function writeHappiness() {
-  const { average, everyNight } = HAPPINESS_RULES;
+  const { average, everyEvening } = HAPPINESS_RULES;
+  const [firstHunger] = BAKERY_RULES.hunger;
   writeRules('happiness-rules', [
     `It goes from 0 to ${HAPPINESS_RULES.most}.`,
-    'Every no costs 1. Some answers cost or bring much more.',
-    `Every night it goes ${everyNight} back towards ${average}.`,
+    'Many answers and some deals change it.',
+    `An evening with enough bread brings ${everyEvening}, up to ${average}.`,
+    `An evening with too little bread costs ${firstHunger} or more.`,
+    `Above ${average} the people get used to the joy: ${everyEvening} less every evening.`,
   ]);
 }
 

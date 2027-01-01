@@ -9,7 +9,7 @@
 // guest takes or sells a lot of it. See tools/balance/said-prices.js.
 // Every other line is one visit: "words | thanks | sorry | what a yes changes / what a no changes | evening line". That last
 // one is only there when a yes has a picture in the evening, see deals/outcome-pictures.js.
-// How the amounts are written stands in amounts.js. Every no costs 1 happiness at least, see changeOfAnswer() in realm-rules.js, so
+// How the amounts are written stands in amounts.js. A no costs only what stands there, see changeOfAnswer() in realm-rules.js, so
 // only what is more than that is written down.
 // The words can be several speech bubbles, one after the other, with " // " between them, see bubbles.js.
 const TODAYS_CAST_TEXT = `
@@ -885,7 +885,9 @@ function calmVisitOf(id, { said, plan }, index) {
 
 const inMoodOfTown = (visit, { happiness }) => (visit.calm && happiness >= CALM_TOWN.from ? { ...visit, ...visit.calm } : visit);
 
-// Whether neither the yes nor the no costs anything but the usual sadness. Two such guests on one day are too many, see day-planner.js.
+const SMALL_SADNESS = 1;
+
+// Whether neither the yes nor the no costs more than a little sadness. Two such guests on one day are too many, see day-planner.js.
 function asksForNothing({ change, changeIfRefused, luck, event, afterNo, mission, sells, isIll, isInvention }) {
   if (mission || sells || isIll || isInvention) return false;
   const sides = luck ? luck.outcomes ?? [luck.good, luck.bad] : [];
@@ -893,7 +895,7 @@ function asksForNothing({ change, changeIfRefused, luck, event, afterNo, mission
   const changes = [change, ...later.map((side) => side.change)];
   const isGift = changes.every((part) => Object.values(part).every((amount) => amount >= 0));
   const { happiness = 0, ...goods } = changeIfRefused;
-  const isNoForFree = happiness >= -SADNESS_OF_NO.least && Object.values(goods).every((amount) => amount >= 0);
+  const isNoForFree = happiness >= -SMALL_SADNESS && Object.values(goods).every((amount) => amount >= 0);
   return isGift && isNoForFree;
 }
 

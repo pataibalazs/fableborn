@@ -102,7 +102,7 @@ addLateStory({
     const { words, thanks, sorry } = SEER_WORDS;
     const price = rarePrice(SEER_RULES.price, world.amounts);
     const { words: riddle } = tipOfSeer(world);
-    return { words: filled(words, { price }), thanks, sorry, riddle, change: { gold: -price }, changeIfRefused: { ...SAD_ABOUT_NO } };
+    return { words: filled(words, { price }), thanks, sorry, riddle, change: { gold: -price }, changeIfRefused: {} };
   },
 
   answer(world) {

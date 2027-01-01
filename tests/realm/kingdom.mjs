@@ -36,7 +36,7 @@ export class TestKingdom {
   constructor({ seed = 1, amounts, day = 1, run = loadRules(seed) }) {
     this.run = run;
     this.rules = run(`({
-      partsOfAnswer, amountsAfter, amountsOfMorning, changeOfAnswer, missingGoodFor, moodOf, realmVisitorsAfter, readyRequest, countOfLeaving, isOfTheRealm, withPieces, mostPiecesOf,
+      partsOfAnswer, amountsAfter, changeOfAnswer, missingGoodFor, moodOf, realmVisitorsAfter, readyRequest, countOfLeaving, isOfTheRealm, withPieces, mostPiecesOf,
     })`);
     this.random = seededRandom(seed + 77);
     this.audience = run('new Audience()');
@@ -103,7 +103,6 @@ export class TestKingdom {
     const evening = this.amounts;
     const visitors = [...rules.realmVisitorsAfter(evening), ...audience.effects.angryOwnersOfTomorrow(), ...audience.effects.minersOfTomorrow(), ...audience.effects.envoysOfTomorrow(audience.places)];
     this.queue = audience.prepareDay(visitors, this.queue, this.day + 1);
-    this.amounts = rules.amountsOfMorning(evening, audience.bakery.hunger);
     audience.storybook.takeNews();
     this.day += 1;
   }

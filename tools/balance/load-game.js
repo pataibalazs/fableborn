@@ -14,7 +14,7 @@ const WANTED_NAMES = [
   'levelOf', 'personNamed',
   // only in games with debts and happiness, see src/realm-rules.js
   'partsOfAnswer', // only in games where a yes can bring something later, see src/quests/effects.js
-  'STOCK_LIMITS', 'changeOfAnswer', 'missingGoodFor', 'readyRequest', 'realmVisitorsAfter', 'amountsOfMorning', 'countOfLeaving', 'moodOf', 'HAPPINESS_RULES', 'arrivalsFor', 'canStillBorrow',
+  'STOCK_LIMITS', 'changeOfAnswer', 'missingGoodFor', 'readyRequest', 'realmVisitorsAfter', 'countOfLeaving', 'moodOf', 'HAPPINESS_RULES', 'arrivalsFor', 'canStillBorrow',
   'withPieces', 'mostPiecesOf', // only in games where some guests sell as many pieces as the king wants
 ];
 

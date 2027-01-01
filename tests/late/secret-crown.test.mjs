@@ -160,9 +160,9 @@ test('whoever wears no scarf says a strange word in italics, and nobody else of 
   people.forEach((id) => assert.notEqual(hasScarf(id), saysSecretWord(id), id));
 });
 
-test('a no costs one happiness, whoever it was', () => {
+test('a no costs nothing, whoever it was', () => {
   const { story, people } = groupWith(0);
-  people.forEach((visitorId) => assert.deepEqual(plain(story.requestOf({ visitorId }).changeIfRefused), { happiness: -1 }, visitorId));
+  people.forEach((visitorId) => assert.deepEqual(plain(story.requestOf({ visitorId }).changeIfRefused), {}, visitorId));
 });
 
 test('nobody of them shouts a word in capital letters', () => {

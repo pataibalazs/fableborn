@@ -152,27 +152,17 @@ function withVisitorNext(requests, id, from) {
 // ---- the rows of the evening for what comes by itself, see giftsOfRealm() in realm-rules.js
 const ROWS_OF_REALM = new Map([
   [TAXES, { name: 'Taxes', look: REALM_LOOKS[TAX_COLLECTOR] }],
-  [SUPPER, { name: 'Supper', look: REALM_LOOKS[SUPPER] }],
+  [SUPPER, { name: 'Food for the people', look: REALM_LOOKS[SUPPER] }],
   [BAKERY, { name: 'Bakery', look: REALM_LOOKS[BAKERY] }],
   [NEWCOMERS, { name: 'New people', look: REALM_LOOKS[NEWCOMERS] }],
   [LEAVERS, { name: 'People who left', look: REALM_LOOKS[LEAVERS] }],
+  [WELL_FED, { name: 'There was enough bread', look: REALM_LOOKS[SUPPER] }],
+  [HUNGRY, { name: 'There was too little bread', look: REALM_LOOKS[SUPPER] }],
+  [USED_TO_JOY, { name: 'They got used to the joy', look: REALM_LOOKS[NEWCOMERS] }],
   [TRIBUTE, { name: 'Tribute to the Great Kingdom', look: REALM_LOOKS[TRIBUTE_RULES.visitor] }],
   [WAR, { name: 'War with the Great Kingdom', look: REALM_LOOKS[TRIBUTE_RULES.visitor] }],
 ]);
 const isGiftOfRealm = ({ id }) => ROWS_OF_REALM.has(id);
-
-// ---- the morning: why the people are more or less happy than in the evening
-// One line, or '' when nothing has changed.
-function morningLine(evening, hunger = 0) {
-  const { melted, hungry } = sadnessOfNight(evening, hunger);
-  const { rested, faded, noBread, both } = REALM_WORDS.morning;
-  const comfort = comfortOfNight(evening, hunger);
-  if (comfort > 0) return filled(rested, { more: `+${comfort}` });
-  const less = `\u2212${melted + hungry}`;
-  if (melted > 0 && hungry > 0) return filled(both, { less });
-  if (melted > 0) return filled(faded, { less });
-  return hungry > 0 ? filled(noBread, { less }) : '';
-}
 
 // ---- lines about the bread and the mood
 // Before the people get hungry the king hears it, and also when the town cannot grow any more.

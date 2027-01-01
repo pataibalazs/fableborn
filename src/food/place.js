@@ -8,6 +8,7 @@ const BAKER_WORDS = {
   short: 'There is not enough bread for tonight, Your Majesty.',
   noGold: 'I have no gold for flour, Your Majesty.',
   small: 'This bakery is too small for so many people, Your Majesty.',
+  well: 'What is missing in the evening I bake by myself, Your Majesty.',
   full: 'I cannot bake more, Your Majesty. New people find no bread and turn back.',
 };
 const BAKERY_TROUBLES = ['hungry', 'short', 'noGold', 'small', 'full'];
@@ -19,7 +20,7 @@ function troubleOfSupper(bakery, { gold }, loaves) {
   return bakery.isHungry ? 'hungry' : 'short';
 }
 
-// Which of his words the baker needs now. When all is well he says nothing.
+// What the king has to hear about the bread now, or null when all is well.
 function bakeryNews(game) {
   const { audience, stock } = game;
   const { bakery } = audience;
@@ -84,8 +85,8 @@ class FoodPlace extends WorkshopPlace {
   }
 
   greeting() {
-    const news = this.game.canVisitBaker ? bakeryNews(this.game) : 'closed';
-    return BAKER_WORDS[news] ?? '';
+    const news = this.game.canVisitBaker ? bakeryNews(this.game) ?? 'well' : 'closed'; // so nobody thinks that he has to bake every day
+    return BAKER_WORDS[news];
   }
 
   // ---- what the paper needs to know

@@ -230,12 +230,8 @@ class Kingdom {
 
   startNextDay() {
     const { game, stock, audience } = this;
-    if (hasRealm(game)) {
-      this.inviteForTomorrow();
-      const evening = stock.amounts();
-      const morning = game.amountsOfMorning(evening, audience.bakery?.hunger);
-      stock.changeTo(morning);
-    } else stock.apply(audience.morningGifts);
+    if (hasRealm(game)) this.inviteForTomorrow();
+    else stock.apply(audience.morningGifts);
     this.day += 1;
     this.givers.forEach(({ id, key }) => this.onGift?.({ day: this.day, id, key }));
   }

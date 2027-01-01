@@ -122,7 +122,7 @@ test('a careful king, who says no whenever his reserve is in danger, pays for it
   });
 });
 
-test('always yes leads into debt within days and brings the tax collector at once, and always no brings the unrest within the first week', () => {
+test('always yes leads into debt within days and brings the tax collector at once, and always no brings the unrest in the second week', () => {
   const yes = playAll('yes');
   const firstDebts = yes.map(({ decisions }) => firstDayOf(decisions, isOwing));
   const firstTaxes = yes.map(({ decisions }) => firstDayOf(decisions, ({ request }) => request.id === 'tax-collector'));
@@ -130,12 +130,12 @@ test('always yes leads into debt within days and brings the tax collector at onc
   firstTaxes.forEach((day, i) => assert.ok(day <= firstDebts[i] + 1, `kingdom ${i + 1}: debt on day ${firstDebts[i]}, tax collector on day ${day}`));
   const no = playAll('no');
   const firstUnrests = no.map(({ evenings }) => firstDayOf(evenings, ({ mood }) => mood === 'unrest'));
-  const isInFirstWeek = firstUnrests.every((day) => day >= 3 && day <= 7); // every no costs at least 1
-  assert.ok(isInFirstWeek, `unrest on days ${firstUnrests}`);
+  const isInSecondWeek = firstUnrests.every((day) => day >= 8 && day <= 16); // most noes are free, so it is the hunger and those who are really angry
+  assert.ok(isInSecondWeek, `unrest on days ${firstUnrests}`);
 });
 
-test('happiness is a number that lives: in a month most answers of a king who thinks a little move it, at once or by the evening', () => {
-  // The others are mostly a yes to a trade: it is about the gold alone.
+test('happiness is a number that lives: in a month every third answer of a king who thinks a little moves it, at once or by the evening', () => {
+  // The others are mostly a yes to a trade, which is about the gold alone, or a no, which is free unless somebody is angry about it.
   const decisions = playAll('sensible').flatMap((kingdom) => kingdom.decisions);
   const ofTheMonth = decisions.filter(({ day }) => day <= 30);
   const moving = ofTheMonth.filter(({ differences, later }) => {
@@ -144,7 +144,7 @@ test('happiness is a number that lives: in a month most answers of a king who th
     return isMovedNow || isMovedLater;
   });
   const share = moving.length / ofTheMonth.length;
-  assert.ok(share >= 0.55, `only ${Math.round(share * 100)}% of the answers move the happiness`);
+  assert.ok(share >= 0.28, `only ${Math.round(share * 100)}% of the answers move the happiness`);
 });
 
 test('whoever says yes to five of seven and never looks into his purse feels the strict tax collector and the deals that the people do not like', () => {
@@ -171,7 +171,7 @@ test('whoever says yes to five of seven and never looks into his purse feels the
   const calm = evenings.filter(({ mood }) => mood === 'calm');
   const unrests = evenings.filter(({ mood }) => mood === 'unrest');
   // In 2.0 it was 1 evening in 18. In 3.0 nobody can send the tax collector away: he fills the purse up to 100 gold and takes 15, 20 or 25
-  // happiness and a little more. This king also signs every deal that costs happiness on every evening, and each of his noes costs 1.
+  // happiness and a little more. This king also signs every deal that costs happiness on every evening.
   assert.ok(unrests.length <= evenings.length * 0.5, `${unrests.length} evenings of unrest`);
   assert.ok(calm.length >= evenings.length * 0.45, `${calm.length} calm evenings of ${evenings.length}`);
 });
