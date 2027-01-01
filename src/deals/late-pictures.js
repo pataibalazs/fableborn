@@ -116,7 +116,7 @@ const LATE_PICTURES = {};
     putFigure(layer, townsman(1), 84, ground, SAD_TO_THE_LEFT);
   };
 
-  // ==== two dice
+  // ==== two dice: a low throw wins, see DICE_RULES in late/dice.js
   const drawGreatDie = (layer, x, y, value) => layer.outlined((part) => {
     const size = 3;
     const brush = (right, down, wide, tall, color) => part.rect(x + right * size, y + down * size, wide * size, tall * size, color);
@@ -124,15 +124,15 @@ const LATE_PICTURES = {};
   });
   LATE_PICTURES['dice-good'] = (layer) => {
     drawEveningRoom(layer);
-    drawGreatDie(layer, 6, 14, 5);
-    drawGreatDie(layer, 25, 30, 6);
+    drawGreatDie(layer, 6, 14, 1);
+    drawGreatDie(layer, 25, 30, 2);
     drawCoins(layer, 46, 4);
     putFigure(layer, KING, 82, ground, GLAD_TO_THE_LEFT);
   };
   LATE_PICTURES['dice-bad'] = (layer) => {
     drawEveningRoom(layer);
-    drawGreatDie(layer, 6, 14, 1);
-    drawGreatDie(layer, 25, 30, 2);
+    drawGreatDie(layer, 6, 14, 5);
+    drawGreatDie(layer, 25, 30, 6);
     putFigure(layer, KING, 76, ground, SAD_TO_THE_LEFT);
   };
 }
