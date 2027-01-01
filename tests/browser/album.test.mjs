@@ -60,6 +60,7 @@ async function openGame(size = SIZES.wide) {
 async function answerNext(tab, accepted) {
   await tab.run('stockBar.set({ ...stockBar.amounts(), gold: 600, bread: 100, wood: 100 })'); // whoever comes, a yes can be paid, also when he builds
   assert.equal(await tab.run('waitForGuest()'), 'asking');
+  await tab.run("while (isFounder(game.queue.first.request)) { game.decide(false); waitForGuest(); }"); // they are not in the book
   const name = await tab.run('game.queue.first.request.name');
   await tab.run('step(0.5)');
   await pause(450); // the buttons have sprung out

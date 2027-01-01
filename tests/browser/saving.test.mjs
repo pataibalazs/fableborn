@@ -36,6 +36,8 @@ test('a guess is saved at once, whether it was right or wrong', options, async (
   await tab.run(`${DARK_ONE} talkOver()`);
   const right = await savedAfter(tab, 'game.guess(audience.riddle.right[0])');
   assert.deepEqual([right.riddle.done, right.decisions], [1, 0]);
+  const playsOn = await savedAfter(tab, 'talkOver(); game.guess(1)');
+  assert.deepEqual([playsOn.riddle.done, playsOn.decisions], [2, 0]);
   const wrong = await savedAfter(tab, 'talkOver(); game.guess((audience.riddle.right[1] + 1) % 3)');
   assert.equal(wrong.decisions, 1);
   assertNoProblems(tab);

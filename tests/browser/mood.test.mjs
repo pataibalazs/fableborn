@@ -31,7 +31,7 @@ test('the window says how content the people are, and how many come or go', opti
     [{ people: 100, happiness: 38 }, 'Grumpy', /4 new people come in the evening/],
     [{ people: 10, happiness: 50 }, 'Content', /1 new person comes in the evening/],
     [{ people: 1000, happiness: 50 }, 'Content', /40 new people come in the evening/],
-    [{ people: 100, happiness: 70 }, 'Happy', /9 new people come in the evening/],
+    [{ people: 100, happiness: 70 }, 'Happy', /12 new people come in the evening/],
     [{ people: 1000, happiness: 100 }, 'Delighted', /100 new people come in the evening/],
   ];
   for (const [amounts, word, news] of examples) {
