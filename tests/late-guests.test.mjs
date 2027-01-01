@@ -256,3 +256,13 @@ test('a trap can begin although a guest came yesterday, and at least four days l
   begins.slice(1).forEach((day, index) => assert.ok(day - begins[index] >= 4, String(begins)));
   assert.ok(king.audience.late.begun.macs >= 1);
 });
+
+test('the man on the road also comes while another quest is running', () => {
+  const amounts = { ...USUAL, people: 300 };
+  const kingdom = new TestKingdom({ seed: 5, amounts, run });
+  const { late } = kingdom.audience;
+  late.running.roaches = {};
+  const isReady = (id) => Array.from({ length: 60 }, () => late.isReady(storyOf(id), 40, amounts)).includes(true);
+  assert.equal(isReady('blocker'), true);
+  assert.equal(isReady('neighbour'), false, 'everybody else waits');
+});

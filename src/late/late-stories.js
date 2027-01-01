@@ -240,9 +240,10 @@ class LateStories {
   }
 
   isReady(story, day, amounts) {
-    const { id, isQuest = false, restDays = 0 } = story;
+    const { id, isQuest = false, comesBesideQuest = false, restDays = 0 } = story;
     if (WAITING_STORIES.has(id) || this.isRunning(id) || id === this.lastId) return false;
-    if (isQuest && this.quest) return false; // one quest is enough to think about
+    const needsSilence = isQuest && !comesBesideQuest;
+    if (needsSilence && this.quest) return false; // one quest is enough to think about
     const wasHere = id in this.ended;
     const isRested = !wasHere || day - this.ended[id] >= restDays;
     return isRested && story.isReady({ ...this.world, day, amounts });

@@ -134,6 +134,7 @@ addLateStory({
   id: 'blocker',
   isQuest: true,
   beginsByItself: true, // what the fighters want follows the purse of the king, so he does not have to be rich
+  comesBesideQuest: true, // or a king who never ends another quest would hardly ever see him
   comesFirst: true, // his visitors before those of all the other stories
   restDays: RARE_DAYS.blocker.restDays,
   words: { ...BLOCKER_WORDS, offers: FIGHTERS_OF_ROAD },
