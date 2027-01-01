@@ -1,4 +1,4 @@
-// The two quests with numbers of their own: the bet with the king of the next village, and the cold winter.
+// The quest with a number of its own: the bet with the king of the next village.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, loadRules, sensibleKing } from './realm/kingdom.mjs';
@@ -73,66 +73,6 @@ test('people with more happiness than his win the bet, and Zark has nothing to d
   assert.equal(evening({ amounts: { ...TOWN, happiness: 95 }, own: lastEvening }).change.gold, 500);
   assert.equal(evening({ amounts: { ...TOWN, happiness: 60 }, own: lastEvening }).change.gold, -500);
   assert.deepEqual(plain(visitorsOf({ day: 26, own: { beginDay: 25, isOn: true } })), []);
-});
-
-test('the winter is announced three days before, and a warm storeroom has its price', () => {
-  const king = withQuest('winter');
-  const [first] = king.playDay(({ id }) => id === 'winter').filter(({ request }) => request.id === 'winter');
-  assert.deepEqual(plain(first.request.change), { gold: -150, wood: -40 });
-  assert.match(first.request.words, /one loaf in five/);
-  nextDay(king);
-  assert.deepEqual(paperOf(king).rows[0], ['It begins', 'in 2 days']);
-  for (const day of [1, 2]) {
-    assert.equal(king.playDay(alwaysNo).length, 7, `day ${day}`);
-    nextDay(king);
-  }
-  assert.deepEqual(paperOf(king).rows[0], ['Cold evenings left', 5]);
-});
-
-function playWinter(bread, isPrepared) {
-  const king = withQuest('winter');
-  king.playDay(({ id }) => isPrepared && id === 'winter');
-  const cards = [];
-  while (own(king, 'winter')) {
-    nextDay(king, { bread, people: 200, happiness: 60 });
-    king.playDay(alwaysNo);
-    cards.push(cardOf(king, 'winter'));
-  }
-  return cards;
-}
-
-test('the frost ruins a fifth of the bread, but nothing in a warm storeroom', () => {
-  const cold = playWinter(300, false);
-  assert.equal(cold.length, 7);
-  assert.deepEqual(cold.slice(0, 2), [null, null]);
-  const { bread } = cold[2].change;
-  assert.ok(bread <= -50 && bread >= -65, String(bread)); // 300 without the supper
-  assert.match(cold[2].line, /ruins one loaf in five/);
-  assert.equal(cold[3].line, undefined);
-  const warm = playWinter(300, true);
-  assert.match(warm[2].line, /storeroom is warm/);
-  assert.equal(warm[2].change.bread, undefined);
-  [cold, warm].forEach((cards) => assert.equal(cards[6].picture, 'winter-good'));
-  assert.deepEqual(plain(warm[6].change), { happiness: 10 });
-  const lastCold = plain(cold[6].change);
-  assert.equal(lastCold.happiness, 10);
-  assert.ok(lastCold.bread <= -50 && lastCold.bread >= -65, `also on the last evening: ${lastCold.bread}`);
-});
-
-test('a fifth of the people leaves when the bread has run out in the winter', () => {
-  const hungry = playWinter(0, true);
-  assert.equal(hungry[6].picture, 'winter-bad');
-  assert.ok(hungry[6].change.people <= -35 && hungry[6].change.people >= -45, String(hungry[6].change.people));
-  assert.equal(hungry[6].change.happiness, undefined);
-});
-
-test('the paper of the winter says how much bread is enough', () => {
-  const kingdom = new TestKingdom({ seed: 1, amounts: { bread: 7, people: 200 } });
-  const { audience, run } = kingdom;
-  const { quest } = run('LATE_STORIES').get('winter');
-  const own = { isKnown: true, evenings: 5, isPrepared: true };
-  const { bars: [bar] } = quest({ day: 1, amounts: { gold: 100, people: 200, bread: 7, happiness: 50 }, own, audience });
-  assert.deepEqual([bar.value, bar.of], [27, 40], 'what is there and the 20 loaves of the baker, for the supper of 200 people');
 });
 
 test('nobody asks for more than 24 wood in the first four days', () => {

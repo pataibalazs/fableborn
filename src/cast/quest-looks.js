@@ -1,5 +1,5 @@
-// Guests of the late game: who drives the roaches out, with a white mask and a pot of smoke, the old man who warns the king of the
-// winter, with a crow on his staff, and Max Iznop, in white from head to foot, with a contract that has a red seal. A look is a list of layers from back to front, and every layer gets its own dark outline.
+// Guests of the late game: who drives the roaches out, with a white mask and a pot of smoke, and Max Iznop, in white from head to
+// foot, with a contract that has a red seal. A look is a list of layers from back to front, and every layer gets its own dark outline.
 // The grid is the one of late-looks.js.
 {
   const P = PALETTE;
@@ -176,69 +176,6 @@
     smoke(20, 15),
     smokePot(17, 9),
     arm(RIGHT_SHOULDER, [16, 8], LEATHER, GLOVE),
-  ]);
-
-  // ---- who comes down from the mountains before the winter
-  const ICE = ['#5d6c98', '#93a6c9', '#c3d3e8', '#e6eff9', '#ffffff'];
-  const MOSS = ['#1a2a2a', '#26403a', '#3a5a4a', '#55775c', '#7b9a78'];
-  const MITTEN = P.dirt;
-
-  const iceBeard = (brush, pose, rows) => { // rows: [left, wide] from the cheeks down; ice hangs at its end
-    brush(1, 4, 2, 4, ICE[2]);
-    rows.forEach(([left, wide], index) => {
-      brush(left, 6 + index, wide, 1, ICE[3]);
-      brush(left + wide - 2, 6 + index, 2, 1, ICE[2]);
-      if (index > 2) brush(5, 6 + index, 1, 1, ICE[2]); // a strand
-    });
-    const [left, wide] = rows[rows.length - 1];
-    const end = 6 + rows.length;
-    for (let x = left; x < left + wide; x += 2) brush(x, end, 1, x % 4 < 2 ? 2 : 1, P.blue[4]);
-    if (pose.mouthOpen) brush(6, 7, 2, 2, '#7a1f2e');
-    else brush(6, 7, 2, 1, ICE[0]);
-  };
-
-  const LONG = [[1, 10], [2, 9], [2, 9], [2, 9], [3, 7], [3, 7], [3, 7], [4, 5], [4, 5]];
-
-  const oldHead = (beardRows, hat, skin = T.light) => (brush, pose) => {
-    face(brush, pose, skin, { brow: ICE[4], isBushy: true, hasMouth: false });
-    dots(brush, [[3, 5], [10, 5]], skin[1]);
-    iceBeard(brush, pose, beardRows);
-    hat?.(brush);
-  };
-
-  const feltHat = (ramp) => (brush) => { // snow lies on its brim
-    brush(3, -6, 5, 1, ramp[3]);
-    brush(2, -5, 8, 4, ramp[2]);
-    brush(2, -5, 3, 4, ramp[3]);
-    brush(-3, -1, 18, 2, ramp[1]);
-    brush(-2, -2, 5, 1, P.white[4]);
-    brush(9, -2, 5, 1, P.white[3]);
-    brush(3, -7, 5, 1, P.white[4]);
-  };
-
-  const cloak = (ramp, shape = {}) => (brush, pose) => {
-    legs(brush, pose, P.black, P.brown);
-    coat(brush, ramp, { x: 0, wide: 12, top: 8, bottom: 22, flare: 2, ...shape });
-    brush(7, 10, 1, 12, ramp[0]);
-  };
-
-  const staff = (x, top) => (brush) => {
-    slab(brush, x, top, 2, 24 - top, P.wood);
-    brush(x - 1, top, 4, 3, P.wood[2]);
-    brush(x - 1, top, 2, 1, P.wood[3]);
-  };
-
-  const crow = (x, y) => (brush, pose) => {
-    paint(brush, ['.....kkk.', '....kkkkk', 'k..kkKkko', 'kkkKKKkk.', '.kkkKkkk.', '...kkkk..', '....l.l..'], { k: P.black[1], K: P.black[3], o: P.gold[2], l: P.gold[1] }, x, y);
-    if (!pose.eyesClosed) dots(brush, [[x + 6, y + 1]], P.white[4]);
-  };
-  LATE_LOOKS.winter = lookOf('late-winter', [
-    cloak(MOSS),
-    hangingArm(-2, 10, MOSS, MITTEN),
-    oldHead(LONG, feltHat(P.black)),
-    staff(18, 1),
-    crow(14, -6),
-    arm([10, 11], [17, 10], MOSS, MITTEN),
   ]);
 
   // ---- who borrows gold and always pays, until he does not

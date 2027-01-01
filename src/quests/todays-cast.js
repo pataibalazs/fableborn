@@ -166,9 +166,6 @@ ROAR! I am the FATHER of all monsters! Give me {gold} gold, or I eat the WHOLE v
 Do you need wood, Your Majesty? For one gold you get two logs. You say how many you want. Shall we start? | THE TREE IS FALLING! Sorry. I always say that. | Then the trees are happy. I am not. | g-0.5 w1 h0
 There is a big old tree in the market square, Your Majesty. I can cut it down, and you get its {wood} wood. But people like to sit under it. Shall I? | Careful, it falls! Good. Nobody was under it. | Good. Then I sit down under it, too. | w25:50:100:150:200 h-6
 My axe is sharp today, Your Majesty! For one gold I cut you two logs. You say how many. Do you want some? | Done. The forest asked who sent me. I said you. | Then I cut my toenails. It is louder. | g-0.5 w1 h0
-# crumbs | Crumbs | village |  | villager | 4 | now
-My oven is hot, and I can bake bread for you, Your Majesty! Each loaf costs a little gold. You say how many. Shall I bake? | Careful, HOT! I say that to the bread, too. | Then I eat the dough. Again. | g-2 b1 h1
-I got up at three in the night to bake fresh bread, Your Majesty! Each loaf costs a little gold. Do you want some? | Fresh! If it squeaks, that is the crust. I hope. | Then I go back to bed. It smells of bread there. | g-2 b1 h1
 # doctor-pricey | Doctor Pricey | village |  | trade | 11 | now
 I can make everybody in town healthy today, Your Majesty. It costs {gold} gold. Shall I start? | Say aah! Very good. Who is next? | Then stay healthy. All of you. Good luck. | g-15%g(40:60:90:120:150) h12
 Your people are ill, Your Majesty. I can hear them sneeze! For {gold} gold I make them all healthy today. Shall I? | The next one, please! And the next BILL! | Then your people stay ill. I can only leave you an apple. | g-15%g(40:60:90:120:150) h12
@@ -575,8 +572,6 @@ const SELLERS = {
   // one gold for two pieces
   'timber-tom': { good: 'wood', price: 0.5, most: 200, asks: ['How many logs? The forest is big.', null, 'How many? The forest is listening.'] },
   'lumber-jill': { good: 'wood', price: 0.5, most: 400, asks: Array(5).fill('How many pieces? I counted them all.') },
-  // his new oven is for a town that would eat more than he can usually bake
-  crumbs: { good: 'bread', price: 2, most: 30, inLargeTown: { above: 300, most: 100, ask: 'How many loaves? A hundred fit into my new oven.' }, asks: ['How many loaves? Thirty is all the oven can take.', 'How many? Say a number. I love numbers. They are round.'] },
 };
 
 // What somebody carries, one name for each visit, when it is not always the same: Big Gourdon has only one harvest at a time.

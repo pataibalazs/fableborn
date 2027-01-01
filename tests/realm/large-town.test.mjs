@@ -117,18 +117,6 @@ test('the king hears it when the bread of tomorrow is not enough, and when the b
   assert.equal(lineWith({ isFull: true, fullEvenings: 1, bought: { oven: 99, store: 99 } }, 0), null, 'there is nothing left to buy');
 });
 
-test('above 300 people the baker sells up to a hundred loaves, and he says so', () => {
-  const request = run('new GuestBook()').requestOf('crumbs');
-  const sellsAt = (people) => plain(run('readyRequest')(request, 3, { ...RICH, people }).sells);
-  const small = sellsAt(300);
-  const large = sellsAt(301);
-  assert.equal(small.most, 30);
-  assert.equal(large.most, 100);
-  assert.equal(large.ask, 'How many loaves? A hundred fit into my new oven.');
-  assert.equal(large.price, small.price);
-  assert.notEqual(small.ask, large.ask);
-});
-
 // ---- the tax collector
 test('the tax collector says "again" exactly when the people have paid within a week, and it costs what it did', () => {
   const request = run('realmRequest')({ id: 'tax-collector' });

@@ -11,6 +11,7 @@ import vm from 'node:vm';
 import { loadRules } from '../lib/kingdom/rules.mjs';
 import { readSave, refuseSave } from '../lib/saves.mjs';
 import { ROOT } from './load-game.mjs';
+import { chooseAction } from './server/quiet-game.mjs';
 
 const SAVES = new URL('./saves/', import.meta.url);
 const FIRST_GAME = 'c8b5b10'; // the last commit whose page still saved in the account by itself
@@ -21,8 +22,9 @@ const readOne = (name) => JSON.parse(readFileSync(new URL(name, SAVES), 'utf8'))
 const oldSaves = readdirSync(SAVES).sort().map(readOne);
 const takeOver = (kingdom) => rules.takeOver({ saved: structuredClone(kingdom), seed, now: NOW });
 
+const OUT_OF_THE_GAME = ['crumbs']; // they never come again, so nobody has to know how often they have been here
 const yesCountsOf = ({ guests }) => {
-  const visited = Object.entries(guests.history).filter(([, { visitsDone }]) => visitsDone > 0);
+  const visited = Object.entries(guests.history).filter(([id, { visitsDone }]) => visitsDone > 0 && !OUT_OF_THE_GAME.includes(id));
   return Object.fromEntries(visited.map(([id, { visitsDone }]) => [id, visitsDone]));
 };
 const dealsOf = ({ effects }) => (effects?.running ?? []).map(({ id }) => id);
@@ -52,6 +54,42 @@ test('a deal only disappears on purpose', () => {
   });
   const surprising = [...new Set(lost)].filter((id) => !ENDED_ON_PURPOSE.includes(id));
   assert.deepEqual(surprising, []);
+});
+
+// Crumbs, who sold bread, and the winter of Old Frostbeard left the game on 1 January 2027. A kingdom of the first game and one of
+// the second can still have both of them: in the history, in the queue and as a quest that is going on.
+const WINTER = { beginDay: 1, coldDay: 4, evenings: 3, ruined: 6, wasHungry: false, isKnown: true, isPrepared: false };
+const WINTER_IN_SAVE = { running: { winter: WINTER }, ended: { winter: 1 }, begun: { winter: 2 }, lastBegin: 1, lastId: 'winter', expected: { winter: 'winter' }, waiting: ['winter'], first: ['winter'] };
+const CRUMBS_IN_HISTORY = { visitsDone: 3, refused: 1, nextDay: 1, lastPlanned: 1, isFinished: false, ending: 1 };
+
+function withBothOfThem(kingdom) {
+  const { guests, queue } = kingdom;
+  const coming = ['crumbs', 'winter', ...guests.coming];
+  const history = { ...guests.history, crumbs: CRUMBS_IN_HISTORY };
+  const waiting = [{ id: 'crumbs' }, { id: 'winter' }, ...queue];
+  return { ...kingdom, late: WINTER_IN_SAVE, guests: { ...guests, coming, history }, queue: waiting };
+}
+
+const assertBothAreGone = ({ view }) => assert.doesNotMatch(JSON.stringify(view), /crumbs"|Frostbeard|cold winter/i);
+
+test('a kingdom with a running winter and with Crumbs in the queue goes on without them', () => {
+  const kingdoms = oldSaves.flatMap((file) => file.kingdoms);
+  const latest = kingdoms.slice(-6);
+  latest.forEach((kingdom) => {
+    const first = takeOver(withBothOfThem(kingdom));
+    assert.ok(first, `day ${kingdom.day} is refused`);
+    assertBothAreGone(first);
+    const second = { ...first.state, ...withBothOfThem(first.state) };
+    let { state, view } = rules.look({ state: second, seed, turn: 1, now: NOW });
+    assertBothAreGone({ view });
+    for (let turn = 2; turn < 25; turn += 1) { // three days
+      const roll = () => (turn % 10) / 10;
+      const action = chooseAction(view, roll);
+      ({ state, view } = rules.play({ state, seed, turn, action, now: NOW }));
+      assertBothAreGone({ view });
+    }
+    assert.ok(view.day > kingdom.day);
+  });
 });
 
 // ---- the pages of the first game, out of git and without a second folder

@@ -207,7 +207,7 @@ test('up to ten deals hang on the board, everything on it is in its place, and n
 const bring = (id) => `goTo('asking'); { const next = game.queue.visitors[1]; next.request = audience.guestBook.requestOf('${id}'); next.look = next.request.look; }
   game.decide(false); goTo('reacting'); goTo('asking'); talkOver();`;
 
-for (const seller of ['timber-tom', 'crumbs']) {
+for (const seller of ['timber-tom', 'lumber-jill']) {
   test(`${seller}: the key A opens the field with its number, and the letter is not written into it`, options, async () => {
     const tab = await page.open();
     await tab.run(`goTo('asking'); ${bring(seller)} setStock({ gold: 200, wood: 10, bread: 10 }); talkOver(); step(1);`);
