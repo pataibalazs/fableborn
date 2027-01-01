@@ -270,10 +270,12 @@ class Audience {
   }
 
   // Whatever the king does while somebody stands there, the guest asks for the same: his amounts are worked out from what there was when
-  // he began to speak. It is saved, so nobody gets another price by closing the page.
+  // he began to speak. It is saved, so nobody gets another price by closing the page. The chance is drawn every time, also when it is
+  // not needed any more: the server asks the same guest again with the same luck, and whatever is drawn after it has to stay the same.
   amountsWhenAsked({ id }, day, { gold, bread, wood, people, happiness }) {
+    const chance = Math.random();
     const isKnown = this.whenAsked?.id === id && this.whenAsked.day === day;
-    if (!isKnown) this.whenAsked = { id, day, gold, bread, wood, people, happiness, chance: Math.random() };
+    if (!isKnown) this.whenAsked = { id, day, gold, bread, wood, people, happiness, chance };
     return this.whenAsked;
   }
 
