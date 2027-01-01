@@ -1,12 +1,12 @@
 // A deal does not always run until the king ends it. Now and then an accident ends one: the sauna burns down, or the kettle of the
 // bath bursts. And now and then somebody asks for the very thing that a deal cannot do without: whoever leads the stream to the
-// fields has no water for the bath any more. In both cases the deal is over at once, and nobody comes to complain. Its owner can come
-// with the same offer on another day, like after every other deal.
+// fields has less water for the bath. Then the deal falls back one level, and on the first level it is over, as after an accident.
+// Nobody comes to complain. Its owner can come with the same offer on another day, like after every other deal.
 const TROUBLE_RULES = {
   chance: 0.01, // of an accident, for every deal on every evening
   safeEvenings: 5, // so long nothing happens to a new deal
-  daysBetween: 10, // from one accident to the next one, and the same for the guests
-  guestChance: 0.2, // that such a guest comes tomorrow, when one may come
+  daysBetween: 10, // from one accident to the next one
+  guests: RARE_DAYS.dealGuest,
 };
 const TROUBLE_VISIT = 'trouble-'; // before the id of the deal that ends with a yes
 
@@ -29,44 +29,55 @@ function addDealAccident(dealId, line) {
   DEAL_ACCIDENTS[dealId] = line;
 }
 
-// Who asks for what a deal needs. "change" comes with the yes and "inTheEvening" after it, "over" is what the evening says about the deal.
+// Who asks for what a deal needs. "change" comes with the yes and "inTheEvening" after it, and a list has one amount for every size
+// of a town, see rare-guests.js. In the evening "smaller" says that the deal has lost a level, and "over" that it is gone.
 const TROUBLE_GUESTS = {
   'baron-bubbles': {
     name: 'Wilma Wheatley', voice: { voice: 'robin', tone: -2 }, look: 'wheat',
     words: 'My fields are dry, Your Majesty! Let me lead the stream from the town to my wheat. You get a whole cart of bread for it. In the town it only fills a very big tub. May I?',
     thanks: 'Thank you! Tonight the water runs over my fields.', sorry: 'Then my wheat dries up. Many of us lived on it.',
-    change: { bread: 70 }, changeIfRefused: { happiness: -2 },
+    change: { bread: [100, 150, 300, 450, 700] },
+    smaller: 'The stream runs to the fields now. The bath has less water and is one level smaller.',
     over: 'The stream runs to the fields now. The bath has no water and is closed.',
   },
   'sven-sweatson': {
     name: 'Hector Keel', voice: { voice: 'bear', tone: -1 }, look: 'ship',
     words: 'I am building a ship, Your Majesty, and I need a lot of wood. I pay you a heavy purse if I may cut down the whole forest beside the sauna. Agreed?',
     thanks: 'Good! The first trees fall this afternoon.', sorry: 'Then I sail to another king. He has trees, too.',
-    change: { gold: 220 }, changeIfRefused: {},
+    change: { gold: [150, 200, 350, 500, 800] },
+    smaller: 'The forest is gone. The sauna gets less wood and is one level smaller.',
     over: 'The forest is gone. The sauna has no logs for the fire and is closed.',
   },
   'telon-pusk': {
     name: 'Miles Millstone', voice: { voice: 'gus', tone: 1 }, look: 'miller',
     words: 'The data center took the big wheel of my mill, because its boxes need power. Without it I cannot make flour, Your Majesty! Give it back, and I bake bread for the whole town. Yes?',
     thanks: 'It turns! Can you smell the flour already?', sorry: 'Then my mill stands still, and the boxes hum.',
-    change: { bread: 45, happiness: 2 }, changeIfRefused: {},
+    change: { bread: [80, 120, 250, 400, 600], happiness: 2 },
+    smaller: 'The big wheel turns the mill again. The data center has less power and is one level smaller.',
     over: 'The big wheel turns the mill again. The data center has no power and is over.',
   },
   'shady-sid': {
     name: 'Captain Brightley', voice: { voice: 'robin', tone: -4 }, look: 'lamps',
     words: 'People are afraid at night, Your Majesty. For 60 gold my men hang a lamp in every dark street. Everybody will sleep better. Only business at night may get a little quieter. Yes?',
     thanks: 'Tonight you can read a letter in every street.', sorry: 'Then the streets stay dark. Somebody will be glad.',
-    change: { gold: -60, happiness: 10 }, changeIfRefused: {},
+    change: { gold: -60, happiness: 10 },
+    smaller: 'There is a lamp in every street now. The secret market is one level smaller.',
     over: 'There is a lamp in every street now. The secret market is gone.',
   },
   'barnaby-bugg': {
     name: 'Old Finch', voice: { voice: 'ambrose', tone: 2 }, look: 'birds',
     words: 'My three hundred birds are hungry, Your Majesty. Let them fly through the town! They eat everything that has six legs. Then more grain grows, and you get more bread. Yes?',
     thanks: 'Fly, my little ones! Look into every house!', sorry: 'Then they stay in the cage and sing a sad song.',
-    change: {}, changeIfRefused: {}, inTheEvening: { bread: 40 },
+    change: {}, inTheEvening: { bread: [80, 120, 250, 400, 600] },
+    smaller: 'The birds ate many beetles. The museum is one level smaller, but there is more bread.',
     over: 'The birds ate all the beetles. The museum is closed, but there is more bread.',
   },
 };
+
+function troubleChange(change, amounts) {
+  const entries = Object.entries(change).map(([key, amount]) => [key, Array.isArray(amount) ? amountInTown(amount, amounts) : amount]);
+  return Object.fromEntries(entries);
+}
 
 const dealOfTrouble = (visitorId) => visitorId.replace(TROUBLE_VISIT, '');
 const nameOfTrouble = (dealId) => `${TROUBLE_VISIT}${dealId}`;
@@ -116,9 +127,10 @@ addLateStory({
 
 // Only for a deal that runs, and never a price that takes more than a trap may take.
 function dealsWithTroubleGuest({ effects, amounts }) {
+  if (effects.workingMissions.length < TROUBLE_RULES.guests.leastDeals) return [];
   const inDanger = dealsInDanger(effects).filter(({ id }) => id in TROUBLE_GUESTS);
   return inDanger.filter(({ id }) => {
-    const { gold = 0 } = TROUBLE_GUESTS[id].change;
+    const { gold = 0 } = troubleChange(TROUBLE_GUESTS[id].change, amounts);
     return gold >= 0 || takenFromPurse(amounts, -gold) === -gold;
   });
 }
@@ -130,16 +142,11 @@ Object.entries(TROUBLE_GUESTS).forEach(([dealId, { name, voice, look }]) => {
 addLateStory({
   id: 'deal-guest',
   beginsByItself: true,
-  restDays: TROUBLE_RULES.daysBetween,
-  words: { guests: Object.values(TROUBLE_GUESTS).map(({ words, thanks, sorry, over }) => ({ words, thanks, sorry, over })) },
-  most: {
-    gold: Math.max(...Object.values(TROUBLE_GUESTS).map(({ change }) => change.gold ?? 0)),
-    price: Math.max(...Object.values(TROUBLE_GUESTS).map(({ change }) => -(change.gold ?? 0))),
-  },
-
+  restDays: TROUBLE_RULES.guests.restDays,
+  words: { guests: Object.values(TROUBLE_GUESTS).map(({ words, thanks, sorry, smaller, over }) => ({ words, thanks, sorry, smaller, over })) },
   isReady({ effects, amounts }) {
     const isAnybodyThere = dealsWithTroubleGuest({ effects, amounts }).length > 0;
-    return isAnybodyThere && Math.random() < TROUBLE_RULES.guestChance;
+    return isAnybodyThere && isLuckyEvening(TROUBLE_RULES.guests);
   },
 
   begin({ effects, amounts }) {
@@ -153,9 +160,9 @@ addLateStory({
     return own.state === 'asks' && isRunning ? [nameOfTrouble(own.dealId)] : [];
   },
 
-  requestOf({ visitorId }) {
-    const { words, thanks, sorry, change, changeIfRefused } = TROUBLE_GUESTS[dealOfTrouble(visitorId)];
-    return { words, thanks, sorry, change: { ...change }, changeIfRefused: { ...changeIfRefused } };
+  requestOf({ visitorId, amounts }) {
+    const { words, thanks, sorry, change } = TROUBLE_GUESTS[dealOfTrouble(visitorId)];
+    return { words, thanks, sorry, change: troubleChange(change, amounts), changeIfRefused: { ...SAD_ABOUT_NO } };
   },
 
   answer({ visitorId, accepted, effects, audience }) {
@@ -163,8 +170,9 @@ addLateStory({
     const dealId = dealOfTrouble(visitorId);
     const wasRunning = effects.missionOf(dealId) !== undefined;
     if (!wasRunning) return null;
-    loseDeal(dealId, { effects, audience });
-    return { state: 'over', dealId };
+    const isStillOpen = effects.shrinkDeal(dealId);
+    if (!isStillOpen) loseDeal(dealId, { effects, audience });
+    return { state: isStillOpen ? 'smaller' : 'over', dealId };
   },
 
   // The king has ended the deal himself, just before this guest stands there. Then nobody needs him any more.
@@ -174,12 +182,12 @@ addLateStory({
   },
 
   // Without a place on his day he comes on the next one, but not when the deal is over already.
-  evening({ own, effects }) {
+  evening({ own, effects, amounts }) {
     const { state, dealId } = own;
-    if (state === 'over') {
-      const { over, inTheEvening = {} } = TROUBLE_GUESTS[dealId];
-      const card = cardOfLoss(dealId, over, `trouble-${dealId}`);
-      return { own: null, change: { ...inTheEvening }, ...card };
+    if (state !== 'asks') {
+      const { [state]: line, inTheEvening = {} } = TROUBLE_GUESTS[dealId];
+      const card = cardOfLoss(dealId, line, `trouble-${dealId}`);
+      return { own: null, change: troubleChange(inTheEvening, amounts), ...card };
     }
     const isRunning = effects.missionOf(dealId) !== undefined;
     return { own: isRunning ? own : null, change: {} };

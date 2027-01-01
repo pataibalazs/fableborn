@@ -1,14 +1,14 @@
 // The Great Kingdom next door. As soon as the king has once had a lot of gold or people, its envoy comes and asks for a tribute. After a
 // yes a part of the gold goes there on this evening and on every second one after it. The king cannot end that by himself, so it has a
 // paper on the board of the quests. After a no there is war on the same evening, and it takes half of the gold and a quarter of the
-// people. In any case the envoy comes back every week, and also when the town has become larger or smaller, and asks whether the king
-// agrees. What the king has answered is saved as "tribute" with the audience.
+// people. To somebody who pays the envoy comes back every week, after a war some days later, and always when the town has become larger
+// or smaller, and he asks whether the king agrees. What the king has answered is saved as "tribute" with the audience.
 const TRIBUTE_RULES = {
   visitor: 'mighty-envoy',
   gold: 1000, people: 500, // whoever has once had one of them is noticed
   share: 0.05, // of the gold ...
   everyDays: 2, // ... on every second evening
-  asksAgainAfter: 7, // days
+  asksAgain: RARE_DAYS.tribute,
   war: { gold: 0.5, people: 0.25 }, // the shares that it takes
   takesPlaceOf: 'trade',
 };
@@ -16,7 +16,7 @@ const NEVER_ASKED = 0; // a day
 const UNKNOWN_SIZE = 0; // of the town
 const createTribute = () => ({ isNoticed: false, isPaying: false, isWar: false, askedDay: NEVER_ASKED, sinceDay: NEVER_ASKED, size: UNKNOWN_SIZE, paid: 0 });
 
-// What he says: the first time, every week to somebody who pays, the same after a no, and when the size of the town has changed.
+// What he says: the first time, every week to somebody who pays, again after a no, and when the size of the town has changed.
 const TRIBUTE_VISITS = {
   first: {
     words: 'The Great Kingdom wants its share. You are rich now, so you pay us, too: every second evening 5 of every 100 gold. If not, *there is war tonight*. Do you pay?',
@@ -61,11 +61,12 @@ function noticeWealth(tribute, { gold, people }) {
 const hasNewSize = ({ size }, amounts) => size !== UNKNOWN_SIZE && size !== levelForTown(amounts);
 
 function isEnvoyDue(tribute, amounts, day) {
-  const { isNoticed, askedDay } = tribute;
+  const { isNoticed, askedDay, isPaying } = tribute;
   if (!isNoticed) return false;
   if (askedDay === NEVER_ASKED) return true;
-  const isWeekOver = day - askedDay >= TRIBUTE_RULES.asksAgainAfter;
-  return isWeekOver || hasNewSize(tribute, amounts);
+  const { afterYes, afterNo } = TRIBUTE_RULES.asksAgain;
+  const isTime = day - askedDay >= (isPaying ? afterYes : afterNo);
+  return isTime || hasNewSize(tribute, amounts);
 }
 
 function visitOfTribute(tribute, amounts) {

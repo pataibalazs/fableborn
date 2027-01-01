@@ -204,7 +204,11 @@ class Audience {
     if (request.isIll) this.effects.begin(request.id, illnessOf(request.id));
     const luck = drawLuck(request, day);
     if (luck) this.effects.begin(request.id, effectOfLuck(luck));
-    if (request.id in BROTHERS) this.settleKnight(request.id, luck?.isDead);
+    if (request.id in BROTHERS) {
+      const isDead = luck?.isDead === true;
+      this.settleKnight(request.id, isDead);
+      if (luck) this.late.noteFight({ id: request.id, day, isWon: luck.isGood, isDead });
+    }
     if (request.keepsCalm) this.effects.begin(request.id, calmOf());
     if (request.teaches) this.learn(request.teaches);
     if (request.stays) this.storybook.facts.add(KENJI_LIVES_HERE);

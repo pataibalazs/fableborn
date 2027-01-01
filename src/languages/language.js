@@ -58,7 +58,7 @@ function chooseLanguage(id) {
 
 // ---- sentences with values: "Day {day} is over" fits "Day 5 is over"
 const PLACEHOLDER = /\{(\w+)\}/g;
-const LONG_VALUES = ['name', 'names', 'title']; // all the others are one word or number
+const LONG_VALUES = ['name', 'names', 'title', 'best', 'worst']; // all the others are one word or number
 
 function templateOf(english) {
   const names = [...english.matchAll(PLACEHOLDER)].map(([, name]) => name);

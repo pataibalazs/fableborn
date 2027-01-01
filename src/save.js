@@ -45,7 +45,7 @@ function isRiddle(riddle) {
 // The traps and quests of a rich king, see late/late-stories.js. What a story remembers is its own matter.
 const LATE_EXAMPLE = {
   running: listed(isObject), ended: listed(Number.isInteger), begun: listed(wholeFrom(1)), lastBegin: maybe(Number.isInteger), lastGuestBegin: maybe(Number.isInteger), lastId: '',
-  expected: listed(''), waiting: [''], first: [''],
+  expected: listed(''), waiting: [''], first: [''], fights: maybe([{ id: '', day: Number.isInteger, isWon: false, isDead: maybe(false) }]),
 };
 const countOfGuests = wholeFrom(0, 999);
 const isMix = (mix) => fits(mix, { villager: countOfGuests, funny: countOfGuests, trade: countOfGuests, lasting: countOfGuests }) || fits(mix, { plain: countOfGuests, odd: countOfGuests }); // the second one is older

@@ -1,4 +1,4 @@
-// The stories for every king: the plant in the cellar, Hugo and his ants, and Blind Odile with her ten guests.
+// The stories for every king: the plant in the cellar, Hugo and his ants, and Blind Odile with her true words.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, alwaysYes, loadRules } from './realm/kingdom.mjs';
@@ -8,7 +8,6 @@ const IDS = ['cellar', 'ants', 'seer'];
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const run = loadRules(5);
 const storyOf = (id) => run('LATE_STORIES').get(id);
-const GUESTS = Object.keys(run('SEEN_GUESTS'));
 
 // One story alone, day after day, without the rest of the kingdom. decide(request, visitorId) gives the answer.
 function playStory(id, decide, { days = 12, own, amounts: start = USUAL } = {}) {
@@ -82,82 +81,125 @@ test('without the ants the robbers take a part of the gold, but never more than 
 });
 
 // ---- Blind Odile
-const seen = (guest, truth) => ({ guest, truth, visit: 0 });
-const valueOf = ({ gold, bread, wood, people, happiness }) => gold + bread * 3 + wood * 3 + people * 10 + happiness * 10;
+const KNIGHT = 'sir-cedric-clatterby';
+// She stands before the king of a whole kingdom. "prepare" gets the kingdom before she looks at it.
+function seerBefore(prepare = () => {}, { amounts = USUAL, day = 30 } = {}) {
+  const own = loadRules(5);
+  const kingdom = new TestKingdom({ seed: 5, amounts, run: own });
+  const { audience } = kingdom;
+  const { late, effects } = audience;
+  prepare(kingdom, late);
+  const facts = new Set();
+  const world = { audience, effects, facts, day, amounts: { ...USUAL, ...amounts }, visitorId: 'late-seer', own: {} };
+  const story = own('LATE_STORIES').get('seer');
+  return { kingdom, late, world, story, tip: () => story.requestOf(world).riddle };
+}
+const fightsOf = (id, results, day = 20) => results.map((isWon) => ({ id, day, isWon }));
 
-test('Odile sees only the approved guests, and without them she stays at home', () => {
-  const approved = run('SEER_APPROVED');
-  assert.deepEqual([...approved], ['well', 'prisoner', 'cup', 'oak', 'field', 'bread']);
-  assert.equal(storyOf('seer').isReady({ amounts: USUAL }), true);
-  const all = approved.splice(0);
-  assert.equal(storyOf('seer').isReady({ amounts: USUAL }), false);
-  approved.push(...all);
+test('Odile wants 5 percent of the gold, but at least 100, and 50 in a village', () => {
+  const costWith = (gold, people) => {
+    const { story, world } = seerBefore();
+    return -story.requestOf({ ...world, amounts: { ...USUAL, gold, people } }).change.gold;
+  };
+  assert.deepEqual([costWith(300, 100), costWith(300, 200), costWith(1000, 300), costWith(4000, 300)], [50, 100, 100, 200]);
+  const { story, world } = seerBefore();
+  const { words, changeIfRefused } = story.requestOf(world);
+  assert.match(words, /^I see nothing, Your Majesty, and still I know everything\. For 50 gold/);
+  assert.deepEqual(plain(changeIfRefused), { happiness: -1 });
 });
 
-test('there are ten guests, and for each of them her sentence tells the right answer', () => {
-  assert.equal(GUESTS.length, 10);
-  GUESTS.filter((guest) => guest !== 'well').forEach((guest) => {
-    const worth = [0, 1].map((truth) => [true, false].map((answer) => {
-      const decide = (request, visitorId) => (visitorId === 'late-seer' ? true : answer);
-      return valueOf(playStory('seer', decide, { own: seen(guest, truth) }));
-    }));
-    const [[yesInFirst, noInFirst], [yesInSecond, noInSecond]] = worth;
-    assert.ok(yesInFirst > noInFirst, `${guest}, first truth: yes ${yesInFirst}, no ${noInFirst}`);
-    assert.ok(noInSecond > yesInSecond, `${guest}, second truth: yes ${yesInSecond}, no ${noInSecond}`);
+test('while the man stands on the road she names the best and the weakest fighter of this day', () => {
+  const onRoad = (kingdom, late) => { late.running.blocker = { days: 1 }; };
+  const even = seerBefore(onRoad, { day: 30 }).tip();
+  const odd = seerBefore(onRoad, { day: 31 }).tip();
+  assert.match(even, /today: Sir Evenfall\. The weakest one today: Sir Oddbright\./);
+  assert.match(odd, /today: Sir Oddbright\. The weakest one today: Sir Evenfall\./);
+  const withoutEvenfall = seerBefore((kingdom, late) => {
+    onRoad(kingdom, late);
+    kingdom.audience.settleKnight('sir-evenfall', true);
+  }, { day: 30 }).tip();
+  assert.match(withoutEvenfall, /today: Monky\./, 'nobody can send a family that mourns');
+});
+
+test('while Kenji lives here and is at home, he is the best one', () => {
+  const { late, tip } = seerBefore((kingdom, stories) => { stories.running.blocker = { days: 1 }; });
+  late.running.kenji = {};
+  assert.match(tip(), /^Kenji beats the man on the road for sure/);
+});
+
+test('when somebody of the secret group comes in the next three days she says it, and then he really comes', () => {
+  const RICH = { amounts: { ...USUAL, gold: 2000 } };
+  const people = Object.keys(run('CROWN_PEOPLE'));
+  people.forEach((id) => {
+    const comesSoon = { left: [id], strikes: 1, lastDay: 27, delay: 0 };
+    const { late, story, world, tip } = seerBefore((kingdom, stories) => { stories.running.crown = { ...comesSoon }; }, RICH);
+    assert.match(tip(), /^In the next three days somebody comes /, id);
+    assert.doesNotMatch(tip(), /neck|scarf|fts|sign/i, id);
+    story.answer({ ...world, accepted: false });
+    assert.equal(late.running.crown.promisedDay, undefined, 'without gold she promises nothing');
+    story.answer({ ...world, accepted: true });
+    assert.equal(late.running.crown.promisedDay, 32);
+    const crown = run('LATE_STORIES').get('crown');
+    const comes = crown.visitorsOf({ day: 32, own: late.running.crown, amounts: { ...USUAL, gold: 0 } });
+    assert.deepEqual(plain(comes), [id]);
   });
 });
 
-test('the new spring is always poisoned, and a tenth of the people die', () => {
-  [0, 1].forEach((truth) => {
-    const amounts = { ...USUAL, people: 200 };
-    const own = (isAccepted) => ({ ...seen('well', truth), isAccepted });
-    const { change } = storyOf('seer').evening({ day: 3, amounts, own: own(true) });
-    assert.deepEqual({ ...change }, { happiness: -8, people: -20 });
-    assert.deepEqual({ ...storyOf('seer').evening({ day: 3, amounts, own: own(false) }).change }, {});
-  });
+test('she says nothing about the secret group when nobody can know whether somebody comes', () => {
+  const tipWith = (crown, gold) => seerBefore((kingdom, late) => { late.running.crown = crown; }, { amounts: { ...USUAL, gold } }).tip();
+  const soon = { left: ['crown-duck'], strikes: 1, lastDay: 27, delay: 0 };
+  const calm = [tipWith({ ...soon, lastDay: 29 }, 2000), tipWith(soon, 600), tipWith({ ...soon, isNews: true }, 2000), tipWith({ ...soon, left: [] }, 2000)];
+  calm.forEach((words) => assert.match(words, /Monky is the best one/));
 });
 
-test('the false lady and the false baker only look like the real ones', () => {
-  const nameOf = ({ visitorId }) => run('realmVisitorsById').get(visitorId).name;
-  ['cup', 'bread'].forEach((guest) => {
-    const [real, twin] = [0, 1].map((truth) => playStory('seer', alwaysYes, { own: seen(guest, truth) }).visits[1]);
-    assert.deepEqual([real.visitorId, twin.visitorId], [`late-seen-${guest}`, `late-seen-${guest}-false`]);
-    assert.equal(real.request.words, twin.request.words);
-    assert.equal(nameOf(real), nameOf(twin));
-  });
+test('the record of the knights is counted rightly, without the fights of today and without those of a dead brother', () => {
+  const fights = [
+    ...fightsOf(KNIGHT, [true, true, false]), ...fightsOf('monky', [false, true, false, false]),
+    ...fightsOf('sir-evenfall', [true, true]), { id: 'sir-evenfall', day: 22, isWon: false, isDead: true },
+    ...fightsOf('monky', [true, true, true], 30), // today: a secret until the evening
+  ];
+  const { tip, late } = seerBefore((kingdom, stories) => { fights.forEach((fight) => stories.noteFight(fight)); });
+  assert.equal(tip(), 'Your best fighter so far: Sir Bastian Steele, with 2 of 3 fights won. The weakest one: Monky, with only 1 of 4.');
+  assert.deepEqual(plain(late.recordOfFighters(30)).map(({ id }) => id).sort(), ['monky', KNIGHT]);
 });
 
-test('whoever waits for the wheat hears of it one day later, and not before', () => {
-  const own = { ...seen('field', 1), comesDay: 4, isAccepted: false };
-  const eveningOf = (day) => storyOf('seer').evening({ day, amounts: USUAL, own });
-  const first = eveningOf(4);
-  const second = eveningOf(5);
-  assert.deepEqual([first.own, first.line], [own, undefined]);
-  assert.deepEqual([second.own, second.change.bread], [null, 90]);
+test('without a clear record she says how often the fighters win, and that is true', () => {
+  const equal = seerBefore((kingdom, late) => { [...fightsOf(KNIGHT, [true]), ...fightsOf('monky', [true])].forEach((fight) => late.noteFight(fight)); });
+  assert.match(equal.tip(), /He wins six of ten fights\. Sir Osbert Rustwick is the weakest one\. He wins only two\./);
+  const { monky, 'sir-osbert-rustwick': osbert } = run('FIGHTERS_OF_ROAD');
+  assert.deepEqual([monky.winShare, osbert.winShare], [0.6, 0.2]);
 });
 
-test('the foreseen guest comes on the next day and says the same in both truths', () => {
-  GUESTS.forEach((guest) => {
-    const [first, second] = [0, 1].map((truth) => playStory('seer', alwaysYes, { own: seen(guest, truth) }).visits);
-    assert.deepEqual(first.map(({ day, visitorId }) => [day, visitorId]), [[1, 'late-seer'], [2, `late-seen-${guest}`]]);
-    assert.equal(first[1].request.words, second[1].request.words);
-    assert.notEqual(first[0].request.riddle, second[0].request.riddle);
-    assert.equal(first[0].request.change.gold, -60);
-  });
+test('she does not come back only to say the same again, and not to a king who cannot pay', () => {
+  const { story, world } = seerBefore();
+  const isReady = (more = {}) => Array.from({ length: 40 }, () => story.isReady({ ...world, ...more })).includes(true);
+  assert.equal(isReady(), true);
+  assert.equal(isReady({ amounts: { ...USUAL, gold: 49 } }), false);
+  assert.equal(isReady({ day: 7 }), false);
+  story.answer({ ...world, accepted: true });
+  assert.equal(isReady(), false);
 });
 
-test('whoever does not pay hears nothing, and nobody comes', () => {
-  const { visits, cards, gold } = playStory('seer', alwaysNo, { own: seen('chest', 0) });
-  assert.deepEqual([visits.length, cards.length, gold], [1, 0, USUAL.gold]);
+test('the fights are kept with the kingdom and move with the day', () => {
+  const { kingdom, late } = seerBefore();
+  late.noteFight({ id: 'monky', day: 20, isWon: true });
+  const saved = plain(late.pack());
+  assert.ok(kingdom.run('fits')(saved, kingdom.run('LATE_EXAMPLE')));
+  late.unpack(saved);
+  late.moveDay(5);
+  assert.deepEqual(plain(late.fights), [{ id: 'monky', day: 25, isWon: true }]);
+  const { fights, ...older } = saved;
+  assert.ok(kingdom.run('fits')(older, kingdom.run('LATE_EXAMPLE')), 'an older kingdom has none');
+  late.unpack(older);
+  assert.deepEqual(plain(late.fights), []);
 });
 
-test('nobody loses more than he has', () => {
-  const poor = { gold: 90, bread: 16, wood: 40, people: 8, happiness: 50 };
-  GUESTS.forEach((guest) => [0, 1].forEach((truth) => [true, false].forEach((answer) => {
-    const own = { ...seen(guest, truth), isAccepted: answer };
-    const { change } = storyOf('seer').evening({ day: 3, amounts: poor, own });
-    Object.entries(change).filter(([key]) => key !== 'happiness').forEach(([key, amount]) => assert.ok(poor[key] + amount >= 0, `${guest} ${key} ${amount}`));
-  })));
+test('a kingdom that was saved while the older seer was there goes on', () => {
+  const { story, world } = seerBefore();
+  const own = { guest: 'well', truth: 0, visit: 1, comesDay: 31 };
+  assert.deepEqual(plain(story.visitorsOf({ ...world, own })), ['late-seer']);
+  assert.match(story.requestOf({ ...world, own }).riddle, /Monky/);
+  assert.equal(story.answer({ ...world, own, accepted: true }), null);
 });
 
 // ---- in a whole kingdom
@@ -166,7 +208,6 @@ function kingdomWith(ids, { seed = 3, amounts = USUAL, firstDay = 1 } = {}) {
   own('WAITING_STORIES').clear(); // the test is about parts that wait for a later version
   const others = [...own('LATE_STORIES').keys()].filter((id) => !ids.includes(id));
   others.forEach((id) => own('LATE_STORIES').delete(id));
-  own('SEER_APPROVED').splice(0, Infinity, ...GUESTS);
   Object.assign(own('GUEST_STORY_RULES'), { chance: 1, firstDay });
   return new TestKingdom({ seed, amounts, run: own });
 }
@@ -189,7 +230,7 @@ test('they come to a king who is not rich, are saved every night, and leave seve
       assert.equal(seenToday.length, 7, `${id}, day ${day}`);
       seenToday.filter(({ request }) => request.id.startsWith('late-')).forEach(({ request }) => visitors.add(request.id));
     }
-    assert.ok(visitors.size >= (id === 'seer' ? 2 : 1), id);
+    assert.ok(visitors.size >= 1, id);
   });
 });
 
@@ -214,17 +255,4 @@ test('a trap can begin although a guest came yesterday, and at least four days l
   }
   begins.slice(1).forEach((day, index) => assert.ok(day - begins[index] >= 4, String(begins)));
   assert.ok(king.audience.late.begun.macs >= 1);
-});
-
-test('nobody whom Odile sees comes twice before all the others were here', () => {
-  const facts = new Set();
-  const { begin, answer } = storyOf('seer');
-  const approved = run('SEER_APPROVED').splice(0, Infinity, ...GUESTS);
-  const came = Array.from({ length: 10 }, (_, index) => {
-    const own = begin({ facts });
-    answer({ visitorId: 'late-seer', accepted: true, day: index, own, facts });
-    return own.guest;
-  });
-  assert.equal(new Set(came).size, 10);
-  run('SEER_APPROVED').splice(0, Infinity, ...approved);
 });

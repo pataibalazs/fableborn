@@ -1,4 +1,4 @@
-// The sentence of the seer and the throw of the two dice, in the real hall.
+// The tip of the seer and the throw of the two dice, in the real hall.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pause } from './browser.mjs';
@@ -6,7 +6,6 @@ import { assertNoProblems, options, reopen, SIZES, useBrowser } from './realm-pa
 
 const page = useBrowser();
 const CALM = 700; // milliseconds
-const PROPHECY = { guest: 'well', truth: 0, visit: 0 };
 const DICE = { round: 0, faces: [2, 3], comesDay: 1 };
 
 // The guest of a late story stands before the king with the memory of that story.
@@ -26,7 +25,7 @@ const isRiddleShown = (tab) => tab.run('speechBubble.isRiddle');
 for (const [name, size] of Object.entries({ wide: SIZES.wide, upright: SIZES.upright })) {
   test(`what the seer says waits for the king, and it is known after a reload (${name})`, options, async () => {
     const tab = await page.open(size);
-    await tab.run(guestOf('seer', PROPHECY, 'late-seer'));
+    await tab.run(guestOf('seer', {}, 'late-seer'));
     await tab.run("game.answer(true); step(4); wholeBubble()");
     await tab.run('step(60)');
     assert.equal(await isRiddleShown(tab), true, 'a minute later it still stands there');
@@ -37,8 +36,8 @@ for (const [name, size] of Object.entries({ wide: SIZES.wide, upright: SIZES.upr
 
     await tab.run("goTo('asking')");
     await reopen(tab);
-    const isKnown = await tab.run('audience.late.running.seer.comesDay !== undefined');
-    assert.equal(isKnown, true);
+    const isOver = await tab.run("audience.late.running.seer === undefined && [...audience.storybook.facts].some((fact) => fact.startsWith('seer-has-told-'))");
+    assert.equal(isOver, true);
     assertNoProblems(tab);
   });
 }

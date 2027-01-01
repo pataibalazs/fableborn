@@ -12,10 +12,11 @@ const LATE_RULES = {
 // Stories with "isForEverybody" do not wait for a rich king. They have days of their own, so they never keep a trap away.
 const GUEST_STORY_RULES = { firstDay: 8, daysBetween: 4, chance: 0.5 };
 // These are finished, but they wait for a later version: none of them begins. Whoever leaves this list is in the game.
-const WAITING_STORIES = new Set(['strike', 'deal-accident', 'deal-guest', 'captain', 'cellar', 'ants', 'seer']);
+const WAITING_STORIES = new Set(['strike', 'deal-accident', 'captain', 'cellar', 'ants']);
 const LATE_GIFT = 'late-'; // before the id of a story: its rows in the evening, and its name in the ranking
 const COMES_FIRST = 'first:'; // before the id of a visitor who has to be the first one of the day
 const NEVER_ENDED = 0; // a day
+const MOST_FIGHTS_KEPT = 60;
 
 const LATE_STORIES = new Map();
 const LATE_VISITORS = new Set();
@@ -79,6 +80,7 @@ class LateStories {
     this.expected = {}; // visitor id -> story id, until he has got his answer
     this.waiting = []; // names of visitors who found no place yet
     this.first = []; // ids of those who want to be the first ones of the day
+    this.fights = []; // how the king's fighters have done: { id, day, isWon, isDead }
   }
 
   // What every function of a story gets besides the day and the amounts.
@@ -142,10 +144,12 @@ class LateStories {
   groupsOf(day, amounts) {
     const asked = this.stories.map((story) => ({ story, names: this.askWhoComes(story, day, amounts) }));
     const wanted = asked.filter(({ names }) => names.length > 0);
+    const isPromised = ({ story }) => story.isPromised?.({ own: this.running[story.id] }) === true; // the seer has said that he comes
     const isFirst = ({ story }) => Boolean(story.comesFirst);
-    const first = wanted.filter(isFirst);
-    const others = wanted.filter((group) => !isFirst(group));
-    return [first, others].map((groups) => groups.map(({ names }) => names));
+    const promised = wanted.filter(isPromised);
+    const first = wanted.filter((group) => isFirst(group) && !isPromised(group));
+    const others = wanted.filter((group) => !isFirst(group) && !isPromised(group));
+    return [[...promised, ...first], others].map((groups) => groups.map(({ names }) => names));
   }
 
   // Those of one story come together. Returns [who comes tomorrow, who comes later].
@@ -295,6 +299,26 @@ class LateStories {
     });
   }
 
+  // ---- the king's fighters
+  noteFight(fight) {
+    this.fights = [...this.fights, fight].slice(-MOST_FIGHTS_KEPT);
+  }
+
+  // [{ id, tried, won }] of everybody who has fought before this day. How it went today is a secret until the evening. When somebody
+  // has died, only the fights of his brother count.
+  recordOfFighters(day) {
+    const over = this.fights.filter((fight) => fight.day < day);
+    const ids = [...new Set(over.map(({ id }) => id))];
+    const records = ids.map((id) => {
+      const own = over.filter((fight) => fight.id === id);
+      const lastDeath = own.findLastIndex(({ isDead }) => isDead);
+      const ofNow = own.slice(lastDeath + 1);
+      const won = ofNow.filter(({ isWon }) => isWon);
+      return { id, tried: ofNow.length, won: won.length };
+    });
+    return records.filter(({ tried }) => tried > 0);
+  }
+
   // ---- the evening
   // Nobody new comes to the town while somebody stands in the way.
   get isRoadBlocked() {
@@ -350,22 +374,24 @@ class LateStories {
     this.running = Object.fromEntries(running);
     if (this.lastBegin !== null) this.lastBegin += difference;
     if (this.lastGuestBegin !== null) this.lastGuestBegin += difference;
+    this.fights = this.fights.map((fight) => ({ ...fight, day: fight.day + difference }));
   }
 
   pack() {
-    const { running, ended, begun, lastBegin, lastGuestBegin, lastId, expected, waiting, first } = this;
+    const { running, ended, begun, lastBegin, lastGuestBegin, lastId, expected, waiting, first, fights } = this;
     const known = { running, ended, begun, lastId, expected, waiting, first };
     if (lastBegin !== null) known.lastBegin = lastBegin;
     if (lastGuestBegin !== null) known.lastGuestBegin = lastGuestBegin;
+    if (fights.length > 0) known.fights = fights;
     return known;
   }
 
   // Older kingdoms have none. A story that is not in the game any more is quietly over.
-  unpack({ running = {}, ended = {}, begun = {}, lastBegin = null, lastGuestBegin = null, lastId = '', expected = {}, waiting = [], first = [] } = {}) {
+  unpack({ running = {}, ended = {}, begun = {}, lastBegin = null, lastGuestBegin = null, lastId = '', expected = {}, waiting = [], first = [], fights = [] } = {}) {
     const known = Object.entries(running).filter(([id]) => LATE_STORIES.has(id));
     Object.assign(this, {
       running: Object.fromEntries(known), ended: { ...ended }, begun: { ...begun }, lastBegin, lastGuestBegin, lastId,
-      expected: { ...expected }, waiting: [...waiting], first: [...first],
+      expected: { ...expected }, waiting: [...waiting], first: [...first], fights: [...fights],
     });
   }
 }
