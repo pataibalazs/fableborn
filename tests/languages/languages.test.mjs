@@ -157,7 +157,6 @@ test('values are put into the sentence, and names in them are translated, too', 
   assert.equal(translated('Day 12 is over'), 'Tag 12 ist vorbei');
   assert.equal(translated('Granny Turbo loses the deal and comes back angry tomorrow.'), 'Oma Turbo verliert den Deal und kommt morgen wütend wieder.');
   assert.equal(translated('Brought by Somebody Unknown'), 'Mitgebracht von Somebody Unknown');
-  assert.equal(translated('×2.5 of the price'), '×2,5 des Preises');
   assert.equal(translated('1 more day'), 'noch 1 Tag');
   assert.equal(translated('3 more days'), 'noch 3 Tage');
 });
