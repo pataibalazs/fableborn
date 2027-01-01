@@ -40,9 +40,13 @@ const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(i
 // Every speech bubble is shown alone, so each has a translation of its own.
 const bubblesOf = run('bubblesOf');
 
-// "asWritten" still has the place for a price that changes.
-function textsOfVisit({ words, bubbles, asWritten = { words, bubbles }, again, thanks, sorry, news, wisdom, sells, third }) {
-  return [...bubblesOf(asWritten), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, third?.label, third?.thanks, ...allTexts(plain(news))];
+// A guest's visit keeps what he says with the names of the numbers in it.
+const sentencesOf = (visit) => ({ ...visit, ...visit.said });
+
+function textsOfVisit(visit) {
+  const { words, bubbles, again, thanks, sorry, news, wisdom, sells, third, calm } = sentencesOf(visit);
+  const inCalmTown = calm ? [...textsOfVisit(calm.said), ...calm.plan.luck.good.lines, ...calm.plan.luck.bad.lines] : [];
+  return [...inCalmTown, ...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, third?.label, third?.thanks, ...allTexts(plain(news))];
 }
 
 function textsOfGuests() {
@@ -54,11 +58,12 @@ function textsOfGuests() {
 }
 
 function textsOfTheEvening() {
-  const luck = ofThoseWhoCome(constant('LUCK')).flatMap(({ good, bad, outcomes = [] }) => [good, bad, ...outcomes].flatMap((side) => side?.lines ?? []));
-  const events = ofThoseWhoCome(constant('EVENING_EVENTS')).flatMap(({ title, lines }) => [title, ...lines]);
+  const lucks = ofThoseWhoCome(constant('LUCK')).flat().filter(Boolean);
+  const luck = lucks.flatMap(({ good, bad, outcomes = [] }) => [good, bad, ...outcomes].flatMap((side) => side?.lines ?? []));
+  const evenings = [...ofThoseWhoCome(constant('EVENING_EVENTS')), ...ofThoseWhoCome(constant('EVENINGS_AFTER_NO'))];
+  const events = evenings.flatMap(({ title, titles = [], lines }) => [title, ...titles, ...lines]);
   const ill = ofThoseWhoCome(constant('ILLNESS')).flatMap(({ lines }) => lines);
-  const { tooRich, poor } = constant('TAKES_ALL');
-  return [...luck, ...events, ...ill, ...bubblesOf(tooRich), ...bubblesOf(poor), poor.thanks, poor.sorry];
+  return [...luck, ...events, ...ill];
 }
 
 function textsOfDeals() {
@@ -66,7 +71,7 @@ function textsOfDeals() {
   const titles = missions.map(({ title }) => title);
   const linesOf = constant('EVENING_LINES_OF_MISSIONS');
   const lines = ofThoseWhoCome(linesOf).flat();
-  const envoys = constant('ENVOYS').flatMap(({ announced, ...visit }) => [announced, ...textsOfVisit(visit)]);
+  const envoys = constant('ENVOYS').flatMap(({ announced, visits }) => [announced, ...Object.values(visits).flatMap(textsOfVisit)]);
   const pictures = ofThoseWhoCome(constant('DEAL_PICTURES')).map(({ words }) => words);
   const stops = ofThoseWhoCome(constant('MISSION_WORDS')).flatMap(({ stop }) => textsOfVisit(stop));
   const cutOffs = Object.values(constant('POWER_WORDS')).flatMap(textsOfVisit);
@@ -75,11 +80,11 @@ function textsOfDeals() {
 
 // The riddles of the Dark One, the miner who comes for help, and what only the real beast says.
 const RIDDLES = constant('RIDDLES');
-const riddles = [...RIDDLES.first, ...RIDDLES.second];
+const riddles = [...RIDDLES.first, RIDDLES.offer, ...RIDDLES.second];
 
 function textsOfDilemmas() {
   const { guest, thanks, sorry } = constant('REAL_BEAST');
-  const askedByTheBeast = constant(`TODAYS_CAST.get('${guest}').visits.map((visit) => asRealBeast(visit).words)`);
+  const askedByTheBeast = constant(`TODAYS_CAST.get('${guest}').visits.map((visit) => asRealBeast(visit).said.words)`);
   const asked = riddles.flatMap(({ ask, answers }) => [ask, ...answers]);
   const { buried, closed, ...lines } = constant('RESCUE_WORDS');
   const visits = [...buried, closed].flatMap(textsOfVisit);
@@ -118,10 +123,10 @@ function textsOfTalks() {
 
 // Only what is said before an answer.
 export function shownBubbles() {
-  const { tooRich, poor } = constant('TAKES_ALL');
-  const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits]));
+  const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits])).map(sentencesOf);
+  const calmVisits = visitsOfGuests.map(({ calm }) => calm?.said).filter(Boolean);
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
-  const usual = [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].map((visit) => visit.asWritten ?? visit).flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
+  const usual = [...visitsOfGuests, ...calmVisits, ...visitsOfTheRealm].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
   const { buried, closed } = constant('RESCUE_WORDS');
   const asks = riddles.map(({ ask }) => ask);
   return [...usual, ...asks, ...[...buried, closed].flatMap(bubblesOf), ...wordsOfStories.flatMap(lateBubblesIn)];
@@ -131,7 +136,7 @@ function textsOfTheRealm() {
   const visitors = constant('REALM_VISITORS').filter(({ id }) => !id.startsWith('stop-'));
   const visits = visitors.flatMap(({ name, visits: usual, forcedVisits = [] }) => [name, ...[...usual, ...forcedVisits].flatMap(textsOfVisit)]);
   const rowsOfEvening = run('[...ROWS_OF_REALM.values()]').map(({ name }) => name);
-  return [...visits, ...rowsOfEvening, ...allTexts(constant('REALM_WORDS')), ...allTexts(constant('PRICE_NOTES'))];
+  return [...visits, ...rowsOfEvening, ...allTexts(constant('REALM_WORDS'))];
 }
 
 // ---- the rooms and windows
@@ -142,12 +147,12 @@ function textsOfRooms() {
   const closedRankings = constant('CLOSED_RANKINGS').flatMap(({ label, about }) => [label, about]);
   tables.push(...closedRankings);
   const paperOfTribute = allTexts(constant('TRIBUTE_PAPER'));
-  const ofWedding = [...allTexts(constant('WEDDING_PAPER')), constant('QUEEN_WHISPER'), constant('WEDDING').waits];
+  const ofWedding = [...allTexts(constant('WEDDING_PAPER')), constant('QUEEN_WHISPER')];
   const single = ['ARRIVALS_TITLE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_QUESTS', 'START_ANEW'].map(constant);
   const labels = ['STOCK_ITEMS', 'RANKINGS'].flatMap((name) => constant(name).map(({ label }) => label));
   const places = Object.values(constant('PLACES')).map(({ title }) => title);
   const groups = Object.values(constant('ALBUM_GROUPS')).map(({ title }) => title);
-  return [...paperOfTribute, ...ofWedding, ...titled, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
+  return [...paperOfTribute, ...ofWedding, ...titled, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.values(constant('GOODS_OF_LETTERS'))];
 }
 
 // ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()

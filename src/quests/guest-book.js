@@ -12,6 +12,17 @@ const FORMER_GIVERS = { bread: 'linus-hum' };
 
 // They ask for the same again until they hear a yes: whoever offers a deal, and whoever tells a story from visit to visit.
 const ASKS_AGAIN = ['bridget-again', 'nanette-slick', 'mawrice', 'madame-dusa', WEDDING.guest];
+
+// When they have said everything, they begin with their first words again. The others said who they are in those.
+const BEGIN_AGAIN = ['chancellor-quillby', 'granny-purl', 'a-quiet-stranger', 'just-norman', 'nanette-slick', 'mawrice'];
+
+// Places in their lists of visits. "once": what can happen only once does not come again after a yes. "needs": this visit only comes
+// when that other one has got a yes. "last": he goes through his list once and stays with this visit for ever.
+const VISIT_ORDER = {
+  'timber-tom': { once: [1] }, // there is only one big tree in the market square
+  'osmund-threeroof': { once: [0, 2, 3], needs: { 1: 0 } }, // the feast is for the two countries that are one now
+  'bridget-again': { last: 4 }, // after her fifth wedding she gets divorced at breakfast
+};
 const movesOnAfterNo = (id) => !(id in MISSIONS) && !ASKS_AGAIN.includes(id);
 
 // The guests of today have their own words, roles and days, and some of them a new look.
@@ -19,11 +30,13 @@ function guestOfToday(character) {
   const { id, rank, look } = character;
   const { name, group, rank: newRank = rank, role, days, visits, brother } = TODAYS_CAST.get(id);
   const isStory = id === WEDDING.guest;
-  const isRare = isStory || id === RIDDLES.guest || GUESTS_WITH_PATIENCE.includes(id); // never before the time
+  const isRare = isStory || id in GUEST_SETTINGS.daysOfAttackers; // never before the time
   const restDays = isStory ? WEDDING.days.next : days;
+  const order = VISIT_ORDER[id];
+  const beginsAgain = BEGIN_AGAIN.includes(id);
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
-  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days: restDays, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
+  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days: restDays, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, beginsAgain, order, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
 }
 
 function guestOf(character) {
@@ -48,7 +61,7 @@ class GuestBook {
     const everybody = [...oldOnes, ...newOnes];
     const guests = everybody.map(guestOf);
     this.guests = new Map(guests.map((guest) => [guest.id, guest]));
-    this.planner = new DayPlanner([...this.guests.keys()], (id) => this.guests.get(id), { ...DAY_MIX });
+    this.planner = new DayPlanner([...this.guests.keys()], (id) => this.guests.get(id));
     this.planner.history.get(WEDDING.guest).nextDay = WEDDING.days.first; // a new king is too poor for her, see WEDDING
     this.requests = []; // everybody who comes, in order; the queue reads it
     this.guestCounts = new Map(); // day -> how many guests come
@@ -158,28 +171,25 @@ class GuestBook {
   }
 
   // Decided when he comes into the hall, so nobody changes while he waits there.
-  chooseBeast(id, amounts, day) {
+  chooseBeast(id, amounts) {
     if (id !== REAL_BEAST.guest) return;
     const past = this.planner.history.get(id);
-    const { change } = withTownPrices(this.requestOf(id), amounts, day);
-    if (isTimeForRealBeast(past, amounts, -change.gold)) past.beast = 'comes';
+    if (isTimeForRealBeast(amounts)) past.beast = 'comes';
   }
 
-  noteBeast(request, day) {
-    if (!isRealBeast(request)) return;
-    const past = this.planner.history.get(request.id);
-    past.beast = 'was here';
-    past.nextDay = day + REAL_BEAST.restDays;
-  }
-
-  // One no, and the wishes of Isabella Rose begin again with the first one. Then she takes more time. When there was too little gold
-  // for a yes, she only waits. See WEDDING.
-  noteWish({ id, isTooDear }, day, accepted) {
-    if (id !== WEDDING.guest || accepted) return;
-    const { first, next } = WEDDING.days;
+  noteBeast({ id }) {
+    if (id !== REAL_BEAST.guest) return;
     const past = this.planner.history.get(id);
-    if (isTooDear) past.nextDay = day + next;
-    else Object.assign(past, { visitsDone: 0, refused: 0, nextDay: day + first });
+    delete past.beast;
+  }
+
+  // One no, and the wishes of Isabella Rose begin again with the first one. Then she takes more time. Too little gold
+  // is a no as well. See WEDDING.
+  noteWish({ id }, day, accepted) {
+    if (id !== WEDDING.guest || accepted) return;
+    const { first } = WEDDING.days;
+    const past = this.planner.history.get(id);
+    Object.assign(past, { visitsDone: 0, refused: 0, nextDay: day + first });
   }
 
   // How many wishes of Isabella Rose the king has granted, one after the other. With the last one she is the queen.
@@ -221,7 +231,7 @@ class GuestBook {
     const { visits } = this.guests.get(request.id);
     const isToldAgain = this.planner.history.get(request.id).visitsDone >= visits.length; // nothing is added twice
     this.planner.record(request.id, day, accepted);
-    this.noteBeast(request, day);
+    this.noteBeast(request);
     this.noteWish(request, day, accepted);
     if (accepted && !isToldAgain) this.applyLastingEffect(request.effect);
     const isTimeToPlan = decisionsToday >= DECISIONS_BEFORE_PLANNING && this.plannedDay === day;

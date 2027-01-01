@@ -55,23 +55,13 @@ const DEBT_RULES = {
 const UNREST_RULES = {
   calming: 6, // the happiness after a yes to the angry villagers
   anger: 4, // what a no costs ...
-  plunder: { share: 0.1, least: 50 }, // ... and the gold that they take then, but never more than there is
+  plunder: 'g-10%g(25:40:60:80:100)!', // ... and the gold that they take then, but never more than there is
   restDays: 3, // they come at most every third day
-  // What they ask for in gold: more, the more people there are, but never more than he has in his purse.
-  prices: [{ below: 30, gold: 150 }, { below: 60, gold: 200 }, { below: Infinity, gold: 250 }],
+  price: 'g-20%g(50:80:120:160:200)!', // what they ask for, but never more than he has in his purse; see quests/amounts.js
   leastPrice: 20, // for less they do not even take off their boots
   leaving: { atLeast: 0.01, atMost: 0.3 }, // the share of those who leave every evening: just below the unrest, and at happiness 0
   peopleWhoStay: 5, // the last ones never leave, and nobody can take them
   takesPlaceOf: 'villager',
-};
-
-// Those who attack when they get nothing: a no takes a part of the people, and the larger the town, the sadder are the others.
-const ATTACK_RULES = {
-  share: 0.1,
-  sadness: [{ above: 330, happiness: 10 }, { above: 120, happiness: 7 }, { above: 50, happiness: 5 }], // of people; in a smaller town what stands with the visit
-  largeTown: 300, // with more people than this ...
-  restDays: 4, // ... one of them comes when none has been planned for so many days
-  takesPlaceOf: 'trade',
 };
 
 // Whoever wakes up with little wood, or with less bread than the supper needs, finds somebody in the queue on that day who brings or
@@ -158,10 +148,23 @@ function sellsJoy({ gold = 0, happiness = 0 } = {}) {
 const IDS_OF_THE_REALM = new Set([TAX_COLLECTOR, ANGRY_VILLAGERS]); // and those who come about a mission, see quests/missions.js
 const isOfTheRealm = ({ id }) => IDS_OF_THE_REALM.has(id);
 
-// Everything that an answer changes. After a no it is only what stands with the visit. The happiness after a yes follows from the
+// Nobody likes to hear a no, so every one of them costs some happiness. Only these do not care: the king has no choice with the first
+// one, the second one only blocks the road, a wrong guess is punishment enough, and a no to the last one means war.
+const SADNESS_OF_NO = { least: 1, without: [TAX_COLLECTOR, 'late-blocker', 'the-dark-one', 'mighty-envoy'] };
+
+// The third button is no real no, and neither is the one of a king who cannot pay a guest who waits for him.
+function changeOfNo({ id, changeIfRefused = {}, isThird }) {
+  const isWithout = isThird || SADNESS_OF_NO.without.includes(id);
+  if (isWithout) return { ...changeIfRefused };
+  const { happiness = 0 } = changeIfRefused;
+  const sadness = Math.min(-SADNESS_OF_NO.least, happiness);
+  return { ...changeIfRefused, happiness: sadness };
+}
+
+// Everything that an answer changes. After a no it is what stands with the visit. The happiness after a yes follows from the
 // role, but some guests and the visitors of the realm know it themselves. With "isWholeJoy" all of it is given, however happy the people are.
 function changeOfAnswer(request, accepted, role, amounts) {
-  if (!accepted) return { ...request.changeIfRefused };
+  if (!accepted) return changeOfNo(request);
   const { change } = request;
   const isAsItStands = isOfTheRealm(request) || request.isWholeJoy || sellsJoy(change);
   if (isAsItStands) return { ...change };
@@ -303,11 +306,11 @@ function offerOfCollector({ gold: purse }, taxDays = [], day = 1) {
 }
 
 // The gold that the angry villagers want, or 0 when there is not enough in the purse. They never lead a king into debt.
-function priceOfCalm({ gold, people }) {
-  const { gold: wanted } = UNREST_RULES.prices.find(({ below }) => people < below);
-  const inPurse = Math.floor(gold / 10) * 10;
-  const price = Math.min(wanted, inPurse);
-  return price >= UNREST_RULES.leastPrice ? price : 0;
+function priceOfCalm(amounts) {
+  const { price: rule, leastPrice } = UNREST_RULES;
+  const { gold } = changeNow(readAmounts(rule), amounts);
+  const price = -gold;
+  return price >= leastPrice ? price : 0;
 }
 
 // pays: 'gold' | 'nothing'
@@ -315,8 +318,7 @@ function calmingFor(pays, amounts) {
   const { calming, anger, plunder } = UNREST_RULES;
   const isAboutGold = pays === 'gold';
   const price = isAboutGold ? { gold: -priceOfCalm(amounts) } : {};
-  const wanted = Math.max(plunder.least, Math.round(amounts.gold * plunder.share));
-  const taken = isAboutGold ? { gold: -Math.min(wanted, amounts.gold) } : {};
+  const taken = isAboutGold ? changeNow(readAmounts(plunder), amounts) : {};
   return { change: { ...price, happiness: calming }, changeIfRefused: { ...taken, happiness: -anger } };
 }
 

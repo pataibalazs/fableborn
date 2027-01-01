@@ -1,24 +1,17 @@
-// Zark Muckerberg after a no: he has no deal here, so he tells the other villages bad things about our people. On some evenings our
-// people hear of it, and a few of them believe it and move away. That happens once after a no, and only when the king could have said yes.
-// It is over as soon as the king signs with him.
+// Zark Muckerberg after a no: he has no deal here, so he tells the other villages bad things about our people. On one of the next evenings
+// our people hear of it and are sad. That happens once after a no, and only when the king could have said yes. Then it is quiet until he
+// asks again, and it is over as soon as the king signs with him.
 const FALSE_NEWS_RULES = {
-  chance: 0.1, // on every evening after a no, until they have heard of it
+  evenings: { least: 1, most: 6 }, // after the no; he asks again a few days later
   sadness: -10, // happiness
-  leaving: 0.05, // the share of the people who move away
 };
 const NETWORK_OWNER = 'zark-muckerberg';
 const VISITS_OF_NETWORK_OWNER = [NETWORK_OWNER, `${STOP_VISIT}${NETWORK_OWNER}`, `${POWER_VISIT}${NETWORK_OWNER}`];
 
 const FALSE_NEWS_WORDS = {
   title: 'False news',
-  line: 'Zark tells the other villages bad things about our people. Some of us heard it, were sad, and moved away.',
+  line: 'Zark tells the other villages bad things about our people. We heard it, and we are sad.',
 };
-
-function changeByFalseNews(amounts) {
-  const { sadness, leaving } = FALSE_NEWS_RULES;
-  const count = thoseWhoDie(amounts, leaving); // the last ones never go
-  return count > 0 ? { happiness: sadness, people: -count } : { happiness: sadness };
-}
 
 // It waits all the time for his answer.
 addLateStory({
@@ -36,14 +29,16 @@ addLateStory({
     if (!isAboutNetwork) return own;
     if (accepted) return { isSpreading: false };
     const hadChoice = missingGoodFor(request.change, amounts) === undefined;
-    return hadChoice ? { isSpreading: true } : own;
+    return hadChoice ? { isSpreading: true, evenings: wholeBetween(FALSE_NEWS_RULES.evenings) } : own;
   },
 
-  evening({ amounts, own }) {
-    const isHeard = own.isSpreading && Math.random() < FALSE_NEWS_RULES.chance;
-    if (!isHeard) return null;
+  // "evenings" is how many are left, with this one. Older kingdoms have not counted them.
+  evening({ own }) {
+    if (!own.isSpreading) return null;
+    const { evenings = 1 } = own;
+    if (evenings > 1) return { own: { ...own, evenings: evenings - 1 } };
     const { title, line } = FALSE_NEWS_WORDS;
-    const change = changeByFalseNews(amounts);
+    const change = { happiness: FALSE_NEWS_RULES.sadness };
     return { own: { isSpreading: false }, change, title, line, look: NETWORK_OWNER };
   },
 });

@@ -1,13 +1,12 @@
 // A sculptor makes a beautiful statue of the king. She takes half of the gold for it, and it brings no gold, only happiness every
 // evening. It is a deal like all the others, see quests/missions.js. But when the people are unhappy, they pull the statue down.
-const STATUE_RULES = { fallsBelow: 30, restDays: 40 }; // happiness, days
+const STATUE_RULES = { fallsBelow: 30 }; // happiness
 
 const STATUES = {
   'sculptor-fine': {
     story: 'statue-fine', name: 'Marian Marble', voice: { voice: 'robin', tone: 1 },
-    title: 'The beautiful statue', leastGold: 1000, // so many must be there before she comes
-    price: { share: 0.5, least: 500 }, everyEvening: { happiness: 3 },
-    words: 'I make statues like this one, Your Majesty! A big one of you costs {price} gold and makes your people happy every evening. But unhappy people pull statues down. Shall I make it?',
+    title: 'The beautiful statue', price: 'g-50%g(500) w-20', everyEvening: { happiness: 4 }, // see quests/amounts.js
+    words: 'I make statues like this one, Your Majesty! A big one of you costs {gold} gold and {wood} wood. It makes people happy every evening, but unhappy people pull statues down. Shall I make it?',
     thanks: 'Thank you. It will still stand when we are all gone.', sorry: 'Then I make a statue of another king.',
     stop: {
       words: 'Your statue has to go, Your Majesty? People come from other countries to see it, and your town is proud of it. May it stay?',
@@ -23,13 +22,7 @@ const STATUES = {
   },
 };
 
-// Half of the gold, in round numbers.
-function priceOfStatue({ share, least }, { gold }) {
-  const part = Math.floor((gold * share) / 10) * 10;
-  return Math.max(least, part);
-}
-
-function addStatue(id, { story, name, voice, title, leastGold, price, everyEvening, words, thanks, sorry, stop, evenings, fall }) {
+function addStatue(id, { story, name, voice, title, price, everyEvening, words, thanks, sorry, stop, evenings, fall }) {
   const look = lateLook(id);
   const stopVisit = { ...stop, ...spokenWords(stop.words) };
   MISSIONS[id] = { title, evenings: OPEN_END, isOpen: true, everyEvening };
@@ -38,17 +31,18 @@ function addStatue(id, { story, name, voice, title, leastGold, price, everyEveni
   addLateVisitor(id, { name, voice, look });
   addLateVisitor(`${STOP_VISIT}${id}`, { name, voice, look, visit: stopVisit });
 
+  const canPay = (amounts) => hasEnoughFor(changeOfText(price, amounts), amounts);
   addLateStory({
     id: story,
-    restDays: STATUE_RULES.restDays,
+    restDays: restOfStory(story),
     face: id,
     words: { title, words, thanks, sorry, stop, evenings, fall },
-    most: { price: price.least }, // whoever has more gold pays a share of it, so nobody falls deeper into debt by it
+    most: { price: 500 }, // whoever has more gold pays a share of it, so nobody falls deeper into debt by it
 
     isReady({ amounts, effects }) {
       const hasNone = effects.missionOf(id) === undefined;
       const isCalm = moodOf(amounts) === 'calm';
-      return hasNone && isCalm && amounts.gold >= leastGold;
+      return hasNone && isCalm && canPay(amounts);
     },
 
     begin() {
@@ -56,13 +50,13 @@ function addStatue(id, { story, name, voice, title, leastGold, price, everyEveni
     },
 
     visitorsOf({ amounts, own }) {
-      return own.state === 'asks' && amounts.gold >= leastGold ? [id] : [];
+      return own.state === 'asks' && canPay(amounts) ? [id] : [];
     },
 
     requestOf({ amounts }) {
       const mission = missionOf(id);
-      const gold = priceOfStatue(price, amounts);
-      return { words: filled(words, { price: gold }), thanks, sorry, change: { gold: -gold }, changeIfRefused: {}, mission };
+      const change = changeOfText(price, amounts);
+      return { words: filled(words, numbersOf(change)), thanks, sorry, change, changeIfRefused: {}, mission };
     },
 
     // With a yes the deal begins like every other one, see Audience.begin().

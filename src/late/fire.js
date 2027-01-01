@@ -1,14 +1,12 @@
 // In a large town a street burns down in the night. In the morning the herald brings the news, and on the same day a father and his
 // daughter ask for new houses. When the king helps, the whole town is happy in the evening. When he does not, everybody hears
-// about it, and a fifth of the people leaves.
+// about it, and a tenth of the people leaves.
 const FIRE_RULES = {
-  peopleFrom: 200, // only in a town with more people
-  goldShare: 0.2, leastGold: 150, // what the new houses cost
-  woodShare: 0.15, leastWood: 60,
+  peopleFrom: 200, // only in a town with so many people
+  houses: 'g-20%g(80:80:120:160:200) w-30:30:60:80:100', // what the new houses cost, see quests/amounts.js
   joy: 15, // happiness, on the evening after a yes
   disappointment: -15, // and after a no
-  leaving: 0.2, // of the people, after a no
-  restDays: 20,
+  leaving: 0.1, // of the people, after a no
 };
 const FIRE_FAMILY = 'fire-family';
 
@@ -23,14 +21,6 @@ const FIRE_WORDS = {
   leave: 'You did not help after the fire. Everybody heard about it, and many people left.',
 };
 
-// In round numbers, so everybody can count along.
-function priceAfterFire({ gold, wood }) {
-  const { goldShare, leastGold, woodShare, leastWood } = FIRE_RULES;
-  const shareOfGold = Math.floor((gold * goldShare) / 10) * 10;
-  const shareOfWood = Math.floor(wood * woodShare);
-  return { gold: Math.max(leastGold, shareOfGold), wood: Math.max(leastWood, shareOfWood) };
-}
-
 function peopleAfterFire({ people }) {
   const wanted = Math.round(people * FIRE_RULES.leaving);
   const mayGo = Math.max(0, people - UNREST_RULES.peopleWhoStay);
@@ -43,16 +33,16 @@ addLateStory({
   id: 'fire',
   isForEverybody: true,
   comesFirst: true, // the herald has just said that they come today
-  restDays: FIRE_RULES.restDays,
+  restDays: restOfStory('fire'),
   face: FIRE_FAMILY,
   words: FIRE_WORDS,
   most: { price: 200 }, // whoever has more gold pays a share of it, so nobody falls deeper into debt by it
 
   // Only a king who can help is asked, or a no would be no choice.
   isReady({ amounts }) {
-    const { peopleFrom, leastGold, leastWood } = FIRE_RULES;
-    const canHelp = amounts.gold >= leastGold && amounts.wood >= leastWood;
-    return amounts.people > peopleFrom && canHelp;
+    const { peopleFrom, houses } = FIRE_RULES;
+    const price = changeOfText(houses, amounts);
+    return amounts.people >= peopleFrom && hasEnoughFor(price, amounts);
   },
 
   begin: () => ({ isNew: true }),
@@ -67,8 +57,8 @@ addLateStory({
 
   requestOf({ amounts }) {
     const { words, thanks, sorry } = FIRE_WORDS;
-    const { gold, wood } = priceAfterFire(amounts);
-    return { words: filled(words, { gold, wood }), thanks, sorry, change: { gold: -gold, wood: -wood }, changeIfRefused: {} };
+    const change = changeOfText(FIRE_RULES.houses, amounts);
+    return { words: filled(words, numbersOf(change)), thanks, sorry, change, changeIfRefused: {} };
   },
 
   answer: ({ accepted }) => ({ isHelped: accepted }),

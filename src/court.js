@@ -82,6 +82,7 @@ function settleAnswer(audience, { request, accepted, day, decisions, amounts }) 
   const promise = accepted ? promiseOf(request, later) : null;
   audience.effects.begin(request.id, later);
   if (accepted) audience.begin(request, day);
+  else if (request.afterNo && !request.isThird) audience.effects.begin(request.id, effectOfLuck(request.afterNo));
   if (request.isThird) audience.beginThird(request);
   audience.beginMagic(request, accepted);
   audience.record(request, day, accepted, decisions);
@@ -139,7 +140,7 @@ function inviteForTomorrow(audience, { requests, day, amounts }) {
   const { effects } = audience;
   const tomorrow = day + 1;
   const becauseOfState = realmVisitorsAfter(amounts);
-  const visitors = [...becauseOfState, ...effects.angryOwnersOfTomorrow(), ...effects.minersOfTomorrow(), ...effects.envoysOfTomorrow()];
+  const visitors = [...becauseOfState, ...effects.angryOwnersOfTomorrow(), ...effects.minersOfTomorrow(), ...effects.envoysOfTomorrow(audience.places)];
   const guestCount = audience.countOf(tomorrow);
   const ofTomorrow = requests.slice(0, guestCount);
   const later = requests.slice(guestCount);

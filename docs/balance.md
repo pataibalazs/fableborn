@@ -30,7 +30,7 @@ debts, the taxes of the evening, the growth and the happiness. All rules are in 
   grow in levels (`src/quests/deal-levels.js`). Below 30 happiness they pay half of the gold, below 10 none.
 - The king can owe 300 gold. The tax collector cannot be refused: he fills the purse up to 100 gold, and that costs 15 happiness, 20 for the
   second time within a week and 25 after that, and 1 more for every 50 gold.
-- The tax grows once more above 10,000 people. The Great Kingdom takes 5% of the gold every second evening and asks again after 7 days, or 10 days after a no; a no is a war
+- The tax grows once more above 10,000 people. The envoy of the Great Kingdom comes every 7 days and takes 25% of the gold, at least 120, 300, 500, 1200 or 2000 by the size of the town, also into debts down to -300; a no is a war
   that costs half of the gold and a quarter of the people on the same evening.
 
 Measured with `tests/economy.test.mjs` (30 kingdoms x 60 days, the same players in both games):

@@ -41,17 +41,6 @@ test('every wish costs twice as much as the one before it, the same in every tow
   });
 });
 
-test('the village has a row of its own in the one table of her prices', () => {
-  const { run, ask, audience } = courtWith(2);
-  run('WEDDING').prices.village = [25, 50, 100, 200, 400];
-  const inVillage = ask(amountsWith({ people: 50 }));
-  const inTown = ask(amountsWith({ people: 51 }));
-  assert.deepEqual([inVillage.change.gold, inTown.change.gold], [-100, -400]);
-  assert.match(inVillage.words, /100 gold/);
-  const [paper] = audience.questPapers(DAY, amountsWith({ people: 50 }));
-  assert.equal(paper.rows[1][1], 100, 'and the paper says the same');
-});
-
 test('each wish brings one happiness, the wedding ten, and a no takes one', () => {
   PRICES.forEach((price, granted) => {
     const isWedding = granted === PRICES.length - 1;
@@ -74,16 +63,14 @@ test('one no and everything begins again after 13 days, and inside the quest she
   assert.equal(ask().change.gold, -100);
 });
 
-test('whoever has too little gold has not said no: she waits for a week and wants the same', () => {
+test('too little gold is a no as well: one happiness less, and her wishes begin again after 13 days', () => {
   PRICES.forEach((price, granted) => {
     const poor = amountsWith({ gold: price - 301 }); // 300 can be borrowed
     const { run, past, ask, answer } = courtWith(granted);
-    const asked = ask(poor);
-    assert.equal(run('choiceOf')(asked, poor).canAccept, false);
-    assert.equal(asked.sorry, run('WEDDING.waits'));
-    assert.deepEqual(plain(answer(false, poor).now), {});
-    assert.deepEqual([past.visitsDone, past.nextDay], [granted, DAY + 7]);
-    assert.equal(ask().change.gold, -price);
+    assert.equal(run('choiceOf')(ask(poor), poor).canAccept, false);
+    assert.deepEqual(plain(answer(false, poor).now), { happiness: -1 });
+    assert.deepEqual([past.visitsDone, past.nextDay], [0, DAY + 13]);
+    assert.equal(ask().change.gold, -PRICES[0]);
   });
 });
 

@@ -7,8 +7,8 @@ const run = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const { guests } = run('new GuestBook()');
 const START = { gold: 1000, bread: 100, wood: 50, people: 100, happiness: 50 };
-const LUCKY = ['midnight-mittens', 'sir-osbert-rustwick', 'sir-pip-of-the-pot'];
-const AT_ONCE = [...LUCKY, 'goldie-the-wish-fish', 'count-valentin-plumeworth'];
+const LUCKY = ['midnight-mittens', 'sir-osbert-rustwick', 'sir-pip-of-the-pot', 'fungilina'];
+const AT_ONCE = [...LUCKY, 'count-valentin-plumeworth'];
 const LONGEST_ANSWER = 106; // letters
 const visitsOf = (id) => guests.get(id).visits.map((visit) => ({ ...visit, id }));
 
@@ -41,12 +41,13 @@ test('none of them speaks of the evening', () => {
 });
 
 test('the answer tells what luck has brought with the same yes', () => {
-  const luck = run('LUCK');
   LUCKY.forEach((id) => {
-    const { good, bad, share } = luck[id];
     const request = visitsOf(id).at(-1);
+    const { luck } = run('requestWithNumbers')(request, START);
+    const { good, bad, share, keepsThanks } = luck;
+    const goodLines = keepsThanks ? [request.thanks] : good.lines;
     const yeses = Array.from({ length: 2000 }, () => yesTo(request));
-    const goodOnes = yeses.filter(({ thanks }) => good.lines.includes(thanks));
+    const goodOnes = yeses.filter(({ thanks }) => goodLines.includes(thanks));
     const badOnes = yeses.filter(({ thanks }) => bad.lines.includes(thanks));
     assert.equal(goodOnes.length + badOnes.length, yeses.length, id);
     assert.ok(Math.abs(goodOnes.length / yeses.length - share) < 0.05, `${id}: ${goodOnes.length}`);

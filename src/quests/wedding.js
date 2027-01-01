@@ -1,9 +1,9 @@
 // The quest of Isabella Rose: what she wants and how often she comes stands in WEDDING, see todays-cast.js, and how her wishes are
-// counted in guest-book.js. Here is her paper on the board of the quests, what she says when the king has too little gold, and what she
+// counted in guest-book.js. Here is her paper on the board of the quests, and what she
 // whispers to him when she is the queen.
 const WEDDING_PAPER = {
   title: 'A Ring for Isabella',
-  goal: 'Grant her five wishes, and she marries you. One no, and they begin again. With too little gold she only waits.',
+  goal: 'Grant her five wishes, and she marries you. One no, and they begin again. Too little gold is a no, too.',
   rows: { next: 'She wants', price: 'It costs', comes: 'She asks again' },
   wishes: ['A dress for the ball', 'A golden carriage', 'A rose garden', 'A ring like an egg', 'The wedding'],
   granted: 'Wishes granted',
@@ -12,7 +12,7 @@ const WEDDING_PAPER = {
 const QUEEN_WHISPER = 'I would not trust this one.';
 const SECRET_GROUP = Object.keys(CROWN_PEOPLE);
 
-function dayOfNextWish(nextDay, day) {
+function dayOfNextVisit(nextDay, day) {
   const { soon, tomorrow, later } = WEDDING_PAPER;
   const days = nextDay - day;
   if (days <= 0) return soon;
@@ -20,27 +20,22 @@ function dayOfNextWish(nextDay, day) {
 }
 
 // The paper hangs there from the first yes to the wedding: a list with one paper, or an empty one.
-function weddingPapers({ planner, wishesGranted, hasQueen }, amounts, day) {
+function weddingPapers({ planner, wishesGranted, hasQueen }, day) {
   const isGoingOn = wishesGranted > 0 && !hasQueen;
   if (!isGoingOn) return [];
-  const { guest, prices } = WEDDING;
+  const { guest } = WEDDING;
   const { title, goal, rows: labels, wishes, granted } = WEDDING_PAPER;
   const { nextDay } = planner.history.get(guest);
-  const price = priceOfWish(wishesGranted, amounts);
+  const { visits } = TODAYS_CAST.get(guest);
+  const nextWish = visits[wishesGranted];
+  const price = -nextWish.change.gold;
   const rows = [
     [labels.next, wishes[wishesGranted]],
     [labels.price, price],
-    [labels.comes, dayOfNextWish(nextDay, day)],
+    [labels.comes, dayOfNextVisit(nextDay, day)],
   ];
-  const bar = { value: wishesGranted, of: prices.town.length, label: granted };
+  const bar = { value: wishesGranted, of: visits.length, label: granted };
   return [{ id: guest, look: guest, title, goal, rows, bar }];
-}
-
-// Whoever cannot pay does not say no: his answer costs nothing, and she asks for the same again, see noteWish() in guest-book.js.
-function withPatience(request, amounts) {
-  const isTooDear = missingGoodFor(request.change, amounts) !== undefined;
-  if (!isTooDear) return request;
-  return { ...request, isTooDear, sorry: WEDDING.waits, changeIfRefused: {} };
 }
 
 // The queen stands beside the throne from the morning after the wedding. She knows who belongs to the secret group.

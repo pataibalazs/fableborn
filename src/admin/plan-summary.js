@@ -1,48 +1,18 @@
 // Adds up a month: who comes how often, who never does, and which days look unusual.
-import { ROLE_NAMES } from './guests.js';
-import { addDays, datesFrom } from './plan-dates.js';
-import { GUEST_ROLES_IN_ORDER, mixOf } from './plan-generator.js';
-
-const MOST_ANIMALS = 2; // a day
-const BIG_REST = 4; // days without somebody else big before a big guest
-
-// Which roles have more or fewer guests than on a usual day.
-function roleRemark(counts, mix) {
-  const different = GUEST_ROLES_IN_ORDER.filter((role) => counts[role] !== mix[role]);
-  const parts = different.map((role) => `${counts[role]} ${ROLE_NAMES[role]} (${mix[role]} helyett)`);
-  return parts.join(', ');
-}
-
-const knownOn = (date, board, guests) => board.guestsOn(date).map((id) => guests.get(id)).filter(Boolean);
-
-// The generator counts it in the same way: whoever is big adds something big each time.
-const isBigDay = (date, board, guests) => knownOn(date, board, guests).some(({ size }) => size === 'big');
-
-function bigRemarks(date, board, guests) {
-  const lastDays = datesFrom(addDays(date, -BIG_REST), BIG_REST);
-  const isTooSoon = isBigDay(date, board, guests) && lastDays.some((other) => isBigDay(other, board, guests));
-  return isTooSoon ? ['Két nagy maradandó túl közel'] : [];
-}
+import { addDays } from './plan-dates.js';
 
 // Short sentences about a day, nothing when it is like the days of the game. The admin may do all of this on purpose.
-export function remarksOn(date, board, guests, mix) {
+export function remarksOn(date, board, guests) {
   const ids = board.guestsOn(date);
   if (ids.length === 0) return [];
-  const counts = mixOf(ids, guests);
-  const { animals, unknown } = counts;
-  const usual = mix.villager + mix.funny + mix.trade + mix.lasting;
+  const usual = GUEST_SETTINGS.guestsPerDay;
+  const unknown = ids.filter((id) => !guests.has(id));
   const dayBefore = board.guestsOn(addDays(date, -1));
   const again = ids.filter((id) => dayBefore.includes(id) && guests.has(id));
-  const first = guests.get(ids[0]);
-  const roles = roleRemark(counts, mix);
   const remarks = [];
   if (ids.length < usual) remarks.push(`Csak ${ids.length} vendég, a játék kiegészíti`);
   if (ids.length > usual) remarks.push(`Sok: ${ids.length} vendég, csak az első ${usual} jön`);
-  if (roles) remarks.push(roles);
-  if (first?.role === 'lasting' && ids.length > 1) remarks.push('Maradandó vendég jön elsőnek');
-  if (animals > MOST_ANIMALS) remarks.push(`${animals} állat egy napon`);
-  if (unknown > 0) remarks.push(`${unknown} ismeretlen vendég`);
-  remarks.push(...bigRemarks(date, board, guests));
+  if (unknown.length > 0) remarks.push(`${unknown.length} ismeretlen vendég`);
   again.forEach((id) => remarks.push(`${guests.get(id).name} előző nap is jön`));
   return remarks;
 }
@@ -58,7 +28,7 @@ export function countVisits(dates, board) {
   return counts;
 }
 
-export function summaryOf(dates, board, guests, mix) {
+export function summaryOf(dates, board, guests) {
   const counts = countVisits(dates, board);
   const known = [...guests.values()];
   const byName = (one, other) => one.name.localeCompare(other.name);
@@ -66,7 +36,7 @@ export function summaryOf(dates, board, guests, mix) {
   const coming = known.filter(({ id }) => counts.has(id)).sort(byCount);
   const missing = known.filter(({ id }) => !counts.has(id)).sort(byName);
   const unusual = dates
-    .map((date) => ({ date, remarks: remarksOn(date, board, guests, mix) }))
+    .map((date) => ({ date, remarks: remarksOn(date, board, guests) }))
     .filter(({ remarks }) => remarks.length > 0);
   const emptyCount = dates.filter((date) => board.isEmpty(date)).length;
   return { counts, coming, missing, unusual, emptyCount };

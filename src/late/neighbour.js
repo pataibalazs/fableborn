@@ -1,7 +1,9 @@
 // The quest of the bet: the king of the next village says that his people will be happier than ours after five days. His number
 // goes up and down between 80 and 90. What helps are guests who make people happy.
 const NEIGHBOUR_RULES = {
-  prize: 500, // gold, but a king who loses never pays more than half of what he has
+  win: 'g20%t(80:80:80:120:200)', // see quests/amounts.js
+  lose: 'g-20%g(80:80:120:160:200)',
+  peopleFrom: 300,
   evenings: 5,
   begins: { least: 84, most: 86 }, // the happiness of the other village
   parties: { least: 80, most: 90 }, // it always stays between these
@@ -10,11 +12,11 @@ const NEIGHBOUR_RULES = {
 const NEIGHBOUR = 'neighbour';
 
 const NEIGHBOUR_WORDS = {
-  words: 'Nobody is as happy as my people in the next village! I give a huge party every night. I bet 500 gold: in five days my people are happier than yours. Do you dare?',
+  words: 'I give a huge party every night, and nobody is as happy as my people! Let us bet. If yours are happier in five days, you get {win} gold. If not, I get {lose} gold. Do you dare?',
   thanks: 'Ha! Listen tonight, and you will hear our drums!',
   sorry: 'What a pity. My party goes on without you.',
   title: 'The bet with King Hops',
-  goal: 'Whose people are happier after five evenings? The winner gets {prize} gold.',
+  goal: 'Whose people are happier after five evenings? You win {win} gold, or you pay {lose} gold.',
   rows: { own: 'Your people', his: 'His people', left: 'Evenings left' },
   bars: { own: 'You', his: 'King Hops' },
   won: 'Your people are happier. King Hops lost the bet and pays you.',
@@ -33,18 +35,31 @@ function rivalAfterParty({ rival }) {
   return clamp(rival + step, least, most);
 }
 
-// With the third button the king has doubled it, see third-ideas.js.
-const prizeOfBet = ({ prize = NEIGHBOUR_RULES.prize }) => prize;
-
-function answerToBet({ request, accepted, own }) {
-  if (request.isThird) return { ...own, isOn: true, prize: NEIGHBOUR_RULES.prize * THIRD_RULES.bet.times };
-  return accepted ? { ...own, isOn: true } : null;
+// What both of them have bet on this day: { win, lose }. It stays the same until the last evening.
+function betOfNow(amounts) {
+  const { win, lose } = NEIGHBOUR_RULES;
+  const won = changeOfText(win, amounts);
+  const lost = changeOfText(lose, amounts);
+  return { win: won.gold, lose: -lost.gold };
 }
 
+// An older kingdom has saved one prize for both.
+const savedBet = ({ prize = 500, win = prize, lose = prize }) => ({ win, lose });
+
+// With the third button the king has doubled it, see third-ideas.js.
+function answerToBet({ request, accepted, own }) {
+  const { win, lose } = request.bet;
+  const { times } = THIRD_RULES.bet;
+  if (request.isThird) return { ...own, isOn: true, win: win * times, lose: lose * times };
+  return accepted ? { ...own, isOn: true, win, lose } : null;
+}
+
+// Nobody gets into debt by a bet.
 function endOfBet(own, amounts) {
-  const prize = prizeOfBet(own);
+  const { win, lose } = savedBet(own);
   const isWon = amounts.happiness >= own.rival;
-  const gold = isWon ? prize : -takenFromPurse(amounts, prize);
+  const inPurse = Math.max(0, amounts.gold);
+  const gold = isWon ? win : -Math.min(lose, inPurse);
   const { title, won, lost } = NEIGHBOUR_WORDS;
   return { own: null, change: { gold }, title, line: isWon ? won : lost, picture: isWon ? 'neighbour-good' : 'neighbour-bad' };
 }
@@ -54,11 +69,11 @@ addLateStory({
   id: NEIGHBOUR,
   face: NEIGHBOUR,
   isQuest: true,
-  restDays: 30,
-  most: { gold: NEIGHBOUR_RULES.prize, price: NEIGHBOUR_RULES.prize },
+  restDays: restOfStory(NEIGHBOUR),
+  most: { gold: 206, price: 200 },
   words: NEIGHBOUR_WORDS,
 
-  isReady: () => true, // in good and in bad times
+  isReady: ({ amounts }) => amounts.people >= NEIGHBOUR_RULES.peopleFrom && amounts.gold >= betOfNow(amounts).lose, // in good and in bad times
 
   begin: ({ day }) => ({ beginDay: day, evenings: NEIGHBOUR_RULES.evenings, rival: wholeBetween(NEIGHBOUR_RULES.begins), isOn: false }),
 
@@ -67,9 +82,10 @@ addLateStory({
     return asksToday ? [NEIGHBOUR] : [];
   },
 
-  requestOf() {
+  requestOf({ amounts }) {
     const { words, thanks, sorry } = NEIGHBOUR_WORDS;
-    return { words, thanks, sorry };
+    const bet = betOfNow(amounts);
+    return { words: filled(words, bet), thanks, sorry, bet };
   },
 
   answer: answerToBet,
@@ -85,7 +101,7 @@ addLateStory({
     if (!own.isOn) return null;
     const { title, goal, rows, bars } = NEIGHBOUR_WORDS;
     return {
-      title, goal: filled(goal, { prize: prizeOfBet(own) }),
+      title, goal: filled(goal, savedBet(own)),
       rows: [[rows.own, amounts.happiness], [rows.his, own.rival], [rows.left, own.evenings]],
       bar: { value: amounts.happiness, of: HAPPINESS_RULES.most, rival: own.rival, label: bars.own, rivalLabel: bars.his },
     };

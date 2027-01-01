@@ -1,41 +1,39 @@
-// The Great Kingdom next door. As soon as the king has once had a lot of gold or people, its envoy comes and asks for a tribute. After a
-// yes a part of the gold goes there on this evening and on every second one after it. The king cannot end that by himself, so it has a
-// paper on the board of the quests. After a no there is war on the same evening, and it takes half of the gold and a quarter of the
-// people. To somebody who pays the envoy comes back every week, after a war some days later, and always when the town has become larger
-// or smaller, and he asks whether the king agrees. What the king has answered is saved as "tribute" with the audience.
+// The Great Kingdom next door. As soon as the king has once had a lot of gold or people, its envoy comes and asks for a tribute. It is a
+// lot, and it is paid at once: also a king with little gold can say yes, but then he has debts. After a no there is war on the same
+// evening, and it takes half of the gold and a quarter of the people. The envoy comes back every week, whatever the answer was, and the
+// king cannot end that by himself, so it has a paper on the board of the quests. What he has answered is saved as "tribute".
 const TRIBUTE_RULES = {
   visitor: 'mighty-envoy',
   gold: 1000, people: 500, // whoever has once had one of them is noticed
-  share: 0.05, // of the gold ...
-  everyDays: 2, // ... on every second evening
+  price: 'g-25%g(120:300:500:1200:2000)', // in a village, a large village, a small town, a middle town and a city; see amounts.js
   asksAgain: RARE_DAYS.tribute,
   war: { gold: 0.5, people: 0.25 }, // the shares that it takes
   takesPlaceOf: 'trade',
 };
 const NEVER_ASKED = 0; // a day
 const UNKNOWN_SIZE = 0; // of the town
-const createTribute = () => ({ isNoticed: false, isPaying: false, isWar: false, askedDay: NEVER_ASKED, sinceDay: NEVER_ASKED, size: UNKNOWN_SIZE, paid: 0 });
+const createTribute = () => ({ isNoticed: false, isPaying: false, isWar: false, askedDay: NEVER_ASKED, size: UNKNOWN_SIZE, paid: 0 });
 
-// What he says: the first time, every week to somebody who pays, again after a no, and when the size of the town has changed.
+// What he says: the first time, to somebody who has paid, again after a no, and when the town has another size than on his last visit.
 const TRIBUTE_VISITS = {
   first: {
-    words: 'The Great Kingdom wants its share. You are rich now, so you pay us, too: every second evening 5 of every 100 gold. If not, *there is war tonight*. Do you pay?',
+    words: 'The Great Kingdom wants its share. You are rich now, so you pay us, too: {gold} gold every week. If not, *there is war tonight*. Do you pay?',
     thanks: 'A wise answer. Our soldiers leave your town alone.', sorry: 'Then our soldiers come tonight. They take half of your gold and a quarter of your people.',
   },
   goesOn: {
-    words: 'A week is over. Every second evening you pay us 5 of every 100 gold. Do we still agree? If you rebel, there is war tonight. Do you go on paying?',
+    words: 'A week is over, and our soldiers are hungry again. Today it is {gold} gold. Do we still agree? If you rebel, there is war tonight. Do you go on paying?',
     thanks: 'Good. Then we stay friends.', sorry: 'You rebel? Then our soldiers come tonight.',
   },
   again: {
-    words: 'The Great Kingdom asks you once more: every second evening 5 of every 100 gold. If not, there is war again tonight. Do you pay now?',
+    words: 'The Great Kingdom asks you once more. Today it wants {gold} gold. If not, there is war again tonight. Do you pay now?',
     thanks: 'Good. Then our soldiers go home.', sorry: 'Then the soldiers come back. And so do I.',
   },
   larger: {
-    words: 'Your town is larger now. We see that from far away. You pay every second evening 5 of every 100 gold. If not, there is war tonight. Do you agree?',
+    words: 'Your town is larger now. We see that from far away. Today we want {gold} gold. If not, there is war tonight. Do you agree?',
     thanks: 'Good. We write that down in our big book.', sorry: 'Then our soldiers come tonight and make your town smaller.',
   },
   smaller: {
-    words: 'Your town is smaller now, but we still want our share: every second evening 5 of every 100 gold. If not, there is war tonight. Do you agree?',
+    words: 'Your town is smaller now, but we still want our share: {gold} gold. If not, there is war tonight. Do you agree?',
     thanks: 'Good. A small town, but a wise king.', sorry: 'Then our soldiers come tonight. They know the way.',
   },
 };
@@ -60,13 +58,13 @@ function noticeWealth(tribute, { gold, people }) {
 // The size of a town is the level of the deals that it can fill, see deal-levels.js. An older kingdom has not heard of it yet.
 const hasNewSize = ({ size }, amounts) => size !== UNKNOWN_SIZE && size !== levelForTown(amounts);
 
-function isEnvoyDue(tribute, amounts, day) {
-  const { isNoticed, askedDay, isPaying } = tribute;
-  if (!isNoticed) return false;
+// He does not come as long as there is nothing to take.
+function isEnvoyDue({ isNoticed, askedDay, isPaying }, { gold }, day) {
+  if (!isNoticed || gold <= 0) return false;
   if (askedDay === NEVER_ASKED) return true;
   const { afterYes, afterNo } = TRIBUTE_RULES.asksAgain;
-  const isTime = day - askedDay >= (isPaying ? afterYes : afterNo);
-  return isTime || hasNewSize(tribute, amounts);
+  const restDays = isPaying ? afterYes : afterNo;
+  return day - askedDay >= restDays;
 }
 
 function visitOfTribute(tribute, amounts) {
@@ -76,43 +74,30 @@ function visitOfTribute(tribute, amounts) {
   return isPaying ? TRIBUTE_VISITS.goesOn : TRIBUTE_VISITS.again;
 }
 
-function tributeRequest(request, amounts, tribute) {
-  const { words, bubbles, thanks, sorry } = visitOfTribute(tribute, amounts);
-  return { ...request, words, bubbles, thanks, sorry, change: {}, changeIfRefused: {} };
+// What the king has to pay, never more than he can borrow: so a yes is always possible. "asked" are the amounts from the moment when the
+// envoy began to speak.
+function priceOfTribute(asked, amounts) {
+  const { gold } = changeOfText(TRIBUTE_RULES.price, asked);
+  const mostHeCanPay = amounts.gold - STOCK_LIMITS.gold;
+  return Math.min(-gold, mostHeCanPay);
 }
 
-// Whoever pays already goes on in the same rhythm.
-function tributeAfterAnswer(tribute, { accepted, day, amounts }) {
-  const { isPaying } = tribute;
-  const sinceDay = isPaying && accepted ? firstDayOfTribute(tribute) : day;
-  return { ...tribute, askedDay: day, sinceDay, isPaying: accepted, isWar: !accepted, size: levelForTown(amounts) };
+function tributeRequest(request, { asked, amounts, tribute }) {
+  const visit = visitOfTribute(tribute, asked);
+  const price = priceOfTribute(asked, amounts);
+  const said = saidWithNumbers(visit, { gold: price });
+  return { ...request, ...said, change: { gold: -price }, changeIfRefused: {} };
 }
 
-// Older kingdoms only know when they have been asked.
-const firstDayOfTribute = ({ sinceDay, askedDay }) => (sinceDay === NEVER_ASKED ? askedDay : sinceDay);
-
-// How many days it is until the next evening with a payment: 0 is this evening. The first one is that of the yes.
-function daysToTribute(tribute, day) {
-  const { everyDays } = TRIBUTE_RULES;
-  const firstDay = firstDayOfTribute(tribute);
-  const daysSince = Math.max(0, day - firstDay);
-  const over = daysSince % everyDays;
-  return over === 0 ? 0 : everyDays - over;
+function tributeAfterAnswer(tribute, { request, accepted, day, amounts }) {
+  const price = accepted ? -request.change.gold : 0;
+  const paid = tribute.paid + price;
+  return { ...tribute, askedDay: day, isPaying: accepted, isWar: !accepted, size: levelForTown(amounts), paid };
 }
 
-function shareOfPurse(gold, share) {
-  const inPurse = Math.max(0, gold);
-  return Math.round(inPurse * share);
-}
+const shareOfPurse = (gold, share) => Math.round(Math.max(0, gold) * share);
 
-// What goes to the Great Kingdom this evening, as a list with one gift or none, like those of giftsOfRealm().
-function tributeOfEvening(tribute, { gold }, day) {
-  const isDue = tribute.isPaying && daysToTribute(tribute, day) === 0;
-  const part = isDue ? shareOfPurse(gold, TRIBUTE_RULES.share) : 0;
-  return part > 0 ? [{ id: TRIBUTE, change: { gold: -part }, evenings: 0 }] : [];
-}
-
-// The same for a war. "gold" is what the soldiers find. The last people always stay, see leastOf() in realm-rules.js.
+// What a war takes this evening, as a list with one gift or none, like those of giftsOfRealm(). "gold" is what the soldiers find. The last people always stay, see leastOf() in realm-rules.js.
 function warOfEvening({ isWar }, { gold, people }) {
   if (!isWar) return [];
   const { war } = TRIBUTE_RULES;
@@ -124,18 +109,17 @@ function warOfEvening({ isWar }, { gold, people }) {
 // The paper on the board of the quests, see late/quest-place.js. Nobody can end this quest.
 const TRIBUTE_PAPER = {
   title: 'Tribute to the Great Kingdom',
-  goal: 'You have promised to pay the Great Kingdom. Every week its envoy asks whether you go on.',
+  goal: 'You have promised to pay the Great Kingdom. Every week its envoy comes and takes a lot of gold.',
   rows: { next: 'Next payment', price: 'With the gold of today', paid: 'Paid so far' },
-  tonight: 'tonight', tomorrow: 'tomorrow',
 };
 
-function tributePapers(tribute, { gold }, day) {
+function tributePapers(tribute, amounts, day) {
   if (!tribute.isPaying) return [];
-  const { title, goal, rows: labels, tonight, tomorrow } = TRIBUTE_PAPER;
-  const isTonight = daysToTribute(tribute, day) === 0;
+  const { title, goal, rows: labels } = TRIBUTE_PAPER;
+  const nextDay = tribute.askedDay + TRIBUTE_RULES.asksAgain.afterYes;
   const rows = [
-    [labels.next, isTonight ? tonight : tomorrow],
-    [labels.price, shareOfPurse(gold, TRIBUTE_RULES.share)],
+    [labels.next, dayOfNextVisit(nextDay, day)],
+    [labels.price, priceOfTribute(amounts, amounts)],
     [labels.paid, tribute.paid],
   ];
   return [{ id: TRIBUTE, look: TRIBUTE_RULES.visitor, title, goal, rows }];

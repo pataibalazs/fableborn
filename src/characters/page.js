@@ -8,7 +8,7 @@ const SOON_TITLE = 'Coming soon';
 const ANY_DAY = 1;
 // Some prices and all of the happiness depend on the kingdom. These numbers are for one in the middle.
 const EXAMPLE_KINGDOM = { gold: 200, bread: 40, wood: 20, people: 20, happiness: 50 };
-const RICH_KINGDOM = { ...EXAMPLE_KINGDOM, gold: 900 };
+const SAD_KINGDOM = { ...EXAMPLE_KINGDOM, happiness: CALM_TOWN.from - 1 };
 const POOR_KINGDOM = { ...EXAMPLE_KINGDOM, gold: 0 };
 const KINGDOM_IN_DEBT = { ...EXAMPLE_KINGDOM, gold: STOCK_LIMITS.gold };
 const GOOD_NAMES = { gold: 'gold', bread: 'bread', wood: 'wood', people: 'people', happiness: 'happiness' };
@@ -39,15 +39,15 @@ const isSameAsBefore = (request, before) => before.some(({ words }) => words ===
 function requestsOfGuest({ id, name, visits, brother }) {
   const asGuest = (visit, amounts) => {
     const request = { ...visit, id, name };
-    return visit.isLuckyAtOnce ? request : readyRequest(request, ANY_DAY, amounts);
+    return visit.isLuckyAtOnce ? requestWithNumbers(request, amounts) : readyRequest(request, ANY_DAY, amounts);
   };
   const allVisits = brother ? [...visits, brother] : visits;
   const usual = allVisits.map((visit) => asGuest(visit, EXAMPLE_KINGDOM));
   if (id === DIPLOMAT) return [...usual, ...requestsOfEnvoys()];
-  if (id !== TAKES_ALL.guest) return usual;
-  const toTheRich = asGuest(visits[0], RICH_KINGDOM);
-  const toThePoor = asGuest(visits[0], POOR_KINGDOM);
-  return [...usual, toTheRich, toThePoor];
+  const withOtherWords = allVisits.filter(({ calm }) => calm); // in a sad town he says something else
+  const inSadTown = withOtherWords.map((visit) => asGuest(visit, SAD_KINGDOM));
+  const everything = [...inSadTown, ...usual];
+  return everything.filter((request, index) => !isSameAsBefore(request, everything.slice(0, index)));
 }
 
 // What Al Liance says when he does not come alone.
@@ -146,9 +146,9 @@ function effectLine(request, accepted, role) {
   const parts = chipsOf(now);
   if (later) parts.push(whenText(later), ...chipsOf(later.left));
   if (accepted && request.event) parts.push('this evening', ...chipsOf(request.event.change));
-  const onlyOutcome = accepted && request.isLucky ? onlyOutcomeOf(request.id) : undefined;
-  if (onlyOutcome) parts.push('this evening', ...chipsOf(onlyOutcome.change));
-  else if (accepted && request.isLucky) parts.push('the evening decides the rest');
+  if (!accepted && request.afterNo) parts.push('this evening', ...chipsOf(request.afterNo.change));
+  if (accepted && request.prizes) parts.push(...chipsOf({ gold: request.prizes.small }), 'or', ...chipsOf({ gold: request.prizes.large }));
+  if (accepted && request.isLucky) parts.push('the evening decides the rest');
   if (accepted && request.isLuckyAtOnce) parts.push('the rest is pure luck, at once');
   if (accepted && request.magic) parts.push(MAGIC_WORDS[request.magic]);
   const isAboutFriends = request.id === DIPLOMAT;
@@ -157,26 +157,12 @@ function effectLine(request, accepted, role) {
   if (accepted && request.isInvention) parts.push('the evening shows what it is');
   if (accepted && request.keepsCalm) parts.push(`no angry villagers for ${PEACEMAKER.calmEvenings} days`);
   if (accepted && request.sells) parts.push(howManyOf(request.sells));
-  if (!accepted && request.eats?.share > 0) parts.push(`${Math.round(request.eats.share * 100)}% of the people, but at least ${request.eats.least}`);
-  if (accepted && request.isIll) parts.push('in the evening 20 to 25% of the people die');
+  if (accepted && request.isIll) parts.push('in the evening one in ten of the people dies');
   if (accepted && request.isWedding) parts.push('every evening', ...chipsOf(WEDDING.everyEvening));
   if (parts.length === 0) parts.push('nothing changes');
   line.className = 'effect';
   line.append(...translatedParts(parts));
   return line;
-}
-
-// Somebody whose yes always ends in the same way.
-function onlyOutcomeOf(id) {
-  const outcomes = LUCK[id]?.outcomes ?? [];
-  return outcomes.length === 1 ? outcomes[0] : undefined;
-}
-
-function luckyChips({ change, most }, { times, pays } = {}) {
-  if (pays) return [goodChip('gold', `×${pays} of the price`)];
-  if (times) return [goodChip('gold', `×${times}`)];
-  if (most) return [goodChip('gold', `+${change.gold} to +${most}`)];
-  return chipsOf(change);
 }
 
 // ---- the page
@@ -194,16 +180,18 @@ function sayingLine(label, text) {
   return line;
 }
 
-// One example of what the Dark One asks in each round, with its three answers. Which one is right is drawn anew every time.
-function riddleLines() {
+// One example of what the Dark One asks in each round, with its answers. Which one is right is drawn anew every time.
+function riddleLines({ prizes }) {
   const lineOf = (label, { ask, answers }) => {
     const names = answers.map(translated).join(' / ');
     return sayingLine(label, `${translated(ask)} (${names})`);
   };
   const first = lineOf('First:', RIDDLES.first[0]);
-  const second = lineOf('Then:', RIDDLES.second[0]);
+  const offered = { ...RIDDLES.offer, ask: filled(RIDDLES.offer.ask, prizes) };
+  const offer = lineOf('Then:', offered);
+  const second = lineOf('And then:', RIDDLES.second[0]);
   const right = sayingLine('Right answers:', 'chance decides, every time anew');
-  return [first, second, right];
+  return [first, offer, second, right];
 }
 
 // The third button with its key, and what the guest says to it.
@@ -222,7 +210,7 @@ function requestItem(request, role) {
   asked.className = 'asked';
   asked.textContent = isRiddle ? translated('Two questions, and three answers each') : everyBubble(request);
   item.append(asked);
-  if (isRiddle) item.append(...riddleLines());
+  if (isRiddle) item.append(...riddleLines(request));
   if (sells) item.append(sayingLine('After the yes:', sells.ask));
   if (thanks) item.append(sayingLine(isRiddle ? 'All right:' : 'Yes:', thanks));
   if (wisdom) item.append(sayingLine('And then:', wisdom));
@@ -232,12 +220,12 @@ function requestItem(request, role) {
   return item;
 }
 
-function luckItem(title, side, rule) {
+function luckItem(title, side) {
   const item = document.createElement('li');
   const heading = document.createElement('p');
   const line = document.createElement('p');
   const lines = side.lines.map((text) => sayingLine('', text));
-  const chips = luckyChips(side, rule);
+  const chips = chipsOf(side.change);
   heading.className = 'asked';
   heading.textContent = translated(title);
   line.className = 'effect';
@@ -260,34 +248,37 @@ function inventionItems() {
   return [...good.map(itemFor('good', percent)), ...bad.map(itemFor('bad', 100 - percent))];
 }
 
-function luckItems(id) {
+const linesOfLuck = ({ outcomes, good, bad }) => (outcomes ?? [good, bad]).flatMap(({ lines }) => lines).join();
+
+// How it can end, with the numbers of this kingdom. Most guests have one kind of luck, some another one on each visit.
+function luckItems({ id, requests }) {
   if (MISSIONS[id]?.isInvention) return inventionItems();
-  const luck = LUCK[id];
-  if (!luck) return [];
-  const onlyOutcome = onlyOutcomeOf(id);
-  if (onlyOutcome) return [luckItem('In the evening, every time', onlyOutcome)];
-  if (luck.outcomes) return luck.outcomes.map((outcome, index) => luckItem(`In the evening, one of ${luck.outcomes.length} by chance: number ${index + 1}`, outcome));
-  const titles = titlesOfLuck(luck);
-  const good = luckItem(titles.good, luck.good, luck);
-  const bad = luckItem(titles.bad, luck.bad);
-  return [good, bad];
+  const lucks = requests.map(({ luck }) => luck).filter(Boolean);
+  const allLines = lucks.map(linesOfLuck);
+  const different = lucks.filter((luck, index) => allLines.indexOf(allLines[index]) === index);
+  return different.flatMap(itemsOfLuck);
 }
 
-const SNAIL_RACE = 'nanette-slick'; // the race of the second snail ends in the evening
+function itemsOfLuck({ outcomes, good, bad, ...rule }) {
+  if (outcomes) return outcomes.map((outcome, index) => luckItem(`In the evening, one of ${outcomes.length} by chance: number ${index + 1}`, outcome));
+  const titles = titlesOfLuck(rule);
+  const sides = [[titles.good, good], [titles.bad, bad]];
+  const possible = sides.filter(([, { lines }]) => lines.length > 0);
+  return possible.map(([title, side]) => luckItem(title, side));
+}
 
 // 'now', 'evening', 'daily' or 'magic'. Somebody can have two of them.
 function timingsOf({ id }) {
   if (id in MAGIC_OF_GUESTS) return ['magic'];
   const { timing } = timingOf(id);
   if (id in MISSIONS) return ['daily'];
-  if (id in ILLNESS || id === SNAIL_RACE) return [timing, 'evening'];
+  if (id in ILLNESS) return [timing, 'evening'];
   return id === WEDDING.guest ? [timing, 'daily'] : [timing];
 }
 
 // Whether chance decides what a yes brings. A rule that somebody could know is no chance: the date, or the right answers.
 function outcomeOf({ id }) {
-  const luck = LUCK[id];
-  const isLuckyGuest = Boolean(luck) && !luck.onDays && !onlyOutcomeOf(id);
+  const isLuckyGuest = allLuckOf(id).some(({ onDays }) => !onDays);
   const deal = MISSIONS[id];
   const isLuckyDeal = Boolean(deal?.mostGold || deal?.isInvention);
   return isLuckyGuest || isLuckyDeal ? 'random' : 'sure';
@@ -402,7 +393,7 @@ function openedCard(character) {
   const words = document.createElement('div');
   const requestItems = requests.map((request) => requestItem(request, role));
   const [firstVisit, ...otherVisits] = requestItems;
-  const otherItems = [...otherVisits, ...luckItems(id)];
+  const otherItems = [...otherVisits, ...luckItems(character)];
   const pictures = eveningPicturesOnCard(character);
   const pictureCount = pictures.flatMap((row) => [...row.children]).length;
   const areFew = pictureCount <= MOST_PICTURES;

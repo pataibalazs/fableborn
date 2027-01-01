@@ -48,7 +48,6 @@ const SOURCES_OF_GOLD = [
   { label: 'Guests', of: ({ guests }) => guests },
   { label: 'Taxes', of: ({ gifts }) => goldOfGifts(gifts, ({ id }) => id === TAXES) },
   { label: 'Deals', of: ({ gifts }) => goldOfGifts(gifts, ({ isDeal }) => isDeal === true) },
-  { label: 'Tribute to the Great Kingdom', of: ({ gifts }) => goldOfGifts(gifts, ({ id }) => id === TRIBUTE) },
   { label: 'War with the Great Kingdom', of: ({ gifts }) => goldOfGifts(gifts, ({ id }) => id === WAR) },
 ];
 const REST_OF_GOLD = 'Bakery and buildings'; // what the king has bought himself

@@ -1,15 +1,15 @@
-// The traps and quests that wait for a rich king. Each of them is a story in a file of its own beside this one, and it only says
+// The traps and quests. Each of them is a story in a file of its own beside this one, and it only says
 // what happens: who comes on which day, what is asked, and what the evening brings. When a story begins, how many of its visitors
 // one day can have, and what is saved is decided here. Only calculates, so the simulators and the server use it as well.
 const LATE_RULES = {
-  richFrom: 700, // gold; a story only begins when the king has more
-  daysBetween: 4, // from one beginning to the next one, at least ...
+  firstDay: 8, // no story begins before it
+  daysBetween: 2, // from one beginning to the next one, at least ...
   chance: 0.5, // ... and after that on every morning with this chance, so nobody can count the days
   visitorsADay: 2, // more than these only come when one story sends them together
   takesPlaceOf: 'trade',
   mostOfPurse: 0.5, // no trap ever takes more than this share of the gold
 };
-// Stories with "isForEverybody" do not wait for a rich king. They have days of their own, so they never keep a trap away.
+// Stories with "isForEverybody" have days of their own, so they never keep another one away.
 const GUEST_STORY_RULES = { firstDay: 8, daysBetween: 4, chance: 0.5 };
 // These are finished, but they wait for a later version: none of them begins. Whoever leaves this list is in the game.
 const WAITING_STORIES = new Set(['strike', 'deal-accident', 'captain', 'cellar', 'ants']);
@@ -75,7 +75,7 @@ class LateStories {
     this.ended = {}; // story id -> the day on which it was over
     this.begun = {}; // story id -> how often it has begun, for the ranking
     this.lastBegin = null; // a day
-    this.lastGuestBegin = null; // the same for a story that is for everybody
+    this.lastGuestBegin = null; // the same for a story with "isForEverybody"
     this.lastId = '';
     this.expected = {}; // visitor id -> story id, until he has got his answer
     this.waiting = []; // names of visitors who found no place yet
@@ -184,10 +184,10 @@ class LateStories {
     this.waiting = [...ids, ...this.waiting];
   }
 
-  // One for a rich king comes first. When there is none, one for everybody can begin. Returns the story, or undefined.
+  // A trap or a quest comes first. When there is none, one for everybody can begin. Returns the story, or undefined.
   beginOne(day, amounts) {
-    const forRichKing = this.mayBegin(day, amounts) ? this.beginOneOf(false, day, amounts) : undefined;
-    if (forRichKing) return forRichKing;
+    const usual = this.mayBegin(day) ? this.beginOneOf(false, day, amounts) : undefined;
+    if (usual) return usual;
     return this.mayBeginForEverybody(day) ? this.beginOneOf(true, day, amounts) : undefined;
   }
 
@@ -220,7 +220,7 @@ class LateStories {
     this.begun[id] = (this.begun[id] ?? 0) + 1;
   }
 
-  // Some stories do not wait for a rich king, and they do not keep the others waiting either, see deal-trouble.js.
+  // Some stories do not wait for their turn, and they do not keep the others waiting either, see deal-trouble.js.
   beginThoseByThemselves(day, amounts) {
     const stories = [...LATE_STORIES.values()].filter(({ beginsByItself }) => beginsByItself);
     const ready = stories.filter((story) => this.isReady(story, day, amounts));
@@ -233,10 +233,10 @@ class LateStories {
     return day >= firstDay && isRested && Math.random() < chance;
   }
 
-  mayBegin(day, { gold }) {
-    const { richFrom, chance } = LATE_RULES;
+  mayBegin(day) {
+    const { firstDay, chance } = LATE_RULES;
     const isDayFree = this.hasTrapRested(day) && !this.isDayTaken;
-    return gold > richFrom && isDayFree && Math.random() < chance;
+    return day >= firstDay && isDayFree && Math.random() < chance;
   }
 
   isReady(story, day, amounts) {

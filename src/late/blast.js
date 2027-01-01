@@ -1,7 +1,8 @@
 // Doc Tremor wants to try his new powder beside the gold mine, and he pays for it. He says it himself: it will be a huge explosion.
-// After a yes the mine falls in on the same evening, for sure. To get the people out costs more than he pays, see quests/mine.js.
+// After a yes the mine falls in on the same evening, but only one time in two. To get the people out can cost more than he pays, see
+// quests/mine.js.
 const BLASTER = 'late-doc-tremor';
-const BLAST_RULES = { gold: 300, restDays: 40 };
+const BLAST_RULES = { gold: 300, chance: 0.5 }; // how likely the mine falls in
 
 const BLAST_WORDS = {
   words: 'I made a new powder, Your Majesty, and tonight I want to try it beside your mine. It will be a HUGE explosion! You get {gold} gold for it. May I?',
@@ -22,7 +23,7 @@ addLateStory({
   face: BLASTER,
   isQuest: false,
   most: { gold: BLAST_RULES.gold },
-  restDays: BLAST_RULES.restDays,
+  restDays: restOfStory('blast'),
   words: BLAST_WORDS,
   isReady: isMineWorthABlast,
   begin: () => ({ state: 'asks' }),
@@ -33,7 +34,8 @@ addLateStory({
     return { words: filled(words, { gold }), thanks, sorry, change: { gold }, changeIfRefused: {} };
   },
   answer({ accepted, effects }) {
-    if (accepted) effects.shakeMine();
+    const isTooStrong = Math.random() < BLAST_RULES.chance;
+    if (accepted && isTooStrong) effects.shakeMine();
     return null;
   },
   evening: ({ own }) => ({ own, change: {} }),

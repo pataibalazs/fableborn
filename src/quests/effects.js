@@ -253,12 +253,17 @@ function promiseOfMission({ everyEvening }) {
   return isEmptyChange(brings) ? null : { keys: Object.keys(brings), evenings: null };
 }
 
+// Only good things are promised, and the rest is a surprise.
+function promiseOfEvent({ change }) {
+  return change.gold > 0 ? { keys: ['gold'], evenings: 1 } : null;
+}
+
 // Which goods a yes still brings, and when, for the short line in the bubble: { keys, evenings }, or null. "evenings" is
 // null when it never ends.
 function promiseOf(request, later) {
   if (request.isWedding) return { keys: Object.keys(WEDDING.everyEvening), evenings: null };
   if (request.isLucky || request.isInvention) return { keys: [], evenings: 1, isUnsure: true };
-  if (request.event) return { keys: ['gold'], evenings: 1 };
+  if (request.event) return promiseOfEvent(request.event);
   if (request.mission) return promiseOfMission(request.mission);
   const isEveryEvening = MORNING_EFFECTS.includes(request.effect);
   if (isEveryEvening) return { keys: [request.effect], evenings: null };
@@ -317,25 +322,27 @@ class RunningEffects {
     this.turnedAway = 0; // how many wanted to come on such an evening
     this.arrived = []; // what came on that evening: { id, change, evenings, line }, how many are still to come, none when it never ends; { isDeal, title, isQuiet, isUnpaid } of a mission, and "outcome" of what could end in several ways
     this.heard = {}; // how often each envoy has been here, see envoys.js; the ranking counts what they brought
+    this.metOn = {}; // and the last day on which he was here
   }
 
-  noteEnvoy({ id }) {
+  noteEnvoy({ id }, day) {
     this.heard[id] = (this.heard[id] ?? 0) + 1;
+    this.metOn[id] = day;
   }
 
   // Who comes with Al Liance on the morning after his news: a list with one of them, or with nobody.
-  envoysOfTomorrow() {
+  envoysOfTomorrow(places) {
     const friendship = this.missionOf(DIPLOMAT);
     const isGoingOn = friendship !== undefined && !friendship.isStopping;
     const news = this.arrived.find(({ isDeal, id }) => isDeal && id === DIPLOMAT);
     const envoy = isGoingOn && news ? envoyWithLook(news.outcome) : undefined;
-    return envoy ? [{ id: envoy.id }] : [];
+    return envoy ? [{ id: envoy.id, isForFree: isEnvoyForFree(envoy, places) }] : [];
   }
 
   // On some evenings of the friendship somebody is on his way. "possible" are those who can come now.
   drawFriend(possible) {
     const isWorking = this.workingMissions.some(isFriendship);
-    return isWorking ? drawEnvoy(possible) : undefined;
+    return isWorking ? drawEnvoy(possible, this.metOn) : undefined;
   }
 
   begin(id, later) {
@@ -409,7 +416,7 @@ class RunningEffects {
     const closed = mineWithoutPeople(mine);
     if (isMinerComing) closed.isAsking = true;
     this.running = this.running.map((effect) => (effect === mine ? closed : effect));
-    return changeWhenLost();
+    return changeWhenLost(mine);
   }
 
   settleRescue(accepted) {
@@ -548,7 +555,7 @@ class RunningEffects {
     const withPresents = presents.reduce((before, gift) => this.receive(before, gift), amounts);
     const resting = this.running.filter(isResting);
     const open = this.running.filter((effect) => !isResting(effect));
-    const badEvenings = open.filter((effect) => fallsIn(effect, withPresents)).map(mineOnBadEvening);
+    const badEvenings = open.filter((effect) => fallsIn(effect, withPresents)).map((effect) => mineOnBadEvening(effect, withPresents));
     const fallen = badEvenings.map(({ next }) => next);
     const isFallen = ({ id }) => fallen.some((mine) => mine.id === id);
     const working = open.filter((effect) => !(effect.isMission && isFallen(effect)));
@@ -598,20 +605,23 @@ class RunningEffects {
   moveDay(difference) {
     if (this.paidOn === NO_EVENING) return;
     this.paidOn = Math.max(NO_EVENING, this.paidOn + difference);
+    const met = Object.entries(this.metOn);
+    const moved = met.map(([id, day]) => [id, Math.max(0, day + difference)]);
+    this.metOn = Object.fromEntries(moved);
   }
 
   pack() {
-    const { running, paidOn, arrived, heard } = this;
-    return { running, paidOn, arrived, heard };
+    const { running, paidOn, arrived, heard, metOn } = this;
+    return { running, paidOn, arrived, heard, metOn };
   }
 
   // Older kingdoms have nothing that is still to come.
-  unpack({ running = [], paidOn = NO_EVENING, arrived = [], heard = {} } = {}) {
+  unpack({ running = [], paidOn = NO_EVENING, arrived = [], heard = {}, metOn = {} } = {}) {
     const ofToday = running.map(withoutEnd);
     const stillRunning = ofToday.filter((effect) => !effect.isMission || isKnownDeal(effect));
     const knownGifts = arrived.filter((gift) => !gift.isDeal || isKnownDeal(gift));
     const stillShown = knownGifts.map(withoutCountdown);
-    Object.assign(this, { running: stillRunning, paidOn, arrived: stillShown, heard: { ...heard } });
+    Object.assign(this, { running: stillRunning, paidOn, arrived: stillShown, heard: { ...heard }, metOn: { ...metOn } });
   }
 }
 

@@ -30,13 +30,14 @@ const isDifference = (change) => isObject(change) && Object.entries(change).ever
 const isGain = (change) => isDifference(change) && Object.values(change).every((amount) => amount > 0);
 const isOutcome = (outcome) => typeof outcome === 'string' || Number.isInteger(outcome); // see drawLuck()
 const EFFECTS_EXAMPLE = {
-  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), factor: maybe(0), level: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), works: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), goldShare: maybe(0), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe(''), wanted: maybe(wholeFrom(1)) }],
+  running: [{ id: '', left: isGain, evenings: wholeFrom(1, 999), line: maybe(''), cost: maybe(isDifference), isMission: maybe(false), isStopping: maybe(false), isCutOff: maybe(false), isCollapsed: maybe(false), isBuried: maybe(false), eveningsInside: maybe(wholeFrom(0)), inside: maybe(wholeFrom(0)), isShaken: maybe(false), isAsking: maybe(false), askIn: maybe(wholeFrom(0)), safe: maybe(wholeFrom(0)), reopened: maybe(''), isQuiet: maybe(false), illShare: maybe(0), outcome: maybe(isOutcome), isMourning: maybe(false), isOpen: maybe(false), factor: maybe(0), level: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), works: maybe(wholeFrom(1, MOST_DEAL_LEVEL)), goldShare: maybe(0), lived: maybe(wholeFrom(0)), title: maybe(''), isSecret: maybe(false), nights: maybe(''), goodNight: maybe(isDifference), badNight: maybe(isDifference), ahead: maybe([isDifference]), diary: maybe([{ change: isDifference, line: '', friends: 0 }]), friends: maybe(0), keepsCalm: maybe(false), strike: maybe(wholeFrom(1, 99)), wage: maybe(wholeFrom(1, 999)), atOnce: maybe(isDifference), soFar: maybe(isDifference) }], paidOn: wholeFrom(0), arrived: [{ id: '', change: isDifference, evenings: maybe(wholeFrom(0, 999)), line: maybe(''), isDeal: maybe(false), isBad: maybe(false), title: maybe(''), isUnpaid: maybe(false), isQuiet: maybe(false), outcome: maybe(isOutcome), isLate: maybe(false), look: maybe(''), picture: maybe(''), wanted: maybe(wholeFrom(1)) }],
   heard: maybe(listed(wholeFrom(0))),
+  metOn: maybe(listed(wholeFrom(0))),
 };
 // What the Dark One asks today, see quests/riddles.js.
 const isPlaceIn = (list) => (value) => Number.isInteger(value) && list[value] !== undefined;
 function isRiddle(riddle) {
-  if (!fits(riddle, { day: 0, questions: [0], right: [0], done: wholeFrom(0, 1) })) return false;
+  if (!fits(riddle, { day: 0, questions: [0], right: [0], done: wholeFrom(0, 2) })) return false;
   const { questions: [first, second], right } = riddle;
   const areQuestionsKnown = isPlaceIn(RIDDLES.first)(first) && isPlaceIn(RIDDLES.second)(second);
   const isAnswer = wholeFrom(0, RIDDLE_ANSWERS - 1);
@@ -62,7 +63,7 @@ const SAVE_EXAMPLE = {
   },
   guests: {
     day: wholeFrom(1), place: wholeFrom(0), plannedDay: wholeFrom(1), mix: isMix, bigDays: maybe([wholeFrom(1)]), coming: [''], planDate: maybe(''),
-    history: listed({ visitsDone: wholeFrom(0), refused: maybe(wholeFrom(0)), nextDay: wholeFrom(0), lastPlanned: wholeFrom(-9), lastBefore: maybe(wholeFrom(-9)), beast: maybe(''), isFinished: false, ending: wholeFrom(1, 2) }),
+    history: listed({ visitsDone: wholeFrom(0), refused: maybe(wholeFrom(0)), nextDay: wholeFrom(0), lastPlanned: wholeFrom(-9), lastBefore: maybe(wholeFrom(-9)), lastVisit: maybe(wholeFrom(0)), yesTo: maybe([wholeFrom(0)]), awayUntil: maybe(wholeFrom(0)), beast: maybe(''), isFinished: false, ending: wholeFrom(1, 2) }),
     counts: listed(wholeFrom(0, 999)), morningGifts: isGift, brothers: maybe(listed({ count: wholeFrom(1), isNew: false })),
   },
   fleet: {
@@ -77,6 +78,7 @@ const SAVE_EXAMPLE = {
   founders: maybe({ yard: FOUNDER_EXAMPLE, bakery: FOUNDER_EXAMPLE }),
   magic: maybe({ effect: '' }), // only while the picture is strange
   riddle: (value) => value === undefined || isRiddle(value), // only while the Dark One stands there
+  asked: maybe({ id: '', day: wholeFrom(1), gold: 0, bread: 0, wood: 0, people: wholeFrom(0), happiness: isHappiness, chance: 0 }), // only while somebody stands there, see amountsWhenAsked()
   lastAnswers: maybe(listed(false)), // only of guests who remember them, see quests/talks.js
   called: maybe(['']), // only while somebody waits whom an admin has called, see src/panel/kingdom.js
   taxDays: maybe([wholeFrom(1)]), // older kingdoms do not have these two
@@ -244,7 +246,7 @@ function packWaiting(request) {
   return { id };
 }
 
-function packAudience({ guestBook, storybook, effects, late, bakery, yard, founders, tribute, magic, riddle, lastAnswers, called, day, place, taxDays, angryDay }, queue) {
+function packAudience({ guestBook, storybook, effects, late, bakery, yard, founders, tribute, magic, riddle, asked, lastAnswers, called, day, place, taxDays, angryDay }, queue) {
   const stillCalled = [...new Set(called)].filter((calledId) => queue.some(({ id }) => id === calledId));
   const { planner, requests, guestCounts, plannedDay, morningGifts } = guestBook;
   return {
@@ -258,11 +260,12 @@ function packAudience({ guestBook, storybook, effects, late, bakery, yard, found
     tribute: { ...tribute },
     ...(magic && { magic }),
     ...(riddle && { riddle }),
+    ...(asked && { asked }),
     ...(stillCalled.length > 0 && { called: stillCalled }),
     ...(Object.keys(lastAnswers).length > 0 && { lastAnswers }),
     taxDays, angryDay,
     guests: {
-      day, place, plannedDay, morningGifts, mix: planner.mix, bigDays: planner.bigDays, coming: requests.map(nameOf), planDate: guestBook.planDate, brothers: guestBook.brothers,
+      day, place, plannedDay, morningGifts, mix: { ...DAY_MIX }, coming: requests.map(nameOf), planDate: guestBook.planDate, brothers: guestBook.brothers,
       history: Object.fromEntries(planner.history), counts: Object.fromEntries([...guestCounts].slice(-3)),
     },
   };
@@ -287,7 +290,7 @@ const VISITS_ABOUT_DEALS = /^(stop|revenge|plea)-/;
 const guestOfOldVisit = ({ id = '' }) => id.replace(VISITS_ABOUT_DEALS, '');
 const isAboutOldDeal = ({ id = '' }) => VISITS_ABOUT_DEALS.test(id) && !isKnownDeal({ id: guestOfOldVisit({ id }) });
 
-function unpackAudience(audience, { queue, stories, guests, effects, late, bakery, yard, founders = {}, tribute = createTribute(), magic = null, riddle = null, lastAnswers = {}, called = [], taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
+function unpackAudience(audience, { queue, stories, guests, effects, late, bakery, yard, founders = {}, tribute = createTribute(), magic = null, riddle = null, asked = null, lastAnswers = {}, called = [], taxDays = [], angryDay = NO_EVENING, day, decisions, today = [], stock }) {
   const { guestBook, storybook } = audience;
   const known = unpackStories(storybook, stories);
   unpackGuests(audience, guests);
@@ -297,7 +300,7 @@ function unpackAudience(audience, { queue, stories, guests, effects, late, baker
   audience.yard.unpack(yard);
   audience.founders = { ...createFounderPlans(), ...founders };
   audience.tribute = { ...createTribute(), ...tribute };
-  Object.assign(audience, { magic, riddle, lastAnswers: { ...lastAnswers }, called: [...called], taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
+  Object.assign(audience, { magic, riddle, asked, lastAnswers: { ...lastAnswers }, called: [...called], taxDays, angryDay, people: stock?.people, amounts: stock ?? {} });
   const wasCollectorHere = today.some(({ id }) => id === TAX_COLLECTOR);
   if (wasCollectorHere) audience.collectorDay = day;
   const requestOf = (request) => {
@@ -314,7 +317,7 @@ function unpackAudience(audience, { queue, stories, guests, effects, late, baker
   audience.endForgottenDeals();
 }
 
-function unpackGuests(audience, { day, place, plannedDay, morningGifts, bigDays, coming, history, counts, planDate = '', brothers = {} }) {
+function unpackGuests(audience, { day, place, plannedDay, morningGifts, coming, history, counts, planDate = '', brothers = {} }) {
   const { guestBook } = audience;
   const { planner } = guestBook;
   Object.assign(audience, { day, place });
@@ -323,7 +326,6 @@ function unpackGuests(audience, { day, place, plannedDay, morningGifts, bigDays,
     Object.assign(past, history[id]);
     past.isFinished = planner.isStoryTold(id, past.visitsDone); // he may have got new words since then
   });
-  planner.bigDays = bigDays ?? planner.bigDaysFromHistory();
   Object.assign(guestBook, {
     plannedDay, morningGifts, planDate,
     guestCounts: new Map(Object.entries(counts).map(([number, count]) => [Number(number), count])),
