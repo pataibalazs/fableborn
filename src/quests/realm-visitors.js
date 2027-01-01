@@ -74,6 +74,7 @@ function readyRequest(request, day, amounts, taxDays) {
   const asked = requestOfNow(request, day, amounts, taxDays);
   const isOwnPrice = request.id === TAX_COLLECTOR || request.id === ANGRY_VILLAGERS;
   if (isOwnPrice) return asked;
+  if (request.id === WEDDING.guest) return wishOfNow(asked, amounts);
   const priced = withTownPrices(asked, amounts, day);
   return asked.eats ? withBreadInStore(priced, asked, amounts) : priced;
 }

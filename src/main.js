@@ -80,7 +80,7 @@ game.onAnswer = (request, accepted, told = null) => {
   const visit = told ?? { id: request.id, day: game.day, accepted, isStoryOver: isStoryOver(request, accepted, audience.guestBook) };
   const earnedSeals = album.meet(visit);
   earnedSeals.forEach(({ title }) => places.announce(`New royal seal in your book: ${title}`));
-  const gift = accepted && trophyBroughtBy(request.id, audience.guestBook.planner.history);
+  const gift = accepted && trophyBroughtBy(request.id, audience.guestBook.planner.history, audience.storybook.facts);
   if (gift) bringToShelf(gift);
 };
 

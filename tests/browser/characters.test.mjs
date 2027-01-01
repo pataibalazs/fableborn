@@ -45,7 +45,7 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const readable = [...later, ...said].map(withoutSigns);
   readable.forEach((text) => assert.ok(everything.includes(text), text));
   assert.ok(!everything.includes('*'));
-  assert.equal(await tab.run("document.querySelectorAll('#characters .picture canvas').length"), shown.length + 15); // Big Gourdon has seven harvests, and Al Liance comes alone or with one of nine people
+  assert.equal(await tab.run("document.querySelectorAll('#characters .picture canvas').length"), shown.length + 16); // Big Gourdon has seven harvests, Isabella Rose is also a queen, and Al Liance comes alone or with one of nine people
   assert.equal(await tab.run("document.querySelectorAll('input, textarea, select').length"), 0); // the only buttons narrow the list
   assert.deepEqual(tab.problems, []);
   await tab.close();

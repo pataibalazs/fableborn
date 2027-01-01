@@ -137,7 +137,16 @@ function withThirdGame(saved) {
   const bakery = { ...converted.bakery, isOpen: isBakeryOpen };
   const yard = { ...new Yard().pack(), isOpen: !isNew };
   const effects = withDealLevels(converted.effects, converted.stock);
-  return { ...converted, bakery, yard, effects };
+  const stories = withKeptRose(converted);
+  return { ...converted, bakery, yard, effects, stories };
+}
+
+// Isabella Rose once brought her rose with the second yes. Her wishes of then count as wishes of now, and the rose stays on the shelf.
+function withKeptRose({ stories, guests }) {
+  const { visitsDone = 0 } = guests.history[WEDDING.guest] ?? {};
+  const ROSE_OF_THEN = 2;
+  const isLost = visitsDone >= ROSE_OF_THEN && visitsDone < WEDDING.rose;
+  return isLost ? { ...stories, facts: [...stories.facts, ROSE_IS_KEPT] } : stories;
 }
 
 // After "Start a new kingdom" only the book of faces is there, see startOver().

@@ -205,19 +205,56 @@ function drawFlowerArch(layer, x, floor) {
   [28, 34, 40].forEach((y, i) => [x - 23, x + 23].forEach((left) => layer.rect(left, y, 2, 2, flowers[i % 3])));
 }
 
-const RICE = [[19, 23], [17, 18], [22, 17], [20, 12], [27, 13], [30, 18], [24, 9]]; // the same on the other side
+// Everything that she has wished for is there: the golden carriage, the rose garden and the ring with its stone.
+const WEDDING_PLACES = { arch: 54, king: 48, bride: 65, guest: 89, hen: 36, ring: { x: 59, y: 33 }, floor: 47 }; // "ring" is its stone
 
-function drawIsabellaWedding(layer, { look }) {
-  const { white } = PALETTE;
-  const [one, two] = DANCERS.map((dancer) => withArmsUp(dancer));
-  const king = TODAYS_LOOKS['kingsley-knockoff']; // the only drawing of the king on his feet
+function drawGoldenCarriage(part, x, floor) {
+  const { gold, blue, red, wood } = PALETTE;
+  const rows = ['.....yyyyyy.....', '...yyGGGGGGyy...', '..yGGGGGGGGGGy..', '.yGbbbbbbGooGGo.', '.yGbBBBBbGoyGGo.', '.yGbBBBBbGoyGGo.', '.yGbbbbbbGoyGGo.', '..yGGrGGGGooGo..', '...oooooooooo...'];
+  part.map(rows, { y: gold[4], G: gold[3], o: gold[2], b: blue[4], B: blue[3], r: red[3] }, x, floor - 15);
+  part.rect(x + 7, floor - 17, 2, 2, gold[3]);
+  [x + 3, x + 12].forEach((middle) => {
+    fillDisc(part, middle, floor - 4, 3, gold[1]);
+    fillDisc(part, middle, floor - 4, 2, wood[4]);
+    part.rect(middle, floor - 4, 1, 1, gold[1]);
+  });
+}
+
+function drawRoseBush(layer, x, floor, wide) {
+  const { leaf, red, pink, white } = PALETTE;
+  const colors = [red[3], pink[3], red[3], white[4]];
+  layer.outlined((part) => {
+    part.rect(x + 1, floor - 6, wide - 2, 7, leaf[2]);
+    part.rect(x, floor - 4, wide, 5, leaf[2]);
+    part.rect(x + 2, floor - 7, wide - 5, 1, leaf[3]);
+  });
+  for (let i = 0; i < Math.floor(wide / 3); i += 1) layer.rect(x + 1 + i * 3, floor - 5 + ((i * 2) % 5), 2, 2, colors[i % 4]);
+}
+
+// The place without the people, also for the picture that moves.
+function drawWeddingGarden(layer) {
+  const { arch, floor } = WEDDING_PLACES;
   drawBandedSky(layer, SUNSET);
   drawMeadow(layer, 40);
-  drawFlowerArch(layer, 47, 47);
-  putFigure(layer, one, 10, 47, { isSmiling: true });
-  putFigure(layer, two, 86, 47, { isFlipped: true, isSmiling: true });
-  putFigure(layer, king, 39, 47);
-  putFigure(layer, look, 58, 47, { isFlipped: true });
-  RICE.forEach(([x, y]) => [x, 95 - x].forEach((left) => layer.rect(left, y, 1, 2, white[4])));
-  putHen(layer, 24, 51);
+  layer.outlined((part) => drawGoldenCarriage(part, 6, 45));
+  drawFlowerArch(layer, arch, floor);
+}
+
+// In front of everybody.
+function drawRoseGarden(layer) {
+  drawRoseBush(layer, -2, 51, 15);
+  drawRoseBush(layer, 14, 52, 12);
+  drawRoseBush(layer, 72, 52, 11);
+  drawRoseBush(layer, 84, 51, 15);
+}
+
+function drawIsabellaWedding(layer) {
+  const { king, bride, guest, hen, floor } = WEDDING_PLACES;
+  const [dancer] = DANCERS;
+  drawWeddingGarden(layer);
+  putFigure(layer, withArmsUp(dancer), guest, floor, { isFlipped: true, isSmiling: true });
+  putFigure(layer, TODAYS_LOOKS['kingsley-knockoff'], king, floor); // the only drawing of the king on his feet
+  putFigure(layer, TODAYS_LOOKS['florian-holdstill bride'], bride, floor, { isFlipped: true, isSmiling: true });
+  putHen(layer, hen, 51);
+  drawRoseGarden(layer);
 }

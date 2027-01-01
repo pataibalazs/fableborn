@@ -19,7 +19,8 @@ function usualLookOf({ guestBook }, { id, carries }) {
 // What the first one in the queue says now. "next" is the request of the one behind him, or null when nobody else comes today.
 function askedRequest(audience, { request, next, day, amounts }) {
   const ready = audience.readyRequest(request, day, amounts);
-  const asked = withTalk(ready, { audience, amounts, next });
+  const talking = withTalk(ready, { audience, amounts, next });
+  const asked = withWhisper(talking, audience, day);
   const coins = coinsOf(asked);
   return coins > 0 ? { ...asked, coins } : asked;
 }

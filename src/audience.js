@@ -8,6 +8,7 @@ const QUEUE_LENGTH = 6; // as many as QUEUE_PLACES in visitors.js
 const goneFact = (id) => `gone-${id}`; // among the facts of the stories, because they are saved
 const TREASURE_HUNTER = 'scarlet-the-pirate';
 const TREASURE_IS_FOUND = 'treasure-is-found'; // the same
+const ROSE_IS_KEPT = 'rose-is-kept'; // the rose of Isabella stays on the shelf when her wishes begin again
 class Audience {
   constructor() {
     this.guestBook = new GuestBook();
@@ -33,10 +34,10 @@ class Audience {
     this.isRestless = false; // whether the people are unhappy, as the last guest or the evening has seen it
     const { planner } = this.guestBook;
     const isPeacemaker = (id) => id === PEACEMAKER.guest;
-    planner.isUrgent = (id) => isPeacemaker(id) && this.isRestless;
+    planner.isUrgent = (id) => (isPeacemaker(id) && this.isRestless) || this.hasNextWish(id);
     planner.extraRestOf = (id) => (isPeacemaker(id) && !this.isRestless ? PEACEMAKER.restInGoodTimes : 0);
     planner.isBusy = (id) => this.isBusy(id);
-    planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.isMourning(id);
+    planner.isGone = (id) => this.storybook.facts.has(goneFact(id)) || this.effects.isMourning(id) || this.isQueen(id);
     this.inviteFirstFounder();
   }
 
@@ -163,7 +164,8 @@ class Audience {
   questPapers(day, amounts) {
     const ofStories = this.late.papers(day, amounts);
     const ofTribute = tributePapers(this.tribute, amounts, day);
-    return [...ofStories, ...ofTribute];
+    const ofWedding = weddingPapers(this.guestBook, amounts, day);
+    return [...ofStories, ...ofWedding, ...ofTribute];
   }
 
   noteMood(amounts) {
@@ -175,7 +177,17 @@ class Audience {
   }
 
   get isMarried() {
-    return this.storybook.facts.has(goneFact(WEDDING.guest));
+    return this.guestBook.hasQueen;
+  }
+
+  isQueen(id) {
+    return id === WEDDING.guest && this.isMarried;
+  }
+
+  // Inside her quest Isabella Rose is the first one to get a place as soon as her days are over.
+  hasNextWish(id) {
+    const { wishesGranted, hasQueen } = this.guestBook;
+    return id === WEDDING.guest && wishesGranted > 0 && !hasQueen;
   }
 
   presentsOfQueen() {
@@ -234,6 +246,7 @@ class Audience {
     if (isRescue(request)) return rescueRequest(request, this.effects.missionOf(MINE.guest), amounts);
     const ready = readyRequest(request, day, amounts, this.taxDays);
     const onOpenRoad = this.late.isRoadClosedToday ? withoutNewPeople(ready) : ready;
+    if (request.id === WEDDING.guest) return withPatience(onOpenRoad, amounts);
     return request.id === RIDDLES.guest ? this.withRiddleOf(day, onOpenRoad) : onOpenRoad;
   }
 
@@ -686,7 +699,10 @@ class Audience {
   }
 
   recordGuest(request, day, accepted, decisionsToday) {
+    const { wishesGranted } = this.guestBook;
     this.guestBook.record(request, day, accepted, decisionsToday);
+    const isBeginningAgain = this.guestBook.wishesGranted < wishesGranted;
+    if (isBeginningAgain && wishesGranted >= WEDDING.rose) this.storybook.facts.add(ROSE_IS_KEPT);
     const goesOnElsewhere = HAS_STORY_PEOPLE && !accepted && request.then?.no; // the story of a no is told in stories.js
     if (goesOnElsewhere) this.guestBook.planner.history.get(request.id).lastPlanned = NEVER; // so he is never free again
   }

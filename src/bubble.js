@@ -40,6 +40,7 @@ class SpeechBubble {
     this.comesLater = root.querySelector('.comes-later');
     this.dice = new DiceThrow(root.querySelector('.dice'));
     this.counter = new PieceCounter(root.querySelector('.pieces'), (accepted) => (accepted ? this.acceptButton : this.refuseButton).click());
+    this.whisper = document.getElementById('whisper'); // the queen has something to say about this guest
     this.doors = new Doors(root.closest('.stage')); // instead of the three answers when he asks for a door
     this.gear = document.getElementById('gear');
     this.announcer = document.getElementById('announcer');
@@ -147,6 +148,15 @@ class SpeechBubble {
     this.guessButtons.forEach((button) => { button.hidden = !hasGuesses; });
     if (questions) this.nameGuesses(questions.answers[questions.done]);
     if (hasContinue) this.hideReason();
+    this.showWhisper(!hasContinue);
+  }
+
+  // Only together with the last words of the guest, when the king has to decide.
+  showWhisper(isTimeToDecide) {
+    const { whisper } = this.visitor.request;
+    const isHeard = isTimeToDecide && whisper !== undefined;
+    this.whisper.hidden = !isHeard;
+    this.whisper.textContent = isHeard ? translated(whisper) : '';
   }
 
   // The next bubble of the same person.
@@ -316,6 +326,7 @@ class SpeechBubble {
     const chosen = request.isThird ? this.thirdButton : answerButton;
     const mood = moodOfAnswer(request, accepted);
     this.visitor.isTalking = false;
+    this.whisper.hidden = true;
     this.answers.classList.add('is-given');
     chosen.classList.add('is-chosen');
     const sayLastWords = () => this.resized(() => {
@@ -399,7 +410,8 @@ class SpeechBubble {
     const wordsWithSigns = translatedWithSigns(english);
     this.placeLetters(wordsWithSigns);
     const inOneLine = words.replace(LINE_END, ' ');
-    this.announcer.textContent = `${translated(name)}: ${inOneLine}`;
+    const whispered = this.whisper.hidden ? '' : ` ${this.whisper.textContent}`;
+    this.announcer.textContent = `${translated(name)}: ${inOneLine}${whispered}`;
     this.waitLeft = delay;
     this.whatIsNext = () => { speaker.isTalking = true; };
   }
@@ -447,6 +459,7 @@ class SpeechBubble {
 
   close() {
     this.doors.close();
+    this.whisper.hidden = true;
     this.root.classList.remove('is-open');
     this.speaker.isTalking = false;
     Object.assign(this, { visitor: null, next: null, speaker: null });

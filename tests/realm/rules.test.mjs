@@ -524,9 +524,9 @@ test('from the worst situation a sensible king nearly always gets out of the unr
   assert.ok(late.length <= 8, `not calm in time: ${late}`); // of 84, and every size of a town has the same guests
 });
 
-test('the dearest guest can be paid with nothing but borrowed gold, down to 50 of debts', () => {
+test('the dearest guest can be paid with nothing but borrowed gold, down to 50 of debts; only for Isabella Rose the king has to save', () => {
   const { guests } = run('new GuestBook()');
-  const changes = [...guests.values()].filter(({ comesToCourt }) => comesToCourt).flatMap(({ visits }) => visits.map(({ change }) => change ?? {}));
+  const changes = [...guests.values()].filter(({ id, comesToCourt }) => comesToCourt && id !== 'florian-holdstill').flatMap(({ visits }) => visits.map(({ change }) => change ?? {}));
   const prices = changes.map(({ gold = 0 }) => gold);
   const dearest = Math.min(...prices);
   const missingWith = (gold) => rules.missingGoodFor({ gold: dearest }, { ...RICH, gold });

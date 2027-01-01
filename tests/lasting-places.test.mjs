@@ -132,6 +132,7 @@ test('after the wedding Isabella does not ask again', async () => {
   assert.ok(proposal.isWedding);
   assert.equal(audience.isMarried, false);
   audience.begin(proposal, 1);
+  audience.record(proposal, 1, true, 1);
   assert.equal(audience.isMarried, true);
   for (let day = 1; day <= 30; day += 1) page.playDay(true).forEach(({ id }) => assert.ok(day === 1 || id !== 'florian-holdstill', `day ${day}`));
   assert.equal((await openPage({ protocol: 'file:', saved: page.save() })).audience.isMarried, true);

@@ -78,12 +78,12 @@ Your chin is a four out of ten, Your Majesty. For a small purse I make it a six!
 My legs are so strong that I even sleep standing up, Your Majesty! For a small purse I teach your town my tricks. New people will come to learn them. Shall I start? | Eat eleven eggs. Then say sorry to the hen. | Then stay on your chair. Kings are good at that. | g-40 p3
 Ladies pay to see me chop wood, Your Majesty! I want to do it in your yard. You get the money and the wood. May I? | They all clap! I need more trees. | Then I chop at night. The owls will watch. | g55 w5
 I carried your bridge over the river, Your Majesty! For a small purse I bring it back. Then new people can come. Do you want it back? | I carry it with one hand. I wave with the other. | Then it stays there. Now nobody can cross the river! | g-40 p3 / h-3
-# florian-holdstill | Isabella Rose | court | noble | villager | 4 | now
-I need honey for my hair, Your Majesty. It costs a small purse. People love to look at me! Will you pay for it? | Do you feel the wind? That is my hair! | Then I wash my hair with water. How boring! | g-40 h2
-Even the roses say that I am beautiful, Your Majesty! I need rose water for my face. It costs 60 gold. People love to look at me. Will you pay for it? | Somebody saw me and fell over. AGAIN! | I will tell the roses about this! | g-60 h2
-My mirror broke when I looked into it, Your Majesty! A new one costs 80 gold. Will you buy it for me? | It says that I am the most beautiful. Good mirror! | Then I look into the pond. The fish look back. | g-80 h2
-I want a bath in milk, Your Majesty. It costs 120 gold, more than the cow! Then I will ask you something big. Will you pay for it? | Thank you! Tomorrow I will ask you something. | Then I bathe in water. Like a duck! | g-120 h2 | The king paid for a whole bath of milk. The cow was not asked.
-You were so kind to me and my hair, Your Majesty. Now I love you! The people would like a queen. Will you marry me? | Yes? YES! Careful with my hair, darling! | (She cries one tear. She looks at it in the mirror.) | h10
+# florian-holdstill | Isabella Rose | court | noble | villager | 7 | now
+There is a ball on Saturday, Your Majesty, and I have nothing to wear! Only forty dresses. A new one costs {price} gold. Will you buy it for me? | Everybody will look at me. As always! | Then I stay at home. Poor ball! | h1 / h-1
+My new dress cannot walk through the mud, Your Majesty! It needs a golden carriage. That costs {price} gold. Will you pay for it? | The dress sits inside. I walk beside it. | The dress is angry now. We begin again, with a new one! | h1 / h-1
+My dress and my carriage stand between cabbages, Your Majesty! They need a rose garden around them. It costs {price} gold. Will you plant it for me? | A thousand roses! And I am still the most beautiful one. | Cabbages? CABBAGES? We begin again, with a new dress! | h1 / h-1
+Dress, carriage, roses: I have it all, Your Majesty. But my finger is cold! A ring with a stone like a hen's egg costs {price} gold. Will you give it to me? | YES! Now we are engaged! Oh, this hand is heavy. | My finger stays cold. We begin again, with a new dress! | h1 / h-1
+Now I want the wedding, Your Majesty! The cake, the music and a thousand guests cost {price} gold. Then I am your queen. Will you marry me? | Yes? YES! Careful with my hair, darling! | (She cries one tear. She looks at it in the mirror.) Then we begin again! | h10 / h-1
 # fungilina | Fungilina | special |  | funny | 5 | now
 This mushroom grew behind the moon, dear! One bite, and the whole hall dances in colours until tonight. Will you eat it? | Tasty? Now look at all the colours! | Then I eat it. Oh, now you are purple! | h5
 This mushroom sang all night, dear! One bite, and the walls wave at you until tonight. Will you eat it? | Say hello to the walls. They say hello to you. | Do not cry, little mushroom. The king is shy. | h5
@@ -553,8 +553,44 @@ const WISDOM_OF_GUESTS = {
   ],
 };
 
-// The queen: with the yes to this visit she stays, and this comes at the end of every day.
-const WEDDING = { guest: 'florian-holdstill', visit: 4, everyEvening: { happiness: 1 }, line: 'The king is married! Everybody threw rice. The hens stayed until late.' };
+// The queen. Her five wishes are a quest: each one costs twice as much as the one before it, and one no begins it all again. Whoever
+// has too little gold has not said no: she asks for the same once more. With the yes to the last wish she stays, and "everyEvening"
+// comes at the end of every day.
+// HOW OFTEN SHE COMES is only written here, in days: "first" is the wait for the first wish, in a new kingdom
+// and after a no, and "next" that from one wish to the next.
+// WHAT SHE WANTS is only written here, too, in gold for each wish. A village has at most "villageUpTo" people.
+const WEDDING = {
+  guest: 'florian-holdstill', visit: 4,
+  days: { first: 13, next: 7 },
+  prices: {
+    village: [100, 200, 400, 800, 1600],
+    town: [100, 200, 400, 800, 1600],
+  },
+  villageUpTo: 50,
+  rose: 3, // with the rose garden she brings a rose, see trophies/gifts.js
+  waits: 'No gold today? I ask again in a week. I will be even more beautiful!',
+  everyEvening: { happiness: 1 },
+  line: 'The king is married! Everybody threw rice. The hens stayed until late.',
+};
+
+function priceOfWish(wish, { people }) {
+  const { prices, villageUpTo } = WEDDING;
+  const ownPrices = people <= villageUpTo ? prices.village : prices.town;
+  return ownPrices[wish];
+}
+
+// The visit with its price in the words and in the change. "asWritten" still has the place for the number.
+function withWishPrice(visit, price) {
+  const say = (text) => text.replaceAll('{price}', String(price));
+  const { words, bubbles } = visit.asWritten;
+  const change = { ...visit.change, gold: -price };
+  return { ...visit, words: say(words), bubbles: bubbles.map(say), change };
+}
+
+function wishOfNow(request, amounts) {
+  const price = priceOfWish(request.wish, amounts);
+  return withWishPrice(request, price);
+}
 
 // Dead is dead. The brother of a knight comes when the family has mourned, with the same look and the same name. This is what he
 // says until the first yes, then he has the visits of the dead one.
@@ -649,6 +685,7 @@ function mostPriceOf(id, visit) {
   if (visit.sells) return atOnce * mostPiecesInAnyTown(visit.sells);
   const outcomes = LUCK[id]?.outcomes ?? [];
   const worstOutcome = Math.max(0, ...outcomes.map(({ change }) => -(change.gold ?? 0)));
+  if (id === WEDDING.guest) return atOnce; // her prices do not grow with the town
   if (!(id in MISSIONS)) return atOnce * MOST_TOWN_FACTOR + worstOutcome;
   const { isInvention, isOpen } = MISSIONS[id];
   const evenings = isOpen ? EVENINGS_THAT_COUNT : MISSIONS[id].evenings;
@@ -695,6 +732,11 @@ function addTodaysExtras(id, visit, index) {
   if (id in WISDOM_OF_GUESTS) visit.wisdom = WISDOM_OF_GUESTS[id][index];
   if (id === TAKES_ALL.guest) visit.takesAll = true;
   if (id in MAGIC_OF_GUESTS) visit.magic = MAGIC_OF_GUESTS[id];
+  if (id === WEDDING.guest) {
+    const { words, bubbles } = visit;
+    const asWish = withWishPrice({ ...visit, wish: index, asWritten: { words, bubbles } }, WEDDING.prices.town[index]);
+    Object.assign(visit, asWish);
+  }
   if (id === WEDDING.guest && index === WEDDING.visit) Object.assign(visit, { isWedding: true, news: { yes: WEDDING.line } });
   visit.mostPrice = mostPriceOf(id, visit);
   return visit;

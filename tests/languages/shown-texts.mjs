@@ -40,8 +40,9 @@ const ofThoseWhoCome = (table) => Object.entries(table).filter(([id]) => comes(i
 // Every speech bubble is shown alone, so each has a translation of its own.
 const bubblesOf = run('bubblesOf');
 
-function textsOfVisit({ words, bubbles, again, thanks, sorry, news, wisdom, sells, third }) {
-  return [...bubblesOf({ words, bubbles }), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, third?.label, third?.thanks, ...allTexts(plain(news))];
+// "asWritten" still has the place for a price that changes.
+function textsOfVisit({ words, bubbles, asWritten = { words, bubbles }, again, thanks, sorry, news, wisdom, sells, third }) {
+  return [...bubblesOf(asWritten), again, thanks, sorry, wisdom, sells?.ask, sells?.inLargeTown?.ask, third?.label, third?.thanks, ...allTexts(plain(news))];
 }
 
 function textsOfGuests() {
@@ -120,7 +121,7 @@ export function shownBubbles() {
   const { tooRich, poor } = constant('TAKES_ALL');
   const visitsOfGuests = guests.flatMap(({ visits, brother }) => (brother ? [...visits, brother] : [...visits]));
   const visitsOfTheRealm = constant('REALM_VISITORS').flatMap(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits]);
-  const usual = [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
+  const usual = [...visitsOfGuests, ...visitsOfTheRealm, tooRich, poor].map((visit) => visit.asWritten ?? visit).flatMap((visit) => (visit.again ? [...bubblesOf(visit), visit.again] : [...bubblesOf(visit)]));
   const { buried, closed } = constant('RESCUE_WORDS');
   const asks = riddles.map(({ ask }) => ask);
   return [...usual, ...asks, ...[...buried, closed].flatMap(bubblesOf), ...wordsOfStories.flatMap(lateBubblesIn)];
@@ -141,11 +142,12 @@ function textsOfRooms() {
   const closedRankings = constant('CLOSED_RANKINGS').flatMap(({ label, about }) => [label, about]);
   tables.push(...closedRankings);
   const paperOfTribute = allTexts(constant('TRIBUTE_PAPER'));
+  const ofWedding = [...allTexts(constant('WEDDING_PAPER')), constant('QUEEN_WHISPER'), constant('WEDDING').waits];
   const single = ['ARRIVALS_TITLE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_QUESTS', 'START_ANEW'].map(constant);
   const labels = ['STOCK_ITEMS', 'RANKINGS'].flatMap((name) => constant(name).map(({ label }) => label));
   const places = Object.values(constant('PLACES')).map(({ title }) => title);
   const groups = Object.values(constant('ALBUM_GROUPS')).map(({ title }) => title);
-  return [...paperOfTribute, ...titled, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
+  return [...paperOfTribute, ...ofWedding, ...titled, ...about, ...tables, ...single, ...labels, ...places, ...groups, ...Object.keys(constant('CHANGE_LETTERS')).map((letter) => constant('CHANGE_LETTERS')[letter])];
 }
 
 // ---- written in the code: whatever stands between quotes and begins like a sentence or belongs to translated()

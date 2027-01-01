@@ -110,7 +110,9 @@ test('there are small prices and big ones', () => {
   const big = prices.filter((price) => price >= 100);
   assert.ok(prices.length >= 25, `${prices.length} prices`);
   assert.ok(big.length >= 4, `${big.length} big ones`);
-  assert.equal(Math.max(...prices), 250); // the second picture of Coco Splatt
+  const ofOthers = priced.filter(({ id }) => id !== 'florian-holdstill').map((visit) => -goldOf(visit));
+  assert.equal(Math.max(...ofOthers), 250); // the second picture of Coco Splatt
+  assert.equal(Math.max(...prices), 1600); // the wedding, see tests/wedding.test.mjs
   prices.forEach((price) => assert.equal(price % 5, 0, `${price} is a round number`));
 });
 

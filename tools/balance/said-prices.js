@@ -13,7 +13,7 @@ const GOODS = Object.keys(UNITS);
 const COUNTED_THINGS = 'gold|coins?|pennies|purses?|bags?|chests?|loaves|loaf|bread|baskets?|logs?|wood|planks?|boards?|sticks?|carts?|cartloads?';
 const COUNTED_PRICE = new RegExp(`\\b(?:${Object.keys(NUMBER_WORDS).join('|')}|hundred|\\d+)(?: \\w+)? (?:${COUNTED_THINGS})\\b`, 'i'); // "ten gold", "two full purses"
 
-const MOST_TAKEN = 500;
+const MOST_TAKEN = 1600; // the wedding of Isabella Rose, and nobody else takes more than 500
 const EXACT_FROM = 50; // gold
 
 function numberFrom(text) {

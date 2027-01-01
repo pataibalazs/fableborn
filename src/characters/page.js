@@ -58,7 +58,9 @@ function requestsOfEnvoys() {
 // Everything that somebody can bring, each with a picture of its own. Most guests always look the same.
 function looksOf(guestBook, { id }) {
   const envoys = ENVOYS.map(({ look }) => look);
-  const carried = id === DIPLOMAT ? ['', ...envoys] : CARRIES[id] ?? [''];
+  const usual = CARRIES[id] ?? [''];
+  const withDress = id === WEDDING.guest ? [...usual, QUEEN_DRESS] : usual;
+  const carried = id === DIPLOMAT ? ['', ...envoys] : withDress;
   const things = [...new Set(carried)];
   return things.map((thing) => ({ id: `${id} ${thing}`, look: guestBook.lookOf(id, thing) }));
 }

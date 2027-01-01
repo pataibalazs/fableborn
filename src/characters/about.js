@@ -13,7 +13,7 @@ const ABOUT_CHARACTERS = {
   'a-quiet-stranger': 'He lives in a barrel and never wants gold. A yes makes your people happier and makes you think.',
   'paloma-daub': 'Paints pictures that nobody understands. They are expensive, but people are happy to look at them, and some even pay.',
   'chancellor-quillby': 'He has a paper for everything, even for papers. Most of them cost you gold, but sometimes he brings you gold.',
-  'florian-holdstill': 'She wants to be even more beautiful, and you pay. Help her often, and you can marry her: then every evening is a little happier.',
+  'florian-holdstill': 'She has five wishes, each twice as dear as the last, and one no begins them all again. Grant them all, and she marries you: then every evening is a little happier.',
   'sir-cedric-clatterby': 'A knight who ends fights and trouble for gold. He makes your people happy.',
   'sir-evenfall': 'Fights a dragon and brings you its gold in the evening, but he only wins on even days. On other days he dies, and his brother comes about fifteen days later.',
   'sir-oddbright': 'Fights a dragon and brings you its gold in the evening, but he only wins on odd days. On other days it eats him, and his brother comes about fifteen days later.',

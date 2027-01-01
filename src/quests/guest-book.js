@@ -4,6 +4,7 @@ const TODAYS_PEOPLE = REQUESTS.map(({ name, rank, look, givesItem, words, thanks
   return { id: idOf(name), name, group: 'today', rank, look, givesItem, quest };
 });
 
+const QUEEN_DRESS = 'queen'; // behind the id of Isabella Rose in TODAYS_LOOKS
 const ROLE_WITHOUT_ENTRY = 'trade'; // for people who are not in roles.js
 
 // Whose present still comes every evening in older kingdoms, although his new visits bring something else.
@@ -18,10 +19,11 @@ function guestOfToday(character) {
   const { id, rank, look } = character;
   const { name, group, rank: newRank = rank, role, days, visits, brother } = TODAYS_CAST.get(id);
   const isStory = id === WEDDING.guest;
-  const isRare = id === RIDDLES.guest || GUESTS_WITH_PATIENCE.includes(id);
+  const isRare = isStory || id === RIDDLES.guest || GUESTS_WITH_PATIENCE.includes(id); // never before the time
+  const restDays = isStory ? WEDDING.days.next : days;
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
-  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
+  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days: restDays, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
 }
 
 function guestOf(character) {
@@ -47,6 +49,7 @@ class GuestBook {
     const guests = everybody.map(guestOf);
     this.guests = new Map(guests.map((guest) => [guest.id, guest]));
     this.planner = new DayPlanner([...this.guests.keys()], (id) => this.guests.get(id), { ...DAY_MIX });
+    this.planner.history.get(WEDDING.guest).nextDay = WEDDING.days.first; // a new king is too poor for her, see WEDDING
     this.requests = []; // everybody who comes, in order; the queue reads it
     this.guestCounts = new Map(); // day -> how many guests come
     this.plannedDay = 0;
@@ -169,6 +172,25 @@ class GuestBook {
     past.nextDay = day + REAL_BEAST.restDays;
   }
 
+  // One no, and the wishes of Isabella Rose begin again with the first one. Then she takes more time. When there was too little gold
+  // for a yes, she only waits. See WEDDING.
+  noteWish({ id, isTooDear }, day, accepted) {
+    if (id !== WEDDING.guest || accepted) return;
+    const { first, next } = WEDDING.days;
+    const past = this.planner.history.get(id);
+    if (isTooDear) past.nextDay = day + next;
+    else Object.assign(past, { visitsDone: 0, refused: 0, nextDay: day + first });
+  }
+
+  // How many wishes of Isabella Rose the king has granted, one after the other. With the last one she is the queen.
+  get wishesGranted() {
+    return this.planner.history.get(WEDDING.guest).visitsDone;
+  }
+
+  get hasQueen() {
+    return this.wishesGranted > WEDDING.visit;
+  }
+
   // Everybody has one name, only the brothers of a dead knight are counted. In the book of faces they are one person.
   nameOf(id, isDeadOneMeant = false) {
     const { name } = this.guests.get(id);
@@ -182,10 +204,12 @@ class GuestBook {
     else if (count > 0) this.brothers[id] = { count, isNew: false };
   }
 
-  // Some guests do not always carry the same, see CARRIES.
+  // Some guests do not always carry the same, see CARRIES. The queen has a dress of her own.
   lookOf(id, carries = '') {
+    const isQueen = id === WEDDING.guest && this.hasQueen;
+    const extra = isQueen ? QUEEN_DRESS : carries;
     const usualLook = this.guests.get(id)?.look;
-    return carries ? TODAYS_LOOKS[`${id} ${carries}`] : usualLook;
+    return extra ? TODAYS_LOOKS[`${id} ${extra}`] : usualLook;
   }
 
   guestCountOf(day) {
@@ -198,6 +222,7 @@ class GuestBook {
     const isToldAgain = this.planner.history.get(request.id).visitsDone >= visits.length; // nothing is added twice
     this.planner.record(request.id, day, accepted);
     this.noteBeast(request, day);
+    this.noteWish(request, day, accepted);
     if (accepted && !isToldAgain) this.applyLastingEffect(request.effect);
     const isTimeToPlan = decisionsToday >= DECISIONS_BEFORE_PLANNING && this.plannedDay === day;
     if (isTimeToPlan) this.planNextDay();

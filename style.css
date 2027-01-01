@@ -323,3 +323,14 @@ body {
   .panel, .panel.is-open { transition: opacity .1s; transform: none; }
   .stock-change { animation: none; }
 }
+
+/* ---- what the queen whispers to the king: below her, on the free floor in front of the throne, see lasting/queen.js */
+.whisper {
+  position: absolute; z-index: 3; left: calc(62 * var(--p)); bottom: calc(1.5 * var(--p)); margin: 0; padding: .35em .8em .45em;
+  font-size: 1.75em; font-weight: 700; font-style: italic; line-height: 1.2; white-space: nowrap; color: #2b1225;
+  background: #fff1f6; border: var(--p) solid #1d1230; animation: pop-in .3s .9s var(--spring) backwards;
+}
+.whisper[hidden] { display: none; }
+.whisper::before, .whisper::after { content: ''; position: absolute; bottom: 100%; width: 0; height: 0; border: solid transparent; border-top: 0; }
+.whisper::before { left: calc(16 * var(--p)); border-width: calc(4 * var(--p)); border-bottom-color: #1d1230; }
+.whisper::after { left: calc(17.5 * var(--p)); border-width: calc(2.5 * var(--p)); border-bottom-color: #fff1f6; }

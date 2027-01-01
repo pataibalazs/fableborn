@@ -330,6 +330,75 @@ const TODAYS_LOOKS = {};
     rose(brush, 10, 5);
   });
 
+  // The queen after the wedding: the same lady and the same braid, with a crown, a red cloak like that of the king and a gown with gold.
+  const queenCrown = (brush) => {
+    brush(2, -2, 8, 2, P.gold[3]);
+    brush(2, -1, 8, 1, P.gold[2]);
+    dots(brush, [[2, -3], [4, -4], [6, -5], [6, -4], [7, -4], [9, -3], [4, -3], [6, -3], [7, -3]], P.gold[3]);
+    dots(brush, [[4, -2], [8, -2]], P.red[3]);
+    dots(brush, [[6, -2]], P.white[4]);
+  };
+  const queenCloak = (brush) => {
+    for (let y = 10; y < 24; y += 1) {
+      const spread = Math.floor((y - 9) / 2.4);
+      brush(1 - spread, y, 4 + spread, 1, P.red[2]);
+      brush(1 - spread, y, 1, 1, P.red[1]);
+    }
+    brush(-5, 22, 7, 2, P.white[4]);
+    dots(brush, [[-4, 23], [-1, 22]], P.black[2]);
+  };
+  const goldOnGown = (brush) => {
+    brush(4, 12, 4, 1, P.gold[3]);
+    dots(brush, [[6, 13], [6, 14]], P.gold[4]);
+    [17, 19, 21].forEach((y) => brush(6, y, 1, 1, P.gold[3]));
+    brush(0, 23, 12, 1, P.gold[3]);
+  };
+  const furCollar = (brush) => {
+    brush(1, 10, 3, 2, P.white[4]);
+    brush(8, 10, 2, 2, P.white[3]);
+    dots(brush, [[2, 11], [9, 11]], P.black[2]);
+  };
+  const ladyHead = (brush, pose, skin) => {
+    headOf(brush, pose, { skin, lips: P.red[2], lashes: true, chin: 4 });
+    dots(brush, [[4, 6], [9, 6]], P.pink[3]);
+    partedHair(brush, P.brown);
+  };
+  TODAYS_LOOKS['florian-holdstill queen'] = figure((brush, pose) => {
+    const skin = SKIN_TONES.light;
+    queenCloak(brush);
+    longBraid(brush);
+    gown(brush, P.green, { skin, sleeves: true, wide: 4 });
+    goldOnGown(brush);
+    furCollar(brush);
+    ladyHead(brush, pose, skin);
+    queenCrown(brush);
+    rose(brush, 10, 5);
+  });
+
+  // ---- and on the day of the wedding, only for the picture of that evening
+  const eggRing = (brush) => { // the stone is as large as the egg of a hen
+    paint(brush, ['.ww.', 'wccc', 'cccb', 'cccb', '.bb.', '.gg.'], { w: P.white[4], c: P.blue[4], b: P.blue[3], g: P.gold[3] }, 10, 7);
+  };
+  const weddingTrain = (brush) => {
+    for (let y = 14; y < 24; y += 1) {
+      const spread = Math.round(((y - 13) / 10) ** 2 * 9);
+      brush(1 - spread, y, 5 + spread, 1, P.white[3]);
+      brush(1 - spread, y, 1, 1, P.white[2]);
+    }
+  };
+  TODAYS_LOOKS['florian-holdstill bride'] = figure((brush, pose) => {
+    const skin = SKIN_TONES.light;
+    weddingTrain(brush);
+    brush(-2, 0, 5, 16, P.white[3]);
+    brush(-2, 0, 1, 16, P.white[2]);
+    longBraid(brush);
+    gown(brush, P.white, { skin, wide: 4, sleeves: true });
+    ladyHead(brush, pose, skin);
+    dots(brush, [[2, -1], [6, -1]], P.red[3]);
+    dots(brush, [[4, -2], [8, -1]], P.pink[3]);
+    eggRing(brush);
+  });
+
   // ---- Bridget Again: always a bride, with a long veil, a small crown and flowers
   const veil = (brush) => {
     brush(-3, -1, 7, 19, P.white[2]);

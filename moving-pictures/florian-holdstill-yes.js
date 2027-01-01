@@ -1,4 +1,5 @@
-// Evening picture: the king marries Isabella under an arch of flowers, and rice flies.
+// Evening picture: the king marries Isabella in her rose garden. It is a calm evening: everybody breathes and blinks, petals fall from
+// the arch, a guest throws a little rice, the hen eats it, and the stone of the ring glitters.
 {
   // ==== small tools for everything that moves ====
   const P = PALETTE;
@@ -61,14 +62,10 @@
     return Math.abs(Math.sin(share * Math.PI * 3));
   };
 
-  const FLOOR = 47;
-  const ARCH = { x: 47, y: 23, wide: 23, high: 19 };
-  const KING_X = 39;
-  const BRIDE_X = 58;
-  const KING = TODAYS_LOOKS['kingsley-knockoff'];
-  const BRIDE = TODAYS_LOOKS['florian-holdstill'];
+  const LOOP = 12; // seconds
+  const { king: KING_X, bride: BRIDE_X, guest: GUEST_X, hen: HEN_X, ring: RING, floor: FLOOR } = WEDDING_PLACES;
 
-  // ==== the guests: today's two dancers, with arms that can also be down, half up, or clapping ====
+  // ==== the guest: one arm is up when the rice flies, otherwise both are down ====
   const GUEST_ARMS = {
     down: (brush, cloth, skin) => {
       brush(0, 11, 2, 5, cloth[3]);
@@ -76,27 +73,12 @@
       brush(10, 11, 2, 5, cloth[2]);
       brush(10, 16, 2, 2, skin[2]);
     },
-    high: (brush, cloth, skin) => {
-      brush(-1, 10, 3, 3, cloth[3]);
-      brush(-2, 6, 2, 5, cloth[3]);
-      brush(-2, 4, 2, 2, skin[3]);
+    throws: (brush, cloth, skin) => {
+      brush(0, 11, 2, 5, cloth[3]);
+      brush(0, 16, 2, 2, skin[3]);
       brush(10, 10, 3, 3, cloth[2]);
       brush(12, 6, 2, 5, cloth[2]);
       brush(12, 4, 2, 2, skin[3]);
-    },
-    wide: (brush, cloth, skin) => {
-      brush(-2, 10, 4, 3, cloth[3]);
-      brush(-4, 8, 3, 4, cloth[3]);
-      brush(-5, 6, 2, 2, skin[3]);
-      brush(10, 10, 4, 3, cloth[2]);
-      brush(13, 8, 3, 4, cloth[2]);
-      brush(15, 6, 2, 2, skin[3]);
-    },
-    clap: (brush, cloth, skin) => {
-      brush(0, 11, 3, 4, cloth[3]);
-      brush(2, 13, 4, 2, cloth[1]);
-      brush(8, 13, 4, 2, cloth[1]);
-      brush(5, 12, 4, 3, skin[3]);
     },
   };
   const guestLook = ({ id, skin = 'light', hair, top, legs }, arms) => {
@@ -112,81 +94,72 @@
     });
     return { ...look, id: `moving-${id}-${arms}` };
   };
-  const guestActor = (dancer) => {
-    const actors = Object.fromEntries(Object.keys(GUEST_ARMS).map((arms) => [arms, actorOf(guestLook(dancer, arms))]));
-    return (layer, x, floor, { arms = 'high', ...pose } = {}) => actors[arms](layer, x, floor, pose);
+  const makePeople = () => {
+    const [dancer] = DANCERS;
+    return {
+      king: actorOf(TODAYS_LOOKS['kingsley-knockoff']), bride: actorOf(TODAYS_LOOKS['florian-holdstill bride']),
+      quiet: actorOf(guestLook(dancer, 'down')), throwing: actorOf(guestLook(dancer, 'throws')),
+    };
   };
-  const makePeople = () => ({ king: actorOf(KING), bride: actorOf(BRIDE), one: guestActor(DANCERS[0]), two: guestActor(DANCERS[1]) });
 
-  // ==== the place ====
-  const makePlace = () => drawn((layer) => {
-    drawBandedSky(layer, SUNSET);
-    drawMeadow(layer, 40);
-  });
-  const FLOWER_COLORS = [P.red[3], P.pink[3], P.white[4]];
-  [
-    ...Array.from({ length: 13 }, (_, i) => {
-      const turn = (i * 15 * Math.PI) / 180;
-      return { x: ARCH.x - Math.cos(turn) * ARCH.wide, y: ARCH.y - Math.sin(turn) * ARCH.high + 1, color: FLOWER_COLORS[i % 3] };
-    }),
-    ...[28, 34, 40].flatMap((y, i) => [ARCH.x - 23, ARCH.x + 23].map((x) => ({ x, y, color: FLOWER_COLORS[i % 3] }))),
-  ].map(({ x, y, color }) => ({ x: Math.round(x), y: Math.round(y), color }));
-  const makeArch = () => drawn((layer) => drawFlowerArch(layer, ARCH.x, FLOOR));
-
-  // ==== rice and petals ====
-  const GRAINS = Array.from({ length: 30 }, (_, i) => ({
-    side: i % 2 ? 1 : -1, hand: i % 4 < 2 ? 0 : 13, far: 8 + noiseAt(i, 51) * 32, high: 18 + noiseAt(i, 52) * 16, shift: Math.floor(i / 6) / 5 + noiseAt(i, 53) * 0.07,
+  // ==== petals: each one leaves the arch, sways and lies down. They go round with the loop ====
+  const PETALS = Array.from({ length: 11 }, (_, i) => ({
+    x: 32 + i * 4 + noiseAt(i, 71) * 3, top: 8 + Math.abs(i - 5) * 2.4, shift: noiseAt(i, 72), sway: 1 + noiseAt(i, 73) * 2, color: [P.red[3], P.pink[3], P.white[4]][i % 3],
   }));
-  // They throw it by the handful: it flies up, falls, and lies on the grass for a moment. "from": nothing is thrown before this moment.
-  const drawRice = (layer, time, seconds, { from = -Infinity, until = Infinity } = {}) => GRAINS.forEach(({ side, hand, far, high, shift }) => {
-    const share = (time / seconds + shift) % 1;
-    const thrownAt = time - share * seconds;
-    if (thrownAt < from || thrownAt > until) return;
-    const flight = share / 0.55;
-    const start = side > 0 ? 4 + hand : 91 - hand;
-    if (flight < 1) {
-      const x = start + side * far * flight;
-      const y = 26 - Math.sin(flight * Math.PI) * high * 0.8 + flight * flight * 18;
-      const isTurned = Math.floor(share * 24 + shift * 10) % 3 === 0;
-      layer.rect(x, y, isTurned ? 2 : 1, isTurned ? 1 : 2, P.white[4]);
-    } else if (share < 0.85) layer.rect(start + side * far, 44 + (Math.floor(far) % 6), 2, 1, P.white[3]);
-  });
-  const throwsAt = (time, seconds) => { // the arms of a guest while he throws
-    const own = ((time / seconds) * 5) % 1;
-    return own < 0.3 ? 'wide' : 'high';
-  };
-  Array.from({ length: 34 }, (_, i) => {
-    const turn = noiseAt(i, 61) * Math.PI;
-    return { x: ARCH.x - Math.cos(turn) * 23, y: 23 - Math.sin(turn) * 19, out: -Math.cos(turn), up: 6 + noiseAt(i, 62) * 10, shift: noiseAt(i, 63), sway: noiseAt(i, 64), color: FLOWER_COLORS[i % 3] };
+  const drawPetals = (layer, time) => PETALS.forEach(({ x, top, shift, sway, color }) => {
+    const share = (time / LOOP + shift) % 1;
+    if (share > 0.9) return;
+    const fall = Math.min(1, share / 0.7);
+    const isLying = fall === 1;
+    const y = top + fall * (48 - top);
+    const left = x + Math.sin(fall * Math.PI * 4) * sway * (isLying ? 0 : 1);
+    layer.rect(left, y, isLying ? 2 : 1, 1, color);
   });
 
-  // 1 ==== the picture of today is alive ====
-  const alive = {
+  // ==== two handfuls of rice in every round ====
+  const THROWS = [2, 8];
+  const GRAINS = Array.from({ length: 9 }, (_, i) => ({ far: 14 + noiseAt(i, 51) * 30, high: 8 + noiseAt(i, 52) * 9, late: noiseAt(i, 53) * 0.25 }));
+  const drawRice = (layer, own) => THROWS.forEach((thrownAt) => GRAINS.forEach(({ far, high, late }) => {
+    const flight = (own - thrownAt - 0.3 - late) / 1.3;
+    if (flight < 0 || flight > 2.4) return;
+    const share = Math.min(1, flight);
+    const x = GUEST_X - 7 - far * share;
+    const y = 27 - Math.sin(share * Math.PI) * high + share * share * 20;
+    layer.rect(x, y, 1, share === 1 ? 1 : 2, P.white[4]);
+  }));
+
+  // ==== the stone of the ring ====
+  const GLITTERS = [1, 5, 9.4];
+  const drawGlitter = (layer, own) => GLITTERS.forEach((moment) => {
+    const age = own - moment;
+    if (age < 0 || age > 0.9) return;
+    const long = age > 0.25 && age < 0.65 ? 2 : 1;
+    layer.rect(RING.x - long, RING.y, long * 2 + 1, 1, P.white[4]);
+    layer.rect(RING.x, RING.y - long, 1, long * 2 + 1, P.white[4]);
+  });
+
+  MOVING_PICTURES['florian-holdstill-yes'] = {
     intro: 0,
-    loop: 6,
+    loop: LOOP,
     make() {
-      const place = makePlace();
-      const arch = makeArch();
-      const { king, bride, one, two } = makePeople();
+      const garden = drawn(drawWeddingGarden);
+      const roses = drawn(drawRoseGarden);
+      const { king, bride, quiet, throwing } = makePeople();
       return (layer, time) => {
-        const own = time % 6;
-        layer.stamp(place);
-        layer.stamp(arch);
-        one(layer, 10, FLOOR, { arms: throwsAt(time, 6), isSmiling: true, isBlinking: blinksAt(own, [1.1, 4.4]), lift: isIn(own, 2.4, 2.6) ? 1 : 0 });
-        two(layer, 86, FLOOR, { arms: throwsAt(time + 0.6, 6), isFlipped: true, isSmiling: true, isBlinking: blinksAt(own, [2.2, 5.3]), lift: isIn(own, 4.8, 5) ? 1 : 0 });
-        king(layer, KING_X, FLOOR, { isSmiling: isIn(own, 1.5, 4.8), isBlinking: blinksAt(own, [0.8, 3.4]), sink: breathOf(time, 3), isLookingBack: isIn(own, 5, 5.8) });
-        bride(layer, BRIDE_X, FLOOR, { isFlipped: true, isSmiling: true, isBlinking: blinksAt(own, [1.8, 2.1, 4.6]), sink: breathOf(time, 3, 0.4) });
-        drawRice(layer, time, 6);
-        const peck = peckOf(shareIn(own, 0.3, 1.5)) + peckOf(shareIn(own, 3, 4));
-        putMovingHen(layer, 24, 51, { peck, isFlipped: isIn(own, 2.5, 4.6) });
+        const own = time % LOOP;
+        const isThrowing = THROWS.some((moment) => isIn(own, moment, moment + 0.9));
+        const guest = isThrowing ? throwing : quiet;
+        const peck = peckOf(shareIn(own, 4, 5.6)) + peckOf(shareIn(own, 10, 11.4));
+        layer.stamp(garden);
+        drawPetals(layer, time);
+        guest(layer, GUEST_X, FLOOR, { isFlipped: true, isSmiling: true, isBlinking: blinksAt(own, [1.2, 6.3, 10.5]) });
+        king(layer, KING_X, FLOOR, { isSmiling: isIn(own, 1.5, 10.5), isBlinking: blinksAt(own, [0.8, 4.4, 8.9]), sink: breathOf(time, 4) });
+        bride(layer, BRIDE_X, FLOOR, { isFlipped: true, isSmiling: true, isBlinking: blinksAt(own, [2.9, 3.2, 7.6, 11]), sink: breathOf(time, 4, 0.4) });
+        drawGlitter(layer, own);
+        drawRice(layer, own);
+        putMovingHen(layer, HEN_X, 51, { peck });
+        layer.stamp(roses);
       };
     },
   };
-
-  // 4 ==== who catches the flowers? ====
-  drawnWithLine((part) => {
-    part.map(['.r.p.w.', 'rprwprp', 'prwprpr', '.rprpr.', '..ggg..', '..ggg..', '...g...'], { r: P.red[3], p: P.pink[3], w: P.white[4], g: P.leaf[2] }, 1, 1);
-  }, 9, 9);
-
-  MOVING_PICTURES['florian-holdstill-yes'] = alive;
 }

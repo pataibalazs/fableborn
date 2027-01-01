@@ -50,9 +50,10 @@ function packRecords({ faces, seals, refusedInRow, since }) {
 // first meeting is not known, and nobody is marked as new.
 function recordsFromHistory(history) {
   const records = emptyRecords();
-  entriesOf(history).forEach(([id, { visitsDone, nextDay }]) => {
+  entriesOf(history).forEach(([id, { visitsDone, nextDay, lastPlanned }]) => {
     const yes = cleanCount(visitsDone);
-    const wasAnswered = cleanCount(nextDay) > 1; // it is 1 until the first answer
+    const isStillExpected = id === WEDDING.guest && cleanCount(lastPlanned) === 0; // she has a first day of her own
+    const wasAnswered = cleanCount(nextDay) > 1 && !isStillExpected; // it is 1 until the first answer
     const no = yes === 0 && wasAnswered ? 1 : 0;
     if (yes + no > 0) records.faces.set(id, { day: 0, yes, no, isNew: false });
   });
