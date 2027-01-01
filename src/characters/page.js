@@ -123,11 +123,8 @@ function whenText({ evenings }) {
   return evenings === 1 ? 'this evening' : `over ${evenings} evenings`;
 }
 
-// How many pieces somebody sells. For wood there is no limit but the gold of the king.
-function howManyOf({ most }) {
-  const hasLimit = most < MOST_LOGS;
-  return hasLimit ? `for one piece, and the king says how many: ${most} at most` : 'for one piece, and the king says how many';
-}
+// How many pieces somebody sells.
+const howManyOf = ({ most }) => `for one piece, and the king says how many: ${most} at most`;
 
 // "mostGold" when the gold is not the same every evening.
 function eveningChips({ everyEvening, mostGold }) {

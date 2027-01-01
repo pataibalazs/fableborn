@@ -30,11 +30,12 @@ function guestOfToday(character) {
   const { name, group, rank: newRank = rank, role, days, visits, brother } = TODAYS_CAST.get(id);
   const isStory = id === WEDDING.guest;
   const isRare = id in GUEST_SETTINGS.daysOfAttackers; // never before the time
+  const isAttacking = isRare;
   const order = VISIT_ORDER[id];
   const beginsAgain = BEGIN_AGAIN.includes(id);
   const kind = isStory ? 'series' : 'varied';
   const todaysLook = TODAYS_LOOKS[id] ?? look;
-  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, beginsAgain, order, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
+  return { id, name, group, rank: newRank, look: todaysLook, givesItem: false, kind, days, type: 'odd', chance: 'often', role, size: '', isAnimal: false, isRare, isAttacking, beginsAgain, order, movesOn: movesOnAfterNo(id), comesToCourt: COMES_TO_COURT.has(id), visits, brother };
 }
 
 function guestOf(character) {

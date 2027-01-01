@@ -24,7 +24,7 @@ class Audience {
     this.called = []; // the ids of those whom an admin has called into the queue, although they do not come to the king any more
     this.magic = null; // { effect }: the picture is strange until the last decision of the day
     this.riddle = null; // what the Dark One asks today, until he has got his answer, see quests/riddles.js
-    this.asked = null; // what the king had when the guest before him began to speak, and the chance of that moment
+    this.whenAsked = null; // what the king had when the guest before him began to speak, and the chance of that moment
     this.collectorDay = 0; // the last day on which the tax collector stood before the king
     this.taxDays = []; // the last days on which he has collected something
     this.lastAnswers = {}; // what the king said last time to those who remember it, see quests/talks.js
@@ -252,8 +252,7 @@ class Audience {
     if (isFounder(request)) return founderRequest(request, amounts, this.founders);
     const asked = this.amountsWhenAsked(request, day, amounts);
     if (isRescue(request)) return rescueRequest(request, this.effects.missionOf(MINE.guest), asked);
-    if (isEnvoy(request)) return envoyRequest(request, asked, this.places);
-    const ready = readyRequest(request, day, amounts, { taxDays: this.taxDays, asked });
+    const ready = isEnvoy(request) ? envoyRequest(request, asked, this.places) : readyRequest(request, day, amounts, { taxDays: this.taxDays, asked });
     const onOpenRoad = this.late.isRoadClosedToday ? withoutNewPeople(ready) : ready;
     return request.id === RIDDLES.guest ? this.withRiddleOf(day, onOpenRoad) : onOpenRoad;
   }
@@ -261,9 +260,9 @@ class Audience {
   // Whatever the king does while somebody stands there, the guest asks for the same: his amounts are worked out from what there was when
   // he began to speak. It is saved, so nobody gets another price by closing the page.
   amountsWhenAsked({ id }, day, { gold, bread, wood, people, happiness }) {
-    const isKnown = this.asked?.id === id && this.asked.day === day;
-    if (!isKnown) this.asked = { id, day, gold, bread, wood, people, happiness, chance: Math.random() };
-    return this.asked;
+    const isKnown = this.whenAsked?.id === id && this.whenAsked.day === day;
+    if (!isKnown) this.whenAsked = { id, day, gold, bread, wood, people, happiness, chance: Math.random() };
+    return this.whenAsked;
   }
 
   // The right answers are drawn when he stands there for the first time on this day, and they stay when the page is opened again.
@@ -623,7 +622,7 @@ class Audience {
     if (isTributeEnvoy(request)) this.tribute = tributeAfterAnswer(this.tribute, { accepted, day, amounts: this.amounts });
     if (isFounder(request)) this.settleFounder(request, day, accepted);
     if (request.id === RIDDLES.guest) this.riddle = null;
-    this.asked = null;
+    this.whenAsked = null;
     rememberAnswer(this, request, accepted);
     this.late.record(request, { day, accepted, amounts: this.amounts });
     this.storybook.record(request, accepted);
@@ -648,7 +647,7 @@ class Audience {
     this.effects.moveDay(difference);
     this.late.moveDay(difference);
     if (this.riddle) this.riddle.day += difference;
-    if (this.asked) this.asked.day = Math.max(1, this.asked.day + difference);
+    if (this.whenAsked) this.whenAsked.day = Math.max(1, this.whenAsked.day + difference);
     this.taxDays = this.taxDays.map((day) => day + difference).filter((day) => day > 0);
     if (this.angryDay !== NO_EVENING) this.angryDay = Math.max(NO_EVENING, this.angryDay + difference);
     const moved = (day) => Math.max(1, day + difference);

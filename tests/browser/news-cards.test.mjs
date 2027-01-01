@@ -184,7 +184,8 @@ test('gold for a week: the king pays at once, a part comes every evening, and op
   assert.deepEqual(await tab.run("audience.effects.running.filter(({ id }) => id === 'poppy-the-baker')"), [{ id: 'poppy-the-baker', left: { gold: 60 }, evenings: 7 }]);
   await tab.run(EVENING);
   const paid = await tab.run(AMOUNTS);
-  assert.deepEqual([difference(paid, before, 'gold'), difference(paid, before, 'wood')], [2 * before.people + 9, 1]);
+  const firstTaxes = await tab.run("audience.effects.arrived.find(({ id }) => id === 'taxes').change.gold");
+  assert.deepEqual([difference(paid, before, 'gold'), difference(paid, before, 'wood')], [firstTaxes + 9, 1]);
   const rows = await tab.run("newsCards.cards.at(-1).arrivals.map(({ name, evenings }) => name + ' ' + evenings)");
   assert.ok(rows[0] === 'Taxes undefined' && rows.includes('Poppy the Baker 6') && rows.includes('Filbert Quicktail undefined'), rows.join(', '));
   for (const step of ['the cards', 'the results']) {
@@ -227,7 +228,7 @@ test('starting over forgets what was still to come', options, async () => {
   assert.ok(await tab.run('audience.effects.running.length') > 0);
   await tab.run('kingdomSave.startOver()');
   await reopen(tab);
-  assert.deepEqual(await tab.run('audience.effects.pack()'), { running: [], paidOn: 0, arrived: [], heard: {} });
+  assert.deepEqual(await tab.run('audience.effects.pack()'), { running: [], paidOn: 0, arrived: [], heard: {}, metOn: {} });
 });
 
 test('without motion the numbers are there at once', options, async () => {
@@ -397,11 +398,11 @@ for (const [name, size, language] of SCREENS) {
   test(`${name}, ${language}: every picture of a deal fits with the longest sentence, and the button stays where it was`, options, async () => {
     const { tab } = await openDay(FOUR, size, language);
     const count = await tab.run(`(() => {
-      const linesOfLuck = Object.values(LUCK).flatMap(({ good, bad, outcomes = [good, bad] }) => outcomes.flatMap(({ lines }) => lines));
+      const linesOfLuck = Object.values(LUCK).flat().filter(Boolean).flatMap(({ good, bad, outcomes = [good, bad] }) => outcomes.flatMap(({ lines }) => lines)); // some have one luck for each visit
       const linesOfIllness = Object.values(ILLNESS).flatMap(({ lines }) => lines);
       const linesOfEvents = Object.values(EVENING_EVENTS).flatMap(({ lines }) => lines);
       const lines = [...linesOfLuck, ...linesOfIllness, ...linesOfEvents, ...Object.values(EVENING_LINES_OF_MISSIONS).flat(), ...[...INVENTIONS.good, ...INVENTIONS.bad].map(({ line }) => line), ...[...Object.values(DEAL_PICTURES), ...Object.values(INVENTION_PICTURES)].map(({ words }) => words), ...ENVOYS.map(({ announced }) => announced)];
-      const longest = lines.sort((one, other) => translated(other).length - translated(one).length);
+      const longest = lines.filter(Boolean).sort((one, other) => translated(other).length - translated(one).length);
       const changes = [['gold', -500], ['happiness', -100]].map(([key, difference]) => ({ key, label: key, difference }));
       const deals = ['al-liance', 'zark-muckerberg', 'adam-wondra'].map((id) => ({ id, title: MISSIONS[id].title, evenings: 14 }));
       const cards = deals.map((deal, i) => { const { name, look } = audience.personOf(deal.id); return { name, look, accepted: true, words: longest[i], changes, deal: { ...deal, look } }; });

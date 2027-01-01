@@ -14,7 +14,7 @@ const MINER = 'cole-digwell';
 // Puts a guest at the front of the queue, as if he had been planned for now.
 function bring(kingdom, id) {
   const { audience } = kingdom;
-  audience.guestBook.chooseBeast(id, kingdom.amounts, kingdom.day);
+  audience.guestBook.chooseBeast(id, kingdom.amounts);
   const request = audience.introduce(audience.guestBook.requestOf(id));
   kingdom.queue = [request, ...kingdom.queue.filter((other) => other.id !== id).slice(0, 5)];
 }
@@ -63,15 +63,31 @@ test('his riddle stays the same when the page is opened again in the middle of h
   const ready = () => kingdom.audience.readyRequest(kingdom.queue[0], kingdom.day, kingdom.amounts);
   const before = plain(ready());
   assert.equal(before.questions.done, 0);
-  assert.equal(before.change.gold, 300, 'never more than 300');
+  const { small, large } = before.prizes;
+  assert.ok(small >= 30 && large > 2 * small);
   kingdom.audience.noteRightGuess();
   kingdom.reopen();
   const after = plain(ready());
   assert.equal(kingdom.queue[0].id, DARK_ONE);
   assert.deepEqual(after.questions, { ...before.questions, done: 1 });
-  assert.deepEqual(after.bubbles, [before.questions.asks[1]], 'he goes on with the second question');
+  assert.deepEqual(after.bubbles, [before.questions.asks[1]], 'he goes on with his offer');
+  assert.ok(after.words.includes(`${small} gold`) && after.words.includes(`for ${large}`), after.words);
+  kingdom.audience.noteRightGuess();
+  assert.equal(plain(ready()).words, before.questions.asks[2], 'and then with the last question');
   answerFirst(kingdom, false);
   assert.equal(kingdom.audience.riddle, null);
+});
+
+test('after the first right answer the king can stop with the small prize or play on for the large one', () => {
+  const run = loadRules();
+  const request = { questions: { right: [2, undefined, 0] }, prizes: { small: 40, large: 130 } };
+  const guess = (done, index) => plain(run('resultOfGuess')(request, done, index));
+  assert.deepEqual(guess(0, 1), { accepted: false, gold: 0 });
+  assert.deepEqual(guess(0, 2), { goesOn: true });
+  assert.deepEqual(guess(1, 0), { accepted: true, gold: 40 });
+  assert.deepEqual(guess(1, 1), { goesOn: true });
+  assert.deepEqual(guess(2, 1), { accepted: false, gold: 0 });
+  assert.deepEqual(guess(2, 0), { accepted: true, gold: 130 });
 });
 
 test('a damaged riddle is no kingdom', () => {
@@ -79,39 +95,41 @@ test('a damaged riddle is no kingdom', () => {
   const isRiddle = run('isRiddle');
   const riddle = { day: 4, questions: [0, 1], right: [2, 0], done: 1 };
   assert.equal(isRiddle(riddle), true);
-  [{ right: [3, 0] }, { right: [1] }, { questions: [9, 0] }, { done: 2 }, { day: 'x' }].forEach((lie) => assert.equal(isRiddle({ ...riddle, ...lie }), false, JSON.stringify(lie)));
+  [{ right: [3, 0] }, { right: [1] }, { questions: [9, 0] }, { done: 3 }, { day: 'x' }].forEach((lie) => assert.equal(isRiddle({ ...riddle, ...lie }), false, JSON.stringify(lie)));
 });
 
 // ---- the beast
-test('after two refusals the real beast comes once with the same words and another look, and a no costs a fifth of the people', () => {
+test('the real beast says the same words with another look, and a no to it costs a tenth of the people', () => {
   const kingdom = new TestKingdom({ amounts: START });
-  kingdom.run('REAL_BEAST').isWaiting = false; // he waits for a later version
   const { guestBook } = kingdom.audience;
-  const refuse = () => {
-    bring(kingdom, BEAST);
-    return answerFirst(kingdom, false);
-  };
-  [refuse(), refuse()].forEach(({ request, before, after }) => {
-    assert.equal(request.carries, undefined);
-    assert.equal(after.people, before.people);
-  });
+  const REAL_BEAST = kingdom.run('REAL_BEAST');
+  REAL_BEAST.chance = 0;
   bring(kingdom, BEAST);
+  const ofChildren = answerFirst(kingdom, false);
+  assert.equal(ofChildren.request.carries, undefined);
+  assert.equal(ofChildren.after.people, ofChildren.before.people);
+  REAL_BEAST.chance = 1;
+  bring(kingdom, BEAST);
+  REAL_BEAST.chance = 0;
   kingdom.reopen();
   const [waiting] = kingdom.queue;
   const { visits, look } = guestBook.guests.get(BEAST);
   assert.equal(waiting.carries, 'real', 'also after closing the page');
-  assert.equal(`${waiting.words} (Ow, my foot!)`, visits[2].words, 'he says what the children would have said, without their whisper');
+  assert.ok(visits[1].words.startsWith(`${waiting.words} (`), 'he says what the children would have said, without their whisper');
   assert.notEqual(waiting.look, look);
   const { before, after } = answerFirst(kingdom, false);
-  assert.equal(after.people, before.people - before.people * 0.2);
-  assert.ok(after.happiness < before.happiness);
-  assert.equal(refuseAgain(kingdom).carries, undefined, 'only once');
+  assert.equal(after.people, before.people - before.people * 0.1);
+  assert.ok(after.happiness <= before.happiness - 5);
+  bring(kingdom, BEAST);
+  assert.equal(answerFirst(kingdom, false).request.carries, undefined, 'drawn anew on every visit');
 });
 
-function refuseAgain(kingdom) {
-  bring(kingdom, BEAST);
-  return answerFirst(kingdom, false).request;
-}
+test('one visit in three is the one of the real beast', () => {
+  const run = loadRules(8);
+  const count = 6000;
+  const realOnes = Array.from({ length: count }, () => run('isTimeForRealBeast')(START)).filter(Boolean);
+  assert.ok(Math.abs(realOnes.length / count - 1 / 3) < 0.03, `${realOnes.length} of ${count}`);
+});
 
 test('the children always whisper, and the real beast never does, in all four languages', () => {
   const run = loadRules();
@@ -123,25 +141,25 @@ test('the children always whisper, and the real beast never does, in all four la
     assert.doesNotMatch(said, /[()]/);
     ['es', 'hu', 'de'].forEach((language) => {
       const file = readFileSync(new URL(`../src/languages/${language}.js`, import.meta.url), 'utf8');
-      const line = file.split('\n').find((text) => text.startsWith(`    '${real.words}'`));
-      assert.ok(line, `${language}: ${real.words}`);
+      const { words } = real.said;
+      const line = file.split('\n').find((text) => text.startsWith(`    '${words}'`));
+      assert.ok(line, `${language}: ${words}`);
       assert.doesNotMatch(line, /[()]/);
     });
   });
 });
 
-test('nobody is eaten when the real beast is paid, a small village or a poor king never meets it, and the last people always stay', () => {
+test('nobody is eaten when the real beast is paid, a small village never meets it, and the last people always stay', () => {
   const run = loadRules();
-  assert.equal(run('isTimeForRealBeast')({ refused: 5 }, START, 250), false, 'he waits for a later version');
-  run('REAL_BEAST').isWaiting = false;
+  run('REAL_BEAST').chance = 1;
   const paid = new TestKingdom({ amounts: START });
-  paid.audience.guestBook.planner.history.get(BEAST).refused = 2;
+  paid.run('REAL_BEAST').chance = 1;
   bring(paid, BEAST);
   const { before, after } = answerFirst(paid, true);
   assert.equal(after.people, before.people);
-  assert.ok(after.gold <= before.gold - 150);
-  const isTime = (amounts, price = 250) => run('isTimeForRealBeast')({ refused: 5 }, { ...START, ...amounts }, price);
-  assert.deepEqual([isTime({}), isTime({ people: 29 }), isTime({ gold: 200 })], [true, false, false]);
+  assert.equal(after.gold, before.gold * 0.8);
+  const isTime = (people) => run('isTimeForRealBeast')({ ...START, people });
+  assert.deepEqual([isTime(30), isTime(29)], [true, false]);
   const visit = run('asRealBeast')(run('new GuestBook()').guests.get(BEAST).visits[0]);
   const { changeIfRefused } = run('readyRequest')({ ...visit, id: BEAST }, 5, { ...START, people: 6 });
   assert.equal(changeIfRefused.people, -1);
@@ -189,7 +207,7 @@ test('the mine brings gold every evening and never falls in during the first wee
     assert.equal(outcome, undefined);
   });
   assert.deepEqual([card.outcome, plain(card.change)], ['bad', {}]);
-  assert.match(card.line, /Eight people/);
+  assert.match(card.line, /Our miners are still inside/);
   assert.equal(setup.mine().isCollapsed, true);
 });
 
@@ -212,17 +230,18 @@ test('the miner comes on the next day as the last one, and with a yes the mine w
   assert.ok(kingdom.run('fits')(plain(kingdom.audience.effects.pack()), kingdom.run('EFFECTS_EXAMPLE')), 'it can be saved');
   const { request, before, after } = answerRescuer(true);
   assertFits(request, MINER);
-  const fifth = Math.floor(before.gold / 50) * 10;
+  const fifth = Math.round(before.gold / 5);
   assert.ok(fifth >= 400);
-  assert.deepEqual([after.gold - before.gold, after.wood - before.wood, after.people - before.people], [-fifth, -80, 0]);
+  assert.ok(request.words.includes(`${fifth} gold and 50 wood`), request.words);
+  assert.deepEqual([after.gold - before.gold, after.wood - before.wood, after.people - before.people], [-fifth, -50, 0]);
   const card = evening(ALWAYS);
-  assert.deepEqual([card.outcome, card.line], ['good', 'All eight are out, and the mine is open again.']);
+  assert.deepEqual([card.outcome, card.line], ['good', 'All the miners are out, and the mine is open again.']);
   assert.equal(card.change.gold, 20);
   assert.equal(mine().reopened, undefined);
   assert.equal(evening(ALWAYS).outcome, undefined, 'safe for some evenings again');
 });
 
-test('after a no the eight stay inside: the town gets sadder, and the miner asks again every day until they are lost on the third evening', () => {
+test('after a no the miners stay inside, and their friend asks again every day until they are lost on the third evening', () => {
   const setup = kingdomWithMine();
   fallIn(setup);
   const { kingdom, rescuer, answerRescuer, evening, mine } = setup;
@@ -230,12 +249,12 @@ test('after a no the eight stay inside: the town gets sadder, and the miner asks
   const cards = [1, 2, 3].map(() => {
     const { request, before, after } = answerRescuer(false);
     asked.push(request.words);
-    assert.deepEqual(plain(after), plain(before), 'nothing happens before the evening');
+    assert.deepEqual(plain(after), { ...plain(before), happiness: before.happiness - 1 }, 'like after every other no');
     assert.ok(kingdom.run('fits')(plain(kingdom.audience.effects.pack()), kingdom.run('EFFECTS_EXAMPLE')), 'it can be saved');
     return evening(ALWAYS);
   });
   assert.equal(new Set(asked).size, 3, 'he says something else every day');
-  assert.deepEqual(cards.map(({ change }) => plain(change)), [{ happiness: -5 }, { happiness: -5 }, { people: -8, happiness: -10 }]);
+  assert.deepEqual(cards.map(({ change }) => plain(change)), [{}, {}, { people: -8, happiness: -20 }]);
   assert.deepEqual(cards.map(({ isQuiet, outcome }) => [isQuiet, outcome]), [[true, undefined], [true, undefined], [undefined, 'lost']]);
   assert.equal(rescuer(), undefined);
   [1, 2, 3, 4].forEach(() => assert.equal(evening(ALWAYS), undefined, 'nothing comes'));
@@ -249,13 +268,15 @@ test('after a no the eight stay inside: the town gets sadder, and the miner asks
   assert.equal(evening().line, 'The way is free, and the mine is open again.');
 });
 
-test('the miner wants a fifth of the gold but at least 400, and the mine only falls in when the king could help', () => {
+test('the miner wants a fifth of the gold and more wood in a larger town, and the mine only falls in when the king could help', () => {
   const run = loadRules();
-  const price = (gold) => plain(run('priceOfRescue')({ gold }));
-  assert.deepEqual([price(900), price(2000), price(4000)], [{ gold: 400, wood: 80 }, { gold: 400, wood: 80 }, { gold: 800, wood: 80 }]);
+  const price = (gold, people) => plain(run('priceOfRescue')({ ...START, gold, people }));
+  assert.deepEqual([price(100, 50), price(900, 50), price(100, 3000), price(4000, 3000)], [
+    { gold: -50, wood: -30 }, { gold: -180, wood: -30 }, { gold: -200, wood: -100 }, { gold: -800, wood: -100 },
+  ]);
   const setup = kingdomWithMine();
   for (let day = 0; day < 7; day += 1) setup.evening(ALWAYS);
-  setup.kingdom.amounts = { ...START, gold: 600 };
+  setup.kingdom.amounts = { ...START, gold: -250 };
   assert.equal(setup.evening(ALWAYS).outcome, undefined);
   setup.kingdom.amounts = { ...START };
   assert.equal(setup.evening(ALWAYS).outcome, 'bad');
@@ -265,7 +286,7 @@ test('whoever has too little wood for the mine meets somebody who sells wood on 
   const setup = kingdomWithMine();
   fallIn(setup);
   const { kingdom } = setup;
-  kingdom.amounts = { ...kingdom.amounts, wood: 20 }; // he has built something, and he has not helped yet
+  kingdom.amounts = { ...kingdom.amounts, wood: 15 }; // he has built something, and he has not helped yet
   setup.evening();
   assert.ok(kingdom.amounts.wood < 60);
   const sellers = kingdom.queue.filter(({ sells }) => sells?.good === 'wood');
@@ -292,16 +313,22 @@ test('the days have seven decisions with a mine that falls in again and again, a
   assert.ok(rescues >= 1, `${rescues}`);
 });
 
-test('Doc Tremor pays for his explosion, and the mine falls in on the same evening for sure', () => {
+test('Doc Tremor pays for his explosion, and one time in two the mine falls in on the same evening', () => {
   const setup = kingdomWithMine();
   const { kingdom, evening, mine } = setup;
   const blast = kingdom.run('LATE_STORIES').get('blast');
   const { effects } = kingdom.audience;
   assert.equal(blast.isReady({ amounts: START, effects }), true);
-  assert.equal(blast.isReady({ amounts: { ...START, gold: 500 }, effects }), false, 'the king could not help');
-  assert.equal(blast.requestOf({}).change.gold, 300);
+  assert.equal(blast.isReady({ amounts: { ...START, gold: 50 }, effects }), false, 'the king could not help');
+  assert.ok(blast.requestOf({ amounts: START }).change.gold > 0);
   blast.answer({ accepted: false, effects });
   assert.equal(evening(NEVER).outcome, undefined);
+  const rules = kingdom.run('BLAST_RULES');
+  assert.equal(rules.chance, 0.5);
+  rules.chance = 0;
+  blast.answer({ accepted: true, effects });
+  assert.equal(evening(NEVER).outcome, undefined, 'this time the hill has held');
+  rules.chance = 1;
   blast.answer({ accepted: true, effects });
   assert.ok(kingdom.run('fits')(plain(effects.pack()), kingdom.run('EFFECTS_EXAMPLE')), 'it can be saved');
   const card = evening(NEVER);
@@ -358,7 +385,7 @@ test('a king who closes the mine while people are inside loses them at once, and
   const { effects } = kingdom.audience;
   assert.equal(effects.closeMineOnPeople(false), null, 'nobody is buried');
   fallIn(setup);
-  assert.deepEqual(plain(effects.closeMineOnPeople(true)), { people: -8, happiness: -10 });
+  assert.deepEqual(plain(effects.closeMineOnPeople(true)), { people: -8, happiness: -20 });
   assert.deepEqual([mine().isBuried, mine().isAsking, mine().isCollapsed], [undefined, true, true]);
   assert.equal(effects.closeMineOnPeople(true), null, 'not a second time');
   assert.equal(setup.evening(ALWAYS), undefined, 'the evening does not punish him again');

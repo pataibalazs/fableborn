@@ -6,7 +6,7 @@ const STATUES = {
   'sculptor-fine': {
     story: 'statue-fine', name: 'Marian Marble', voice: { voice: 'robin', tone: 1 },
     title: 'The beautiful statue', price: 'g-50%g(500) w-20', everyEvening: { happiness: 4 }, // see quests/amounts.js
-    words: 'I make statues like this one, Your Majesty! A big one of you costs {gold} gold and {wood} wood. It makes people happy every evening, but unhappy people pull statues down. Shall I make it?',
+    words: 'I make statues like this one, Your Majesty! A big one of you costs {gold} gold and {wood} wood. It makes people happy every evening, but unhappy people pull it down. Shall I?',
     thanks: 'Thank you. It will still stand when we are all gone.', sorry: 'Then I make a statue of another king.',
     stop: {
       words: 'Your statue has to go, Your Majesty? People come from other countries to see it, and your town is proud of it. May it stay?',

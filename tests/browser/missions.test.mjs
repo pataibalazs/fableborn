@@ -52,7 +52,6 @@ test('nothing runs at first, and the board says so', options, async () => {
 
 test('an ended deal rests, its owner comes next and wants to sign again, and after a no it stays ended and costs nothing', options, async () => {
   const tab = await page.open();
-  await tab.run('Object.keys(EATERS).forEach((id) => { delete EATERS[id]; })'); // an attacker keeps his place, and then the owner comes after him
   await tab.run(START);
   await openRoom(tab);
   assert.deepEqual(await tab.run(TILES), ['Data center, Level 1', 'Night market, Level 1']);
@@ -228,22 +227,22 @@ test('the king says how many logs he wants, with the keys, the buttons and the f
   const before = await tab.run('({ ...stockBar.amounts(), decisions: game.decisions })');
   await tab.run('game.answer(true)');
   const field = () => tab.run("({ isOpen: !document.querySelector('.pieces').hidden, value: document.querySelector('.pieces input').value, cost: document.querySelector('.pieces-cost').textContent.trim(), hasFocus: document.activeElement === document.querySelector('.pieces input') })");
-  assert.deepEqual(await field(), { isOpen: true, value: '10', cost: '= 20', hasFocus: true });
+  assert.deepEqual(await field(), { isOpen: true, value: '10', cost: '= 5', hasFocus: true });
   assert.equal(await tab.run('game.decisions'), before.decisions); // nothing is decided yet
   const type = (text) => tab.run(`{ const input = document.querySelector('.pieces input'); input.value = '${text}'; input.dispatchEvent(new Event('input')); }`);
-  await type('99');
-  assert.equal((await field()).value, '70'); // the king can borrow 140 gold more
+  await type('299');
+  assert.equal((await field()).value, '200'); // he has no more, and the king could borrow 140 gold
   await type('x');
   await tab.run('game.answer(true)');
   assert.equal(await tab.run('game.state'), 'asking'); // without a number nothing is bought
   await type('7');
   await pause(500); // the bubble stands still
   await tab.click('.pieces-more');
-  assert.deepEqual([(await field()).value, (await field()).cost], ['8', '= 16']);
+  assert.deepEqual([(await field()).value, (await field()).cost], ['8', '= 4']);
   await tab.run("document.querySelector('.pieces input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))");
   await tab.until("game.state === 'reacting'");
   const after = await tab.run('({ ...stockBar.amounts(), decisions: game.decisions })');
-  assert.deepEqual([after.gold - before.gold, after.wood - before.wood, after.decisions - before.decisions], [-16, 8, 1]);
+  assert.deepEqual([after.gold - before.gold, after.wood - before.wood, after.decisions - before.decisions], [-4, 8, 1]);
   await tab.run("goTo('asking')");
   assert.equal((await field()).isOpen, false);
   assertNoProblems(tab);
@@ -271,16 +270,16 @@ test('the third button has the key S: the king flirts with Lumber Jill, F does n
   assertNoProblems(tab);
 });
 
-test('two right guesses bring a fifth of the gold from the Dark One and are one decision, a wrong one ends it, with keys and buttons', options, async () => {
+test('after a right guess the Dark One offers a small prize, a second right one brings the large one, and a wrong one ends it, with keys and buttons', options, async () => {
   const tab = await page.open();
   await tab.run(`goTo('asking'); setStock({ gold: 1000, happiness: 50 }); ${bring('the-dark-one')}`);
   const now = () => tab.run('({ gold: stockBar.amounts().gold, happiness: stockBar.amounts().happiness, decisions: game.decisions, state: game.state })');
   const before = await now();
   const buttons = () => tab.run("[...document.querySelectorAll('.answers .answer')].filter((button) => button.offsetWidth > 0).map((button) => button.querySelector('.face').textContent.trim())");
-  const [firstAnswers, secondAnswers] = await tab.run('game.queue.first.request.questions.answers');
+  const [firstAnswers, offered, secondAnswers] = await tab.run('game.queue.first.request.questions.answers');
   const doors = await tab.run("[...document.querySelectorAll('.door')].map((door) => door.getAttribute('aria-label'))");
   assert.deepEqual([await buttons(), doors], [[], firstAnswers], 'the first time the answers are doors, see doors.test.mjs');
-  await tab.run('game.answer(true); game.answer(false); audience.riddle.right.splice(0, 2, 1, 2)'); // a yes or a no is no answer to him
+  await tab.run('game.answer(true); game.answer(false); audience.riddle.right.splice(0, 2, 1, 2); game.queue.first.request.questions.right.splice(0, 3, 1, 1, 2)'); // a yes or a no is no answer to him
   assert.deepEqual(await now(), before);
   const press = (key) => tab.run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true }))`);
   await pause(1100); // the buttons need a calm moment
@@ -289,13 +288,18 @@ test('two right guesses bring a fifth of the gold from the Dark One and are one 
   await press('b');
   assert.deepEqual(await now(), before);
   await tab.run('step(3)'); // the door opens
+  assert.deepEqual(await buttons(), offered);
+  assert.match(await tab.run("document.querySelector('.words').textContent"), /Take \d+ gold and go/);
+  await pause(1100);
+  await press('b'); // the king plays on
+  assert.deepEqual(await now(), before);
+  await tab.run('talkOver()');
   assert.deepEqual(await buttons(), secondAnswers);
-  assert.match(await tab.run("document.querySelector('.words').textContent"), /last question/);
   await press('3');
   assert.deepEqual(await now(), before, 'too soon after the first one');
   await pause(1100);
   await press('3');
-  assert.deepEqual(await now(), { ...before, gold: before.gold + 200, decisions: before.decisions + 1, state: 'reacting' });
+  assert.deepEqual(await now(), { ...before, gold: before.gold + 100, decisions: before.decisions + 1, state: 'reacting' }); // the large prize of a small village
   await tab.run(bring('the-dark-one'));
   const again = await now();
   await tab.run('game.guess((audience.riddle.right[0] + 1) % 3)');
@@ -322,13 +326,13 @@ test('the mine can be closed while people are inside, and that costs them at onc
     Object.assign(audience.effects.missionOf(MINE.guest), { isCollapsed: true, isBuried: true, isAsking: true });
     places.update(1 / 20);`);
   await openRoom(tab);
-  assert.match(await tab.run(SHEET), /Eight people are inside![^]*\u22125[^]*Close the mine/);
+  assert.match(await tab.run(SHEET), /The miners are inside![^]*Close the mine/);
   await openQuestion(tab);
-  assert.match(await tab.run("document.querySelector('.deal-question').innerText"), /Really close the mine\?[^]*\u22128[^]*\u221210/);
+  assert.match(await tab.run("document.querySelector('.deal-question').innerText"), /Really close the mine\?[^]*\u22128[^]*\u221220/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/close-mine.png`);
   assert.equal(await tab.run('stockBar.amounts().people'), 60, 'the question closes nothing');
   await tab.click('.deal-sure');
-  assert.deepEqual(await tab.run('[stockBar.amounts().people, stockBar.amounts().happiness]'), [52, 40]);
+  assert.deepEqual(await tab.run('[stockBar.amounts().people, stockBar.amounts().happiness]'), [52, 30]);
   assert.match(await tab.run(SHEET), /It brings nothing until you pay for the repair/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/closed-mine.png`);
   await endDeal(tab);

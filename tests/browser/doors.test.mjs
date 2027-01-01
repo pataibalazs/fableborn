@@ -40,7 +40,7 @@ for (const [name, size] of Object.entries(SIZES)) {
   });
 }
 
-test('behind the right door something shines, then he asks his last question with the usual buttons', options, async () => {
+test('behind the right door something shines, then he offers the small prize and asks his last question with the usual buttons', options, async () => {
   const tab = await page.open();
   await tab.run(ASK_FOR(0));
   await pause(ONE_MOMENT);
@@ -53,6 +53,9 @@ test('behind the right door something shines, then he asks his last question wit
   assert.equal(await tab.run(`${DOORS}.className`), 'doors is-chosen is-open is-right');
   await tab.run('step(2)');
   assert.deepEqual(await tab.run(`[${DOORS}.hidden, document.querySelector('.stage').classList.contains('has-doors'), document.querySelector('.guess').offsetWidth > 0]`), [true, false, true]);
+  await pause(ONE_MOMENT);
+  await tab.run('step(1); hallInput.guess(1); step(0.1)'); // the king plays on
+  assert.deepEqual(await tab.run('[game.state, game.questionsDone]'), ['asking', 2]);
   await pause(ONE_MOMENT);
   await tab.run('step(1); hallInput.guess(1); step(0.1)');
   assert.deepEqual(await tab.run('[game.state, game.today.at(-1).accepted]'), ['reacting', true]);

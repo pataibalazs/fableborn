@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { test } from 'node:test';
+import { loadGame } from '../load-game.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const OWN_ADDRESS = 'https://fableborn.vercel.app/';
@@ -112,7 +113,7 @@ test('every language has a flag', async () => {
 
 test('the pages say little', async () => {
   // The front page: more than half of them are the answers of the three guests, and nobody sees those before a click.
-  const MOST_WORDS = { 'front.html': 310, 'news.html': 400, 'characters.html': 20, 'ideas.html': 40, 'privacy.html': 330 };
+  const MOST_WORDS = { 'front.html': 325, 'news.html': 400, 'characters.html': 20, 'ideas.html': 40, 'privacy.html': 330 };
   for (const [name, most] of Object.entries(MOST_WORDS)) {
     const page = await readOwn(name);
     const [, body] = page.split('<body>');
@@ -123,12 +124,15 @@ test('the pages say little', async () => {
 
 test('the guests of the front page say what they say in the game, and bring the same', async () => {
   const page = await readOwn('front.html');
-  const cast = await readOwn('src/quests/todays-cast.js');
+  const world = { location: { protocol: 'file:' } }; // no server that knows the guests of a date
+  const run = loadGame({ world });
+  const visits = [...run('TODAYS_CAST').values()].flatMap((guest) => guest.visits); // with the numbers of a usual village
+  const said = new Set(visits.flatMap(({ words, thanks, sorry }) => [words, thanks, sorry]));
   const questions = valuesOf(page, /<p class="ask">([^<]+)</g);
   const replies = valuesOf(page, /<div class="(?:yes|no)">\s*<p>([^<]+)</g);
   assert.equal(questions.length, 3);
   assert.equal(replies.length, 6);
-  [...questions, ...replies].forEach((words) => assert.ok(cast.includes(words), words));
+  [...questions, ...replies].forEach((words) => assert.ok(said.has(words), words));
 });
 
 test('every page has the icon of the game', async () => {

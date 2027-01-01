@@ -124,7 +124,8 @@ export function sensibleKing(request, { amounts, canAccept }) {
   if (request.isIll || costsForEver) return false; // a fifth of the people would die, or the king would pay for ever
   if (request.id === 'angry-villagers') return true;
   const { gold = 0, bread = 0, wood = 0, happiness = 0 } = request.change ?? {};
-  if (happiness < 0 && amounts.happiness < 50) return false; // not while the people are unhappy anyway
+  const everyEvening = request.mission?.everyEvening?.happiness ?? 0;
+  if (Math.min(happiness, everyEvening) < 0 && amounts.happiness < 50) return false; // not while the people are unhappy anyway
   const isGoldFine = gold >= 0 || amounts.gold + gold >= 0 || -gold <= SMALL_DEBT;
   const isBreadFine = bread >= 0 || amounts.bread + bread >= 0;
   const isWoodFine = wood >= 0 || amounts.wood + wood >= 0;

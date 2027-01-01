@@ -9,14 +9,14 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 // Only the stories of the test are in the game: one with two visitors, one quest, and one that asks for a usual guest.
 const TEST_STORIES = `
   LATE_STORIES.clear();
-  LATE_RULES.chance = 1;
+  Object.assign(LATE_RULES, { chance: 1, firstDay: 2, daysBetween: 4 });
   const seen = [];
   addLateVisitor('test-lender', { name: 'The Test Lender', voice: { voice: 'gus', tone: 0 }, look: lateLook('lender') });
   addLateVisitor('test-friend', { name: 'The Test Friend', voice: { voice: 'gus', tone: 0 }, look: lateLook('friend') });
   addLateVisitor('test-giant', { name: 'The Test Giant', voice: { voice: 'gus', tone: 0 }, look: lateLook('giant') });
   addLateStory({
     id: 'lender', restDays: 9, most: { gold: 300 },
-    isReady: ({ amounts, audience, facts }) => amounts.gold > 100 && Boolean(audience.guestBook) && !facts.has('no-lender'),
+    isReady: ({ amounts, audience, facts }) => amounts.gold > 700 && Boolean(audience.guestBook) && !facts.has('no-lender'),
     begin: ({ day }) => ({ dueDay: day + 2, count: 1 }),
     visitorsOf: ({ day, own }) => (own.isPaid ? [] : ['test-friend', 'first:test-lender']),
     requestOf: ({ visitorId, own }) => ({ words: 'Give me 100 gold, says ' + visitorId + '. // Will you?', thanks: 'Yes.', sorry: 'No.', change: { gold: -100 }, changeIfRefused: { happiness: -1 } }),
@@ -51,7 +51,7 @@ function rich({ seed = 1, day = 1, amounts = RICH } = {}) {
 const keepRich = (kingdom) => { kingdom.amounts = { ...RICH }; };
 const isLate = ({ id }) => id.startsWith('test-');
 
-test('nothing begins for a king with 700 gold, and the day has seven decisions with and without a story', () => {
+test('nothing begins for a king who cannot pay, and the day has seven decisions with and without a story', () => {
   const poor = rich({ amounts: { ...RICH, gold: 700 } });
   for (let day = 1; day <= 8; day += 1) {
     assert.equal(poor.playDay(alwaysNo).length, 7);
@@ -145,6 +145,12 @@ test('nobody new comes while a story blocks the road, it hears the others, a usu
   assert.ok(ids.includes('test-giant') && ids.includes('nanette-slick'), String(ids));
   assert.equal(king.audience.late.running.giant.heard, 6);
   assert.ok(!king.audience.effects.arrived.some(({ id }) => id === 'newcomers'));
+});
+
+test('no story begins before the eighth day of a kingdom, and then on every second day at most', () => {
+  const run = loadRules();
+  const { firstDay, daysBetween } = run('LATE_RULES');
+  assert.deepEqual([firstDay, daysBetween], [8, 2]);
 });
 
 test('everything of a story is saved, days move with the admin panel, and older kingdoms open', () => {

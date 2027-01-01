@@ -30,7 +30,9 @@ test('every quest is about a dragon, and the price is lost or comes back with mo
     const { visits, brother } = page.audience.guestBook.guests.get(id);
     [...visits, brother].forEach(({ words }) => assert.match(words, /dragon/));
     const { gold, price } = rideOut(page, id, winsOn);
-    assert.equal(gold, price * 2.5);
+    const dragonGold = page.run('requestWithNumbers')(requestOf(page, id), START).luck.good.change.gold;
+    assert.equal(gold + price, dragonGold, 'his price comes back with the gold of the dragon');
+    assert.ok(gold > 0);
     assert.ok(mayCome(page, id), 'he won, so he comes again');
     assert.equal(requestOf(page, id).name, KNIGHTS[id].name);
   });
@@ -49,7 +51,7 @@ for (const [id, { name, diesOn, winsOn }] of Object.entries(KNIGHTS)) {
     const request = requestOf(page, id);
     assert.deepEqual([request.name, request.words, request.look], [`${name} the Second`, brother.words, page.audience.personOf(id).look]);
     const winningDay = winsOn + 20;
-    assert.equal(rideOut(page, id, winningDay).gold, 100);
+    assert.equal(rideOut(page, id, winningDay).gold, 65);
     assert.equal(nameOnCard(page, id), `${name} the Second`);
     assert.ok(visits.some(({ words }) => words === requestOf(page, id).words), 'now he has the usual visits');
     rideOut(page, id, diesOn + 24);

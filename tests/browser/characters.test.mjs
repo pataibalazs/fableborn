@@ -35,11 +35,11 @@ test('everybody of the game is there with a picture and words, and nothing can b
   const words = await tab.run("[...document.querySelectorAll('#characters .about, #characters li li p:not(.effect)')].map((quote) => quote.textContent)");
   words.forEach((text) => assert.match(text, /^[^{}]{8,}$/)); // the Dark One says little
   const everything = words.join('\n');
-  const visits = await tab.run('[...TODAYS_CAST.values()].filter(({ id }) => !COMING_SOON.has(id)).flatMap(({ visits }) => visits)');
-  const usual = visits.filter(({ takesAll }) => !takesAll);
+  const withNumbers = await tab.run('[...TODAYS_CAST.values()].filter(({ id }) => !COMING_SOON.has(id)).flatMap(({ visits }) => visits.map((visit) => requestWithNumbers(visit, EXAMPLE_KINGDOM)))'); // those of a usual village
+  const usual = withNumbers.filter(({ takesAll }) => !takesAll);
   const riddles = await tab.run('[RIDDLES.first[0], RIDDLES.second[0]].map(({ ask }) => ask)');
   const later = [...usual.map(({ sells }) => sells?.ask).filter(Boolean), ...riddles];
-  assert.equal(later.length, 4 + riddles.length);
+  assert.equal(later.length, 9 + riddles.length);
   const withoutSigns = (text) => text.replaceAll(/[*_]/g, ''); // the signs are never shown, see RED_SIGN and ITALIC_SIGN in language.js
   const said = usual.flatMap(({ words: asked, thanks, sorry, wisdom = '' }) => [asked, thanks, sorry, wisdom]);
   const readable = [...later, ...said].map(withoutSigns);
@@ -61,16 +61,16 @@ test('it shows what a yes and a no change, as the game counts it', { skip }, asy
     return [...card.querySelectorAll('.effect')].map((line) => line.textContent);
   })()`);
   const [coco] = await effectsOf('Coco Splatt');
-  assert.match(coco, /−100 gold/);
+  assert.match(coco, /−25 gold/); // in a usual village
   const turbo = await effectsOf('Granny Turbo');
   assert.match(turbo.at(-2), /\+400 gold/);
   const angry = await effectsOf('The Angry Villagers');
-  assert.match(angry[0], /−150 gold.*\+\d+ happiness/);
+  assert.match(angry[0], /−\d+ gold.*\+\d+ happiness/);
   assert.match(angry[1], /−\d+ happiness/);
   const badgesOf = (name) => tab.run(`[...[...document.querySelectorAll('.character')].find((item) => item.querySelector('h3').textContent === '${name}').querySelectorAll('.badge')].map((badge) => badge.textContent)`);
   assert.deepEqual(await badgesOf('Coco Splatt'), ['At once']);
   assert.deepEqual(await badgesOf('Granny Turbo'), ['In the evening', 'With luck']);
-  assert.deepEqual(await badgesOf('Fungilina'), ['Magic']);
+  assert.deepEqual(await badgesOf('Fungilina'), ['Magic', 'With luck']);
   const about = await tab.run('Object.entries(ABOUT_CHARACTERS)');
   assert.equal(about.length, 59);
   about.forEach(([id, text]) => assert.ok(text.split(/[.?!](?: |$)/).filter(Boolean).length <= 2, `${id}: ${text}`));
@@ -115,7 +115,7 @@ test('the number of everybody stands at the top, and the list can be narrowed to
   const tab = await browser.newPage({ width: 1280, height: 800 });
   await tab.goTo(`${server.address}/characters`);
   await tab.until("document.querySelectorAll('.deal').length > 0");
-  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick'];
+  const RANDOM = ['Granny Turbo', 'Brock Chain', 'Midnight Mittens', 'Captain Forgetbeard', 'Sir Osbert Rustwick', 'Sir Pip of the Pot', 'Adam Wondra', 'Nanette Slick', 'Fungilina', 'Goldie the Wish Fish', 'Kingsley Knockoff'];
   const comingCount = await tab.run('[...new GuestBook().guests.values()].filter(({ comesToCourt }) => comesToCourt).length');
   assert.equal(await tab.run("Number(document.querySelector('.pages a[href=\"#characters\"] b').textContent)"), comingCount + 2); // with the two of the realm
   const shown = () => tab.run("[...document.querySelectorAll('.character:not([hidden]) h3')].map((title) => title.textContent)");

@@ -38,11 +38,11 @@ test('an answer shows in the bubble what the guest says and what comes of it, an
   const words = () => tab.run(`document.querySelector('${first}').innerText`);
   const height = () => tab.run(`document.querySelector('${first}').offsetHeight`);
   const heightBefore = await height();
-  assert.match(await words(), /big box of bananas/);
+  assert.match(await words(), /big box with 30 bananas/);
   assert.doesNotMatch(await words(), /eats bananas|lawyers/); // nothing is told before an answer
   await tab.click(`${first} [data-answer="yes"]`);
-  assert.match(await words(), /eats bananas[^]*−40[^]*\+20[^]*\+2/);
-  assert.doesNotMatch(await words(), /big box of bananas/);
+  assert.match(await words(), /eats bananas[^]*−15[^]*\+30[^]*−4/);
+  assert.doesNotMatch(await words(), /big box with 30 bananas/);
   await tab.click(`${first} [data-answer="no"]`);
   assert.match(await words(), /lawyers[^]*You keep your gold/);
   assert.doesNotMatch(await words(), /eats bananas/);
@@ -50,7 +50,7 @@ test('an answer shows in the bubble what the guest says and what comes of it, an
   assert.deepEqual(pressed, ['false', 'true']);
   assert.equal(await height(), heightBefore, 'nothing jumps');
   await tab.click(`${first} [data-answer="no"]`);
-  assert.match(await words(), /big box of bananas/);
+  assert.match(await words(), /big box with 30 bananas/);
   assert.deepEqual(problemsOf(tab), []);
   await tab.close();
 });

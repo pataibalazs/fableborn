@@ -66,10 +66,10 @@ test('every idea has a short label, all its answers, shares that make one whole,
 
 test('a poor king is not offered what he could not pay', () => {
   const without = IDEAS.filter((id) => thirdOf(id, POOR) === null);
-  ['griselda-the-witch', 'kingsley-knockoff', 'madame-dusa', 'angry-villagers', 'neighbour'].forEach((id) => assert.ok(without.includes(id), id));
+  ['kingsley-knockoff', 'madame-dusa', 'angry-villagers', 'neighbour'].forEach((id) => assert.ok(without.includes(id), id));
 });
 
-test('the doubled bet pays a thousand gold, and the usual one still five hundred', () => {
+test('the doubled bet pays twice as much as the usual one', () => {
   const endOfBetAfter = (answer) => {
     const run = standsThere('neighbour', RICH);
     run(`audience.late.record(${answer}, { day: ${DAY}, accepted: ${answer === 'ready'}, amounts: ${JSON.stringify(RICH)} });`);
@@ -77,7 +77,7 @@ test('the doubled bet pays a thousand gold, and the usual one still five hundred
     const end = run(`endOfBet({ ...${JSON.stringify(own)}, rival: 10 }, ${JSON.stringify(RICH)})`);
     return end.change.gold;
   };
-  assert.deepEqual([endOfBetAfter('withThird(ready)'), endOfBetAfter('ready')], [1000, 500]);
+  assert.deepEqual([endOfBetAfter('withThird(ready)'), endOfBetAfter('ready')], [160, 80]);
 });
 
 test('what the evening brings is told on a card of its own', () => {

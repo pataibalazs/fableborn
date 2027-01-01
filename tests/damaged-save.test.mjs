@@ -28,6 +28,15 @@ test('a cut text and a kingdom with a wrong field are put aside, and a new kingd
   }
 });
 
+test('a kingdom with debts that is closed while somebody asks is a good one', () => {
+  const debts = { gold: -300, bread: 0, wood: -20, people: 40, happiness: 0 };
+  const whenAsked = { ...debts, id: 'chestnut', day: 1, chance: 0.5 };
+  const text = JSON.stringify({ ...JSON.parse(goodText()), whenAsked });
+  assert.equal(putAside(text).aside, null);
+  const broken = JSON.stringify({ ...JSON.parse(text), whenAsked: { ...whenAsked, gold: -301 } });
+  assert.equal(putAside(broken).aside, broken, 'the field is looked at');
+});
+
 test('nothing is put aside for a good kingdom, for a new player and after "Start a new kingdom"', () => {
   assert.equal(putAside(goodText()).aside, null);
   const { aside, device } = putAside(null);

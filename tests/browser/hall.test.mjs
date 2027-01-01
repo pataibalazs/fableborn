@@ -167,11 +167,12 @@ test('a tap shows the whole sentence, and after an answer it brings the next gue
   assert.deepEqual(realProblems(tab), []);
 });
 
-test('Diogenes has one more thought after a yes, and none after a no', options, async () => {
+test('whoever has one more thought says it after a yes, and not after a no', options, async () => {
   for (const isYes of [true, false]) {
     const tab = await openAtGuest();
     await tab.run("Object.assign(game.queue.first.request, audience.guestBook.requestOf('a-quiet-stranger'), { look: game.queue.first.request.look })");
-    const wisdom = await tab.run('game.queue.first.request.wisdom');
+    const wisdom = 'The sun has no throne, and still everybody looks up at it.';
+    await tab.run(`game.queue.first.request.wisdom = '${wisdom}'`);
     await tab.press(isYes ? 'a' : 'd');
     await tab.run('step(2.9)');
     await tab.run('step(1)');

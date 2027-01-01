@@ -7,7 +7,8 @@ const run = loadRules();
 const MOST_SEEN = {
   'jingle-the-jester': 6, 'finn-highwind': 5, 'tib-and-tab': 6, 'lina-gallop': 5, 'little-lucian-lark': 5, 'woody-the-woodcutter': 5, 'old-eustace': 5, 'norbert-nodd': 5,
 };
-// Three new visits each. They stand at the end of the list, because a saved kingdom counts the visits it has heard.
+// Three new visits each, and some have even newer ones after them. They stand at the end, because a saved kingdom counts the visits
+// it has heard.
 const FIRST_NEW_ONE = {
   'midnight-mittens': 'on a chimney', bumbles: 'A big bee', 'dozy-dave': 'snail race', 'just-norman': 'the SAME cloud', fungilina: 'under the rainbow', 'doc-tremor': 'as big as hens',
   'sir-osbert-rustwick': 'squeak a song', 'queen-mimi-the-small': 'hens wants to be a knight',
@@ -29,11 +30,11 @@ test('all their lines are there, short enough, and nobody in the game says the s
   }));
 });
 
-test('eight more guests have three new visits, all at the end', () => {
+test('eight more guests have at least three new visits, all at the end', () => {
   Object.entries(FIRST_NEW_ONE).forEach(([id, words]) => {
     const { visits } = guests.get(id);
     const place = visits.findIndex((visit) => visit.words.includes(words));
-    assert.equal(place, visits.length - 3, id);
+    assert.ok(place > 0 && place <= visits.length - 3, `${id}: ${place} of ${visits.length}`);
   });
 });
 

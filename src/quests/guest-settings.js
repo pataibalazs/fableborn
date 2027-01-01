@@ -4,6 +4,7 @@ const GUEST_SETTINGS = {
   leastRest: 3, // days: nobody comes again sooner, whatever his own number of days is
   // Days between two visits of those who attack or frighten. They never come sooner. All four together: one about every four days.
   daysOfAttackers: { 'attila-the-hungry': 17, 'ragnar-lothbrok': 17, grumbold: 17, 'horrible-beast': 17 },
+  daysBetweenAttacks: 3, // at least, so they do not all come in the same days
   daysWhenUrgent: 5, // Monky, while the people are unhappy
   daysOfLostDeal: 30, // whoever has lost his power to somebody else, or whose deal the king has ended, rests so long before he asks again
   // The most that Attila and Ragnar ask for, as a part of the king's gold. null: as much as the size of the town says.

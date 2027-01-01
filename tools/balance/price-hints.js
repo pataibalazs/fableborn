@@ -1,5 +1,5 @@
 // How guests who say no number tell how much they take. Every hint belongs to one good and one size.
-// From 50 gold on, and for wood, a guest says the number instead, see said-prices.js.
+// From 30 gold on, and for wood, a guest says the number instead, see said-prices.js.
 const SIZES = { // the most that still belongs to a size
   gold: { small: Infinity },
   bread: { small: 9, middle: 19, big: Infinity },

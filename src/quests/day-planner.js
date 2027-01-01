@@ -3,7 +3,7 @@
 const NEW_FACES_A_DAY = 2; // as long as there are any; they do not have to wait for their turn
 const LUCK_OF_TURN = 0.2; // so the same guests do not always come together
 // On the first day of a new kingdom somebody early brings so much gold: a player sees at once that a yes can pay as well.
-const FIRST_GOLD = { least: 30, most: 100, places: { first: 1, last: 3 } }; // the second to the fourth guest
+const FIRST_GOLD = { least: 20, most: 100, places: { first: 1, last: 3 } }; // the second to the fourth guest
 // A new kingdom has little wood, so whoever needs a lot of it to build something comes a few days later.
 // Only a day that somebody has planned by hand stays as it is.
 const EARLY_DAYS = { last: 4, mostWood: 24 };
@@ -15,7 +15,8 @@ const yesFromBefore = (visitsDone) => (visitsDone > 0 ? [0] : []);
 
 class DayPlanner {
   // members: ids; settingsOf(id) gives { kind, days, visits, movesOn, beginsAgain, order, isRare, comesToCourt }
-  // isRare: never before his "nextDay"; order: which visits have to wait, see VISIT_ORDER in guest-book.js
+  // isRare: never before his "nextDay"; isAttacking: not soon after another one; order: which visits have to wait, see VISIT_ORDER in
+  // guest-book.js
   // random: like Math.random; the admin page has one that can be repeated
   constructor(members, settingsOf, random = Math.random) {
     this.random = random;
@@ -199,11 +200,21 @@ class DayPlanner {
   // One guest a day is enough whose yes and whose no cost nothing, because there is nothing to think about.
   possibleOn(day, away) {
     const isForFree = (id) => this.asksForNothing(id);
+    const isQuiet = this.isQuietSince(day);
     const hasOneForFree = this.members.some((id) => this.history.get(id).lastPlanned === day && isForFree(id));
     return this.members.filter((id) => {
       if (away.includes(id) || !this.canComeOn(id, day)) return false;
+      if (this.settingsOf(id).isAttacking && !isQuiet) return false;
       return !hasOneForFree || !isForFree(id);
     });
+  }
+
+  // Whether the last attack is some days ago.
+  isQuietSince(day) {
+    const attackers = this.members.filter((id) => this.settingsOf(id).isAttacking);
+    const lastDays = attackers.map((id) => this.history.get(id).lastPlanned);
+    const lastAttack = Math.max(NEVER_SEEN, ...lastDays);
+    return day - lastAttack >= GUEST_SETTINGS.daysBetweenAttacks;
   }
 
   asksForNothing(id) {
@@ -298,6 +309,7 @@ class DayPlanner {
   // This guest stays at home for so many days, as long as after a yes when nothing else is said.
   rest(id, day, days = this.settingsOf(id).days) {
     const past = this.history.get(id);
+    if (!past) return; // the sculptor and others of a late story, who have days of their own
     past.awayUntil = Math.max(past.awayUntil ?? 0, day + days);
   }
 

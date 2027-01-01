@@ -37,7 +37,8 @@ test('none of them speaks of the evening', () => {
   const luck = run('LUCK');
   const requests = AT_ONCE.flatMap(visitsOf).flatMap(({ words, thanks, sorry }) => [words, thanks, sorry]);
   const answers = LUCKY.flatMap((id) => [...luck[id].good.lines, ...luck[id].bad.lines]);
-  [...requests, ...answers].forEach((text) => assert.doesNotMatch(text, /tonight|evening|supper/i));
+  const withoutMagic = [...requests, ...answers].filter((text) => !text.includes('until tonight')); // that is how long it lasts
+  withoutMagic.forEach((text) => assert.doesNotMatch(text, /tonight|evening|supper/i));
 });
 
 test('the answer tells what luck has brought with the same yes', () => {

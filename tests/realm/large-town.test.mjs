@@ -7,8 +7,7 @@ import { TestKingdom, loadRules } from './kingdom.mjs';
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const run = loadRules();
 const RICH = { gold: 1000, bread: 1000, wood: 1000, people: 400, happiness: 50 };
-const ATTACKERS = ['grumbold', 'ragnar-lothbrok', 'attila-the-hungry'];
-const REST_DAYS = 4;
+const ATTACKERS = ['grumbold', 'ragnar-lothbrok', 'attila-the-hungry', 'horrible-beast'];
 
 // On which days an attacker stood before the king. The town keeps its size, whatever happens.
 function daysOfAttacks({ seed, people, days, isReopened = false }) {
@@ -29,68 +28,57 @@ function daysOfAttacks({ seed, people, days, isReopened = false }) {
   return attacks;
 }
 
-function longestBreak(attacks, days) {
+function breaksBetween(attacks, days) {
   const ends = [...attacks, days + 1];
-  const breaks = ends.map((day, i) => day - (attacks[i - 1] ?? 0));
-  return Math.max(...breaks);
+  return ends.map((day, i) => day - (attacks[i - 1] ?? 0));
 }
 
 const SEEDS = [1, 2, 3, 4, 5, 6];
-const DAYS = 50;
+const DAYS = 100;
+const SETTINGS = run('GUEST_SETTINGS');
 
-// On a day full of guests who may not be sent away there is no place for him, then he comes on the next one.
-test('a town with more than 300 people sees an attacker every four days, and seldom one day later', () => {
-  const breaks = SEEDS.map((seed) => {
+function checkAttacks(attacks, days) {
+  const breaks = breaksBetween(attacks, days);
+  const average = days / attacks.length;
+  const between = breaks.slice(1, -1);
+  assert.ok(Math.min(...between) >= SETTINGS.daysBetweenAttacks, `attacks on ${attacks}`);
+  assert.ok(Math.max(...breaks) <= 12, `attacks on ${attacks}`);
+  assert.ok(average > 3.5 && average < 6, `one on every ${average} days`);
+}
+
+test('somebody attacks about every four or five days, and never two of them in the same days', () => {
+  SEEDS.forEach((seed) => {
     const attacks = daysOfAttacks({ seed, people: 400, days: DAYS });
-    const longest = longestBreak(attacks, DAYS);
-    assert.ok(longest <= REST_DAYS + 1, `kingdom ${seed}: ${longest} days without one, attacks on ${attacks}`);
-    return longest;
+    checkAttacks(attacks, DAYS);
   });
-  const late = breaks.filter((longest) => longest > REST_DAYS);
-  assert.ok(late.length <= SEEDS.length / 3, `longest breaks: ${breaks}`);
 });
 
 test('it is the same when the page is closed every night', () => {
-  const attacks = daysOfAttacks({ seed: 3, people: 400, days: 30, isReopened: true });
-  const longest = longestBreak(attacks, 30);
-  assert.ok(longest <= REST_DAYS, `${longest} days without one, attacks on ${attacks}`);
+  const attacks = daysOfAttacks({ seed: 3, people: 400, days: DAYS, isReopened: true });
+  checkAttacks(attacks, DAYS);
 });
 
-test('nobody is sent to a town with 300 people or fewer', () => {
-  const audience = run('new Audience()');
-  audience.noteMood({ ...RICH, people: 300 });
-  assert.equal(audience.attackersFor(30).length, 0);
-  audience.noteMood({ ...RICH, people: 301 });
-  assert.equal(audience.attackersFor(30).length, 1);
+test('no attacker comes before his time, also when nobody else is left for the day', () => {
+  const { planner } = run('new GuestBook()');
+  ['grumbold', 'attila-the-hungry'].forEach((id) => {
+    const { days } = planner.settingsOf(id);
+    planner.markPlanned(id, 20);
+    planner.record(id, 20, true);
+    assert.equal(planner.canComeOn(id, 20 + days - 1), false);
+    assert.equal(planner.canComeOn(id, 20 + days), true);
+  });
 });
 
-test('the attacker who was here longest ago comes, takes the place of a trade guest, and the next one waits four days', () => {
-  const audience = run('new Audience()');
-  const { planner } = audience.guestBook;
-  planner.markPlanned('grumbold', 10);
-  planner.markPlanned('attila-the-hungry', 12);
-  audience.noteMood({ ...RICH });
-  assert.equal(audience.attackersFor(15).length, 0, 'three days later it is too early');
-  const attackers = audience.attackersFor(16);
-  assert.deepEqual(plain(attackers.map(({ id }) => id)), ['ragnar-lothbrok']);
-  const idsOfRole = (role) => [...audience.guestBook.guests.values()].filter((guest) => guest.role === role).map(({ id }) => id);
-  const [trader] = idsOfRole('trade').filter((id) => !ATTACKERS.includes(id));
-  const [funnyOne, otherFunnyOne] = idsOfRole('funny');
-  const requests = [funnyOne, trader, otherFunnyOne].map((id) => audience.guestBook.requestOf(id));
-  const coming = audience.makeRoomFor(attackers, requests, 16);
-  assert.deepEqual(plain(coming.map(({ id }) => id)), [funnyOne, 'ragnar-lothbrok', otherFunnyOne]);
-  assert.equal(audience.attackersFor(19).length, 0);
-  assert.equal(audience.attackersFor(20).length, 1);
-});
-
-test('each attacker has a fourth thing to say, and a no to it hurts like the others', () => {
+test('each attacker has at least four things to say, and a no to it hurts a large town more', () => {
   const { guests } = run('new GuestBook()');
-  ATTACKERS.forEach((id) => {
+  const EATERS = ATTACKERS.filter((id) => id !== 'horrible-beast');
+  EATERS.forEach((id) => {
     const { visits } = guests.get(id);
     assert.ok(visits.length >= 4, id);
     visits.forEach((visit) => {
-      const { changeIfRefused } = run('hungryRequest')({ ...visit, id }, { ...RICH, people: 1015 });
-      assert.deepEqual(plain(changeIfRefused), { happiness: -10, people: -101 });
+      const inTown = (people) => run('requestWithNumbers')({ ...visit, id }, { ...RICH, people }).changeIfRefused;
+      assert.ok(inTown(1015).people < inTown(100).people, id);
+      assert.ok(inTown(1015).happiness <= inTown(100).happiness && inTown(100).happiness < 0, id);
     });
   });
 });
@@ -132,7 +120,7 @@ test('above 300 people the baker sells up to a hundred loaves, and he says so', 
 // ---- the tax collector
 test('the tax collector says "again" exactly when the people have paid within a week, and it costs what it did', () => {
   const request = run('realmRequest')({ id: 'tax-collector' });
-  const askedOn = (day, taxDays) => run('readyRequest')(request, day, { ...RICH, gold: -20 }, taxDays);
+  const askedOn = (day, taxDays) => run('readyRequest')(request, day, { ...RICH, gold: -20 }, { taxDays });
   for (let day = 10; day < 20; day += 1) {
     const first = askedOn(day, []);
     const again = askedOn(day, [day - 7]);

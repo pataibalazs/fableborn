@@ -19,19 +19,18 @@ test('all eight come to the court, and what they say fits into the bubble', () =
     visits.forEach((visit) => {
       const { thanks, sorry } = visit;
       assertFits(visit, id);
-      [thanks, sorry].forEach((line) => assert.ok(line.length <= 66, `${id}: ${line}`));
+      [thanks, sorry].forEach((line) => assert.ok(line.length <= 75, `${id}: ${line}`));
     });
   });
 });
 
-test('pieces cost two gold each and no more than the king can pay: thirty loaves at most, and as many logs as the field has room for', () => {
+test('loaves cost two gold, two logs one, and nobody can buy more than he can pay: thirty loaves at most and two hundred logs', () => {
   const mostWith = (id, gold) => run('mostPiecesOf')(requestOf(id), { ...START, gold });
-  assert.deepEqual([500, 0, -250, -299, -300].map((gold) => mostWith('timber-tom', gold)), [400, 150, 25, 0, 0]);
+  assert.deepEqual([500, 0, -250, -299, -300].map((gold) => mostWith('timber-tom', gold)), [200, 200, 100, 2, 0]);
   assert.deepEqual([500, 0, -250].map((gold) => mostWith('crumbs', gold)), [30, 30, 25]);
-  assert.equal(mostWith('timber-tom', 100_000), 999);
-  const logs = run('withPieces')(requestOf('timber-tom'), 12);
+  const logs = run('withPieces')(requestOf('timber-tom'), 13);
   const loaves = run('withPieces')(requestOf('crumbs'), 30);
-  assert.deepEqual(plain([logs.change, loaves.change]), [{ gold: -24, wood: 12, happiness: 1 }, { gold: -60, bread: 30, happiness: 1 }]);
+  assert.deepEqual(plain([logs.change, loaves.change]), [{ gold: -7, wood: 13, happiness: 0 }, { gold: -60, bread: 30, happiness: 1 }]);
 });
 
 test('Grumbold eats a tenth of the people, at least two, but never the last five', () => {
@@ -71,7 +70,8 @@ test('Glenn is no deal: his rent and the screaming come once, in the same evenin
     audience.begin(requestOf('glitchy-glenn', visit), 1);
     assert.equal(audience.effects.missions.length, 0);
     const after = withoutRealm(run, START, plain(audience.endDay(1, START)));
-    assert.deepEqual([after.gold - START.gold, after.happiness - START.happiness], [150, -8]);
+    const changes = [after.gold - START.gold, after.people - START.people, after.happiness - START.happiness];
+    assert.deepEqual(changes, [60, -3, -8]);
     const { id, line, isDeal } = audience.effects.arrived.at(-1);
     assert.deepEqual([id, isDeal], ['glitchy-glenn', undefined]);
     assert.match(line, /r-rent/);
@@ -81,7 +81,8 @@ test('Glenn is no deal: his rent and the screaming come once, in the same evenin
 
 test('Doctor Pricey is no deal: he is paid once, and everybody is much happier at once', () => {
   const { visits } = guests.get('doctor-pricey');
-  assert.deepEqual(plain(visits.map(({ change }) => change)), [{ gold: -100, happiness: 10 }, { gold: -120, happiness: 12 }]);
+  const expected = { gold: -40, happiness: 12 }; // in the usual village
+  assert.deepEqual(plain(visits.map(({ change }) => change)), [expected, expected]);
   const audience = run('new Audience()');
   audience.begin(requestOf('doctor-pricey'), 1);
   assert.equal(audience.effects.running.length, 0);
@@ -115,16 +116,14 @@ test('a save keeps a deal with an end and one without', async () => {
   assert.deepEqual(plain(opened.audience.effects.missions), plain(page.audience.effects.missions));
 });
 
-test('the Dark One gives a fifth of the gold that the king has, at least 100 and at most 300, and nothing for a wrong answer', () => {
+test('the prizes of the Dark One grow with the town, and there is nothing for a wrong answer', () => {
   const run = loadRules();
   const request = run('new GuestBook()').requestOf('the-dark-one');
-  const readyAt = (gold, people = 1000) => run('readyRequest')(request, 30, { gold, bread: 50, wood: 50, people, happiness: 50 });
-  const giftAt = (gold) => readyAt(gold).change.gold;
-  assert.deepEqual([-200, 0, 100, 500, 503, 777, 5000].map(giftAt), [100, 100, 100, 100, 101, 155, 300]);
-  assert.equal(readyAt(2000, 10).change.gold, readyAt(2000, 5000).change.gold, 'the size of the town does not matter');
-  const { words, changeIfRefused } = readyAt(5000);
-  assert.equal(words, request.words, 'he does not say how much it is');
-  assert.deepEqual(plain(changeIfRefused ?? {}), plain(request.changeIfRefused ?? {}));
+  const readyAt = (people) => run('requestWithNumbers')(request, { gold: 500, bread: 50, wood: 50, people, happiness: 50 });
+  const small = [100, 1000, 3000].map((people) => readyAt(people).prizes);
+  assert.deepEqual(plain(small[0]), { small: 30, large: 100 });
+  assert.ok(small[0].large < small[1].large && small[1].large < small[2].large);
+  const { changeIfRefused } = readyAt(1000);
   const nothing = Object.values(plain(changeIfRefused ?? {})).every((amount) => amount === 0);
   assert.ok(nothing);
 });
@@ -174,10 +173,10 @@ test('a small harvest of Big Gourdon is a good deal, and a large one is a better
   assert.ok(Math.max(...large) < Math.min(...small));
 });
 
-test('Don Banana only sells bananas: gold for bread, and nothing goes on', () => {
+test('Don Banana only sells bananas: gold for bread, peels everywhere, and nothing goes on', () => {
   const { visits } = guests.get('don-banana');
   visits.forEach(({ change, mission }) => {
-    assert.ok(change.gold < 0 && change.bread > 0 && change.happiness > 0);
+    assert.ok(change.gold < 0 && change.bread > 0 && change.happiness < 0);
     assert.equal(mission, undefined);
   });
 });

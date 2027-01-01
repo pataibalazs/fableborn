@@ -13,7 +13,9 @@ test('only a no to Zark begins it, and signing with him ends it', () => {
   const story = storyOf(loadRules(1));
   const visits = ['zark-muckerberg', 'stop-zark-muckerberg', 'power-zark-muckerberg'];
   visits.forEach((id) => {
-    assert.deepEqual(hear(story, id, false), { isSpreading: true }, id);
+    const { isSpreading, evenings } = hear(story, id, false);
+    assert.equal(isSpreading, true, id);
+    assert.ok(evenings >= 1 && evenings <= 6, `${evenings}`);
     assert.deepEqual(hear(story, id, true, { isSpreading: true }), { isSpreading: false }, id);
   });
   assert.deepEqual(hear(story, 'telon-pusk', false), { isSpreading: false });
@@ -27,21 +29,25 @@ test('a king who could not have paid him is left in peace', () => {
   assert.deepEqual(hear(story, 'zark-muckerberg', false, { isSpreading: true }, poor), { isSpreading: true }, 'an older no still counts');
 });
 
-test('on one evening of ten 10 happiness and 5 percent of the people are gone, and never without a no', () => {
+test('after a no the town hears it once, on the evening that was drawn, and then it is quiet', () => {
   const story = storyOf(loadRules(1));
-  const evenings = Array.from({ length: 5000 }, () => story.evening({ amounts: TOWN, own: { isSpreading: true } }));
-  const heard = evenings.filter(Boolean);
-  assert.ok(heard.length > 420 && heard.length < 580, String(heard.length));
-  heard.forEach(({ change, own }) => {
-    assert.deepEqual(plain(change), { happiness: -10, people: -10 });
-    assert.deepEqual(plain(own), { isSpreading: false }, 'once is enough');
-  });
-  const quiet = Array.from({ length: 200 }, () => story.evening({ amounts: TOWN, own: { isSpreading: false } }));
-  assert.ok(quiet.every((evening) => evening === null));
+  let own = hear(story, 'zark-muckerberg', false);
+  const { evenings: wanted } = own;
+  const heardOn = [];
+  for (let evening = 1; evening <= 30; evening += 1) {
+    const result = plain(story.evening({ amounts: TOWN, own }));
+    if (!result) continue;
+    own = result.own;
+    if (!result.change) continue;
+    assert.deepEqual(result.change, { happiness: -10 }, 'nobody leaves because of it');
+    heardOn.push(evening);
+  }
+  assert.deepEqual(heardOn, [wanted]);
+  assert.deepEqual(own, { isSpreading: false });
 });
 
-test('the last people of a small town stay', () => {
-  const run = loadRules(1);
-  const people = run('UNREST_RULES.peopleWhoStay');
-  assert.deepEqual(plain(run('changeByFalseNews')({ ...TOWN, people })), { happiness: -10 });
+test('an older kingdom that has not counted the evenings hears it at once', () => {
+  const story = storyOf(loadRules(1));
+  const { change, own } = plain(story.evening({ amounts: TOWN, own: { isSpreading: true } }));
+  assert.deepEqual([change, own], [{ happiness: -10 }, { isSpreading: false }]);
 });
