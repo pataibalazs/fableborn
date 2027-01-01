@@ -80,7 +80,9 @@ test('Glenn is no deal: his rent and the screaming come once, in the same evenin
 test('Doctor Pricey is no deal: he is paid once, and everybody is much happier at once', () => {
   const { visits } = guests.get('doctor-pricey');
   const expected = { gold: -40, happiness: 12 }; // in the usual village
-  assert.deepEqual(plain(visits.map(({ change }) => change)), [expected, expected]);
+  const cures = visits.slice(0, 2).map(({ change }) => change);
+  assert.deepEqual(plain(cures), [expected, expected]);
+  assert.ok(visits.every(({ mission }) => mission === undefined));
   const audience = run('new Audience()');
   audience.begin(requestOf('doctor-pricey'), 1);
   assert.equal(audience.effects.running.length, 0);

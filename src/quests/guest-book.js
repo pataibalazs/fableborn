@@ -25,7 +25,7 @@ const BEGIN_AGAIN = [
 const VISIT_ORDER = {
   'timber-tom': { once: [1] }, // there is only one big tree in the market square
   'osmund-threeroof': { once: [0, 2, 3], needs: { 1: 0 } }, // the feast is for the two countries that are one now
-  'bridget-again': { again: 1 }, // her first wedding was the first one
+  'bridget-again': { again: 4 }, // her first four husbands come only once
 };
 const movesOnAfterNo = (id) => !(id in MISSIONS) && !ASKS_AGAIN.includes(id);
 

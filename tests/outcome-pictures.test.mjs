@@ -86,9 +86,9 @@ test('a save keeps the outcome before the evening and in the middle of it', asyn
 
 test('the races of Thunder and Lightning are left to luck, and the third snail never wins', async () => {
   const page = await openPage();
-  const { visits, movesOn } = page.audience.guestBook.guests.get('nanette-slick');
-  assert.deepEqual(plain(visits.map(({ isLucky }) => isLucky === true)), [true, true, true]);
-  assert.equal(movesOn, false, 'she tells the story in its order');
+  const { visits } = page.audience.guestBook.guests.get('nanette-slick');
+  const isRace = visits.map(({ isLucky }) => isLucky === true);
+  assert.deepEqual(plain(isRace), [true, true, true, true, true, false], 'on her last visit the snails only run through the hall');
   const race = { ...visits[1], id: 'nanette-slick' };
   const draw = page.run('drawLuck');
   const results = Array.from({ length: 2000 }, () => plain(draw(race, 1)));

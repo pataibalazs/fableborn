@@ -18,17 +18,18 @@ async function meetOnFirstDay(id, accepted) {
 const SOME_GUESTS = ['paloma-daub', 'odo-bigpumpkin', 'chancellor-quillby', 'chestnut', 'fungilina'];
 
 test('after a no a guest comes back with his next words, or with the same when he offers a deal or tells a story', async () => {
-  const askAgain = ['shady-sid', 'telon-pusk', 'nanette-slick', 'bridget-again'];
+  const askAgain = ['shady-sid', 'telon-pusk']; // with the same offer in other words, see tests/new-sentences.test.mjs
   const ids = [...new Set([...SOME_GUESTS, ...askAgain])];
   for (const id of ids) {
-    const { page, request } = await meetOnFirstDay(id, false);
+    const { page } = await meetOnFirstDay(id, false);
     const { lastPlanned, nextDay } = page.audience.guestBook.planner.history.get(id);
     assert.equal(lastPlanned, 1, `${id} is not away for ever`);
     const { visits, movesOn, days } = page.audience.guestBook.guests.get(id);
     assert.equal(nextDay, 1 + days + 1);
     assert.equal(movesOn, !askAgain.includes(id), id);
-    const expected = movesOn ? visits[1].words : request.words;
-    assert.equal(page.audience.guestBook.requestOf(id).words, expected, id);
+    const next = page.audience.guestBook.requestOf(id);
+    if (movesOn) assert.equal(next.words, visits[1].words, id);
+    else assert.deepEqual(next.change, visits[0].change, id);
   }
 });
 

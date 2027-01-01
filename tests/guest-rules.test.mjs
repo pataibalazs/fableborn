@@ -48,10 +48,9 @@ test('the big tree, the feast of Osmund and the weddings of Bridget do not come 
   const countOf = (id, pattern) => linesOf(id).filter((words) => pattern.test(words)).length;
   assert.ok(linesOf('timber-tom').length > 15);
   assert.equal(countOf('timber-tom', /big old tree/), 1);
-  const weddings = linesOf('bridget-again');
-  const laterOnes = weddings.slice(5);
-  assert.ok(laterOnes.length > 10);
-  laterOnes.forEach((words) => assert.match(words, /divorced at breakfast/));
+  const firstHusbands = [/married tonight, and the whole town may come/, /My first husband/, /The baker loved his bread/, /went to buy milk/];
+  firstHusbands.forEach((husband) => assert.equal(countOf('bridget-again', husband), 1, `${husband}`));
+  assert.ok(countOf('bridget-again', /divorced at breakfast/) > 2);
   const oneCountry = /Let us be one country/;
   assert.ok(countOf('osmund-threeroof', oneCountry) <= 1);
   assert.ok(no.visits.filter(({ id }) => id === 'osmund-threeroof').every(({ request }) => !/feast/.test(request.words)), 'no feast before they are one country');
