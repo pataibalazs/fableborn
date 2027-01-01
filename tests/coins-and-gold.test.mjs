@@ -26,11 +26,11 @@ test('the rows of the gold add up to the difference of the day', () => {
   const answered = [{ gold: -30 }, { gold: 50 }, { gold: 0 }];
   const gifts = [
     { id: run('TAXES'), change: { gold: 40 } }, { id: run('SUPPER'), change: { bread: -9 } }, { id: 'adam-wondra', isDeal: true, change: { gold: 12 } },
-    { id: 'bridget-again', change: { gold: 5 } }, { id: run('TRIBUTE'), change: { gold: -7 } },
+    { id: 'bridget-again', change: { gold: 5 } }, { id: run('WAR'), change: { gold: -7 } },
   ];
   const rows = plain(sourcesOfGold({ answered, gifts, difference: 50 }));
   assert.deepEqual(rows, [
-    { label: 'Guests', gold: 25 }, { label: 'Taxes', gold: 40 }, { label: 'Deals', gold: 12 }, { label: 'Tribute to the Great Kingdom', gold: -7 }, { label: 'Bakery and buildings', gold: -20 },
+    { label: 'Guests', gold: 25 }, { label: 'Taxes', gold: 40 }, { label: 'Deals', gold: 12 }, { label: 'War with the Great Kingdom', gold: -7 }, { label: 'Bakery and buildings', gold: -20 },
   ]);
 });
 
