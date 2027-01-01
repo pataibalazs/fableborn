@@ -179,7 +179,7 @@ test('goods and the day: quick steps, exact numbers, the keyboard, and what is n
   await setAmount(tab, 'people', 999999999);
   await tab.click(key('people+1000'));
   const { gold, bread, wood, people } = await tab.run('stockBar.amounts()');
-  assert.deepEqual({ gold, bread, wood, people }, { gold: 1160, bread: 0, wood: 40, people: 999999999 });
+  assert.deepEqual({ gold, bread, wood, people }, { gold: 1160, bread: 0, wood: 100, people: 999999999 });
   assert.equal(await tab.run("document.querySelectorAll('.panel-icon').length === STOCK_ITEMS.length"), true);
   await setAmount(tab, 'people', '-5');
   assert.match(await tab.run("document.querySelector('.panel-note.is-problem:not(:empty)').textContent"), /whole numbers/);

@@ -92,7 +92,7 @@ test('an answer that was meant for the kingdom of somebody else changes nothing'
 test('a new player gets a new kingdom, and the same one again', async () => {
   const first = await open();
   assert.equal(first.turn, 0);
-  assert.deepEqual(first.view.stock, { gold: 150, bread: 40, wood: 40, people: 15, happiness: 50 });
+  assert.deepEqual(first.view.stock, { gold: 150, bread: 40, wood: 100, people: 15, happiness: 50 });
   assert.equal(first.view.queue.length, 3);
   assert.deepEqual(await open(), first);
   const { seed, is_from_first_game: isFromFirstGame } = await rowOf();

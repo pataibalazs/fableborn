@@ -47,6 +47,11 @@ class DealsPlace extends Place {
     return this.deals.find(({ id }) => id === this.open);
   }
 
+  // Where the goods of a larger deal go to: his secretary.
+  get hands() {
+    return { x: SECRETARY.x, y: SECRETARY.footY - 16 - CEILING_HEIGHT };
+  }
+
   // For the keyboard, see giveFocus() in places.js.
   get startButton() {
     return this.board.querySelector('[aria-pressed="true"]');

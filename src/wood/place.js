@@ -49,6 +49,12 @@ class YardPlace extends WorkshopPlace {
     drawYard(painter, { pictures, cartLoad, ...levels }, time);
   }
 
+  // Where the wood comes from: the cart.
+  get hands() {
+    const { cart } = UPRIGHT_PHONE.matches ? YARD_PLACES.narrow : YARD_PLACES.wide;
+    return { x: cart + 18, y: CART_FLOOR - 20 - CEILING_HEIGHT };
+  }
+
   greeting() {
     if (!this.game.canVisitBaker) return CUTTER_WORDS.closed;
     return this.yard.logsLeftToday === 0 ? CUTTER_WORDS.done : ''; // usually he works and says nothing
@@ -86,6 +92,7 @@ const createYardButton = (button, places) => new BoardButton(button, places, {
   place: 'yard',
   label: 'Lumber yard',
   isThere: () => places.game.audience.yard.isOpen,
+  isFounded: true,
   newsNow() {
     const { audience, stock, canVisitBaker } = places.game;
     if (!canVisitBaker) return [];

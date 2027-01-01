@@ -80,8 +80,8 @@ test('every guest says the price as he should, and what he says is true', () => 
   assert.deepEqual(problems, []);
 });
 
-// Whoever builds something needs wood. The big things need more than a new kingdom has, and more than it can borrow for a second one.
-const START_WOOD = 20; // see STOCK_ITEMS in src/stock.js
+// Whoever builds something needs wood. A new kingdom has enough for the first of them, see STOCK_ITEMS in src/stock.js.
+const LEAST_WOOD = 20;
 const BUILDINGS = {
   'sven-sweatson': { gold: 100, wood: 40 }, 'baron-bubbles': { gold: 150, wood: 60 }, 'adam-wondra': { gold: 150, wood: 50 },
   'barnaby-bugg': { gold: 80, wood: 30 }, 'telon-pusk': { wood: 40 },
@@ -92,7 +92,7 @@ test('every deal for which something is built costs wood, and both numbers are s
     visitsOf(id).forEach(({ words, change }, index) => {
       const place = `${id}, visit ${index}`;
       if (gold) assert.equal(change.gold, -gold, place);
-      assert.ok(-change.wood >= wood && -change.wood > START_WOOD, place);
+      assert.ok(-change.wood >= wood && -change.wood > LEAST_WOOD, place);
       assert.match(words, new RegExp(`${-change.wood} wood`), place);
       if (gold) assert.match(words, new RegExp(`${gold} gold and ${wood} wood`), place);
     });

@@ -55,6 +55,7 @@ class Game {
     this.onConflict = (conflict, signAnyway) => signAnyway(); // ({ newcomer, rivals, isQuiet }, signAnyway), before a yes that ends other deals
     this.onMorningNews = () => {}; // (line), when the doors open and the people are less happy than in the evening
     this.newsOfMorning = '';
+    this.handsAtWork = () => MORNING_WINDOW; // where the bought goods come from and the price goes to, see places.js
     this.shownChoice = null; // what the bubble says about the two answers now
     this.morningGoods = [];
     this.debtLine = null; // what this evening says about the first debt
@@ -497,7 +498,7 @@ class Game {
 
   changeAtBaker(change) {
     const differences = this.stock.apply(change);
-    this.stock.showChanges(differences);
+    this.goods.carryAtOnce(differences, this.handsAtWork());
   }
 
   // He asks for help at this moment, so the king answers him and closes nothing behind his back.

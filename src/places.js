@@ -31,6 +31,7 @@ class Places {
     this.homeButton = stage.querySelector('#home');
     this.homeButton.addEventListener('click', () => this.go('hall'));
     this.listen();
+    game.handsAtWork = () => this.room?.hands ?? MORNING_WINDOW;
     stage.dataset.place = 'hall';
   }
 

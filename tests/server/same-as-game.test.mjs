@@ -5,9 +5,9 @@ import { test } from 'node:test';
 import { loadRules } from '../../lib/kingdom/rules.mjs';
 import { Chance, chooseAction, loadQuietGame } from './quiet-game.mjs';
 
-// In a few kingdoms (the first one, now) somebody has to be replaced while another visitor stands in the hall. The server then draws
+// In a few kingdoms (the fourth one, now) somebody has to be replaced while another visitor stands in the hall. The server then draws
 // the new one a step earlier than the hall would, so they are not compared. In a real game only the server draws.
-const FIRST_KINGDOM = 2;
+const FIRST_KINGDOM = 5;
 const KINGDOMS = Number(process.env.KINGDOMS ?? 4);
 const DAYS = Number(process.env.DAYS ?? 40);
 

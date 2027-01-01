@@ -14,7 +14,7 @@ function drawSmallCart(part) {
   drawWheel(part, 16, 15, 3);
 }
 
-const AXE_ON_PAPER = { angle: 2.25, left: -11, top: -9 };
+const AXE_ON_PAPER = { angle: 2.36, left: -14, top: -5 }; // so the whole axe is in the middle of the picture
 const YARD_PART_PICTURES = {
   cart: (layer) => layer.outlined(drawSmallCart),
   axe: (layer, level) => layer.stamp(axePicture(level, AXE_ON_PAPER.angle), AXE_ON_PAPER.left, AXE_ON_PAPER.top),

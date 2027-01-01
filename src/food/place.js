@@ -78,6 +78,11 @@ class FoodPlace extends WorkshopPlace {
     drawCrew(painter, { workers: bought.worker, ovens: 1 + bought.oven, stock: this.rackStock, boards: boardsOf(bought), time, isBlinking }, drawTable);
   }
 
+  // Where the bread comes from: the baker at his table.
+  get hands() {
+    return { x: BAKER_TABLE.x + BAKER_TABLE.width / 2, y: BAKER_TABLE.y - 16 - CEILING_HEIGHT };
+  }
+
   greeting() {
     const news = this.game.canVisitBaker ? bakeryNews(this.game) : 'closed';
     return BAKER_WORDS[news] ?? '';
@@ -114,6 +119,7 @@ const createFoodButton = (button, places) => new BoardButton(button, places, {
   place: 'food',
   label: 'Food',
   isThere: () => places.game.audience.bakery.isOpen,
+  isFounded: true,
   newsNow() {
     const news = bakeryNews(places.game);
     const { bakery } = places.game.audience;

@@ -82,14 +82,17 @@ function paperTable(lines) {
   return table;
 }
 
+const FIRST_VISIT = 'first visit';
+
 // The button of such a room. isThere(): whether the town has this place already. newsNow(): a name for everything that waits there. What he
 // has not seen yet is counted: labelFor(count) is what a screen reader says, and badgeFor(count) what stands in the corner. "comesBack" is
 // for news that can be over and begin again.
 class BoardButton {
-  constructor(button, places, { place, label, newsNow, labelFor, badgeFor = String, isThere = () => true, comesBack = false }) {
-    Object.assign(this, { button, places, place, label, newsNow, labelFor, badgeFor, isThere, comesBack });
+  constructor(button, places, { place, label, newsNow, labelFor, badgeFor = String, isThere = () => true, comesBack = false, isFounded = false }) {
+    Object.assign(this, { button, places, place, label, newsNow, labelFor, badgeFor, isThere, comesBack, isFounded });
     const isNewKingdom = places.game.day === 1;
     this.seen = new SeenSigns(place, isNewKingdom);
+    this.visits = new SeenSigns(`${place}-visit`, isNewKingdom);
     this.shownCount = null;
     this.button.innerHTML = `${pictureOf(drawIcon(place))}<span>${translated(label)}</span>`;
     this.button.addEventListener('click', () => places.go(place));
@@ -104,9 +107,19 @@ class BoardButton {
     return unseen.length;
   }
 
+  // A place that was founded in the middle of the game: its button has a shining frame until the king has been there once.
+  get isCalling() {
+    if (!this.isFounded) return false;
+    const isHere = this.places.now === this.place;
+    if (isHere) this.visits.note([FIRST_VISIT]);
+    const isUnvisited = this.visits.unseenOf([FIRST_VISIT]).length > 0;
+    return isUnvisited && this.isThere();
+  }
+
   showCount() {
     const isOpen = this.isThere();
     this.button.classList.toggle('is-not-there', !isOpen);
+    this.button.classList.toggle('is-calling', this.isCalling);
     const count = this.countUnseen();
     if (count === this.shownCount) return;
     this.shownCount = count;

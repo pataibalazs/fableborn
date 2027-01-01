@@ -71,14 +71,19 @@ class GoodsFlight {
   }
 
   // changes: [{ key, difference }]. Gains fly from the hands to the numbers, losses from the numbers to the hands.
-  // What comes from afar is small at first.
-  carry(changes, hands, isFromAfar = false) {
+  // What comes from afar is small at first. "wait" is how many seconds pass before the first one leaves.
+  carry(changes, hands, isFromAfar = false, wait = FIRST_TOKEN) {
     if (wantsLessMotion.matches) {
       changes.forEach(({ key, difference }) => this.showAtOnce(key, difference));
       return;
     }
     const place = { x: hands.x, y: hands.y + CEILING_HEIGHT };
-    changes.forEach(({ key, difference }, row) => this.launchRow(key, difference, place, FIRST_TOKEN + row * CHANGE_DELAY, isFromAfar));
+    changes.forEach(({ key, difference }, row) => this.launchRow(key, difference, place, wait + row * CHANGE_DELAY, isFromAfar));
+  }
+
+  // Somebody works for the king in this moment: nobody has to wait for a seal.
+  carryAtOnce(changes, hands) {
+    this.carry(changes, hands, false, 0);
   }
 
   showAtOnce(key, difference) {

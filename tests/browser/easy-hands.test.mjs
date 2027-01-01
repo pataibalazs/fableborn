@@ -68,6 +68,36 @@ test('a double click in the bakery bakes once, and buys one level', options, asy
   assertNoProblems(tab);
 });
 
+test('a new place has a shining frame until the king goes there, and what is made there flies to the numbers', options, async () => {
+  for (const size of [SIZES.wide, SIZES.upright]) {
+    const tab = await page.open(size);
+    await tab.run("goTo('asking'); setStock({ gold: 900, wood: 500, people: 20, bread: 0 }); audience.bakery.isOpen = true; audience.yard.isOpen = true; step(1)");
+    const calling = () => tab.run("[...document.querySelectorAll('.is-calling')].map(({ id }) => id).join()");
+    await tab.until("document.querySelectorAll('.is-calling').length === 2");
+    assert.equal(await calling(), 'food-button,yard-button');
+    for (const place of ['food', 'yard']) {
+      await tab.run(`places.arrive('${place}'); step(1)`);
+      await pause(500); // the second half of a double click makes nothing
+      await tab.run(`document.querySelector('.place-${place} .workshop-make').click()`);
+      assert.equal(await tab.run('goods.isBusy'), true, place);
+      await tab.run('step(3)');
+      assert.equal(await tab.run("goods.isBusy || [...stockBar.entries.values()].some(({ amount, shown }) => amount !== shown)"), false, 'and everything lands');
+      const offsets = await tab.run(`[...document.querySelectorAll('.place-${place} .workshop-part .face')].map((face) => {
+        const range = document.createRange();
+        range.selectNodeContents(face.querySelector('.deal-change:last-child'));
+        const box = face.getBoundingClientRect();
+        const pictures = [...face.querySelectorAll('img')].map((image) => image.getBoundingClientRect().left);
+        const right = Math.max(...[...face.querySelectorAll('.deal-change')].map((part) => { const texts = document.createRange(); texts.selectNode(part.childNodes[1]); return texts.getBoundingClientRect().right; }));
+        return Math.abs(Math.min(...pictures) - box.left - (box.right - right)) / box.width;
+      })`);
+      assert.ok(offsets.every((offset) => offset < 0.1), `the prices are in the middle: ${offsets}`);
+    }
+    await tab.run("places.arrive('hall'); step(1)");
+    await tab.until("document.querySelectorAll('.is-calling').length === 0");
+    assertNoProblems(tab);
+  }
+});
+
 test('yes and no stand in the middle of every bubble, equally large, and the mouse on one of them is on the same one in a wide bubble', options, async () => {
   for (const size of [SIZES.wide, SIZES.flat]) {
     const tab = await page.open(size);
