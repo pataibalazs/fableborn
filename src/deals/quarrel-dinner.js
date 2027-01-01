@@ -23,39 +23,26 @@
       part.rect(isLeft ? leaf + 2 : leaf, top + 15, 1, 2, P.gold[3]);
     });
   };
-  // Soup that has hit the wall and runs down.
-  const drawSplash = (layer, x, y, long) => {
-    layer.rect(x - 2, y - 1, 5, 3, SOUP[3]);
-    layer.rect(x - 1, y - 2, 3, 5, SOUP[3]);
-    layer.rect(x, y + 3, 1, long, SOUP[3]);
-    layer.rect(x - 1, y - 1, 2, 1, SOUP[4]);
-    [[-4, -2], [4, -3], [4, 2]].forEach(([right, down]) => layer.dot(x + right, y + down, SOUP[3]));
-  };
   const drawQuarrelRoom = (layer) => {
     drawEveningRoom(layer, P.red);
     drawOpenDoor(layer, DOOR.left);
     drawOpenDoor(layer, DOOR.right, { hasMoon: true });
-    drawSplash(layer, 29, 12, 5);
-    drawSplash(layer, 66, 8, 7);
   };
 
   // The table with the bowl that has been turned over. The soup runs over the edge.
   const TABLE = { x: 32, y: 36, wide: 32 };
-  const drawBowlTurnedOver = (part, x, y) => { // x is its middle and y its rim
-    part.rect(x - 2, y - 4, 5, 1, P.white[2]);
-    part.rect(x - 4, y - 3, 9, 2, P.white[4]);
-    part.rect(x + 2, y - 3, 3, 2, P.white[2]);
-    part.rect(x - 5, y - 1, 11, 1, P.white[3]);
-  };
-  // A bowl that lies on its side: on the left its foot, on the right its mouth, out of which the soup runs.
+  // A bowl that lies on its side: on the left its small foot, on the right its open mouth. x is its left edge and y the table.
   const drawBowlOnItsSide = (part, x, y) => {
-    part.rect(x, y - 5, 1, 4, P.white[2]);
-    part.rect(x + 1, y - 7, 2, 7, P.white[4]);
-    part.rect(x + 3, y - 8, 2, 8, P.white[4]);
-    part.rect(x + 1, y - 2, 4, 2, P.white[2]);
-    part.rect(x + 5, y - 9, 1, 9, P.white[3]);
-    part.rect(x + 6, y - 8, 2, 8, SOUP[2]);
-    part.rect(x + 6, y - 9, 1, 1, P.white[4]);
+    part.rect(x, y - 8, 1, 5, P.white[1]); // the foot
+    part.rect(x + 1, y - 8, 1, 5, P.white[2]);
+    [[2, 7], [3, 9], [4, 9], [5, 11]].forEach(([right, tall]) => part.rect(x + right, y - 6 - (tall - 1) / 2, 1, tall, P.white[3]));
+    part.rect(x + 7, y - 12, 3, 13, P.white[4]); // the rim
+    part.rect(x + 6, y - 11, 5, 11, P.white[4]);
+    part.rect(x + 8, y - 11, 1, 11, P.black[2]); // it is hollow
+    part.rect(x + 7, y - 10, 3, 9, P.black[2]);
+    part.rect(x + 7, y - 4, 3, 3, SOUP[2]);
+    part.rect(x + 8, y - 3, 4, 2, SOUP[3]);
+    part.rect(x + 8, y - 1, 7, 1, SOUP[3]);
   };
   const drawQuarrelTable = (layer) => {
     const { x, y, wide } = TABLE;
@@ -63,9 +50,7 @@
       part.rect(x, y, wide, 3, P.wood[4]);
       part.rect(x + 3, y + 3, wide - 6, 9, P.wood[2]);
     });
-    layer.outlined((part) => drawBowlOnItsSide(part, x + 2, y));
-    layer.rect(x + 8, y - 3, 2, 3, SOUP[3]);
-    layer.rect(x + 8, y - 1, 7, 1, SOUP[3]);
+    layer.outlined((part) => drawBowlOnItsSide(part, x, y));
     layer.rect(x + 6, y, 20, 2, SOUP[3]);
     layer.rect(x + 9, y, 9, 1, SOUP[4]);
     [[7, 5], [12, 9], [18, 4], [23, 7]].forEach(([right, long]) => layer.rect(x + right, y + 1, 2, long, SOUP[3]));
@@ -117,15 +102,28 @@
     brush(-4, 26, 3, 2, SOUP[3]);
     brush(-4, 24, 1, 4, SOUP[3]);
   };
-  // The bowl on the head of the other one. His crown is on top of it.
-  const drawBowlOnKing = (layer, x, floor, isFlipped) => {
+  // The bowl has landed upside down on the crown of the other one, a little aslant, and the soup runs down.
+  const drawBowlTurnedOver = (part, x, y, slope = 0) => { // x is its middle and y its rim
+    for (let right = -5; right <= 5; right += 1) {
+      const rim = y + Math.round(right * slope);
+      const aside = Math.abs(right);
+      const side = right < 2 ? P.white[3] : P.white[2];
+      if (aside < 3) part.rect(x + right, rim - 6, 1, 2, P.white[1]); // its foot is up
+      if (aside < 4) part.rect(x + right, rim - 4, 1, 1, side);
+      if (aside < 5) part.rect(x + right, rim - 3, 1, 2, side);
+      part.rect(x + right, rim - 1, 1, 1, P.white[4]);
+      if (aside < 5) part.rect(x + right, rim, 1, 1, SOUP[3]);
+    }
+  };
+  const drawBowlOnKing = (layer, x, floor, isFlipped, higher = 0) => {
     const middle = isFlipped ? x - 1 : x;
-    layer.outlined((part) => drawBowlTurnedOver(part, middle, floor - 22));
     const brush = kingBrush(layer, x, floor, isFlipped);
-    brush(-5, 22, 1, 6, SOUP[3]);
-    brush(-3, 22, 1, 3, SOUP[3]);
-    brush(-4, 22, 1, 1, SOUP[3]);
-    brush(4, 22, 1, 5, SOUP[3]);
+    brush(-4, 27, 2, 4, SOUP[3]);
+    brush(-5, 23, 2, 6, SOUP[3]);
+    brush(2, 27, 2, 3, SOUP[3]);
+    layer.outlined((part) => drawBowlTurnedOver(part, middle, floor - 27 - higher, isFlipped ? 0.28 : -0.28));
+    brush(-4, 27, 1, 3, SOUP[3]);
+    brush(-5, 20, 1, 3, SOUP[3]);
   };
 
   // Al Liance has no friends any more, and one of his feathers hangs down.
@@ -172,7 +170,7 @@
     drawSoupOnCrown(layer, left.x, left.floor, left.isFlipped);
     drawAngryBrows(layer, left.x, left.floor, left.isFlipped);
     putArmless(layer, kingLook(otherKing), right.x, right.floor, right);
-    drawCrownAt(layer, right.x, right.floor, right.isFlipped, 3);
+    drawCrownAt(layer, right.x, right.floor, right.isFlipped, -1);
     drawBowlOnKing(layer, right.x, right.floor, right.isFlipped);
     drawAngryBrows(layer, right.x, right.floor, right.isFlipped);
     layer.outlined((part) => {
