@@ -24,7 +24,7 @@ const ASK = `var askAs = (isSecret) => {
 const SHOWN = `(() => {
   const boxOf = (element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
   const whisper = document.querySelector('#whisper');
-  const others = [...document.querySelectorAll('.stage button, .bubble')].filter((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+  const others = [...document.querySelectorAll('.stage button, .bubble, .stock')].filter((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
   const box = boxOf(whisper);
   const touches = others.filter((element) => {
     const other = boxOf(element);
@@ -38,6 +38,7 @@ Object.entries(SIZES).forEach(([name, size]) => {
     const tab = await page.open(size);
     await tab.run(ASK);
     await tab.run('askAs(true)');
+    await tab.run("document.querySelector('#whisper').getAnimations().forEach((animation) => animation.finish())");
     const shown = await tab.run(SHOWN);
     assert.deepEqual([shown.isHidden, shown.text], [false, 'I would not trust this one.']);
     assert.deepEqual(shown.touches, []);
@@ -57,4 +58,18 @@ test('she says nothing about a usual guest, and she wears her crown in the hall'
   const look = await tab.run("audience.personOf(WEDDING.guest).look === TODAYS_LOOKS['florian-holdstill queen']");
   assert.equal(look, true);
   assert.deepEqual(realProblems(tab), []);
+});
+
+test('from the morning after the wedding she stands where the guard stood, and on an upright phone beside the steps', options, async () => {
+  const placeIn = async (size) => {
+    const tab = await page.open(size);
+    await tab.run(ASK);
+    await tab.run('setStock({ gold: 900, bread: 300, wood: 300, people: 120, happiness: 60 }); game.morningStock = game.stock.amounts(); game.welcomeGuard()');
+    const before = await tab.run('game.hasGuard');
+    await tab.run('askAs(false); game.welcomeGuard()');
+    const [after, distance] = await tab.run('[game.hasGuard, Math.abs(game.lasting.residents.find((one) => one instanceof Queen).x - game.guard.x)]');
+    return [before, after, distance < 5];
+  };
+  assert.deepEqual(await placeIn(SIZES.wide), [true, false, true]);
+  assert.deepEqual(await placeIn(SIZES.upright), [true, false, false]);
 });

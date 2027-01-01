@@ -89,7 +89,7 @@ class Game {
     this.room = null;
     this.nextRoom = null; // the richer room that is just appearing
     this.renewalTime = 0;
-    this.hasGuard = morning.people >= PEOPLE_NEEDED_FOR_GUARD;
+    this.hasGuard = this.needsGuard(morning);
     this.shows = new HallShows(this);
     this.light = new HallLight(this);
     this.lasting = new Lasting(this); // what stays from the king's guests
@@ -146,8 +146,13 @@ class Game {
     return visitors.map(({ request }) => request);
   }
 
+  // After the wedding the queen stands at his place, see lasting/queen.js.
+  needsGuard({ people }) {
+    return people >= PEOPLE_NEEDED_FOR_GUARD && !this.audience.isMarried;
+  }
+
   welcomeGuard() {
-    const isNeeded = this.morningStock.people >= PEOPLE_NEEDED_FOR_GUARD;
+    const isNeeded = this.needsGuard(this.morningStock);
     if (isNeeded && !this.hasGuard) this.guard.enter();
     this.hasGuard = isNeeded;
   }
