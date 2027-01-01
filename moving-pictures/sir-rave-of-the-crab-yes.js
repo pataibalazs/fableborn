@@ -196,7 +196,7 @@
       rightOpen: !snaps,
       tap: isUp ? side * ((beat % 3) + 1) : 0,
       eyes: isGlad ? 'glad' : isBlinkAt(time, [1.1, 4]) ? 'shut' : 'open',
-      look: [side > 0 ? 0 : -1, 0],
+      look: [-1, 0], // in the middle: at the edge an eye looks like a letter
       mouth: isShowing ? 'open' : 'smile',
     };
   };

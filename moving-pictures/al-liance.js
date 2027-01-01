@@ -177,17 +177,6 @@
 
   // ---- the room with the red curtains
   const hall = layerOf((layer) => drawEveningRoom(layer, PALETTE.red));
-  const drawHall = (layer, time, loop) => { // the folds of the curtains sway a little
-    const { red } = PALETTE;
-    layer.stamp(hall);
-    for (let x = 12; x < DEAL_PICTURE.width; x += 12) {
-      layer.rect(x, 12, 1, 29, red[1]);
-      for (let y = 12; y < 41; y += 1) {
-        const sway = waveOf(time, loop, 1, x / 50 - y / 80) * ((y - 12) / 20);
-        layer.rect(x + sway, y, 1, 1, red[0]);
-      }
-    }
-  };
   const drawPlate = (layer, x, y, soup = PALETTE.orange[3], isFull = true) => {
     const { white } = PALETTE;
     layer.outlined((part) => {
@@ -275,7 +264,7 @@
   };
   const drawSupper = (layer, time, loop) => {
     const quick = quickOf(layer);
-    drawHall(layer, time, loop);
+    layer.stamp(hall);
     drawFriend(quick, FRIEND_X, FRIEND_FLOOR, friendInPeace(time, loop));
     KINGS.forEach(({ x }, index) => drawEatingKing(quick, index, x, time, loop));
     layer.stamp(table);

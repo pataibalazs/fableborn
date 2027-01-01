@@ -236,15 +236,14 @@
   const wheelSpots = [[0, 0], [1, 0], [1, 1], [0, 1]];
   const drawCart = (layer, x, way) => {
     const floor = deckAt(x + 6) + 1;
-    const jolt = modulo(way, 13) < 1.5 ? 1 : 0;
     const quarter = modulo(Math.floor((way / WAY) * QUARTERS), 4);
     layer.outlined((part) => {
-      const boxTop = floor - 7 - jolt;
+      const boxTop = floor - 7;
       part.rect(x, boxTop, 14, 4, '#92502f');
       part.rect(x, boxTop, 14, 1, '#c0783a');
       part.rect(x + 1, boxTop - 5, 6, 5, '#5f6fa8');
       part.rect(x + 7, boxTop - 4, 6, 4, '#d2a56c');
-      part.rect(x + 3, boxTop - 7 - jolt, 4, 2, '#a8404a');
+      part.rect(x + 3, boxTop - 7, 4, 2, '#a8404a');
       part.rect(x + 14, floor - 5, 4, 1, '#6b3a34');
     });
     layer.outlined((part) => [x + 3, x + 10].forEach((left) => {

@@ -10,7 +10,6 @@
     const turns = (time / length) * rounds + shift;
     return Math.sin(turns * TURN);
   };
-  const fallDown = (share) => share * share;
   const isBetween = (time, from, to) => time >= from && time < to;
 
   // Something that is drawn once and stamped often.
@@ -217,23 +216,10 @@
   // Everything runs down the line and falls into the hole.
   const drawBadChart = (layer, time, length) => {
     const running = ((time / length) * 3) % 1;
-    const shiver = waveAt(time, length, 6) > 0.8 ? 1 : 0;
-    const points = CHARTS.bad.map(([x, y], i) => [x, y + (i === 5 ? shiver : 0)]);
-    drawChartLine(layer, points, P.red, { lightAt: running * 1.3 });
+    drawChartLine(layer, CHARTS.bad, P.red, { lightAt: running * 1.3 });
     const fall = (running * 1.3 - 0.92) / 0.3;
     if (fall > 0 && fall < 1) drawThrow(layer, fall * 0.4, { x: 74, y: 47, count: 4, colors: [P.red[4], P.gold[4]], speed: 14, life: 0.4, seed: 9 });
-    const plank = waveAt(time, length, 2) > 0.5 ? 1 : 0;
-    layer.rect(66, 46 + plank, 4, 1, P.wood[4]);
-  };
-
-  // Pieces of the floor still fall in now and then.
-  const drawFallingBits = (layer, time, length) => {
-    [[64, 0.1], [80, 0.45], [70, 0.75]].forEach(([x, shift], i) => {
-      const share = ((time / length) * 2 + shift) % 1;
-      if (share > 0.14) return;
-      const y = 46 + fallDown(share / 0.14) * 4;
-      layer.rect(x, y, i === 1 ? 2 : 1, 1, P.wood[3]);
-    });
+    layer.rect(66, 46, 4, 1, P.wood[4]);
   };
 
   const drawBrokeBrock = (layer, { brocks }, time, length, x = STAND_X) => {
@@ -251,7 +237,6 @@
   const drawFailure = (layer, scene, time, length) => {
     layer.stamp(scene.place);
     drawBadChart(layer, time, length);
-    drawFallingBits(layer, time, length);
     drawBrokeBrock(layer, scene, time, length);
   };
 

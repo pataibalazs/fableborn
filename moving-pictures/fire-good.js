@@ -210,13 +210,10 @@
       }
     }
   });
-  const makeFlickeringShade = () => {
-    const shades = [63, 66, 69].map((radius) => drawnShade(radius));
-    return (layer, time, loop) => {
-      const flicker = swing(time, loop / 5) + swing(time, loop / 8, 0.3);
-      const index = flicker > 0.9 ? 2 : flicker < -0.9 ? 0 : 1;
-      layer.stamp(shades[index]);
-    };
+  // The flames move, the shadow of the room does not.
+  const makeShade = () => {
+    const shade = drawnShade(66);
+    return (layer) => layer.stamp(shade);
   };
 
   // ---- the people who live here
@@ -287,8 +284,7 @@
   };
   const calmBaker = (time) => {
     const isSmelling = isBetween(time, 4.1, 5.2);
-    const breath = swing(time, ROUND / 2, 0.45) > 0.3 ? 1 : 0;
-    return { smiling: true, sink: isSmelling ? 0 : breath, nod: isSmelling ? 1 : 0, eyesClosed: isSmelling || isBlinkAt(time, [2.1]) };
+    return { smiling: true, nod: isSmelling ? 1 : 0, eyesClosed: isSmelling || isBlinkAt(time, [2.1]) };
   };
   const drawSteam = (layer, time, loop, x = 68, y = 33) => [0, 0.5].forEach((start, i) => {
     const share = (time / (loop / 2) + start) % 1;
@@ -318,7 +314,7 @@
       const wreath = drawnOnce(drawWreath);
       const rug = drawnOnce(drawRug);
       const drawPortrait = makePortrait();
-      const drawShade = makeFlickeringShade();
+      const drawShade = makeShade();
       const { father, girl } = makeFamily();
       const baker = makeBaker();
       return (layer, time) => {
@@ -328,7 +324,7 @@
         drawSparks(layer, time, ROUND);
         drawPortrait(layer);
         layer.stamp(wreath);
-        drawShade(layer, time, ROUND);
+        drawShade(layer);
         layer.stamp(rug);
         father(layer, calmFather(time));
         girl(layer, calmGirl(time));

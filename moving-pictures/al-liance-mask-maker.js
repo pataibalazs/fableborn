@@ -128,7 +128,8 @@
       if (!hasHat) return;
       const hat = movedBy(head, 0, -lift);
       feathers.forEach(([left, top, ramp], i) => {
-        const lean = Math.round(sway * (i % 2 ? 0.8 : 1.2));
+        const isPushed = Math.abs(sway) > 1.5; // a hat stands still, until something really shakes it
+        const lean = isPushed ? Math.round(sway * (i % 2 ? 0.8 : 1.2)) : 0;
         hat(left, top + 3, 2, 3, ramp[3]);
         hat(left + lean, top, 2, 3, ramp[3]);
       });
@@ -145,8 +146,8 @@
     part.rect(4, 40, 88, 3, P.wood[4]);
     part.rect(8, 43, 80, 9, P.wood[2]);
   }));
-  // A plate of soup; "ripple" moves a light over the soup, full: 0-1.
-  const drawPlate = (layer, x, y, { ripple, full = 1, soup = P.orange } = {}) => {
+  // A plate of soup, which stands still; full: 0-1.
+  const drawPlate = (layer, x, y, { full = 1, soup = P.orange } = {}) => {
     const left = Math.round(x);
     const top = Math.round(y);
     inked(layer, (part) => {
@@ -156,17 +157,22 @@
     const wide = Math.round(9 * full);
     layer.rect(left + 1, top, 9, 1, P.white[1]);
     layer.rect(left + 1 + Math.floor((9 - wide) / 2), top, wide, 1, soup[3]);
-    if (ripple === undefined || full < 1) return;
-    const place = Math.round(4 + ripple * 3);
-    layer.rect(left + 1 + place, top, 2, 1, soup[4]);
   };
-  // The table with three plates, and the light that swims on the soup.
-  const drawSupper = (layer, time, round, options = {}) => {
+  // The table with three plates of soup. Nothing on it moves.
+  const drawSupper = (layer, options = {}) => {
     layer.stamp(TABLE);
-    PLATES_X.forEach((x, i) => {
-      const ripple = wave(time, round, i * 0.37);
-      drawPlate(layer, x, PLATE_Y, { ripple, ...options });
-    });
+    PLATES_X.forEach((x) => drawPlate(layer, x, PLATE_Y, options));
+  };
+  // Steam over all three plates; the third one stays low, so that it is never in front of a face.
+  const drawWarmSoup = (layer, time, round, color = P.white[4]) => PLATES_X.forEach((x, i) => drawSteam(layer, x + 5, 34, time + i * 0.7, round, { color, high: i === 2 ? 3 : 9 }));
+  // Thin steam over a plate: a few squares that climb and bend.
+  const drawSteam = (layer, x, y, time, round, { high = 9, color = P.white[4], strength = 0.55 } = {}) => {
+    for (let i = 0; i < 3; i += 1) {
+      const share = (((time / round + i / 3) % 1) + 1) % 1;
+      const sway = Math.sin(share * 7 + i * 2) * 1.6;
+      const left = x + (i - 1) * 3 + sway;
+      faded(layer, arch(share) * strength, () => layer.rect(left, y - share * high, 1, 2, color));
+    }
   };
 
   // ---- the town in the water in pieces: windows, light on the water and the boat move
@@ -218,7 +224,7 @@
       layer.rect(x, y, 2, 4, color);
     });
     drawWater(layer, time, round);
-    if (hasBoat) drawBoat(layer, 76, wave(time, round / 2) * 0.8);
+    if (hasBoat) drawBoat(layer, 76, 0);
   };
 
   // ---- Signor Bellini
@@ -284,7 +290,7 @@
       head(-1, -3, 2, 1, P.black[3]);
       head(11, -3, 2, 1, P.black[3]);
       head(-1, -2, 14, 1, P.gold[3]);
-      const lean = Math.round(plume);
+      const lean = Math.abs(plume) < 1 ? 0 : Math.round(plume); // only a quick move bends it
       head(8, -6, 2, 3, P.white[4]);
       head(8 + lean, -8, 2, 3, P.white[4]);
       head(9 + lean, -9, 2, 3, P.white[3]);
@@ -310,9 +316,10 @@
       return (layer, time) => {
         const up = track(time, [[2.6, 0], [3.1, 1], [4.3, 1], [4.8, 0]]);
         drawTownLife(layer, time, 7);
-        drawAl(layer, 30, 46, { headY: wave(time, 3.5, 0.2) > 0.4 ? 1 : 0, eyeX: time > 2.8 && time < 4.7 ? 1 : 0, eyesClosed: isNow(time, 7, [1.1, 5.4]), sway: wave(time, 3.5) * 0.9 });
-        drawBellini(layer, 66, 46, { up, plume: wave(time, 3.5, 0.4) * 0.9, headY: wave(time, 7, 0.1) > 0.5 ? 1 : 0, eyesClosed: isNow(time, 7, [0.6, 1.9, 6]) });
-        drawSupper(layer, time, 3.5);
+        drawAl(layer, 30, 46, { eyeX: time > 2.8 && time < 4.7 ? 1 : 0, eyesClosed: isNow(time, 7, [1.1, 5.4]) });
+        drawBellini(layer, 66, 46, { up, eyesClosed: isNow(time, 7, [0.6, 1.9, 6]) });
+        drawSupper(layer);
+        drawWarmSoup(layer, time, 3.5);
       };
     },
   };

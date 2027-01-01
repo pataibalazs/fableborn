@@ -224,21 +224,6 @@
     drawHole(layer, 1);
   });
 
-  // Little pieces of earth roll down the hill now and then.
-  const drawRollingEarth = (layer, time, length) => {
-    for (let i = 0; i < 4; i += 1) {
-      const share = ((time / length) * 2 + i * 0.27) % 1;
-      if (share > 0.45) continue;
-      const way = share / 0.45;
-      const isLeft = i % 2 === 0;
-      const startX = isLeft ? 73 : 79;
-      const endX = isLeft ? 62 : 94;
-      const x = between(startX, endX, way);
-      const y = between(32, 45, way) - Math.abs(Math.sin(way * 12)) * 1.5;
-      layer.rect(x, y, i === 1 ? 2 : 1, 1, P.dirt[4]);
-    }
-  };
-
   // ---- the gold
   const COIN_TURNS = [
     (part, x, y) => drawPictureCoin(part, x, y),
@@ -297,19 +282,9 @@
 
   const drawTreasureHeap = (layer, { heap }, time, length, { up = 0 } = {}) => {
     const { x, y } = LUCK_HOLE;
-    const light = waveAt(time, length, 2) > 0 ? 17 : 16;
-    drawGlow(layer, x, y - 6, light);
+    drawGlow(layer, x, y - 6, 17);
     insideBox(layer, { x: 0, y: 0, wide: WIDE, tall: y + 2 }, () => layer.stamp(heap, 0, up));
     drawHeapGleams(layer, time, length, -up);
-  };
-
-  const drawRollingCoin = (layer, coins, time, from) => { // one coin runs down from the top
-    const age = time - from;
-    if (age <= 0 || age >= 1.1) return;
-    const share = age / 1.1;
-    const x = 65 - share * 15;
-    const y = 36 + share * 9 - Math.abs(Math.sin(share * Math.PI * 3)) * 3;
-    drawCoin(layer, coins, x, y, age * 12);
   };
 
   const drawHappyCaptain = (layer, { captains, coins }, time, length) => {
@@ -333,9 +308,7 @@
   const drawTreasureScene = (layer, scene, time, length) => {
     drawNight(layer, scene.night, time, length);
     layer.stamp(scene.place);
-    drawRollingEarth(layer, time, length);
     drawTreasureHeap(layer, scene, time, length);
-    drawRollingCoin(layer, scene.coins, time, 1.2);
     drawFrontOfHole(layer);
     drawHappyCaptain(layer, scene, time, length);
   };

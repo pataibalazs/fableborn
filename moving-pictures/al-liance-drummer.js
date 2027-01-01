@@ -9,16 +9,6 @@
     const turns = time / seconds + phase;
     return Math.sin(turns * Math.PI * 2);
   };
-  // The value at a moment between keyframes [[second, value], ...]; softly from one to the next.
-  const track = (time, keys, ease = smooth) => {
-    const next = keys.findIndex(([second]) => second > time);
-    if (next === -1) return keys[keys.length - 1][1];
-    if (next === 0) return keys[0][1];
-    const [from, start] = keys[next - 1];
-    const [to, end] = keys[next];
-    const share = ease((time - from) / (to - from));
-    return start + (end - start) * share;
-  };
   // Is it one of these moments right now? They come again in every round.
   const isNow = (time, round, moments, length = 0.14) => {
     const inRound = ((time % round) + round) % round;
@@ -46,6 +36,13 @@
     layer.stamp(inkShade, 0, -1);
     layer.stamp(inkShade, 0, 1);
     layer.stamp(inkPart);
+  };
+  const faded = (layer, strength, draw) => {
+    const { context } = layer;
+    const before = context.globalAlpha;
+    context.globalAlpha = before * clamp(strength, 0, 1);
+    draw(layer);
+    context.globalAlpha = before;
   };
   // A brush on the grid of a person: x 0-11 is the body, y 0 the top of the head, y 24 the floor.
   const brushAt = (layer, x, floor, isFlipped = false) => {
@@ -121,7 +118,8 @@
       if (!hasHat) return;
       const hat = movedBy(head, 0, -lift);
       feathers.forEach(([left, top, ramp], i) => {
-        const lean = Math.round(sway * (i % 2 ? 0.8 : 1.2));
+        const isPushed = Math.abs(sway) > 1.5; // a hat stands still, until something really shakes it
+        const lean = isPushed ? Math.round(sway * (i % 2 ? 0.8 : 1.2)) : 0;
         hat(left, top + 3, 2, 3, ramp[3]);
         hat(left + lean, top, 2, 3, ramp[3]);
       });
@@ -138,8 +136,8 @@
     part.rect(4, 40, 88, 3, P.wood[4]);
     part.rect(8, 43, 80, 9, P.wood[2]);
   }));
-  // A plate of soup; "ripple" moves a light over the soup, full: 0-1.
-  const drawPlate = (layer, x, y, { ripple, full = 1, soup = P.orange } = {}) => {
+  // A plate of soup, which stands still; full: 0-1.
+  const drawPlate = (layer, x, y, { full = 1, soup = P.orange } = {}) => {
     const left = Math.round(x);
     const top = Math.round(y);
     inked(layer, (part) => {
@@ -149,17 +147,22 @@
     const wide = Math.round(9 * full);
     layer.rect(left + 1, top, 9, 1, P.white[1]);
     layer.rect(left + 1 + Math.floor((9 - wide) / 2), top, wide, 1, soup[3]);
-    if (ripple === undefined || full < 1) return;
-    const place = Math.round(4 + ripple * 3);
-    layer.rect(left + 1 + place, top, 2, 1, soup[4]);
   };
-  // The table with three plates, and the light that swims on the soup.
-  const drawSupper = (layer, time, round, options = {}) => {
+  // The table with three plates of soup. Nothing on it moves.
+  const drawSupper = (layer, options = {}) => {
     layer.stamp(TABLE);
-    PLATES_X.forEach((x, i) => {
-      const ripple = wave(time, round, i * 0.37);
-      drawPlate(layer, x, PLATE_Y, { ripple, ...options });
-    });
+    PLATES_X.forEach((x) => drawPlate(layer, x, PLATE_Y, options));
+  };
+  // Steam over all three plates; the third one stays low, so that it is never in front of a face.
+  const drawWarmSoup = (layer, time, round, color = P.white[4]) => PLATES_X.forEach((x, i) => drawSteam(layer, x + 5, 34, time + i * 0.7, round, { color, high: i === 2 ? 3 : 9 }));
+  // Thin steam over a plate: a few squares that climb and bend.
+  const drawSteam = (layer, x, y, time, round, { high = 9, color = P.white[4], strength = 0.55 } = {}) => {
+    for (let i = 0; i < 3; i += 1) {
+      const share = (((time / round + i / 3) % 1) + 1) % 1;
+      const sway = Math.sin(share * 7 + i * 2) * 1.6;
+      const left = x + (i - 1) * 3 + sway;
+      faded(layer, arch(share) * strength, () => layer.rect(left, y - share * high, 1, 2, color));
+    }
   };
 
   // ---- the plain in pieces: sun, leaves and giraffe move
@@ -178,19 +181,17 @@
     part.line(x + wide - 2, 14, x + wide + 4, 7, P.wood[2]);
   }));
   const TRUNKS = newLayer(drawTrunks);
-  const drawSun = (layer, x, y, radius, time, round) => {
-    for (let row = -radius; row <= radius; row += 1) { // the warm air bends the lower half
+  const drawSun = (layer, x, y, radius) => {
+    for (let row = -radius; row <= radius; row += 1) {
       const half = Math.round(Math.sqrt((radius + 0.4) ** 2 - row * row));
-      const shift = row > 1 ? Math.round(wave(time, round, row * 0.14) * 0.9) : 0;
-      if (y + row < 28) layer.rect(x - half + shift, y + row, half * 2 + 1, 1, P.gold[4]);
+      if (y + row < 28) layer.rect(x - half, y + row, half * 2 + 1, 1, P.gold[4]);
     }
   };
-  const drawLeaves = (layer, time, round, hop = 0) => inked(layer, (part) => TREES.forEach(([x, , wide], tree) => {
-    [[x - 8, 4, 8], [x + 1, 2, 9], [x + wide, 4, 8]].forEach(([left, y, broad], i) => {
-      const sway = Math.round(wave(time, round, tree * 0.3 + i * 0.13) * 0.9);
+  const drawLeaves = (layer, hop = 0) => inked(layer, (part) => TREES.forEach(([x, , wide]) => {
+    [[x - 8, 4, 8], [x + 1, 2, 9], [x + wide, 4, 8]].forEach(([left, y, broad]) => {
       const top = y + Math.round(hop);
-      part.rect(left + sway, top, broad, 3, P.leaf[2]);
-      part.rect(left + 1 + sway, top - 1, broad - 2, 1, P.leaf[3]);
+      part.rect(left, top, broad, 3, P.leaf[2]);
+      part.rect(left + 1, top - 1, broad - 2, 1, P.leaf[3]);
     });
   }));
   // The neck turns around the shoulders: bow 0 stands up straight, 1 reaches forward. gulp: where the soup is in the neck, 0-1.
@@ -228,9 +229,9 @@
   });
   const drawPlainLife = (layer, time, round, { giraffe = {}, hop = 0 } = {}) => {
     layer.stamp(PLAIN);
-    drawSun(layer, 48, 22, 9, time, round);
+    drawSun(layer, 48, 22, 9);
     layer.stamp(TRUNKS, 0, 0);
-    drawLeaves(layer, time, round, hop);
+    drawLeaves(layer, hop);
     if (giraffe) drawGiraffe(layer, giraffe);
   };
 
@@ -295,11 +296,11 @@
         const sinceTap = Math.min(...taps.map((tap) => (time >= tap ? time - tap : 9)));
         const isPlaying = (time > 0.3 && time < 1.8) || (time > 3.3 && time < 4.8);
         const lift = isPlaying ? (sinceTap < 0.1 ? 0 : 2) : 0;
-        const nod = isPlaying && sinceTap < 0.16 ? 1 : 0;
-        drawPlainLife(layer, time, 6, { giraffe: { chew: isChewing && wave(time, 0.75) > 0 ? 1 : 0, eyesClosed: isNow(time, 6, [1.7, 4.3], 0.2), tail: wave(time, 3) * 0.9, bow: track(time, [[2.5, 0], [3, 0.22], [3.8, 0.22], [4.2, 0]]) } });
-        drawAl(layer, 30, 46, { headY: nod, eyeX: isPlaying ? 1 : 0, eyesClosed: isNow(time, 6, [2.3, 5.2]), sway: wave(time, 3) * 0.9 });
-        drawKofi(layer, 66, 46, { lift, headY: nod, eyesClosed: (time > 1.1 && time < 1.7) || isNow(time, 6, [2.8, 5.5]) });
-        drawSupper(layer, time, 3);
+        drawPlainLife(layer, time, 6, { giraffe: { chew: isChewing && wave(time, 0.75) > 0 ? 1 : 0, eyesClosed: isNow(time, 6, [1.7, 4.3], 0.2), tail: wave(time, 3) * 0.9 } });
+        drawAl(layer, 30, 46, { eyeX: isPlaying ? 1 : 0, eyesClosed: isNow(time, 6, [2.3, 5.2]) });
+        drawKofi(layer, 66, 46, { lift, eyesClosed: (time > 1.1 && time < 1.7) || isNow(time, 6, [2.8, 5.5]) });
+        drawSupper(layer);
+        drawWarmSoup(layer, time, 3);
       };
     },
   };

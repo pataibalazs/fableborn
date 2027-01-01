@@ -299,8 +299,7 @@
     layer.stamp(meadow);
     ROPED_HOUSES.forEach((house, index) => {
       const down = floatOf(time, loop, FLOATING[index]);
-      const aside = waveOf(time, loop, 1, 0.2 + index * 0.3) * 0.8;
-      drawRopedHouse(quick, { ...house, light: windowLight(time, loop, index) }, { down, aside });
+      drawRopedHouse(quick, { ...house, light: windowLight(time, loop, index) }, { down, aside: 0 }); // a house goes up and down on its ropes, never to the side
     });
     const womanDown = waveOf(time, loop, 2, 0.15) * 1.6;
     drawFloatingWoman(quick, time, loop, { down: womanDown, aside: waveOf(time, loop, 1, 0.6) * 1.2, ...woman });
@@ -350,7 +349,7 @@
       const lowest = house.ground - 9 - house.y;
       const first = floatOf(0, USUAL_LOOP, FLOATING[index]);
       const down = between(lowest, first * calm, liftShare(time, start));
-      const aside = isRattling(time, start) ? rattle(time) : waveOf(0, USUAL_LOOP, 1, 0.2 + index * 0.3) * 0.8 * calm;
+      const aside = isRattling(time, start) ? rattle(time) : 0;
       const isUp = time > start + 0.3;
       drawRopedHouse(quick, { ...house, light: windowLight(0, USUAL_LOOP, index) }, { down, aside, earth: isUp ? 1 : 0 });
       const since = time - start - 0.35;

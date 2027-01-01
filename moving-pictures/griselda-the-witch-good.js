@@ -251,14 +251,11 @@
     const running = ((time / length) * 2) % 1; // a light runs through the bars and up the line
     BARS.forEach((high, i) => {
       const age = running * 1.7 - i / BARS.length;
-      const jump = age > 0 && age < 0.2 ? Math.round(arch(age / 0.2) * 2) : 0;
-      const low = i === BARS.length - 1 ? 0 : jump;
-      drawBar(layer, i, high + low, jump > 0);
+      const isLit = age > 0 && age < 0.2;
+      drawBar(layer, i, high, isLit); // the bars stand still, only the light moves
     });
-    const isPushed = running > 0.86;
-    const up = isPushed ? 1 : 0;
     drawChartLine(layer, points, P.green, { lightAt: running * 1.15 - 0.05 });
-    drawArrowHead(layer, up);
+    drawArrowHead(layer, 0);
   };
 
   const drawProudBrock = (layer, { brocks, coins }, time, length, x = STAND_X) => {

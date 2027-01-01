@@ -205,8 +205,7 @@
     // three bites, and a rest
     const bite = ((time % 1) < 0.5 ? arch((time % 1) / 0.5) : 0) * (isBetween(time, 1, 2) || isBetween(time, 2, 3) || isBetween(time, 4, 5) ? 1 : 0);
     const isChewing = bite === 0 && time > 1 && Math.floor(time * 5) % 2 === 0;
-    const shake = bite > 0.8 ? 1 : 0;
-    LETTUCES.forEach((x, i) => drawLettuce(layer, x + (i === 0 ? shake : 0), BED_FLOOR, 4, i === 0 ? 3.6 : 0));
+    LETTUCES.forEach((x, i) => drawLettuce(layer, x, BED_FLOOR, 4, i === 0 ? 3.6 : 0));
     putSnail(layer, lightning, 49, BED_FLOOR, { eyes: swayingEyes(time, length), out: bite * 3, down: bite * 2, isBlinking: isBlinkAt(time, [0.4, 3.4, 5.5]) });
     if (isChewing && time < 5.5) layer.dot(61 + (Math.floor(time * 5) % 4), 41, P.leaf[4]);
   };

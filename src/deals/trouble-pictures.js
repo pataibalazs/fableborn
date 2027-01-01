@@ -1,5 +1,5 @@
 // How a deal is over, see late/deal-trouble.js: "accident-" and the id of the deal when it was bad luck, "trouble-" when the king has
-// given away what the deal needed.
+// given away what the deal needed. The friends of Al Liance and the floating machine: quarrel-dinner.js and fallen-houses.js.
 {
   const P = PALETTE;
   const { width, height, ground } = DEAL_PICTURE;
@@ -46,19 +46,42 @@
     putFigure(layer, look, 64, ground, SAD_TO_THE_LEFT);
     putFigure(layer, STEAM_GUESTS.dark, 83, ground, SAD_TO_THE_LEFT);
   };
-  const drawStump = (layer, x, y) => layer.outlined((part) => {
-    part.rect(x, y, 8, 5, P.plaster[3]);
-    part.rect(x + 1, y + 2, 2, 1, P.black[2]);
-    part.rect(x + 5, y + 3, 2, 1, P.black[2]);
-    part.rect(x, y, 8, 2, P.wood[4]);
-    part.rect(x + 3, y, 2, 1, P.wood[2]);
-  });
+  // One stump, as in the wood yard but larger, and the axe of the woodcutters in it. x: its middle, foot: the grass below it.
+  const drawStump = (layer, x, foot) => {
+    const { wood, stone, white } = P;
+    const top = foot - 12;
+    layer.outlined((part) => {
+      part.rect(x - 7, top + 2, 14, 10, wood[2]);
+      part.rect(x - 7, top + 2, 3, 10, wood[3]);
+      part.rect(x + 4, top + 2, 3, 10, wood[1]);
+      [[-5, 7, 4], [-2, 6, 3], [0, 9, 3], [2, 6, 4]].forEach(([right, down, tall]) => part.rect(x + right, top + down, 1, tall, wood[1])); // the bark
+      part.rect(x - 9, foot - 2, 4, 2, wood[3]); // the roots
+      part.rect(x - 8, foot - 3, 2, 1, wood[3]);
+      part.rect(x - 2, foot, 4, 1, wood[2]);
+      part.rect(x + 5, foot - 2, 4, 2, wood[1]);
+      part.rect(x + 6, foot - 3, 2, 1, wood[1]);
+      part.rect(x - 7, top + 1, 14, 3, wood[4]); // the cut
+      part.rect(x - 5, top, 10, 5, wood[4]);
+      part.rect(x - 4, top + 1, 7, 1, wood[3]); // its rings
+      part.rect(x - 4, top + 3, 7, 1, wood[3]);
+      part.dot(x - 5, top + 2, wood[3]);
+      part.dot(x + 3, top + 2, wood[3]);
+      part.rect(x - 2, top + 2, 2, 1, wood[2]);
+    });
+    layer.outlined((part) => {
+      for (let step = 0; step < 9; step += 1) part.rect(x + 5 + step, top - 5 - step, 2, 2, wood[step > 6 ? 3 : 4]);
+      part.rect(x + 3, top - 6, 4, 4, stone[1]);
+      part.rect(x + 2, top - 4, 5, 3, stone[2]);
+      part.rect(x + 1, top - 2, 6, 2, stone[2]);
+      part.rect(x + 1, top, 6, 1, white[3]); // the sharp edge
+    });
+  };
   LATE_PICTURES['trouble-sven-sweatson'] = (layer, { look }) => {
     drawDay(layer, CLOUDY);
     drawHut(layer);
     layer.outlined((part) => drawBoards(part, 16, 33, 12));
     putFigure(layer, look, 54, ground, SAD);
-    [[80, 34], [86, 41], [76, 42]].forEach(([x, y]) => drawStump(layer, x, y));
+    drawStump(layer, 80, ground);
   };
 
   // ==== the bath
@@ -274,48 +297,5 @@
     layer.line(88, 28, 72, 45, P.blue[4]);
     drawBolt(layer, 50, 0);
     [24, 37, 61, 74].forEach((x, index) => putFigure(layer, townsman(index), x, ground, { isFlipped: index % 2 === 1, isSmiling: true }));
-  };
-
-  // ==== the friends
-  LATE_PICTURES['accident-al-liance'] = (layer) => {
-    drawEveningRoom(layer, P.red);
-    putFigure(layer, PICTURE_LOOKS['al-liance'], 47, 43, SAD);
-    layer.outlined((part) => {
-      part.rect(24, 36, 46, 3, P.wood[4]);
-      part.rect(28, 39, 38, 9, P.wood[2]);
-    });
-    layer.outlined((part) => [[29, 32], [55, 32]].forEach(([x, y]) => {
-      part.rect(x, y, 9, 2, P.white[4]);
-      part.rect(x + 1, y + 2, 7, 2, P.white[2]);
-    }));
-    layer.outlined((part) => { // one of the plates did not stay on the table
-      part.rect(42, 45, 4, 3, P.white[4]);
-      part.rect(49, 46, 4, 2, P.white[4]);
-    });
-    const [oneKing, , otherKing] = FOREIGN_KINGS;
-    const kingOf = ({ top, beard }) => ({ hair: 'white', top, beard, hat: 'pictureCrown', id: `trouble-king-${top}` });
-    putFigure(layer, kingOf(oneKing), 12, ground, { isFlipped: true });
-    putFigure(layer, kingOf(otherKing), 84, ground);
-  };
-
-  // ==== the floating machine
-  LATE_PICTURES['accident-doctor-downside'] = (layer) => {
-    drawDay(layer);
-    layer.outlined((part) => { // mountains
-      for (let row = 0; row < 22; row += 1) {
-        part.rect(24 - row, 20 + row, 1 + row * 2, 1, row < 5 ? P.white[4] : P.stone[2]);
-        part.rect(56 - row * 1.2, 24 + row, 1 + row * 2.4, 1, row < 4 ? P.white[4] : P.stone[3]);
-      }
-    });
-    layer.rect(0, 42, width, height, P.grass[2]);
-    layer.outlined((part) => {
-      part.rect(34, 6, 18, 10, P.purple[2]);
-      part.rect(34, 6, 18, 2, P.purple[4]);
-      part.rect(38, 10, 3, 3, P.gold[3]);
-      part.rect(45, 10, 3, 3, P.gold[3]);
-      part.rect(41, 2, 4, 4, P.stone[3]);
-    });
-    [[25, 14], [18, 18], [12, 21]].forEach(([x, y]) => layer.rect(x, y, 5, 1, P.white[4]));
-    [72, 86].forEach((x, index) => putFigure(layer, townsman(index + 1), x, ground, { isFlipped: true }));
   };
 }

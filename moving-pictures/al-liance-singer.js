@@ -118,7 +118,8 @@
       if (!hasHat) return;
       const hat = movedBy(head, 0, -lift);
       feathers.forEach(([left, top, ramp], i) => {
-        const lean = Math.round(sway * (i % 2 ? 0.8 : 1.2));
+        const isPushed = Math.abs(sway) > 1.5; // a hat stands still, until something really shakes it
+        const lean = isPushed ? Math.round(sway * (i % 2 ? 0.8 : 1.2)) : 0;
         hat(left, top + 3, 2, 3, ramp[3]);
         hat(left + lean, top, 2, 3, ramp[3]);
       });
@@ -135,8 +136,8 @@
     part.rect(4, 40, 88, 3, P.wood[4]);
     part.rect(8, 43, 80, 9, P.wood[2]);
   }));
-  // A plate of soup; "ripple" moves a light over the soup, full: 0-1.
-  const drawPlate = (layer, x, y, { ripple, full = 1, soup = P.orange } = {}) => {
+  // A plate of soup, which stands still; full: 0-1.
+  const drawPlate = (layer, x, y, { full = 1, soup = P.orange } = {}) => {
     const left = Math.round(x);
     const top = Math.round(y);
     inked(layer, (part) => {
@@ -146,17 +147,22 @@
     const wide = Math.round(9 * full);
     layer.rect(left + 1, top, 9, 1, P.white[1]);
     layer.rect(left + 1 + Math.floor((9 - wide) / 2), top, wide, 1, soup[3]);
-    if (ripple === undefined || full < 1) return;
-    const place = Math.round(4 + ripple * 3);
-    layer.rect(left + 1 + place, top, 2, 1, soup[4]);
   };
-  // The table with three plates, and the light that swims on the soup.
-  const drawSupper = (layer, time, round, options = {}) => {
+  // The table with three plates of soup. Nothing on it moves.
+  const drawSupper = (layer, options = {}) => {
     layer.stamp(TABLE);
-    PLATES_X.forEach((x, i) => {
-      const ripple = wave(time, round, i * 0.37);
-      drawPlate(layer, x, PLATE_Y, { ripple, ...options });
-    });
+    PLATES_X.forEach((x) => drawPlate(layer, x, PLATE_Y, options));
+  };
+  // Steam over all three plates; the third one stays low, so that it is never in front of a face.
+  const drawWarmSoup = (layer, time, round, color = P.white[4]) => PLATES_X.forEach((x, i) => drawSteam(layer, x + 5, 34, time + i * 0.7, round, { color, high: i === 2 ? 3 : 9 }));
+  // Thin steam over a plate: a few squares that climb and bend.
+  const drawSteam = (layer, x, y, time, round, { high = 9, color = P.white[4], strength = 0.55 } = {}) => {
+    for (let i = 0; i < 3; i += 1) {
+      const share = (((time / round + i / 3) % 1) + 1) % 1;
+      const sway = Math.sin(share * 7 + i * 2) * 1.6;
+      const left = x + (i - 1) * 3 + sway;
+      faded(layer, arch(share) * strength, () => layer.rect(left, y - share * high, 1, 2, color));
+    }
   };
   newLayer();
 
@@ -185,7 +191,7 @@
   const CACTUSES = newLayer((layer) => { drawCactus(layer, 10, 15); drawCactus(layer, 88, 14); });
   const cordAt = (x, sway) => 2 + Math.sin((x / WIDE) * Math.PI) * (4 + sway);
   // until: how far the cord has been pulled from the left, popped(i): how big the flag is, 0-1
-  const drawFlags = (layer, time, round, { until = WIDE, popped, wind = 1, cord = P.dirt[1] } = {}) => {
+  const drawFlags = (layer, time, round, { until = WIDE, popped, wind = 0, cord = P.dirt[1] } = {}) => {
     const sway = wave(time, round) * 0.8 * wind;
     for (let x = 0; x < until; x += 1) layer.dot(x, Math.round(cordAt(x, sway)), cord);
     for (let i = 0; i < 12; i += 1) {
@@ -243,7 +249,7 @@
       faceOf(head, skin, { lips: P.red[2], ...face });
       head(1, -1, 10, 3, P.black[2]);
       head(0, 1, 3, 5, P.black[2]);
-      const swing = Math.round(hair);
+      const swing = Math.abs(hair) <= 1.2 ? 0 : Math.round(hair);
       [[0, 6, 0], [0, 9, 0.5], [0, 12, 1]].forEach(([left, y, share]) => { const move = Math.round(swing * share); head(left - move, y, 2, 3, P.black[3]); head(left - move, y + 2, 2, 1, P.black[1]); });
       head(-swing, 15, 2, 1, P.red[3]);
       drawFlowerCrown(head, bloom);
@@ -263,11 +269,11 @@
       return (layer, time) => {
         const isStrumming = time < 2.6 || (time > 3.5 && time < 5.5);
         const strum = isStrumming ? wave(time, 0.75) : 0;
-        const beat = wave(time, 1.5) > 0.3 ? 1 : 0;
         drawLandLife(layer, time, 6);
-        drawAl(layer, 30, 46, { headY: isStrumming ? beat : 0, eyeX: time > 2.6 && time < 3.5 ? 1 : 0, eyesClosed: isNow(time, 6, [0.5, 4.6]), sway: wave(time, 3) * 0.9 });
-        drawRosa(layer, 66, 46, { strum, hair: wave(time, 3) * 0.9, headY: wave(time, 3, 0.25) > 0.5 ? 1 : 0, eyesClosed: (time > 1 && time < 1.9) || isNow(time, 6, [3.1, 5.6]) });
-        drawSupper(layer, time, 3);
+        drawAl(layer, 30, 46, { eyeX: time > 2.6 && time < 3.5 ? 1 : 0, eyesClosed: isNow(time, 6, [0.5, 4.6]) });
+        drawRosa(layer, 66, 46, { strum, eyesClosed: (time > 1 && time < 1.9) || isNow(time, 6, [3.1, 5.6]) });
+        drawSupper(layer);
+        drawWarmSoup(layer, time, 3);
       };
     },
   };

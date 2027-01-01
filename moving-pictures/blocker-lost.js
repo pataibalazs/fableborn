@@ -306,7 +306,7 @@
     const headDown = upper - 5 + nod;
     const headX = pose.headX;
     const parts = [
-      ...(isBehind ? clubParts.map((draw) => [draw, 0, upper]) : []),
+      ...(isBehind ? clubParts.map((draw) => [draw, 0, upper - breath]) : []), // the club does not breathe
       [isOnOneLeg ? ulrikOneLeg : ulrikLegs(isTapping, isWide), 0, 0],
       [ulrikBody, 0, upper],
       [ulrikHead(pose), headX, headDown],

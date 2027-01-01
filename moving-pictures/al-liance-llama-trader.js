@@ -9,16 +9,6 @@
     const turns = time / seconds + phase;
     return Math.sin(turns * Math.PI * 2);
   };
-  // The value at a moment between keyframes [[second, value], ...]; softly from one to the next.
-  const track = (time, keys, ease = smooth) => {
-    const next = keys.findIndex(([second]) => second > time);
-    if (next === -1) return keys[keys.length - 1][1];
-    if (next === 0) return keys[0][1];
-    const [from, start] = keys[next - 1];
-    const [to, end] = keys[next];
-    const share = ease((time - from) / (to - from));
-    return start + (end - start) * share;
-  };
   // Is it one of these moments right now? They come again in every round.
   const isNow = (time, round, moments, length = 0.14) => {
     const inRound = ((time % round) + round) % round;
@@ -142,7 +132,8 @@
       if (!hasHat) return;
       const hat = movedBy(head, 0, -lift);
       feathers.forEach(([left, top, ramp], i) => {
-        const lean = Math.round(sway * (i % 2 ? 0.8 : 1.2));
+        const isPushed = Math.abs(sway) > 1.5; // a hat stands still, until something really shakes it
+        const lean = isPushed ? Math.round(sway * (i % 2 ? 0.8 : 1.2)) : 0;
         hat(left, top + 3, 2, 3, ramp[3]);
         hat(left + lean, top, 2, 3, ramp[3]);
       });
@@ -159,8 +150,8 @@
     part.rect(4, 40, 88, 3, P.wood[4]);
     part.rect(8, 43, 80, 9, P.wood[2]);
   }));
-  // A plate of soup; "ripple" moves a light over the soup, full: 0-1.
-  const drawPlate = (layer, x, y, { ripple, full = 1, soup = P.orange } = {}) => {
+  // A plate of soup, which stands still; full: 0-1.
+  const drawPlate = (layer, x, y, { full = 1, soup = P.orange } = {}) => {
     const left = Math.round(x);
     const top = Math.round(y);
     inked(layer, (part) => {
@@ -170,18 +161,14 @@
     const wide = Math.round(9 * full);
     layer.rect(left + 1, top, 9, 1, P.white[1]);
     layer.rect(left + 1 + Math.floor((9 - wide) / 2), top, wide, 1, soup[3]);
-    if (ripple === undefined || full < 1) return;
-    const place = Math.round(4 + ripple * 3);
-    layer.rect(left + 1 + place, top, 2, 1, soup[4]);
   };
-  // The table with three plates, and the light that swims on the soup.
-  const drawSupper = (layer, time, round, options = {}) => {
+  // The table with three plates of soup. Nothing on it moves.
+  const drawSupper = (layer, options = {}) => {
     layer.stamp(TABLE);
-    PLATES_X.forEach((x, i) => {
-      const ripple = wave(time, round, i * 0.37);
-      drawPlate(layer, x, PLATE_Y, { ripple, ...options });
-    });
+    PLATES_X.forEach((x) => drawPlate(layer, x, PLATE_Y, options));
   };
+  // Steam over all three plates; the third one stays low, so that it is never in front of a face.
+  const drawWarmSoup = (layer, time, round, color = P.white[4]) => PLATES_X.forEach((x, i) => drawSteam(layer, x + 5, 34, time + i * 0.7, round, { color, high: i === 2 ? 3 : 9 }));
   // Thin steam over a plate: a few squares that climb and bend.
   const drawSteam = (layer, x, y, time, round, { high = 9, color = P.white[4], strength = 0.55 } = {}) => {
     for (let i = 0; i < 3; i += 1) {
@@ -325,13 +312,12 @@
       return (layer, time) => {
         const isChewing = time < 3.6 && wave(time, 0.6) > 0;
         const ears = isNow(time, 6, [1.2, 4.1], 0.25) ? 1 : isNow(time, 6, [4.5], 0.3) ? -1 : 0;
-        const look = track(time, [[3.7, 0], [4, 1], [5.2, 1], [5.5, 0]]);
         drawMountainLife(layer, time, 6);
-        drawAl(layer, 30, 46, { headY: wave(time, 3) > 0.4 ? 1 : 0, eyeX: time > 3.9 && time < 5.3 ? 1 : 0, eyesClosed: isNow(time, 6, [0.5, 2.9]), sway: wave(time, 3, 0.2) * 0.9 });
-        drawPablo(layer, PABLO_X, 46, { ears, chew: isChewing ? 1 : 0, reachX: look, eyesClosed: isNow(time, 6, [2.1, 5.6]) });
-        drawIllari(layer, ILLARI_X, 46, { headY: wave(time, 6, 0.3) > 0.4 ? 1 : 0, eyesClosed: isNow(time, 6, [1.7, 4.8]), eyeX: time > 2.2 && time < 3.3 ? 1 : 0 });
-        drawSupper(layer, time, 3);
-        PLATES_X.forEach((x, i) => drawSteam(layer, x + 5, 34, time + i * 0.7, 3, { color: P.white[4] }));
+        drawAl(layer, 30, 46, { eyeX: time > 3.9 && time < 5.3 ? 1 : 0, eyesClosed: isNow(time, 6, [0.5, 2.9]) });
+        drawPablo(layer, PABLO_X, 46, { ears, chew: isChewing ? 1 : 0, eyesClosed: isNow(time, 6, [2.1, 5.6]) });
+        drawIllari(layer, ILLARI_X, 46, { eyesClosed: isNow(time, 6, [1.7, 4.8]), eyeX: time > 2.2 && time < 3.3 ? 1 : 0 });
+        drawSupper(layer);
+        drawWarmSoup(layer, time, 3);
       };
     },
   };

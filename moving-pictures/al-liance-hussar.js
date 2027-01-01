@@ -47,6 +47,13 @@
     layer.stamp(inkShade, 0, 1);
     layer.stamp(inkPart);
   };
+  const faded = (layer, strength, draw) => {
+    const { context } = layer;
+    const before = context.globalAlpha;
+    context.globalAlpha = before * clamp(strength, 0, 1);
+    draw(layer);
+    context.globalAlpha = before;
+  };
   // A brush on the grid of a person: x 0-11 is the body, y 0 the top of the head, y 24 the floor.
   const brushAt = (layer, x, floor, isFlipped = false) => {
     const left = Math.round(x) - 6;
@@ -121,7 +128,8 @@
       if (!hasHat) return;
       const hat = movedBy(head, 0, -lift);
       feathers.forEach(([left, top, ramp], i) => {
-        const lean = Math.round(sway * (i % 2 ? 0.8 : 1.2));
+        const isPushed = Math.abs(sway) > 1.5; // a hat stands still, until something really shakes it
+        const lean = isPushed ? Math.round(sway * (i % 2 ? 0.8 : 1.2)) : 0;
         hat(left, top + 3, 2, 3, ramp[3]);
         hat(left + lean, top, 2, 3, ramp[3]);
       });
@@ -138,8 +146,8 @@
     part.rect(4, 40, 88, 3, P.wood[4]);
     part.rect(8, 43, 80, 9, P.wood[2]);
   }));
-  // A plate of soup; "ripple" moves a light over the soup, full: 0-1.
-  const drawPlate = (layer, x, y, { ripple, full = 1, soup = P.orange } = {}) => {
+  // A plate of soup, which stands still; full: 0-1.
+  const drawPlate = (layer, x, y, { full = 1, soup = P.orange } = {}) => {
     const left = Math.round(x);
     const top = Math.round(y);
     inked(layer, (part) => {
@@ -149,17 +157,22 @@
     const wide = Math.round(9 * full);
     layer.rect(left + 1, top, 9, 1, P.white[1]);
     layer.rect(left + 1 + Math.floor((9 - wide) / 2), top, wide, 1, soup[3]);
-    if (ripple === undefined || full < 1) return;
-    const place = Math.round(4 + ripple * 3);
-    layer.rect(left + 1 + place, top, 2, 1, soup[4]);
   };
-  // The table with three plates, and the light that swims on the soup.
-  const drawSupper = (layer, time, round, options = {}) => {
+  // The table with three plates of soup. Nothing on it moves.
+  const drawSupper = (layer, options = {}) => {
     layer.stamp(TABLE);
-    PLATES_X.forEach((x, i) => {
-      const ripple = wave(time, round, i * 0.37);
-      drawPlate(layer, x, PLATE_Y, { ripple, ...options });
-    });
+    PLATES_X.forEach((x) => drawPlate(layer, x, PLATE_Y, options));
+  };
+  // Steam over all three plates; the third one stays low, so that it is never in front of a face.
+  const drawWarmSoup = (layer, time, round, color = P.white[4]) => PLATES_X.forEach((x, i) => drawSteam(layer, x + 5, 34, time + i * 0.7, round, { color, high: i === 2 ? 3 : 9 }));
+  // Thin steam over a plate: a few squares that climb and bend.
+  const drawSteam = (layer, x, y, time, round, { high = 9, color = P.white[4], strength = 0.55 } = {}) => {
+    for (let i = 0; i < 3; i += 1) {
+      const share = (((time / round + i / 3) % 1) + 1) % 1;
+      const sway = Math.sin(share * 7 + i * 2) * 1.6;
+      const left = x + (i - 1) * 3 + sway;
+      faded(layer, arch(share) * strength, () => layer.rect(left, y - share * high, 1, 2, color));
+    }
   };
   newLayer();
 
@@ -176,7 +189,7 @@
     part.rect(12, 11, 2, 21, P.wood[1]);
     part.line(4, 5 + low, 21, 17 - low, P.wood[2]);
     part.rect(4, 6 + low, 1, 18, P.wood[2]);
-    part.rect(1, 27 + (Math.abs(low) > 1 ? low : 0), 8, 5, P.dirt[3]);
+    part.rect(1, 27, 8, 5, P.dirt[3]);
   });
   const drawFarHorse = (layer, moveX, { graze = 0, tail = 0, step = 0 } = {}) => {
     const down = Math.round(graze * 9);
@@ -194,19 +207,19 @@
       part.rect(74 + x - Math.round(tail * 2), 24, 1, 3, P.brown[0]);
     });
   };
-  const drawGrassWind = (layer, time, round) => {
+  const drawGrass = (layer) => {
     for (let i = 0; i < 14; i += 1) {
       const x = Math.floor(noiseAt(i, 6) * WIDE);
       const y = 31 + Math.floor(noiseAt(i, 7) * 9);
-      const lean = wave(time, round / 2, -x / 60) > 0.2 ? 1 : 0;
+      const lean = i % 2;
       layer.rect(x, y, 1, 2, P.grass[2]);
       layer.rect(x + lean, y - 1, 1, 1, P.grass[2]);
     }
   };
-  const drawPlainLife = (layer, time, round, { hasHorse = true, swing = 1.3 } = {}) => {
+  const drawPlainLife = (layer, time, round, { hasHorse = true } = {}) => {
     layer.stamp(PLAIN);
-    drawGrassWind(layer, time, round);
-    drawWell(layer, wave(time, round) * swing);
+    drawGrass(layer);
+    drawWell(layer, 0);
     if (!hasHorse) return;
     const graze = track(((time % round) + round) % round, [[round * 0.35, 0], [round * 0.47, 1], [round * 0.78, 1], [round * 0.9, 0]]);
     drawFarHorse(layer, 0, { graze, tail: wave(time, round / 4) * (wave(time, round) > -0.3 ? 1 : 0) });
@@ -254,7 +267,7 @@
     if (hand) drawArm(layer, [Math.round(x) + 3 * side, floor - 12 + sink], hand, P.red, skin, 1);
   };
   const drawShako = (hat, plume = 0) => {
-    const lean = Math.round(plume);
+    const lean = Math.abs(plume) < 1 ? 0 : Math.round(plume); // only speed bends it
     hat(2, -7, 8, 6, P.black[2]);
     hat(2, -7, 2, 6, P.black[3]);
     hat(2, -7, 8, 1, P.gold[3]);
@@ -270,10 +283,11 @@
     loop: 6,
     make() {
       return (layer, time) => {
-        drawPlainLife(layer, time, 6, { swing: 2.4 });
-        drawAl(layer, 30, 46, { headY: wave(time, 3, 0.2) > 0.4 ? 1 : 0, eyeX: time > 1 && time < 2.4 ? 1 : 0, eyesClosed: isNow(time, 6, [0.4, 3.2]), sway: wave(time, 3) * 0.9 });
-        drawBence(layer, 66, 46, { curl: isNow(time, 6, [1.5, 1.8, 4.9], 0.16) ? 1 : 0, plume: wave(time, 3, 0.4) * 0.9, headY: wave(time, 6) > 0.5 ? 1 : 0, eyesClosed: isNow(time, 6, [2.7, 5.5]) });
-        drawSupper(layer, time, 3);
+        drawPlainLife(layer, time, 6);
+        drawAl(layer, 30, 46, { eyeX: time > 1 && time < 2.4 ? 1 : 0, eyesClosed: isNow(time, 6, [0.4, 3.2]) });
+        drawBence(layer, 66, 46, { curl: isNow(time, 6, [1.5, 1.8, 4.9], 0.16) ? 1 : 0, eyesClosed: isNow(time, 6, [2.7, 5.5]) });
+        drawSupper(layer);
+        drawWarmSoup(layer, time, 3);
       };
     },
   };

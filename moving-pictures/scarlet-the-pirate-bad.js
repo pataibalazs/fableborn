@@ -242,21 +242,6 @@
     drawHole(layer, 1);
   });
 
-  // Little pieces of earth roll down the hill now and then.
-  const drawRollingEarth = (layer, time, length) => {
-    for (let i = 0; i < 4; i += 1) {
-      const share = ((time / length) * 2 + i * 0.27) % 1;
-      if (share > 0.45) continue;
-      const way = share / 0.45;
-      const isLeft = i % 2 === 0;
-      const startX = isLeft ? 73 : 79;
-      const endX = isLeft ? 62 : 94;
-      const x = between(startX, endX, way);
-      const y = between(32, 45, way) - Math.abs(Math.sin(way * 12)) * 1.5;
-      layer.rect(x, y, i === 1 ? 2 : 1, 1, P.dirt[4]);
-    }
-  };
-
   // ---- the boot
   // An upright leg with a light cuff and a dark opening, a heel, and a toe. In "open" the sole hangs off the toe.
   const BOOT_LEG = ['.ccccccc....', '.ckkkkkc....', '.ccccccc....', '..lnnnm.....', '..lnnnm.....', '..lnnnm.....', '..lnnnmm....', '..lnnnnnnn..', '..lnnnnnnnn.'];
@@ -319,7 +304,7 @@
       hasSpade: true, sink, drop: isLooking ? 1 : 0, headLean: isLooking ? 2 : isSad ? 1 : 0, hands: [undefined, hand], eyesClosed: isBlinkAt(time, [0.6, 2.45]) || isBetween(time, 4, 4.7),
     });
     drawSadMouth(layer, x + (isLooking ? 2 : isSad ? 1 : 0), floor + (isLooking ? 1 : 0));
-    const isFlapping = shake > 0 || isBetween(time, 4.9, 5.2);
+    const isFlapping = shake > 0;
     const turned = isDown ? (isFlapping ? 'downOpen' : 'down') : isFlapping ? 'open' : 'shut';
     drawHeldBoot(layer, boots, [x + 7, floor + hand[1]], turned);
     [1.2, 1.5, 1.8, 2.1].forEach((second, i) => drawThrow(layer, time - second, { x: x + 12, y: floor - 11, count: 4, colors: [P.dirt[4], P.dirt[3]], speed: 5, gravity: 110, life: 0.6, seed: i }));
@@ -330,7 +315,6 @@
   const drawBootScene = (layer, scene, time, length) => {
     drawNight(layer, scene.night, time, length);
     layer.stamp(scene.place);
-    drawRollingEarth(layer, time, length);
     drawDisappointedCaptain(layer, scene, time, length);
   };
 

@@ -242,7 +242,7 @@
     const headDown = upper - 5 + nod;
     const headX = pose.headX;
     const parts = [
-      ...(isBehind ? clubParts.map((draw) => [draw, 0, upper]) : []),
+      ...(isBehind ? clubParts.map((draw) => [draw, 0, upper - breath]) : []), // the club does not breathe
       [isOnOneLeg ? ulrikOneLeg : ulrikLegs(isTapping, isWide), 0, 0],
       [ulrikBody, 0, upper],
       [ulrikHead(pose), headX, headDown],
@@ -310,7 +310,7 @@
     const isSigh = isIn(own, 4.3, 5.1);
     const breathesIn = isIn(own, 0.9, 1.7);
     const breathesOut = isIn(own, 1.7, 2.25);
-    const manSinks = breathesOut ? 2 : breathOf(time, loop / 2);
+    const manSinks = breathesOut ? 2 : 0; // his load moves only when he sighs
     if (breathesIn) man(layer, 66, FLOOR, { isFlipped: true }); // so that there is no gap at his belt
     man(layer, 66, FLOOR, {
       isFlipped: true, isLookingBack: isManTurned, isTalking: breathesOut || isIn(own, 2.6, 2.8) || isIn(own, 3, 3.2),

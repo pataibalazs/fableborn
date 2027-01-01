@@ -166,16 +166,10 @@ function drawBaobabPlain(layer) {
   });
 }
 
-// Snow, and a green light in the sky that nobody has lit.
+// Snow, and a night full of stars.
 function drawNorthernNight(layer) {
-  const { blue, green, white, leaf, wood, gold } = PALETTE;
+  const { blue, white, leaf, wood, gold } = PALETTE;
   drawEveningSky(layer, [blue[0], blue[0], blue[0], blue[1], blue[1]]);
-  for (let x = 0; x < DEAL_PICTURE.width; x += 1) {
-    const wave = Math.sin(x / 8) * 3 + Math.sin(x / 19) * 3;
-    const top = Math.round(7 + wave);
-    layer.rect(x, top, 1, 9, x % 3 === 0 ? 'rgba(151, 233, 160, .5)' : 'rgba(151, 233, 160, .3)');
-    layer.rect(x, top + 7, 1, 2, green[4]);
-  }
   [[6, 3], [22, 17], [40, 2], [57, 19], [73, 3], [90, 15]].forEach(([x, y]) => layer.dot(x, y, white[4]));
   layer.rect(0, 28, DEAL_PICTURE.width, 24, white[3]);
   layer.rect(0, 28, DEAL_PICTURE.width, 1, white[4]);
