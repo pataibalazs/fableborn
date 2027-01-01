@@ -145,8 +145,6 @@ function textsOfRooms() {
   const titled = ['ROYAL_SEALS', 'TROPHY_GIFTS'].flatMap((name) => constant(name).flatMap(({ title, words }) => [title, words]));
   const about = Object.entries(constant('ABOUT_CHARACTERS')).map(([, text]) => text);
   const tables = ['MOOD_WORDS', 'RANKING_WORDS', 'START_OVER_WORDS', 'TROPHY_WORDS', 'GATE_WORDS', 'NAME_TROUBLES', 'MESSENGER_WORDS', 'OLD_KINGDOM_WORDS', 'PARROT_WORDS'].flatMap((name) => allTexts(constant(name)));
-  const closedRankings = constant('CLOSED_RANKINGS').flatMap(({ label, about }) => [label, about]);
-  tables.push(...closedRankings);
   const paperOfTribute = allTexts(constant('TRIBUTE_PAPER'));
   const ofWedding = [...allTexts(constant('WEDDING_PAPER')), constant('QUEEN_WHISPER')];
   const single = ['ARRIVALS_TITLE', 'LOGIN_FAILED', 'NAME_RULE', 'NO_ANSWER', 'NO_QUESTS', 'START_ANEW'].map(constant);

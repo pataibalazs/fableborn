@@ -33,7 +33,6 @@ const CALLS = {
   find_kingdom_name: ['player'],
   name_kingdom: ['player', 'new_name', 'new_key', 'result', 'most'],
   find_kingdom_rankings: ['reader', 'with_hidden', 'most'],
-  find_game_rankings: ['this_game', 'reader', 'with_hidden', 'most'],
   hide_kingdom: ['wanted_name', 'hidden'],
   open_kingdom: ['player', 'most_per_minute'],
   begin_kingdom: ['player', 'new_seed', 'new_state', 'from_first_game', 'numbers'],
