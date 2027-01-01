@@ -1,8 +1,8 @@
 /* The sign-in button and its windows, see src/account.js. Loaded last; the frames, colours and buttons are those of the game. */
-.account { right: 15em; }
+.account { right: 5.6em; }
 /* The way to the throne moves to the left for it, and the words above a place make room for both. */
 @media (min-aspect-ratio: 1/1) {
-  .stage:has(.account:not([hidden])) .home { right: 10.35em; }
+  .stage:has(.account:not([hidden])) .home { right: 5.5em; }
   .stage:has(.account:not([hidden])):not([data-place='hall']) :is(.toast, .tally) { left: 34%; }
 }
 :is(.account-window, .gate-window) { --outline: #1d1230; width: 58em; height: fit-content; } /* the outline is for a button that has the focus */
@@ -54,4 +54,13 @@
   .account-card p { font-size: 2.3em; }
   .name-field { font-size: 2.8em; }
   .name-message { font-size: 2.3em; }
+}
+
+/* ---- the button that leads to the ranking, a page of its own */
+.ranking-button { right: 5.6em; }
+.stage:has(.account:not([hidden])) .ranking-button { right: 10.3em; } /* left of the account */
+@media (min-aspect-ratio: 1/1) {
+  /* the way to the throne stands left of the whole row */
+  .stage:has(.ranking-button:not([hidden])) .home { right: 5.5em; }
+  .stage:has(.ranking-button:not([hidden])):has(.account:not([hidden])) .home { right: 7.9em; }
 }

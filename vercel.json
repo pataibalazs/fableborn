@@ -34,6 +34,7 @@
     { "source": "/characters", "destination": "/characters.html" },
     { "source": "/news", "destination": "/news.html" },
     { "source": "/rules", "destination": "/rules.html" },
+    { "source": "/ranking", "destination": "/ranking.html" },
     { "source": "/ideas", "destination": "/ideas.html" },
     { "source": "/privacy", "destination": "/privacy.html" }
   ],

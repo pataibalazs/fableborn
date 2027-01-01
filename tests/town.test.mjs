@@ -44,9 +44,9 @@ test('a save may have a least town, but only a whole number', () => {
   [-1, 1.5, '330', null].forEach((leastTown) => assert.ok(!isKingdom({ ...oldSave, leastTown }), String(leastTown)));
 });
 
-test('a town goes on growing after its last house: a windmill, a wall and a cathedral, and none of them goes away again', () => {
+test('a town goes on growing after its last house: a tower, a wall and a cathedral, and none of them goes away again', () => {
   const kindsAt = (people) => Array.from(landmarksFor(people), ({ kind }) => kind);
-  assert.deepEqual([499, 500, 1000, 2000, 90000].map(kindsAt), [[], ['mill'], ['mill', 'wall'], ['mill', 'wall', 'cathedral'], ['mill', 'wall', 'cathedral']]);
+  assert.deepEqual([499, 500, 1000, 2000, 90000].map(kindsAt), [[], ['tower'], ['tower', 'wall'], ['tower', 'wall', 'cathedral'], ['tower', 'wall', 'cathedral']]);
   const largest = Array.from(townFor(90000), ({ id }) => id);
   assert.equal(new Set(largest).size, largest.length);
   assert.equal(largest.length, housesFor(90000).length + 3);

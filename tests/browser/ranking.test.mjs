@@ -1,13 +1,11 @@
-// The window of the two rankings, with a server that is played here.
+// The page of the ranking, with a server that is played here.
 import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
 import { CHROME, openBrowser, startServer } from './browser.mjs';
-import { openWindow } from './windows.mjs';
 
 const options = { skip: CHROME ? false : 'no Chrome on this computer' };
 const SIZES = [{ width: 1400, height: 788 }, { width: 844, height: 390, dots: 2 }, { width: 390, height: 844, dots: 2 }, { width: 320, height: 568, dots: 2 }];
-const BUTTON = '#ranking-button';
-const WINDOW = '.ranking-window';
+const ROW = '.ranking-row';
 const EVIL_NAME = '<img src=x>';
 const NAMES = ['Marci', 'hencat', EVIL_NAME, 'Queen of the Potatoe', 'zsófi', 'Kovi', 'Tilda', 'Lotte', 'Mr. Pip', 'Ben'];
 let browser;
@@ -15,13 +13,15 @@ let server;
 let openTab = null;
 let world; // what the server knows
 
-function entriesOf(key) {
+// Ten on the first page, and the own kingdom alone on the second one.
+function pageOf(key, page) {
+  if (world.isEmpty) return { entries: [], hasMore: false, own: null };
   const isGold = key === 'gold';
   const entries = NAMES.map((name, i) => ({ place: i + 1, name, amount: isGold ? 1234567 - i : 300 - i, day: 40 - i, isMine: false }));
-  const own = { place: 27, name: 'Wanda', amount: isGold ? -150 : 12, day: 2, isMine: true };
   const shown = entries.filter(({ name }) => !world.hidden.includes(name));
-  const hasOwn = world.user !== null && world.name !== null;
-  return hasOwn ? [...shown, own] : shown;
+  const wanda = { place: 27, name: 'Wanda', amount: isGold ? -150 : 12, day: 2, isMine: world.user !== null };
+  const own = wanda.isMine && world.name !== null ? { place: 27, page: 2 } : null;
+  return { entries: page === 1 ? shown : [wanda], hasMore: page === 1, own };
 }
 
 function changeRanking(method, body) {
@@ -37,11 +37,12 @@ function answerFor(request, body) {
   if (request.method !== 'GET') return changeRanking(request.method, body);
   if (world.isDown) return { status: 500, body: { error: 'Something went wrong' } };
   const isPersonal = searchParams.has('me');
-  const { name, isHidden, trouble, firstGame } = world;
+  const { name, isHidden, trouble } = world;
   const mine = isPersonal ? { name, isHidden, trouble } : null;
   const hidden = isPersonal && world.user.isAdmin ? world.hidden : null;
-  const lists = world.isEmpty ? { people: [], gold: [] } : { people: entriesOf('people'), gold: entriesOf('gold') };
-  return { body: { ...lists, firstGame, mine, hidden } };
+  const page = Number(searchParams.get('page'));
+  const lists = { people: pageOf('people', page), gold: pageOf('gold', page) };
+  return { body: { page, ...lists, mine, hidden } };
 }
 
 before(async () => {
@@ -51,7 +52,7 @@ before(async () => {
 });
 beforeEach(() => {
   const user = { name: 'Realname', picture: null, isAdmin: false };
-  world = { meStatus: 200, loginReady: true, user, name: 'Wanda', isHidden: false, trouble: null, firstGame: { people: [], gold: [] }, hidden: [], changes: [], isDown: false, isEmpty: false };
+  world = { meStatus: 200, loginReady: true, user, name: 'Wanda', isHidden: false, trouble: null, hidden: [], changes: [], isDown: false, isEmpty: false };
 });
 afterEach(async () => {
   await openTab?.send('Page.close').catch(() => {}); // a test may have closed it already
@@ -62,128 +63,94 @@ after(async () => {
   server?.close();
 });
 
-async function openGame(size = SIZES[0]) {
+async function openRanking(size = SIZES[0], path = '/ranking') {
   const tab = await browser.newPage(size);
   openTab = tab;
-  await tab.goTo(`${server.address}/index.html`);
+  await tab.goTo(`${server.address}${path}`);
+  await tab.until("document.querySelector('#ranking-words').textContent !== 'Counting...'");
   return tab;
 }
 
-async function openRanking(size) {
-  const tab = await openGame(size);
-  await tab.until(`!document.querySelector('${BUTTON}').hidden`);
-  if (world.user) await tab.until("document.querySelector('#account').getAttribute('aria-label').startsWith('Signed in')");
-  await openWindow(tab, BUTTON, WINDOW);
-  await tab.until(`document.querySelector('${WINDOW} .ranking-words').textContent !== 'Counting...'`);
-  return tab;
-}
+const textOf = (tab, selector) => tab.run(`document.querySelector('${selector}').textContent`);
+const countOf = (tab, selector) => tab.run(`document.querySelectorAll('${selector}').length`);
+const isHiddenIn = (tab, selector) => tab.run(`document.querySelector('${selector}').hidden`);
 
-const textOf = (tab, selector) => tab.run(`document.querySelector('${WINDOW} ${selector}').textContent`);
-const countOf = (tab, selector) => tab.run(`document.querySelectorAll('${WINDOW} ${selector}').length`);
-const FOOT = '.ranking-foot';
-const ROW = '.ranking-row';
-
-test('a visitor on a computer of one\'s own sees both rankings', options, async () => {
+test('a visitor sees both rankings', options, async () => {
   world.user = null;
   const tab = await openRanking();
   assert.equal(await countOf(tab, ROW), 10);
   assert.equal(await textOf(tab, `${ROW}:nth-child(3) .ranking-name`), EVIL_NAME, 'a name is only text');
-  assert.equal(await countOf(tab, '.ranking-row img'), 0);
-  assert.equal(await textOf(tab, `${ROW} .ranking-amount`), '300');
-  assert.equal(await textOf(tab, `${ROW} .ranking-day`), 'Day 40');
-  await tab.click(`${WINDOW} [data-ranking="gold"]`);
-  assert.equal(await textOf(tab, `${ROW} .ranking-amount`), '1,234,567');
-  assert.equal(await tab.run(`document.querySelector('${WINDOW} ${FOOT}').hidden`), true);
+  assert.equal(await countOf(tab, `${ROW} img`), 0);
+  assert.deepEqual([await textOf(tab, `${ROW} .ranking-amount`), await textOf(tab, `${ROW} .ranking-day`)], ['300', 'Day 40']);
+  await tab.click('[data-ranking="gold"]');
+  await tab.until(`document.querySelector('${ROW} .ranking-amount').textContent === '1,234,567'`);
+  assert.equal(await isHiddenIn(tab, '#ranking-foot'), true);
   const problems = tab.problems.filter((problem) => !problem.includes('favicon.ico'));
   assert.deepEqual(problems, []);
 });
 
-test('the own kingdom is in it by itself, and there is no way to join or to leave', options, async () => {
+test('the other pages, the way to the own place, and the arrows of the browser', options, async () => {
   const tab = await openRanking();
-  assert.equal(await textOf(tab, '.is-mine.is-further-down .ranking-place'), '27');
-  await tab.click(`${WINDOW} [data-ranking="gold"]`);
+  const turns = () => tab.run("[...document.querySelectorAll('#ranking-pager button')].map((button) => button.textContent)");
+  const isOnOwnPage = `document.querySelector('${ROW}.is-mine .ranking-place')?.textContent === '27'`;
+  assert.deepEqual(await turns(), ['My place', 'Next']);
+  await tab.click('.is-own');
+  await tab.until(isOnOwnPage);
+  assert.deepEqual(await turns(), ['Previous']);
+  assert.equal(await tab.run('location.search'), '?by=people&page=2');
+  await tab.run('history.back()');
+  await tab.until(`document.querySelectorAll('${ROW}').length === 10`);
+  await tab.click('.is-next');
+  await tab.until(isOnOwnPage);
+  await tab.goTo(`${server.address}/ranking?by=gold&page=2`);
+  await tab.until(isOnOwnPage);
   assert.equal(await textOf(tab, '.is-mine .is-below'), '\u2212150', 'debts are shown as they are');
-  assert.equal(await tab.run(`document.querySelector('${WINDOW} ${FOOT}').hidden`), true);
-  assert.equal(await countOf(tab, 'input, form, .ranking-foot button'), 0);
-  assert.deepEqual(world.changes, []);
 });
 
 test('whoever is not ranked is told why in one line', options, async () => {
-  world.trouble = 'marked';
-  const tab = await openRanking();
-  assert.match(await textOf(tab, FOOT), /^This kingdom was changed with the admin panel, so it is not ranked\. A new kingdom will be\.$/);
-  const later = [[{ trouble: 'old' }, /began in the first game/], [{ isHidden: true }, /^An admin has taken/]];
-  for (const [change, words] of later) {
-    Object.assign(world, change);
-    await tab.run(`document.querySelector('${WINDOW}').close()`);
-    await openWindow(tab, BUTTON, WINDOW);
-    await tab.until(`document.querySelector('${WINDOW} ${FOOT}').textContent.match(${words})`);
-  }
-});
-
-test('there is one ranking, and nothing in the window leads to an older one', options, async () => {
-  const winner = { place: 1, name: 'Old King', amount: 777, day: 90, isMine: false };
-  world.firstGame = { people: [winner], gold: [winner] };
-  const tab = await openRanking();
-  const buttons = await tab.run(`[...document.querySelectorAll('${WINDOW} button')].map((button) => button.textContent)`);
-  assert.deepEqual(buttons, ['Close', 'People', 'Gold']);
-  assert.equal(await countOf(tab, ROW), 11);
-  const words = await textOf(tab, '');
-  assert.doesNotMatch(words, /Old King|first game/);
+  Object.assign(world, { trouble: 'marked', name: null });
+  const marked = await openRanking();
+  assert.equal(await textOf(marked, '#ranking-foot'), 'This kingdom was changed by an admin, so it is not ranked.');
+  await marked.send('Page.close');
+  world.isHidden = true;
+  const hidden = await openRanking();
+  assert.match(await textOf(hidden, '#ranking-foot'), /^An admin has taken/);
 });
 
 test('an admin hides an entry and shows it again', options, async () => {
   world.user.isAdmin = true;
-  world.name = null;
   const tab = await openRanking();
-  await tab.click(`${WINDOW} ${ROW}:nth-child(3) button`);
-  await tab.until(`document.querySelectorAll('${WINDOW} ${ROW}').length === 9`);
+  await tab.click(`${ROW}:nth-child(3) button`);
+  await tab.until(`document.querySelectorAll('${ROW}').length === 9`);
   assert.deepEqual(world.changes, [['PATCH', { name: EVIL_NAME, isHidden: true }]]);
-  await tab.click(`${WINDOW} .ranking-hidden button`);
-  await tab.until(`document.querySelectorAll('${WINDOW} ${ROW}').length === 10`);
+  await tab.click('#ranking-foot button');
+  await tab.until(`document.querySelectorAll('${ROW}').length === 10`);
 });
 
-test('an empty list, a server that fails, and no server at all', options, async () => {
-  Object.assign(world, { isEmpty: true, name: null });
-  const tab = await openRanking();
-  assert.equal(await textOf(tab, '.ranking-words'), 'Nobody is in the ranking yet.');
+test('an empty list, and a server that fails', options, async () => {
+  world.isEmpty = true;
+  const empty = await openRanking();
+  assert.equal(await textOf(empty, '#ranking-words'), 'Nobody is in the ranking yet.');
+  await empty.send('Page.close');
   world.isDown = true;
-  await tab.run(`document.querySelector('${WINDOW}').close()`);
-  await openWindow(tab, BUTTON, WINDOW);
-  await tab.until(`document.querySelector('${WINDOW} .ranking-words').textContent.startsWith('The ranking cannot be read')`);
-  assert.equal(await tab.run(`document.querySelector('${WINDOW} ${FOOT}').hidden`), true);
-  await tab.send('Page.close');
-  world.meStatus = 404;
-  const alone = await openGame();
-  await alone.until("Boolean(game)");
-  await new Promise((resolve) => { setTimeout(resolve, 500); });
-  assert.equal(await alone.run(`document.querySelector('${BUTTON}').hidden`), true);
+  const failed = await openRanking();
+  assert.match(await textOf(failed, '#ranking-words'), /^The ranking cannot be read/);
 });
 
-test('without accounts everybody can look', options, async () => {
-  Object.assign(world, { loginReady: false, user: null });
-  const tab = await openRanking();
-  assert.equal(await countOf(tab, ROW), 10);
-  assert.equal(await tab.run(`document.querySelector('${WINDOW} ${FOOT}').hidden`), true);
+test('the button in the hall leads to the page', options, async () => {
+  const tab = await browser.newPage(SIZES[0]);
+  openTab = tab;
+  await tab.goTo(`${server.address}/index.html`);
+  await tab.until("!document.querySelector('#ranking-button').hidden");
+  assert.equal(await tab.run("document.querySelector('#ranking-button').pathname"), '/ranking');
 });
 
-test('the button finds its place in every size, and the window fits', options, async () => {
+test('the page fits every window', options, async () => {
   for (const size of SIZES) {
-    world.trouble = 'marked';
-    const tab = await openRanking(size);
-    const troubles = await tab.run(`(() => {
-      const nodes = [...document.querySelectorAll('.gear:not([hidden]), .day, .stock')];
-      const boxes = nodes.map((node) => [node.id || node.className, node.getBoundingClientRect()]);
-      const isOut = (box) => box.left < -1 || box.top < -1 || box.right > innerWidth + 1;
-      const isOver = (one, other) => one.left < other.right - 1 && other.left < one.right - 1 && one.top < other.bottom - 1 && other.top < one.bottom - 1;
-      const outside = boxes.filter(([, box]) => isOut(box)).map(([name]) => name);
-      const crossing = boxes.flatMap(([name, box], i) => boxes.slice(i + 1).filter(([, other]) => isOver(box, other)).map(([other]) => name + ' over ' + other));
-      const dialog = document.querySelector('${WINDOW}');
-      const parts = [dialog, ...dialog.querySelectorAll('.wardrobe-top, .ranking-tabs, .ranking-foot, .answer')];
-      const cut = parts.filter((part) => { const box = part.getBoundingClientRect(); return isOut(box) || box.bottom > innerHeight + 1; }).map((part) => part.className);
-      return [...outside, ...crossing, ...cut];
-    })()`);
-    assert.deepEqual(troubles, [], `${size.width} x ${size.height}`);
+    const tab = await openRanking(size, '/ranking?language=de');
+    const isTooWide = "[...document.querySelectorAll('.ranking-tab, .ranking-turn, .ranking-row')].filter((part) => part.scrollWidth > part.clientWidth + 1).length";
+    const answer = await tab.run(`[document.documentElement.scrollWidth - innerWidth, ${isTooWide}]`);
+    assert.deepEqual(answer, [0, 0], `${size.width} x ${size.height}`);
     await tab.send('Page.close');
     openTab = null;
   }

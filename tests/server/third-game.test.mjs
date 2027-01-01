@@ -73,12 +73,13 @@ function kingdomOfSecondGame({ day = 30, people = 1200, deals = ['shady-sid'] } 
   return { ...state, stock, bakery: { ...bakery, bought: { oven: 2, worker: 1, shelf: 0 } }, effects: { ...state.effects, running }, tribute: { isNoticed: true, isPaying: true, askedDay: 20, paid: 300 } };
 }
 
-test('a kingdom of 2.0 keeps its bakery and gets a yard, and its deals have the level that the town can fill', () => {
+test('a kingdom of 2.0 keeps its bakery and is asked for a yard, and its deals have the level that the town can fill', () => {
   const { state, view } = look(kingdomOfSecondGame());
-  assert.deepEqual([state.bakery.isOpen, state.bakery.bought, state.yard.isOpen], [true, { oven: 2, worker: 1, shelf: 0 }, true]);
+  assert.deepEqual([state.bakery.isOpen, state.bakery.bought, state.yard.isOpen], [true, { oven: 2, worker: 1, shelf: 0 }, false]);
   const [deal] = state.effects.running;
   assert.deepEqual([deal.level, deal.factor, deal.left, deal.cost, deal.lived], [3, undefined, {}, { gold: 20, happiness: -3 }, 6]);
   assert.equal(view.queue.some(({ id }) => id.startsWith('founder-')), false);
+  assert.deepEqual(state.founders.yard, { refused: 0, day: 31 }, 'the woodcutter comes tomorrow');
   assert.deepEqual(look(state).state, state, 'and only once');
 });
 
@@ -94,4 +95,16 @@ test('a kingdom of 2.0 on its very first day has its bakery, and the woodcutter 
   assert.deepEqual([state.bakery.isOpen, state.yard.isOpen], [true, false]);
   const { founders } = state;
   assert.equal(founders.yard.refused, 0);
+});
+
+test('what 3.0 gave without a question is taken back, and the two founders come and ask', () => {
+  const state = begin();
+  const unasked = { ...state, day: 36, stock: { ...RICH, people: 613, wood: -7 }, yard: { ...state.yard, isOpen: true }, bakery: { ...state.bakery, isOpen: true, ownBakers: 613 } };
+  const { state: repaired } = look(unasked);
+  assert.deepEqual([repaired.yard.isOpen, repaired.bakery.isOpen, repaired.stock.wood], [false, false, 0]);
+  assert.deepEqual([repaired.founders.yard.day, repaired.founders.bakery.day], [37, 38]);
+  assert.deepEqual(look(repaired).state, repaired, 'and only once');
+  const larger = { ...unasked, yard: { ...unasked.yard, bought: { ...unasked.yard.bought, axe: 1 } }, bakery: { ...unasked.bakery, bought: { oven: 1, worker: 0, shelf: 0 } } };
+  const { state: kept } = look(larger);
+  assert.deepEqual([kept.yard.isOpen, kept.bakery.isOpen, kept.bakery.ownBakers], [true, true, 0], 'what he has made larger stays');
 });

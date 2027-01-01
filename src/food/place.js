@@ -9,8 +9,6 @@ const BAKER_WORDS = {
   noGold: 'I have no gold for flour, Your Majesty.',
   small: 'This bakery is too small for so many people, Your Majesty.',
   full: 'I cannot bake more, Your Majesty. New people find no bread and turn back.',
-  village: 'So few people hardly need me, Your Majesty. I eat the cakes myself.',
-  usual: 'Fresh bread, Your Majesty! Careful, it is hot.',
 };
 const BAKERY_TROUBLES = ['hungry', 'short', 'noGold', 'small', 'full'];
 
@@ -21,15 +19,14 @@ function troubleOfSupper(bakery, { gold }, loaves) {
   return bakery.isHungry ? 'hungry' : 'short';
 }
 
-// Which of his words the baker needs now.
+// Which of his words the baker needs now. When all is well he says nothing.
 function bakeryNews(game) {
   const { audience, stock } = game;
   const { bakery } = audience;
   const amounts = stock.amounts();
   const { isFed, loaves, wanting, arriving } = audience.planOfEvening(amounts);
   if (!isFed) return troubleOfSupper(bakery, amounts, loaves);
-  if (arriving < wanting) return 'full';
-  return bakery.eatersOf(amounts) < BAKERY_RULES.villageOf ? 'village' : 'usual';
+  return arriving < wanting ? 'full' : null;
 }
 
 class FoodPlace extends WorkshopPlace {
@@ -83,7 +80,7 @@ class FoodPlace extends WorkshopPlace {
 
   greeting() {
     const news = this.game.canVisitBaker ? bakeryNews(this.game) : 'closed';
-    return BAKER_WORDS[news];
+    return BAKER_WORDS[news] ?? '';
   }
 
   // ---- what the paper needs to know
@@ -117,12 +114,13 @@ const createFoodButton = (button, places) => new BoardButton(button, places, {
   place: 'food',
   label: 'Food',
   isThere: () => places.game.audience.bakery.isOpen,
-  countNow() {
+  newsNow() {
     const news = bakeryNews(places.game);
     const { bakery } = places.game.audience;
     const isHopeless = news === 'full' && !bakery.canGrow; // there is nothing left to buy
-    return BAKERY_TROUBLES.includes(news) && !isHopeless ? 1 : 0;
+    return BAKERY_TROUBLES.includes(news) && !isHopeless ? [news] : [];
   },
+  comesBack: true,
   badgeFor: () => '!',
   labelFor: () => 'Food, the baker needs you',
 });

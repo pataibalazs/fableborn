@@ -60,16 +60,13 @@ test('she says nothing about a usual guest, and she wears her crown in the hall'
   assert.deepEqual(realProblems(tab), []);
 });
 
-test('from the morning after the wedding she stands where the guard stood, and on an upright phone beside the steps', options, async () => {
-  const placeIn = async (size) => {
+test('from the morning after the wedding she stands left of the throne, and on an upright phone beside the steps', options, async () => {
+  const sideIn = async (size) => {
     const tab = await page.open(size);
     await tab.run(ASK);
-    await tab.run('setStock({ gold: 900, bread: 300, wood: 300, people: 120, happiness: 60 }); game.morningStock = game.stock.amounts(); game.welcomeGuard()');
-    const before = await tab.run('game.hasGuard');
-    await tab.run('askAs(false); game.welcomeGuard()');
-    const [after, distance] = await tab.run('[game.hasGuard, Math.abs(game.lasting.residents.find((one) => one instanceof Queen).x - game.guard.x)]');
-    return [before, after, distance < 5];
+    await tab.run('askAs(false)');
+    return tab.run('Math.sign(game.lasting.residents.find((one) => one instanceof Queen).x - KING_PLACE.x)');
   };
-  assert.deepEqual(await placeIn(SIZES.wide), [true, false, true]);
-  assert.deepEqual(await placeIn(SIZES.upright), [true, false, false]);
+  assert.equal(await sideIn(SIZES.wide), -1);
+  assert.equal(await sideIn(SIZES.upright), 1);
 });

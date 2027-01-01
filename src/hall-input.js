@@ -63,7 +63,7 @@ class HallInput {
   get isInHall() {
     const { places } = this;
     const isWindowOpen = document.querySelector('dialog[open]') !== null;
-    return !places.isAway && !places.veil.isActive && !isWindowOpen;
+    return !places.isAway && !isWindowOpen;
   }
 
   get canAnswer() {

@@ -68,7 +68,7 @@ test('a double click in the bakery bakes once, and buys one level', options, asy
   assertNoProblems(tab);
 });
 
-test('yes and no stand in the same place and are as large in a wide bubble as in the usual one', options, async () => {
+test('yes and no stand in the middle of every bubble, equally large, and the mouse on one of them is on the same one in a wide bubble', options, async () => {
   for (const size of [SIZES.wide, SIZES.flat]) {
     const tab = await page.open(size);
     await askFor(tab, { gold: 5 }, HUNGRY);
@@ -77,8 +77,17 @@ test('yes and no stand in the same place and are as large in a wide bubble as in
     await tab.run("speechBubble.root.classList.add('is-long')");
     await pause(400);
     const wide = [await boxOf(tab, '#accept'), await boxOf(tab, '#refuse')];
+    const bubble = await boxOf(tab, '#bubble');
+    const [yes, no] = wide;
+    const besideYes = yes.left - bubble.left;
+    const besideNo = bubble.right - no.right;
+    assert.ok(Math.abs(besideYes - besideNo) < 1.5, `${besideYes} and ${besideNo}`);
     usual.forEach((button, i) => {
-      ['left', 'right', 'height'].forEach((side) => assert.ok(Math.abs(button[side] - wide[i][side]) < 1, `${side}: ${button[side]} and ${wide[i][side]}`));
+      const mouse = (button.left + button.right) / 2;
+      const widthBefore = button.right - button.left;
+      const widthNow = wide[i].right - wide[i].left;
+      assert.ok(mouse > wide[i].left && mouse < wide[i].right, `${mouse} in ${JSON.stringify(wide[i])}`);
+      assert.ok(Math.abs(widthBefore - widthNow) < 1 && Math.abs(button.height - wide[i].height) < 1);
     });
   }
 });

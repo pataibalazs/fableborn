@@ -1,4 +1,4 @@
-// The account of whoever plays: the button for it, its window and that of the ranking. gate.js has let the player in before, and the
+// The account of whoever plays: the button for it, its window, and the button that leads to the ranking. gate.js has let the player in before, and the
 // kingdom itself is on the server, see distant-court.js.
 const START_CHECK_EVERY = 100; // milliseconds
 const READING_TIME = 1000; // milliseconds; the second half of a double click must not delete an account
@@ -89,13 +89,25 @@ async function waitForGame() {
   await new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
+const PODIUM_ROWS = [
+  '.....oo.....', '....ollo....', '...olllmo...', '....olmo....', '...oooooo...', '...ollmmo...',
+  'oooolmmmo...', 'ollolmmmoooo', 'olmolmmmolmo', 'olmolmmmolmo', 'olmolmmmolmo', 'oooooooooooo',
+];
+function podiumPicture() {
+  const { gold } = PALETTE;
+  const colors = { l: gold[4], m: gold[3], o: OUTLINE };
+  const box = new PixelLayer(16, 16);
+  box.map(PODIUM_ROWS, colors, 2, 2);
+  return pictureOf(box);
+}
+
 class Account {
   constructor(button) {
     this.button = button;
     this.window = new AccountWindow(document.querySelector('.stage'));
     this.user = null;
     this.rankingButton = document.getElementById('ranking-button');
-    this.ranking = new RankingWindow(this.rankingButton, this);
+    this.rankingButton.innerHTML = podiumPicture(); // it leads to a page of its own
     button.addEventListener('click', () => this.open());
   }
 

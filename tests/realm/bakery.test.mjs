@@ -89,7 +89,7 @@ test('the king can buy whatever he can pay, until everything is there', () => {
   assert.deepEqual(Object.keys(PARTS).map((part) => complete.canBuy(part, { gold: 1e6, wood: 1e6 })), [false, false, false]);
 });
 
-test('the people of an older kingdom go on baking for themselves, and nobody owes bread any more', () => {
+test('the people of an older kingdom need no bread until the baker comes, and nobody owes bread any more', () => {
   const amounts = { gold: 10, bread: -7, wood: 0, people: 640, happiness: 50 };
   const saved = run('withBakery')({ day: 30, stock: amounts, morning: amounts });
   assert.equal(saved.stock.bread, 0);
@@ -98,6 +98,19 @@ test('the people of an older kingdom go on baking for themselves, and nobody owe
   assert.equal(bakery.loavesFor({ people: 640 }), 0);
   assert.equal(bakery.loavesFor({ people: 660 }), 4, 'only for those who came later');
   assert.equal(run('withBakery')({ day: 1, stock: amounts, morning: amounts }).bakery.ownBakers, 0);
+});
+
+test('in an older town the baker opens a bakery that feeds everybody, and then everybody eats from it', () => {
+  const opened = (people, ownBakers) => {
+    const bakery = bakeryWith({ isOpen: false, ownBakers });
+    bakery.open(people);
+    return bakery;
+  };
+  const inOldTown = opened(613, 613);
+  assert.equal(inOldTown.loavesFor({ people: 613 }), 122);
+  assert.ok(inOldTown.mostPeople >= 613 && inOldTown.mostPeople < 1000, String(inOldTown.mostPeople));
+  assert.deepEqual(plain(opened(30, 0).bought), { oven: 0, worker: 0, shelf: 0 }, 'in a new town it is as small as ever');
+  assert.ok(opened(1e6, 1e6).mostPeople > 10000, 'there is an end');
 });
 
 test('everything of the bakery is in the save', () => {

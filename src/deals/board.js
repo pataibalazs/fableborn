@@ -82,19 +82,32 @@ function paperTable(lines) {
   return table;
 }
 
-// The button of such a room. isThere(): whether the town has this place already. labelFor(count) is what a screen reader says, and badgeFor(count) what stands in the corner.
+// The button of such a room. isThere(): whether the town has this place already. newsNow(): a name for everything that waits there. What he
+// has not seen yet is counted: labelFor(count) is what a screen reader says, and badgeFor(count) what stands in the corner. "comesBack" is
+// for news that can be over and begin again.
 class BoardButton {
-  constructor(button, places, { place, label, countNow, labelFor, badgeFor = String, isThere = () => true }) {
-    Object.assign(this, { button, countNow, label, labelFor, badgeFor, isThere });
+  constructor(button, places, { place, label, newsNow, labelFor, badgeFor = String, isThere = () => true, comesBack = false }) {
+    Object.assign(this, { button, places, place, label, newsNow, labelFor, badgeFor, isThere, comesBack });
+    const isNewKingdom = places.game.day === 1;
+    this.seen = new SeenSigns(place, isNewKingdom);
     this.shownCount = null;
     this.button.innerHTML = `${pictureOf(drawIcon(place))}<span>${translated(label)}</span>`;
     this.button.addEventListener('click', () => places.go(place));
   }
 
+  countUnseen() {
+    const news = this.newsNow();
+    const isHere = this.places.now === this.place;
+    if (this.comesBack) this.seen.keepOnly(news);
+    if (isHere) this.seen.note(news);
+    const unseen = this.seen.unseenOf(news);
+    return unseen.length;
+  }
+
   showCount() {
     const isOpen = this.isThere();
     this.button.classList.toggle('is-not-there', !isOpen);
-    const count = this.countNow();
+    const count = this.countUnseen();
     if (count === this.shownCount) return;
     this.shownCount = count;
     this.button.dataset.count = count > 0 ? this.badgeFor(count) : '';

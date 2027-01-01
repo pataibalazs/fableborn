@@ -20,7 +20,7 @@ async function openTown(size, { language, place, bought = { cart: 0, axe: 0, cut
 async function enter(tab, place) {
   await tab.until(`document.querySelector('#${place}-button').offsetWidth > 0 && !document.querySelector('#${place}-button').disabled`);
   await tab.click(`#${place}-button`);
-  await tab.until(`places.now === '${place}' && !places.veil.isActive`);
+  await tab.until(`places.now === '${place}'`);
 }
 
 const paperNow = (tab) => tab.run(`(() => {
@@ -103,12 +103,12 @@ test('a small yellow sign on the button says that something can be bought', opti
   const tab = await openTown(SIZES.wide);
   const signOf = () => tab.run("(({ dataset, ariaLabel }) => [dataset.count, ariaLabel])(document.querySelector('#yard-button'))");
   await tab.until("document.querySelector('#yard-button').dataset.count === '+'");
-  assert.deepEqual(await signOf(), ['+', 'Wood, the lumber yard can grow']);
+  assert.deepEqual(await signOf(), ['+', 'Lumber yard, it can grow']);
   assert.equal(await tab.run("getComputedStyle(document.querySelector('#yard-button'), '::after').backgroundColor"), 'rgb(252, 203, 66)');
   for (const amounts of [{ gold: 59 }, { gold: 1000, wood: 19 }]) {
     await tab.run(`setStock(${JSON.stringify(amounts)})`);
     await tab.until("document.querySelector('#yard-button').dataset.count === ''");
-    assert.deepEqual(await signOf(), ['', 'Wood']);
+    assert.deepEqual(await signOf(), ['', 'Lumber yard']);
   }
   assertNoProblems(tab);
 });
@@ -122,7 +122,7 @@ test('the keyboard is enough: the slider, the button of the cutting and the way 
   await tab.press('Enter');
   assert.equal((await stockOf(tab)).wood, RICH.wood + 9);
   await tab.press('Escape');
-  await tab.until("places.now === 'hall' && !places.veil.isActive");
+  await tab.until("places.now === 'hall'");
   await tab.until("document.activeElement.id === 'yard-button'");
   assertNoProblems(tab);
 });

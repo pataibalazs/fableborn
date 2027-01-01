@@ -1,7 +1,6 @@
 // The mood of the village, seen through the windows of the hall: 'calm', 'grumbling' or 'unrest'. A calm village looks as
 // always. A grumbling one closes its shutters and puts up a few small signs. In an unrest people stand outside with signs
-// and torches, and barrels block the road. Everything is small and pale like the town, and only the flames move.
-const FLAME_SECONDS = 0.24; // how long one drawing of a flame is seen
+// and torches, and barrels block the road. Everything is small and pale like the town, and nothing moves.
 const LIT_BY_TORCHES = 0.4; // how much of the colours can still be seen at night
 const CLOTHES = ['red', 'blue', 'green', 'gold', 'purple', 'teal'];
 
@@ -183,16 +182,15 @@ class VillageUnrest {
     });
   }
 
-  draw(painter, time) {
+  draw(painter) {
     if (this.isQuiet) return;
     painter.stampRows(this.layer, VIEW_ROWS.first, VIEW_ROWS.count);
-    this.drawFlames(painter, time);
+    this.drawFlames(painter);
   }
 
-  drawFlames(painter, time) {
+  drawFlames(painter) {
     this.flames.forEach(({ x, y }, i) => {
-      const moment = wantsLessMotion.matches ? 0 : Math.floor(time / FLAME_SECONDS) + i;
-      const rows = FLAMES[moment % FLAMES.length];
+      const rows = FLAMES[i % FLAMES.length];
       rows.forEach((row, up) => [...row].forEach((letter, across) => {
         const color = FLAME_COLORS[letter];
         if (color) painter.rect(x - 1 + across, y - 3 + up, 1, 1, color);
@@ -201,7 +199,7 @@ class VillageUnrest {
   }
 
   // In the dark the fires glow, and the people around them can still be seen.
-  drawNight(painter, brightness, time) {
+  drawNight(painter, brightness) {
     if (this.flames.length === 0) return;
     painter.faded(brightness * LIT_BY_TORCHES, () => painter.stampRows(this.layer, VIEW_ROWS.first, VIEW_ROWS.count));
     painter.faded(brightness, () => {
@@ -209,7 +207,7 @@ class VillageUnrest {
         painter.rect(x - 4, y - 4, 9, 7, LAMP.glow);
         painter.rect(x - 2, y - 5, 5, 9, LAMP.glow);
       });
-      this.drawFlames(painter, time);
+      this.drawFlames(painter);
     });
   }
 }

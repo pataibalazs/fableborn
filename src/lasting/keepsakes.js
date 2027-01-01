@@ -14,7 +14,7 @@ const KEEPSAKE_GIVERS = {
   door: 'duchess-wilhelmina-of-highcone',
   paintings: 'paloma-daub',
   mirrors: NOBODY,
-  laws: 'chancellor-quillby',
+  laws: NOBODY,
   armour: NOBODY,
   shields: 'wendel-manyshields',
   goose: 'gwen-goosegirl',

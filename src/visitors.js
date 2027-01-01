@@ -208,62 +208,17 @@ class Visitor {
   }
 }
 
-// The guard watches the queue and sometimes looks around. He marches in on the first morning when he is needed.
-const GUARD_DOOR_X = -16;
-const GUARD_SPEED = 20;
-
-class Guard {
-  constructor(x, y) {
-    this.x = x;
-    this.y = y;
-    this.time = 0;
-    this.distanceLeft = 0;
-    this.hasSocks = false; // see lasting/socks.js
-  }
-
-  enter() {
-    if (wantsLessMotion.matches) return;
-    this.distanceLeft = this.x - GUARD_DOOR_X;
-    sound.play('armour', { volume: 0.3 });
-  }
-
-  update(delta) {
-    this.time += delta;
-    const before = this.distanceLeft;
-    const pace = Math.min(1, 0.3 + this.distanceLeft / SOFT_STOP);
-    this.distanceLeft = Math.max(0, this.distanceLeft - GUARD_SPEED * pace * delta);
-    const isStep = before > 0 && walkingLegs(before) !== 'stride' && walkingLegs(this.distanceLeft) === 'stride';
-    if (isStep) sound.play('armour', { volume: 0.22, tone: randomBetween(-1, 1) });
-  }
-
-  draw(painter, levels, light) {
-    const look = { ...guardLookFor(levels.gold), socks: this.hasSocks };
-    const moment = this.time % 40;
-    const isWalking = this.distanceLeft > 0;
-    const pose = {
-      ...STANDING,
-      legs: isWalking ? walkingLegs(this.distanceLeft) : 'stand',
-      eyesClosed: this.time % 11 < BLINK_LENGTH || Math.abs(moment - 30) < TURN_BLINK,
-      headTurned: moment > 30 && moment < 30 + LOOK_AROUND_LENGTH,
-    };
-    const sprite = personSprite(look, pose, false, levels.bread);
-    const x = this.x - this.distanceLeft;
-    drawShadow(painter, x, this.y, 7);
-    stampPerson(painter, sprite, x, this.y, { sink: isWalking ? walkingSink(this.distanceLeft) : 0 }, light);
-  }
-}
-
 // Places from the first person to the last one. The first one stops at a respectful distance from the king.
 const QUEUE_Y = 83 + FORWARD;
 const EXIT_Y = 110; // people leave in front of everybody
 const QUEUE_PLACES = [
-  { x: 125, y: QUEUE_Y }, // the one who speaks; the others keep a bigger distance from him
-  { x: 166, y: QUEUE_Y }, { x: 191, y: QUEUE_Y }, // two more can be seen, both of them whole
+  { x: 133, y: QUEUE_Y }, // the one who speaks; the others keep a bigger distance from him
+  { x: 172, y: QUEUE_Y }, { x: 194, y: QUEUE_Y }, // two more can be seen, both of them whole
   { x: 222, y: QUEUE_Y }, { x: 246, y: QUEUE_Y }, { x: 270, y: QUEUE_Y }, // the others wait behind the edge of the picture
 ];
 const SEEN_IN_QUEUE = 3;
 const QUEUE_ENTRANCE = { x: 289, y: QUEUE_Y };
-const EXIT_PATH = [{ x: 127, y: 101 }, { x: 135, y: EXIT_Y }]; // everybody turns around and goes back
+const EXIT_PATH = [{ x: 135, y: 101 }, { x: 143, y: EXIT_Y }]; // everybody turns around and goes back
 const EXIT_X = 222;
 const EXIT_SPEED = 38;
 const SAD_EXIT_SPEED = 29;

@@ -1,4 +1,4 @@
-// Dozy Dave, small: he lifts his teddy and yawns with his whole face. The yawn jumps over to the guard, or to the king without a guard.
+// Dozy Dave, small: he lifts his teddy and yawns with his whole face. The yawn jumps over to the king.
 {
   const P = PALETTE;
   const SKIN = SKIN_TONES.light;
@@ -145,27 +145,6 @@
     LOOK_TOOLS.paint(brush, TEDDY_ROWS, { b: P.dirt[3], l: P.dirt[4], k: OUTLINE }, handX, handY - 2);
   }));
 
-  // ---- the guard: the same man with closed eyes, and a mouth that opens below his helmet
-  const GUARD_MOUTHS = [null, { x: 6, y: 7, wide: 2, tall: 2 }, { x: 5, y: 6, wide: 4, tall: 3 }, { x: 5, y: 6, wide: 4, tall: 4 }];
-
-  const drawGuardHead = (head, size) => {
-    const mouth = GUARD_MOUTHS[size];
-    return blankSprite((layer) => {
-      layer.stamp(head);
-      if (!mouth) return;
-      const brush = gridBrush(layer, 18, 26, false);
-      brush(mouth.x, mouth.y, mouth.wide, mouth.tall, MOUTH);
-      if (size >= 2) brush(mouth.x + 1, mouth.y + 1, mouth.wide - 2, mouth.tall - 2, THROAT);
-      if (size === 3) brush(mouth.x + 1, mouth.y + mouth.tall - 1, mouth.wide - 2, 1, P.pink[2]);
-    });
-  };
-
-  const yawningGuard = (guard, levels) => {
-    const look = { ...guardLookFor(levels.gold), socks: Boolean(guard.hasSocks) };
-    const parts = personSprite(look, { ...STANDING, eyesClosed: true }, false, levels.bread);
-    return GUARD_MOUTHS.map((_, size) => ({ ...parts, head: drawGuardHead(parts.head, size) }));
-  };
-
   // ---- the king: his mouth is in his beard
   const KING_MOUTHS = [null, { x: 12, y: 17, wide: 2, tall: 1 }, { x: 11, y: 16, wide: 4, tall: 3 }, { x: 11, y: 16, wide: 4, tall: 4 }]; // in his own drawing
   const KING_SQUARE = KING_SCALE / ROOM_SCALE;
@@ -191,10 +170,9 @@
     seconds: 1.8,
     make(hall) {
       const dave = hall.first;
-      const { guard, king, hasGuard } = hall;
+      const { king } = hall;
       const daveStyle = { noShadow: true }; // the shadow is drawn apart, as wide as the game draws it
       const daves = new Map(DAVE_COURSE.map((step) => [step, asPerson(drawDave(step))]));
-      const guards = hasGuard ? yawningGuard(guard, hall.levels) : [];
       let isHeard = false;
 
       const otherSize = () => stepAt(OTHER_COURSE, hall.showTime)?.size ?? null; // null: he does nothing
@@ -207,28 +185,12 @@
         drawStyled(painter, daveStyle, dave, () => stampPerson(painter, picture, dave.x, dave.y, {}, light));
       };
 
-      const drawGuard = guard.draw;
-      if (hasGuard) {
-        guard.draw = (painter, levels, light) => {
-          const size = otherSize();
-          if (size === null) {
-            drawGuard.call(guard, painter, levels, light);
-            return;
-          }
-          const headDrop = size >= 2 ? -0.6 : 0;
-          drawShadow(painter, guard.x, guard.y, 7);
-          stampPerson(painter, guards[size], guard.x, guard.y, { headDrop }, light);
-        };
-      }
-
       const plainPose = king.pose;
-      if (!hasGuard) {
-        king.pose = () => {
-          const pose = plainPose.call(king);
-          const size = otherSize();
-          return size === null ? pose : { ...pose, eyesClosed: true };
-        };
-      }
+      king.pose = () => {
+        const pose = plainPose.call(king);
+        const size = otherSize();
+        return size === null ? pose : { ...pose, eyesClosed: true };
+      };
 
       return {
         update(time) {
@@ -241,12 +203,11 @@
         },
         front(painter) {
           const size = otherSize();
-          if (hasGuard || size === null) return;
+          if (size === null) return;
           drawKingMouth(painter, hall, size);
         },
         end() {
           delete dave.draw;
-          delete guard.draw;
           delete king.pose;
         },
       };

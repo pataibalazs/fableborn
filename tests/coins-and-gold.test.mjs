@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadGame } from './load-game.mjs';
 
-const run = loadGame({ last: 'src/name-tips.js', without: ['src/day-plan.js', 'src/sound.js'] });
+const run = loadGame({ last: 'src/name-tips.js', without: ['src/day-plan.js', 'src/sound.js'], more: ['src/light.js', 'src/wealth-signs.js', 'src/goods-window.js'] });
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const coinsOf = run('coinsOf');
 const sourcesOfGold = run('sourcesOfGold');

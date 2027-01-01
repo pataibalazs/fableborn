@@ -9,17 +9,16 @@ const VIEW_AT_NIGHT = 0.8; // outside it never gets completely dark, so the ligh
 const DAWN_DARKNESS = 0.5; // the hall waits in this light while new houses rise outside
 const HURRY = 3.5; // how much faster the queue walks when the player does not want to wait
 const RENEWAL_SECONDS = 1.35; // a richer hall and throne appear from left to right
-// How many dots of the canvas one square takes. The king is 15% bigger than the rest, without uneven squares.
+// How many dots of the canvas one square takes. The king is a bit bigger than the rest.
 const ROOM_SCALE = 13;
-const KING_SCALE = 15;
+const KING_SCALE = 14.5;
 const CARPET_BOTTOM = 85 + FORWARD;
 const STEP_OUTLINE = KING_SCALE / ROOM_SCALE;
 const UNDER_BUBBLE = 29; // squares; the bubble goes up for somebody who is taller, like five hats or a child on the shoulders
 const VERY_TALL = 14; // squares above that; then the name moves to the left, away from the buttons at the top
-const KING_PLACE = { x: 47, y: CARPET_BOTTOM - STEP_OUTLINE }; // his lowest step ends in one line with the carpet
+const KING_PLACE = { x: 43, y: CARPET_BOTTOM - STEP_OUTLINE }; // his lowest step ends in one line with the carpet
 const NIGHT_COLOR = '29, 18, 48';
 const MORNING_WINDOW = { x: 89, y: 53 }; // the village outside, under the boards of a poor kingdom
-const PEOPLE_NEEDED_FOR_GUARD = 50; // a small kingdom has no guard yet
 const PLAN_PATIENCE = 3.2; // seconds; so long the doors stay closed when the guests of the date are not known yet
 
 const hasPicture = ({ isDeal, isQuiet }) => isDeal === true && !isQuiet;
@@ -61,7 +60,6 @@ class Game {
     this.debtLine = null; // what this evening says about the first debt
     this.king = new King(THRONE.x, THRONE.y - 3);
     this.seat = royalSteps;
-    this.guard = new Guard(10, 95);
     this.hen = null;
     this.leastTown = leastTown; // the town never looks smaller than for so many people, see withTown() in save.js
     this.town = new Town(this.townPeopleOf(morning));
@@ -89,7 +87,6 @@ class Game {
     this.room = null;
     this.nextRoom = null; // the richer room that is just appearing
     this.renewalTime = 0;
-    this.hasGuard = this.needsGuard(morning);
     this.shows = new HallShows(this);
     this.light = new HallLight(this);
     this.lasting = new Lasting(this); // what stays from the king's guests
@@ -118,7 +115,6 @@ class Game {
     this.renewalTime = 0;
     const townPeople = this.townPeopleOf(this.morningStock);
     this.town.plan(townPeople);
-    this.welcomeGuard();
     this.welcomeHen();
     this.showDay();
   }
@@ -147,16 +143,6 @@ class Game {
   }
 
   // After the wedding the queen stands at his place, see lasting/queen.js.
-  needsGuard({ people }) {
-    return people >= PEOPLE_NEEDED_FOR_GUARD && !this.audience.isMarried;
-  }
-
-  welcomeGuard() {
-    const isNeeded = this.needsGuard(this.morningStock);
-    if (isNeeded && !this.hasGuard) this.guard.enter();
-    this.hasGuard = isNeeded;
-  }
-
   welcomeHen() {
     if (!this.hen && this.storybook.facts.has('pip-lives-here')) this.hen = new Hen();
   }
@@ -832,7 +818,6 @@ class Game {
 
   update(delta) {
     this.king.update(delta);
-    this.guard.update(delta);
     if (this.lasting.isHenHere) this.hen?.update(delta);
     this.lasting.update(delta);
     this.town.update(delta);

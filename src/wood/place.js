@@ -5,7 +5,6 @@ Object.assign(BACKGROUND, { yard: { ...BACKGROUND.deals } });
 const CUTTER_WORDS = {
   closed: 'It is dark in the forest, Your Majesty. Come back tomorrow.',
   done: 'Enough for today, Your Majesty. The trees need a break, too.',
-  usual: 'Fresh wood, Your Majesty! Stand a little to the side, please.',
 };
 
 class YardPlace extends WorkshopPlace {
@@ -52,7 +51,7 @@ class YardPlace extends WorkshopPlace {
 
   greeting() {
     if (!this.game.canVisitBaker) return CUTTER_WORDS.closed;
-    return this.yard.logsLeftToday === 0 ? CUTTER_WORDS.done : CUTTER_WORDS.usual;
+    return this.yard.logsLeftToday === 0 ? CUTTER_WORDS.done : ''; // usually he works and says nothing
   }
 
   // ---- what the paper needs to know
@@ -85,14 +84,16 @@ class YardPlace extends WorkshopPlace {
 // The small yellow sign says that something can be bought.
 const createYardButton = (button, places) => new BoardButton(button, places, {
   place: 'yard',
-  label: 'Wood',
+  label: 'Lumber yard',
   isThere: () => places.game.audience.yard.isOpen,
-  countNow() {
+  newsNow() {
     const { audience, stock, canVisitBaker } = places.game;
+    if (!canVisitBaker) return [];
+    const { yard } = audience;
     const amounts = stock.amounts();
-    const buyable = Object.keys(YARD_PARTS).filter((part) => audience.yard.canBuy(part, amounts));
-    return canVisitBaker ? buyable.length : 0;
+    const buyable = Object.keys(YARD_PARTS).filter((part) => yard.canBuy(part, amounts));
+    return buyable.map((part) => `${part} ${yard.levelOf(part)}`);
   },
   badgeFor: () => '+',
-  labelFor: () => 'Wood, the lumber yard can grow',
+  labelFor: () => 'Lumber yard, it can grow',
 });

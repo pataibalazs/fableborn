@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { loadGame } from './load-game.mjs';
 
 test('the list of the parties has everybody whose yes has a picture, and nobody else', () => {
-  const run = loadGame({ last: 'src/ranking.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], before: 'var BACKGROUND = {};' });
+  const run = loadGame({ last: 'src/start-over.js', without: ['src/day-plan.js', 'src/sound.js', 'src/save.js'], before: 'var BACKGROUND = {};' });
   const list = [...run('PARTY_GUESTS')];
   const withPicture = [...run("Object.keys(OUTCOME_PICTURES).filter((id) => OUTCOME_PICTURES[id].yes)")];
   assert.deepEqual(list.sort(), withPicture.sort());

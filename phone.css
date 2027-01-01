@@ -23,12 +23,12 @@
 @media (min-aspect-ratio: 1/1) and (max-height: 460px) {
   .hud { font-size: 1.18em; gap: .5em; padding: .7em .9em .8em; }
   .bubble, .bubble.is-long { left: calc(78 * var(--p)); width: 60em; padding: calc(4 * var(--p)) calc(4 * var(--p)) calc(3 * var(--p)); gap: .7em; transform-origin: 38% 112%; }
-  .bubble .tail, .bubble.is-long .tail { left: calc(45 * var(--p)); }
-  .bubble.is-from-queue .tail, .bubble.is-long.is-from-queue .tail { left: calc(86 * var(--p)); }
+  .bubble .tail, .bubble.is-long .tail { left: calc(53 * var(--p)); }
+  .bubble.is-from-queue .tail, .bubble.is-long.is-from-queue .tail { left: calc(92 * var(--p)); }
   .bubble :is(.words, .words-room) { font-size: 2.45em; }
   .bubble.is-long :is(.words, .words-room) { font-size: 2.2em; line-height: 1.16; }
   .bubble .name-plate { font-size: 1.75em; }
-  .stage .bubble.is-long.is-long .answers.answers { margin-inline: 0; } /* both bubbles are equally wide there */
+  .stage .bubble.is-long.is-long .answers.answers:not(:has(.third:not([hidden]))) { grid-auto-columns: 1fr; } /* both bubbles are equally wide there */
   .bubble .answer { font-size: 2.35em; }
   .bubble .answer .face { height: calc(11 * var(--p)); }
   .why-not, .comes-later, .bake-bread.bake-bread { font-size: 2em; }

@@ -645,8 +645,9 @@ class Audience {
   // With the yes the place is there. After a no he comes back some days later.
   settleFounder(request, day, accepted) {
     const place = placeOfFounder(request);
-    if (accepted) this[place].isOpen = true;
-    else this.founders[place] = planAfterNo(this.founders[place], day);
+    if (!accepted) this.founders[place] = planAfterNo(this.founders[place], day);
+    else if (place === 'bakery') this.bakery.open(this.people);
+    else this.yard.isOpen = true;
   }
 
   noteCollector(day, accepted) {

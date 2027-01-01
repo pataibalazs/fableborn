@@ -115,7 +115,7 @@ function drawDealRoom() {
 
 // ---- the secretary at the small desk: the back of the chair is behind her, her arms lie on the desk, and below it are her skirt and her feet
 const CLERK = { x: 2, y: 64, width: 38, height: 40, middle: 19, top: 27 }; // "top" is that of the desk
-const CLERK_TIMES = { blinkEvery: 4.7, blinkSeconds: 0.14, writeEvery: 6, writeSeconds: 2.6, strokes: 5 }; // strokes in one second
+const CLERK_TIMES = { blinkEvery: 4.7, blinkSeconds: 0.14 };
 const QUILL = [[0, 3], [1, 4], [1, 5], [2, 6], [2, 7], [3, 8]]; // above the desk
 
 function drawClerkChair(part) {
@@ -162,7 +162,7 @@ function drawClerkPapers(part) {
   part.rect(31, top - 3, 2, 1, blue[4]);
 }
 
-function drawClerkArms(part, handX) {
+function drawClerkArms(part) {
   const { green, skin } = PALETTE;
   const { middle, top } = CLERK;
   part.rect(middle - 8, top - 5, 3, 4, green[2]);
@@ -170,14 +170,13 @@ function drawClerkArms(part, handX) {
   part.rect(middle - 2, top - 2, 2, 2, skin[3]);
   part.rect(middle + 5, top - 5, 3, 4, green[2]);
   part.rect(middle + 4, top - 2, 3, 2, green[2]);
-  part.rect(middle + 2 + handX, top - 2, 2, 2, skin[3]);
+  part.rect(middle + 2, top - 2, 2, 2, skin[3]);
 }
 
-function drawClerk({ isWriting = false, eyesClosed = false } = {}) {
+function drawClerk({ eyesClosed = false } = {}) {
   const { width, height, middle, top } = CLERK;
   const { white } = PALETTE;
   const layer = new PixelLayer(width, height);
-  const handX = isWriting ? -1 : 0;
   const pose = { ...STANDING, smiling: true, armsHidden: true, handsHidden: true, eyesClosed };
   const { body, head } = personSprite(SECRETARY.look, pose, false, 1);
   layer.outlined(drawClerkChair);
@@ -187,19 +186,16 @@ function drawClerk({ isWriting = false, eyesClosed = false } = {}) {
   layer.outlined(drawClerkDesk);
   layer.outlined(drawClerkPapers);
   layer.outlined((part) => part.rect(middle - 4, top - 1, 9, 2, white[4])); // the paper that she writes on
-  layer.outlined((part) => drawClerkArms(part, handX));
-  QUILL.forEach(([x, y]) => layer.dot(middle + 3 + handX + x, top - y, white[4]));
+  layer.outlined((part) => drawClerkArms(part));
+  QUILL.forEach(([x, y]) => layer.dot(middle + 3 + x, top - y, white[4]));
   return layer;
 }
 
-const drawClerkFrames = () => ({ usual: drawClerk(), blinking: drawClerk({ eyesClosed: true }), writing: drawClerk({ isWriting: true }) });
+const drawClerkFrames = () => ({ usual: drawClerk(), blinking: drawClerk({ eyesClosed: true }) });
 
-// What she does at this moment: she writes for a while, then she rests her hand.
+// She sits still and only blinks now and then.
 function clerkFrameAt(time) {
-  const { blinkEvery, blinkSeconds, writeEvery, writeSeconds, strokes } = CLERK_TIMES;
-  const isBlinking = time % blinkEvery < blinkSeconds;
-  const isWriting = time % writeEvery < writeSeconds;
-  const stroke = Math.floor(time * strokes) % 2;
-  if (isBlinking) return 'blinking';
-  return isWriting && stroke === 0 ? 'writing' : 'usual';
+  const { blinkEvery, blinkSeconds } = CLERK_TIMES;
+  const isBlinking = time % blinkEvery > blinkEvery - blinkSeconds;
+  return isBlinking ? 'blinking' : 'usual';
 }

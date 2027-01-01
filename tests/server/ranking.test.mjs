@@ -1,4 +1,4 @@
-// The two rankings, from the request to the database: the one of now, with the kingdoms of the server, and the closed one of the first game.
+// The ranking by people and by gold, from the request to the database: with the kingdoms of the server and those of the first game.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { deleteAccount } from '../../lib/account.mjs';
@@ -31,8 +31,9 @@ after(() => database.postgres.close());
 const send = (handle, method, player, body, options) => call(handle, makeRequest(PATH, { method, cookie: player?.cookie, body, ...options }), services);
 const nameIt = (player, kingdomName, options) => send(nameKingdom, 'PUT', player, { kingdomName }, options);
 const hide = (player, body, options) => send(hideRanked, 'PATCH', player, body, options);
-const look = () => call(readRankings, makeRequest(PATH), services);
-const lookAs = (player) => call(readRankings, makeRequest(`${PATH}?me`, { cookie: player.cookie }), services);
+const look = (page = 1) => call(readRankings, makeRequest(`${PATH}?page=${page}`), services);
+const lookAs = (player, page = 1) => call(readRankings, makeRequest(`${PATH}?me&page=${page}`, { cookie: player.cookie }), services);
+const EMPTY = { entries: [], hasMore: false, own: null };
 const play = async (player, body = {}) => (await send(playTurn, 'POST', player, body)).body;
 
 // A kingdom that began on the server. How its numbers came to be does not matter here.
@@ -66,15 +67,15 @@ async function addToFirstGame(player, name, day, seed) {
 
 test('every named kingdom that began on the server is shown, with its numbers of now', async () => {
   const { turn, view } = await play(ada);
-  assert.deepEqual((await look()).body, { people: [], gold: [], firstGame: { people: [], gold: [] }, mine: null, hidden: null }, 'not without a name');
+  assert.deepEqual((await look()).body, { page: 1, people: EMPTY, gold: EMPTY, mine: null, hidden: null }, 'not without a name');
   assert.deepEqual((await lookAs(ada)).body.mine, { name: null, isHidden: false, trouble: null });
   assert.deepEqual((await nameIt(ada, 'Ada')).body, { kingdomName: 'Ada' });
   const answer = chooseAction(view, new Chance(1).next); // the first guest may sell by the piece or ask a question
   const { view: later } = await play(ada, { turn, action: answer });
   const { body } = await look();
-  assert.deepEqual(body.people, [{ place: 1, name: 'Ada', amount: later.stock.people, day: 1, isMine: false }]);
-  assert.deepEqual(body.gold, [{ place: 1, name: 'Ada', amount: Math.floor(later.stock.gold), day: 1, isMine: false }]);
-  assert.equal((await lookAs(ada)).body.gold[0].isMine, true);
+  assert.deepEqual(body.people.entries, [{ place: 1, name: 'Ada', amount: later.stock.people, day: 1, isMine: false }]);
+  assert.deepEqual(body.gold.entries, [{ place: 1, name: 'Ada', amount: Math.floor(later.stock.gold), day: 1, isMine: false }]);
+  assert.equal((await lookAs(ada)).body.gold.entries[0].isMine, true);
   const functions = Object.keys(await import('../../api/ranking.mjs'));
   assert.deepEqual(functions.sort(), ['GET', 'PATCH']);
 });
@@ -88,43 +89,33 @@ test('the numbers in a request count for nothing', async () => {
   assert.deepEqual((await look()).body, honest);
 });
 
-test('a kingdom from the first game is not in the new ranking, and a new beginning is', async () => {
+test('a kingdom from the first game is in the ranking with the others, and after a new beginning with its numbers of now', async () => {
   const { played } = await addToFirstGame(ada, 'Nick', 5, 1);
+  await addKingdom(ben, 'Ben', { people: 1e6, day: 30 });
   const { turn, view } = await play(ada);
   assert.equal(view.day, 5);
-  const { body } = await lookAs(ada);
-  assert.deepEqual([body.people, body.gold, body.mine.trouble], [[], [], 'old']);
-  const oldEntry = { place: 1, name: 'Nick', amount: played.stock.amounts().people, day: 5, isMine: true };
-  assert.deepEqual(body.firstGame.people, [oldEntry]);
+  const { people } = (await lookAs(ada)).body;
+  const oldEntry = { place: 2, name: 'Nick', amount: played.stock.amounts().people, day: 5, isMine: true };
+  assert.deepEqual(people.entries.map(({ name }) => name), ['Ben', 'Nick']);
+  assert.deepEqual(people.entries[1], oldEntry);
+  assert.deepEqual(people.own, { place: 2, page: 1 });
   await play(ada, { turn, action: { type: 'restart' } });
   const { body: later } = await lookAs(ada);
-  assert.deepEqual([later.people.map(({ name, day }) => [name, day]), later.mine.trouble], [[['Nick', 1]], null]);
-  assert.deepEqual(later.firstGame.people, [oldEntry], 'the memory stays');
+  assert.deepEqual([later.people.entries.map(({ name, day }) => [name, day]), later.mine.trouble], [[['Ben', 30], ['Nick', 1]], null]);
 });
 
 test('a kingdom that an admin has changed with the panel is not ranked', async () => {
   await addKingdom(admin, 'Boss', { gold: 1e6 });
   await database.postgres.exec('UPDATE public.kingdoms SET is_changed_by_admin = true');
   const { body } = await lookAs(admin);
-  assert.deepEqual([body.gold, body.mine.trouble], [[], 'marked']);
-});
-
-test('nothing that is done now changes the ranking of the first game', async () => {
-  await addToFirstGame(ada, 'Nick', 4, 2);
-  const { firstGame } = (await look()).body;
-  assert.equal(firstGame.gold.length, 1);
-  const { turn, view } = await play(ada);
-  await play(ada, { turn, action: { type: 'answer', accepted: view.guest?.choice.canAccept ?? false, isConfirmed: true } });
-  await play(ben);
-  await nameIt(ben, 'Ben Land');
-  assert.deepEqual((await look()).body.firstGame, firstGame);
+  assert.deepEqual([body.gold.entries, body.mine.trouble], [[], 'marked']);
 });
 
 test('the first game remembers everybody who was in its last ranking, also without a nickname', async () => {
   await addToFirstGame(ada, 'Ada Land', 4, 2);
   await addToFirstGame(ben, 'Ben Land', 5, 7);
-  const { firstGame } = (await look()).body;
-  const names = firstGame.people.map(({ name }) => name);
+  const { people } = (await look()).body;
+  const names = people.entries.map(({ name }) => name);
   assert.deepEqual(names.sort(), ['Ada Land', 'Ben Land']);
 });
 
@@ -133,12 +124,12 @@ test('the judge of the first game: what cannot be real or has the mark of the pa
   const lie = structuredClone(kingdom);
   lie.stock.gold += 100000;
   await save(ada, lie, savedAt + 1, savedAt);
-  assert.deepEqual((await look()).body.firstGame.gold, []);
+  assert.deepEqual((await look()).body.gold.entries, []);
   await save(ada, kingdom, savedAt + 2, savedAt + 1);
-  assert.equal((await look()).body.firstGame.gold.length, 1);
+  assert.equal((await look()).body.gold.entries.length, 1);
   await save(ada, { ...kingdom, panelChanges: 1 }, savedAt + 3, savedAt + 2);
   await save(ada, kingdom, savedAt + 4, savedAt + 3);
-  assert.deepEqual((await look()).body.firstGame.gold, []);
+  assert.deepEqual((await look()).body.gold.entries, []);
 });
 
 test('no answer holds an id, an address or the name at Google', async () => {
@@ -148,7 +139,7 @@ test('no answer holds an id, an address or the name at Google', async () => {
   const answers = [await look(), await lookAs(ada), await lookAs(admin)];
   const text = JSON.stringify(answers.map(({ body }) => body));
   for (const secret of [ada.user.id, ben.user.id, admin.user.id, 'example.com', 'Ada King', 'googleusercontent']) assert.equal(text.includes(secret), false, secret);
-  const keys = Object.keys(answers[0].body.people[0]);
+  const keys = Object.keys(answers[0].body.people.entries[0]);
   assert.deepEqual(keys.sort(), ['amount', 'day', 'isMine', 'name', 'place']);
 });
 
@@ -162,26 +153,30 @@ test('the public list may be kept for a short time, the personal one never', asy
   assert.deepEqual([stranger.status, stranger.body.mine, stranger.body.hidden], [200, null, null]);
 });
 
-test('ten places, the own one below them, and the same place for the same amount on the same day', async () => {
-  const amounts = [50, 90, 90, 80, 70, 60, 40, 30, 20, 10, 9, 8];
-  for (const [i, amount] of amounts.entries()) {
+test('a hundred on a page, the rest on the next ones, and the same place for the same amount on the same day', async () => {
+  const players = [];
+  for (let i = 0; i < 103; i += 1) {
     const player = await addPlayer(services, makeUser({ email: `p${i}@example.com` }));
+    const amount = 1000 - Math.max(1, i); // the first two have the same
     await addKingdom(player, `Player ${i}`, { gold: amount, people: amount * 2, day: 5 });
-    amounts[i] = { amount, player };
+    players.push(player);
   }
   const { people, gold } = (await look()).body;
-  assert.deepEqual(gold.map(({ place }) => place), [1, 1, 3, 4, 5, 6, 7, 8, 9, 10]);
-  assert.deepEqual(people.map(({ amount }) => amount), [180, 180, 160, 140, 120, 100, 80, 60, 40, 20]);
-  const last = (await lookAs(amounts[11].player)).body.gold;
-  assert.equal(last.length, 11);
-  assert.deepEqual(last[10], { place: 12, name: 'Player 11', amount: 8, day: 5, isMine: true });
-  assert.equal((await lookAs(amounts[1].player)).body.gold.length, 10);
+  assert.deepEqual([gold.entries.length, people.entries.length, gold.hasMore, people.entries[0].amount], [100, 100, true, 1998]);
+  assert.deepEqual(gold.entries.slice(0, 3).map(({ place }) => place), [1, 1, 3]);
+  const second = (await look(2)).body.gold;
+  assert.deepEqual([second.entries.map(({ place }) => place), second.hasMore], [[101, 102, 103], false]);
+  const ofLast = (await lookAs(players[102])).body.gold;
+  assert.deepEqual([ofLast.entries.length, ofLast.own, ofLast.hasMore], [100, { place: 103, page: 2 }, true]);
+  assert.equal((await lookAs(players[102], 2)).body.gold.entries[2].isMine, true);
+  assert.deepEqual((await look(9)).body.gold, EMPTY);
+  for (const page of ['0', '-1', '1.5', 'x', '101']) assert.equal((await look(page)).status, 400, page);
 });
 
 test('debts are shown as they are, at the end', async () => {
   await addKingdom(ada, 'Ada', { gold: -120 });
   await addKingdom(ben, 'Ben', { gold: 3 });
-  const rows = (await look()).body.gold.map(({ place, name, amount }) => [place, name, amount]);
+  const rows = (await look()).body.gold.entries.map(({ place, name, amount }) => [place, name, amount]);
   assert.deepEqual(rows, [[1, 'Ben', 3], [2, 'Ada', -120]]);
 });
 
@@ -190,14 +185,14 @@ test('an admin hides an entry, and it stays hidden under another name', async ()
   for (const player of [ada, ben]) assert.equal((await hide(player, { name: 'Ada', isHidden: true })).status, 403);
   assert.equal((await hide(null, { name: 'Ada', isHidden: true })).status, 401);
   assert.equal((await hide(admin, { name: 'Ada', isHidden: true })).status, 200);
-  assert.deepEqual((await look()).body.people, []);
+  assert.deepEqual((await look()).body.people.entries, []);
   await nameIt(ada, 'Adas Land');
-  assert.deepEqual((await look()).body.people, []);
+  assert.deepEqual((await look()).body.people.entries, []);
   assert.equal((await lookAs(ada)).body.mine.isHidden, true);
   assert.equal((await lookAs(ada)).body.hidden, null, 'only admins see who is hidden');
   assert.deepEqual((await lookAs(admin)).body.hidden, ['Adas Land']);
   assert.equal((await hide(admin, { name: 'Adas Land', isHidden: false })).status, 200);
-  assert.equal((await look()).body.people.length, 1);
+  assert.equal((await look()).body.people.entries.length, 1);
   assert.equal((await hide(admin, { name: 'Nobody', isHidden: true })).status, 404);
   for (const body of [{}, { name: 5, isHidden: true }, { name: 'Ada' }, { name: 'Ada', isHidden: 'yes' }]) assert.equal((await hide(admin, body)).status, 400, JSON.stringify(body));
 });
@@ -206,10 +201,10 @@ test('a deleted account is gone from the ranking, and its name is free again', a
   await addKingdom(ada, 'Ada');
   await addKingdom(ben, 'Ben');
   await send(deleteAccount, 'DELETE', ada, {});
-  assert.deepEqual((await look()).body.people.map(({ name }) => name), ['Ben']);
+  assert.deepEqual((await look()).body.people.entries.map(({ name }) => name), ['Ben']);
   assert.equal((await database.postgres.query('SELECT 1 FROM public.kingdoms')).rows.length, 1);
   assert.equal((await nameIt(ben, 'ADA')).status, 200);
-  assert.deepEqual((await look()).body.gold.map(({ name }) => name), ['ADA']);
+  assert.deepEqual((await look()).body.gold.entries.map(({ name }) => name), ['ADA']);
 });
 
 test('without a database the ranking says so', async () => {

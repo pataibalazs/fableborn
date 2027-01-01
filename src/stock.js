@@ -4,7 +4,7 @@ const CHANGE_SHOWN_FOR = 2000; // milliseconds, a bit longer than the CSS animat
 const STOCK_ITEMS = [
   { key: 'gold', label: 'Gold', amount: 150 },
   { key: 'bread', label: 'Bread', amount: 40 },
-  { key: 'wood', label: 'Wood', amount: 20 },
+  { key: 'wood', label: 'Wood', amount: 40 },
   { key: 'people', label: 'People', amount: 15 },
   { key: 'happiness', label: 'Happiness', amount: 50 }, // from 0 to 100, 50 is average
 ];

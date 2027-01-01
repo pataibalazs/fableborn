@@ -40,7 +40,7 @@ export class TestKingdom {
     })`);
     this.random = seededRandom(seed + 77);
     this.audience = run('new Audience()');
-    this.amounts = { gold: 50, bread: 40, wood: 20, people: 10, happiness: 50, ...amounts };
+    this.amounts = { gold: 50, bread: 40, wood: 40, people: 10, happiness: 50, ...amounts };
     this.day = day;
     this.queue = [];
     while (this.queue.length < QUEUE_LENGTH) this.callNext();

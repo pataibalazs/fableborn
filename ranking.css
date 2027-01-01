@@ -1,53 +1,39 @@
-/* The ranking, see src/ranking.js: its button and its window. Loaded last; frames, colours and buttons are those of the game. */
-.ranking-button { right: 15em; }
-.stage:has(.account:not([hidden])) .ranking-button { right: 19.7em; } /* left of the account */
-.ranking-window { width: 66em; height: fit-content; max-height: 94dvh; }
-.ranking-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1em; padding: 1.2em 1.9em .2em; }
-.ranking-tab {
-  display: flex; align-items: center; justify-content: center; gap: .4em; padding: .3em; border: 0; cursor: pointer; clip-path: var(--one-step);
-  font: 800 1.9em/1.2 'Baloo 2', 'Trebuchet MS', sans-serif; color: #2b1225; background: #ecdcc6;
-}
-.ranking-tab img { width: 1.75em; height: 1.25em; }
-.ranking-tab:hover { background: #f6e8d2; }
+/* The page of the ranking, see src/ranking/page.js. Everything else is in ideas.css. */
+.ranking { max-width: 760px; }
+.ranking h1 { margin-top: 56px; }
+.ranking-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.ranking-tab { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 4px 12px; background: #fdf1da; clip-path: var(--one-step); font-size: 22px; font-weight: 800; }
+.ranking-tab img { width: 42px; height: 30px; image-rendering: pixelated; }
+.ranking-tab:hover { background: #fff8e8; }
 .ranking-tab[aria-pressed='true'] { background: #fccb42; }
 .ranking-tab:focus-visible { outline: none; background: #fff18e; }
 
-.ranking-list { flex: 0 1 auto; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); padding: .8em 1.9em .4em; list-style: none; font-variant-numeric: tabular-nums; }
-.ranking-row { display: flex; align-items: center; gap: 1em; padding: .22em .9em; }
-.ranking-row > * { font-size: 1.8em; line-height: 1.3; }
-.ranking-place { flex: none; min-width: 2em; text-align: center; font-weight: 800; }
+.ranking-list { margin-top: 32px; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.ranking-row { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 16px 6px 8px; }
+.ranking-row + .ranking-row { border-top: 2px solid #dfcbb0; }
+.ranking-place { flex: none; min-width: 44px; padding: 2px 6px 0; text-align: center; font-weight: 800; }
 .ranking-row[data-place] .ranking-place { background: var(--medal); clip-path: var(--one-step); }
 .ranking-row[data-place='1'] { --medal: #fccb42; }
 .ranking-row[data-place='2'] { --medal: #cfd2e0; }
 .ranking-row[data-place='3'] { --medal: #e5aa56; }
 .ranking-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-weight: 700; }
-.ranking-day { flex: none; color: #6d5361; font-weight: 600; }
+.ranking-day { flex: none; color: var(--faded); font-size: 18px; }
 .ranking-amount { flex: none; min-width: 3.4em; text-align: right; font-weight: 800; }
 .ranking-amount.is-below { color: #b3263a; }
 .ranking-row.is-mine { background: #dff3d2; }
-.ranking-row.is-further-down { margin-top: .9em; }
-.ranking-row .account-link { flex: none; font-size: 1.4em; }
+.ranking-words { margin-top: 32px; font-weight: 600; }
 
-.ranking-words { padding: .8em 1em 0; font-size: 1.9em; line-height: 1.25; font-weight: 600; text-wrap: balance; }
-.ranking-words:has(+ [hidden]) { padding-bottom: 1em; }
-.ranking-foot { flex: none; display: grid; justify-items: start; gap: .8em; padding: 1em 1.9em 1.6em; }
-.ranking-hint { font-size: 1.6em; line-height: 1.3; font-weight: 600; color: #6d5361; }
-.ranking-hidden .account-link { font-size: 1em; }
+.ranking-pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 32px; }
+.ranking-turn { min-width: 128px; min-height: 48px; padding: 2px 20px 0; background: #fdf1da; box-shadow: inset 0 -4px #ecd3a6; clip-path: var(--one-step); font-weight: 800; }
+.ranking-turn.is-own { background: #dff3d2; box-shadow: inset 0 -4px #a3dc7c; }
+.ranking-turn:hover { background: #fff8e8; }
+.ranking-turn:focus-visible { outline: none; background: #fff18e; }
+.ranking-foot { display: grid; justify-items: start; gap: 12px; margin-top: 32px; }
 
-@media (min-aspect-ratio: 1/1) {
-  /* the own place below the first ten can be seen as well, without scrolling */
-  .ranking-list:has(.is-further-down) .ranking-row { padding-block: .04em; }
-  .ranking-list .ranking-row.is-further-down { margin-top: .5em; }
-  /* the way to the throne stands left of the whole row */
-  .stage:has(.ranking-button:not([hidden])) .home { right: 10.35em; }
-  .stage:has(.ranking-button:not([hidden])):has(.account:not([hidden])) .home { right: 12.75em; }
-}
-@media (max-aspect-ratio: 1/1) {
-  .ranking-window { width: 94vw; }
-  .ranking-tab { font-size: 2.8em; }
-  .ranking-row > * { font-size: 2.6em; }
-  .ranking-row { padding-block: .4em; }
-  .ranking-words { font-size: 2.7em; }
-  .ranking-hint { font-size: 2.3em; }
-  .ranking-row .account-link { font-size: 2em; }
+@media (max-width: 480px) {
+  .ranking-tabs { gap: 8px; }
+  .ranking-row { gap: 10px; padding-right: 8px; font-size: 18px; }
+  .ranking-place { min-width: 38px; }
+  .ranking-day { font-size: 16px; }
+  .ranking-amount { min-width: 2.8em; }
 }

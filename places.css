@@ -4,15 +4,12 @@
 .place > * { pointer-events: auto; }
 .stage:not([data-place='hall']) .bubble { visibility: hidden; transition: none; } /* it stays as it was, so nothing springs up again later */
 body.is-away { touch-action: none; } /* the whole page takes the finger for the king, see listen() in places.js */
-.veil { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .magic { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; } /* over the hall, under everything else */
 .magic[hidden] { display: none; }
-.veil.is-closing { pointer-events: auto; } /* nothing can be tapped on the way out */
 
 /* ---- the buttons at the top */
-.trophies-button { right: 5.6em; }
 .gear:disabled { opacity: .4; cursor: default; transform: none; }
-.home { position: absolute; z-index: 2; top: 1em; right: 5.5em; width: 9em; font-size: 1.95em; animation: pop-in .34s .4s var(--spring) backwards; }
+.home { position: absolute; z-index: 2; top: 1em; right: 3.1em; width: 9em; font-size: 1.95em; }
 .toast {
   position: absolute; z-index: 3; top: 1em; left: 50%; padding: .5em 1.1em .4em; font-size: 1.7em; line-height: 1.1; font-weight: 800; white-space: nowrap;
   color: #381a2a; background: #e5aa56; box-shadow: inset 0 var(--p) #f3c67c, inset 0 calc(-1 * var(--p)) #c0783a, 0 0 0 var(--p) #1d1230;

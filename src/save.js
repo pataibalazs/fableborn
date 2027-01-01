@@ -16,10 +16,11 @@ const STOCK_EXAMPLE = { gold: 0, bread: 0, wood: 0, people: 0 };
 const isAmountOf = (key) => (value) => typeof value === 'number' && value >= STOCK_LIMITS[key] && value <= Number.MAX_SAFE_INTEGER;
 const LEAST_OLD_HAPPINESS = -20;
 const LEAST_OLD_BREAD = -20; // before the bakery the king could owe bread, see withBakery()
-const isOldBread = (value) => typeof value === 'number' && value >= LEAST_OLD_BREAD && value <= Number.MAX_SAFE_INTEGER;
+const LEAST_OLD_WOOD = -20; // and wood for some more days, see withoutWoodDebt()
+const isFrom = (least) => (value) => typeof value === 'number' && value >= least && value <= Number.MAX_SAFE_INTEGER;
 const isHappiness = (value) => typeof value === 'number' && value >= LEAST_OLD_HAPPINESS && value <= Number.MAX_SAFE_INTEGER;
 const AMOUNTS_EXAMPLE = {
-  gold: isAmountOf('gold'), bread: isOldBread, wood: isAmountOf('wood'), people: isAmountOf('people'), happiness: maybe(isHappiness),
+  gold: isAmountOf('gold'), bread: isFrom(LEAST_OLD_BREAD), wood: isFrom(LEAST_OLD_WOOD), people: isAmountOf('people'), happiness: maybe(isHappiness),
 };
 const VILLAGER_EXAMPLE = { name: '', words: '', thanks: '', sorry: '', voice: '', tone: wholeFrom(-9, 9), look: {}, change: {} };
 const isWaiting = (request) => fits(request, { id: '' }) && (!isVillager(request) || fits(request, VILLAGER_EXAMPLE));
@@ -128,19 +129,51 @@ function withTown(saved) {
   return { ...saved, leastTown };
 }
 
-// A kingdom from before the lumber yard keeps its bakery open, and it has woodcutters already. Only on the very first day they still
-// come and ask. Its deals have grown with the town by themselves, so they begin with the level that this town can fill.
-function withThirdGame(saved) {
-  if (saved.yard !== undefined) return saved;
+// A kingdom from before the lumber yard and the bakery gets neither of them for nothing: the woodcutter comes on the next day and the
+// baker on the one after it, and they ask, see quests/founders.js. Its deals have grown with the town by themselves, so they begin with
+// the level that this town can fill.
+function withThirdGame(packed) {
+  const saved = withoutWoodDebt(packed);
+  if (saved.yard !== undefined) {
+    const asked = withoutUnaskedPlaces(saved);
+    return withBreadForAll(asked);
+  }
   const hadBakery = saved.bakery !== undefined;
   const converted = withBakery(saved);
-  const isNew = saved.day === 1;
-  const isBakeryOpen = hadBakery || !isNew;
-  const bakery = { ...converted.bakery, isOpen: isBakeryOpen };
-  const yard = { ...new Yard().pack(), isOpen: !isNew };
+  const bakery = { ...converted.bakery, isOpen: hadBakery };
+  const yard = new Yard().pack();
+  const founders = foundersForOlderKingdom(saved.day);
   const effects = withDealLevels(converted.effects, converted.stock);
   const stories = withKeptRose(converted);
-  return { ...converted, bakery, yard, effects, stories };
+  const complete = { ...converted, bakery, yard, founders, effects, stories };
+  return withBreadForAll(complete);
+}
+
+// Nobody can owe wood any more, and old debts are forgotten.
+function withoutWoodDebt(saved) {
+  const withoutDebt = (amounts) => ({ ...amounts, wood: Math.max(0, amounts.wood) });
+  const stock = withoutDebt(saved.stock);
+  const morning = withoutDebt(saved.morning);
+  return { ...saved, stock, morning };
+}
+
+function foundersForOlderKingdom(day) {
+  const isNew = day === 1;
+  if (isNew) return createFounderPlans();
+  return { yard: { refused: 0, day: day + 1 }, bakery: { refused: 0, day: day + 2 } };
+}
+
+// In its first hours 3.0 gave both places to older kingdoms, and nobody had asked the king. Such a kingdom is known by its people who
+// needed no bread and by founders who still wait for the first days. What the king has made larger since then stays his.
+function withoutUnaskedPlaces(saved) {
+  const { bakery, yard, founders, day } = saved;
+  const first = createFounderPlans();
+  const isUntouched = (place) => founders?.[place].refused === 0 && founders[place].day === first[place].day;
+  const wasGiven = day > 1 && bakery?.ownBakers > 0 && isUntouched('yard') && isUntouched('bakery');
+  if (!wasGiven) return saved;
+  const hasGrown = ({ bought }) => Object.values(bought).some((level) => level > 0);
+  const closed = (place) => ({ ...place, isOpen: place.isOpen && hasGrown(place) });
+  return { ...saved, yard: closed(yard), bakery: closed(bakery), founders: foundersForOlderKingdom(day) };
 }
 
 // Isabella Rose once brought her rose with the second yes. Her wishes of then count as wishes of now, and the rose stays on the shelf.

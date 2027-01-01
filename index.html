@@ -15,8 +15,6 @@
 <link rel="stylesheet" href="places.css">
 <link rel="stylesheet" href="account.css">
 <link rel="stylesheet" href="album.css">
-<link rel="stylesheet" href="trophies.css">
-<link rel="stylesheet" href="ranking.css">
 <link rel="stylesheet" href="mood.css">
 <link rel="stylesheet" href="deals.css">
 <link rel="stylesheet" href="deal-room.css">
@@ -36,15 +34,13 @@
     <div id="stock" class="stock"></div>
   </div>
   <button id="gear" class="gear" type="button" aria-label="Settings" aria-haspopup="dialog"></button>
-  <button id="trophies-button" class="gear trophies-button" type="button" aria-label="Trophy room"></button>
   <button id="account" class="gear account" type="button" aria-label="Your account" aria-haspopup="dialog" hidden></button>
-  <button id="album-button" class="gear album-button" type="button" aria-label="Book of faces" aria-haspopup="dialog"></button>
-  <button id="ranking-button" class="gear ranking-button" type="button" aria-label="Ranking" aria-haspopup="dialog" hidden></button>
+  <a id="ranking-button" class="gear ranking-button" href="/ranking" aria-label="Ranking" hidden></a>
   <nav class="board-buttons" aria-label="Deals, quests, food and wood">
     <button id="deals-button" class="gear deals-button" type="button" aria-label="Deals"></button>
     <button id="quests-button" class="gear deals-button" type="button" aria-label="Quests"></button>
     <button id="food-button" class="gear deals-button" type="button" aria-label="Food"></button>
-    <button id="yard-button" class="gear deals-button" type="button" aria-label="Wood"></button>
+    <button id="yard-button" class="gear deals-button" type="button" aria-label="Lumber yard"></button>
   </nav>
   <button id="home" class="answer accept home" type="button" hidden><span class="face">To the throne</span></button>
   <div id="places"></div>
@@ -52,7 +48,6 @@
   <p id="toast" class="toast" role="status"></p>
   <p id="hurry-hint" class="hurry-hint" role="status"></p>
   <img class="coming" src="icons/king.svg" alt="">
-  <canvas id="veil" class="veil" aria-hidden="true"></canvas>
   <p id="whisper" class="whisper" aria-hidden="true" hidden></p>
   <section id="bubble" class="panel bubble" aria-label="Request">
     <span class="frame" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -135,19 +130,7 @@
       <p id="start-over-hint" class="start-over-hint" aria-live="polite">Everything begins again on day 1.</p>
       <button id="start-over" class="answer refuse start-over" type="button"><span class="face">Restart the game</span></button>
     </div>
-    <a class="ideas-link" href="/#how">How it works</a>
-    <a class="ideas-link" href="/rules">Game rules</a>
     <a id="ideas-link" class="ideas-link" href="/ideas" hidden>Tell the king what should be better</a>
-  </dialog>
-  <dialog id="album" class="wardrobe album" aria-labelledby="album-title">
-    <header class="wardrobe-top album-top">
-      <h2 id="album-title">Book of faces</h2>
-      <p class="album-count"></p>
-      <button id="album-close" class="answer accept" type="button"><span class="face">Close</span></button>
-    </header>
-    <nav class="album-tabs" aria-label="Pages of the book"></nav>
-    <span class="album-emblem" data-pixels="crown"></span>
-    <ul class="album-page"></ul>
   </dialog>
   <dialog id="mood" class="wardrobe mood" aria-labelledby="mood-title">
     <header class="wardrobe-top">
@@ -161,8 +144,8 @@
       <p class="mood-ends" aria-hidden="true"><span>Angry</span><span>Delighted</span></p>
       <p class="mood-news"></p>
       <p class="mood-help" hidden>Every no makes them a little sadder. Some deals make them sad every evening.</p>
-      <p class="mood-melt">Every night it goes 5 back towards 50. Without bread it falls, more and more.</p>
-      <p class="mood-rule">At 50 the town grows as usual every evening, at 100 four times as fast. At 30 it hardly grows. Under that, people leave.</p>
+      <p class="mood-rule">At 100 the town grows twice as fast as at 50. Below 30 people leave.</p>
+      <p class="mood-melt">Every night it goes 5 back towards 50.</p>
     </div>
   </dialog>
   <dialog id="goods-window" class="wardrobe mood" aria-labelledby="goods-title">
@@ -174,6 +157,7 @@
       <p class="mood-now"><span class="mood-heart"></span><strong class="goods-amount"></strong></p>
       <p class="goods-about"></p>
       <ul class="goods-sources" aria-label="Today" hidden></ul>
+      <p class="goods-look"></p>
       <p class="goods-rule"></p>
       <p class="mood-news goods-news"></p>
       <button id="goods-bakery" class="answer accept" type="button" hidden><span class="face">To the bakery</span></button>
@@ -309,11 +293,9 @@
 <script src="src/album/seals.js"></script>
 <script src="src/album.js"></script>
 <script src="src/album/pictures.js"></script>
-<script src="src/album/window.js"></script>
 <script src="src/save.js"></script>
 <script src="src/stock.js"></script>
 <script src="src/mood-window.js"></script>
-<script src="src/goods-window.js"></script>
 <script src="src/conflict-window.js"></script>
 <script src="src/name-tips.js"></script>
 <script src="src/goods.js"></script>
@@ -335,24 +317,19 @@
 <script src="src/lasting/night.js"></script>
 <script src="src/lasting/walls.js"></script>
 <script src="src/wealth-signs.js"></script>
+<script src="src/goods-window.js"></script>
 <script src="src/lasting/hats.js"></script>
 <script src="src/lasting/animals.js"></script>
 <script src="src/lasting/parrot.js"></script>
-<script src="src/lasting/socks.js"></script>
 <script src="src/lasting/queen.js"></script>
 <script src="src/lasting/lasting.js"></script>
 <script src="src/announcement.js"></script>
 <script src="src/game.js"></script>
 <script src="src/old-places.js"></script>
 <script src="src/place.js"></script>
-<script src="src/veil.js"></script>
 <script src="src/magic-view.js"></script>
 <script src="src/trophies/gifts.js"></script>
 <script src="src/trophies/drawings.js"></script>
-<script src="src/trophies/jokes.js"></script>
-<script src="src/trophies/gift-flight.js"></script>
-<script src="src/trophies/room.js"></script>
-<script src="src/trophies/place.js"></script>
 <script src="src/deals/evening-places.js"></script>
 <script src="src/deals/pictures.js"></script>
 <script src="src/deals/luck-pictures.js"></script>
@@ -382,6 +359,7 @@
 <script src="src/deals/mine-pictures.js"></script>
 <script src="src/deals/outcome-pictures.js"></script>
 <script src="src/deals/room.js"></script>
+<script src="src/seen-signs.js"></script>
 <script src="src/deals/board.js"></script>
 <script src="src/deals/owners.js"></script>
 <script src="src/deals/paper.js"></script>
@@ -404,7 +382,6 @@
 <script src="src/wood/place.js"></script>
 <script src="src/places.js"></script>
 <script src="src/start-over.js"></script>
-<script src="src/ranking.js"></script>
 <script src="src/hurry-hint.js"></script>
 <script src="src/hall-input.js"></script>
 <link rel="preload" href="src/main.js" as="script">

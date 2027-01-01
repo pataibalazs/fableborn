@@ -10,7 +10,7 @@ const ROAD = '{ days: 1, missed: 2, taken: 10, tried: 0, order: [], coming: [], 
 const beginQuest = (tab, id, own) => tab.run(`goTo('asking'); audience.late.running['${id}'] = ${own}; places.update(1 / 20); 0`);
 const openRoom = async (tab) => {
   await tab.click('#quests-button');
-  await tab.until("places.now === 'quests' && !places.veil.isActive");
+  await tab.until("places.now === 'quests'");
 };
 
 test('without a quest the board has one sentence, and the button has no number', options, async () => {
@@ -42,7 +42,7 @@ test('the paper of the bet shows both numbers, cannot be ended, and Escape leads
   assert.equal(await tab.run("document.querySelectorAll('.quest-paper button').length"), 0);
   assert.equal(await tab.run("document.querySelectorAll('.quest-bar').length"), 2);
   await pressKey(tab, 'Escape', 'Escape');
-  await tab.until("places.now === 'hall' && !places.veil.isActive");
+  await tab.until("places.now === 'hall'");
   assertNoProblems(tab);
 });
 

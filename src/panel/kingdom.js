@@ -238,7 +238,13 @@ class PanelKingdom {
   whyNotNext(id, index) {
     const { effect } = this.guests.get(id).visits[index];
     if (this.speaker?.id === id) return 'This guest stands before the king already.';
+    if (this.placeForCalled < 0) return 'Only people of the realm are waiting, and they stay.';
     return '';
+  }
+
+  // Whose place a called guest can take, or -1.
+  get placeForCalled() {
+    return this.game.queue.visitors.findIndex(({ request }, i) => i >= this.nextPlace && !isOfTheRealm(request));
   }
 
   // The guest takes the place of the next one in the queue, so a day never has more guests than before. Whoever stood
@@ -248,7 +254,7 @@ class PanelKingdom {
     const { queue } = this.game;
     this.audience.called.push(id);
     const { requests } = this.guestBook;
-    const place = queue.visitors.findIndex(({ request }, i) => i >= this.nextPlace && !isOfTheRealm(request));
+    const place = this.placeForCalled;
     this.prepareVisit(id, index);
     const present = queue.visitors.findIndex(({ request }) => request.id === id);
     const planned = requests.findIndex((request) => request.id === id);
@@ -352,7 +358,6 @@ class PanelKingdom {
     game.room = game.buildRoom(game.room.levels);
     if (game.nextRoom) game.nextRoom = game.buildRoom(game.nextRoom.levels);
     game.summary.showSky(); // the usual sky, for a star that is gone
-    if (this.places.now === 'trophies') this.places.room.enter();
     if (game.state === 'summary') game.openSummary(); // the results are new too
   }
 }

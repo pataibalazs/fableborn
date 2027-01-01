@@ -9,11 +9,8 @@ const TOWNSPEOPLE = [
   { hair: 'brown', top: 'blue' }, { hair: 'gold', top: 'red', skirt: true }, { hair: 'black', top: 'green' }, { hair: 'red', top: 'purple', skirt: true },
 ];
 
-// While a picture is drawn for the moment in which everybody in it blinks, see blinkingDealPicture().
-let isEverybodyBlinking = false;
-
 function standingFigure(look, { isFlipped = false, isSmiling = false, isTired = false } = {}) {
-  const pose = { ...STANDING, smiling: isSmiling, eyesClosed: isTired || isEverybodyBlinking };
+  const pose = { ...STANDING, smiling: isSmiling, eyesClosed: isTired };
   const { legs, body, head } = personSprite(look, pose, isFlipped, 1);
   const whole = blankSprite();
   [legs, body, head].forEach((part) => whole.stamp(part));
@@ -445,11 +442,4 @@ function layerOfDeal({ id, look, title, outcome, picture }) {
 function dealPicture(deal) {
   const layer = layerOfDeal(deal);
   return layer.canvas;
-}
-
-function blinkingDealPicture(deal) {
-  isEverybodyBlinking = true;
-  const picture = dealPicture(deal);
-  isEverybodyBlinking = false;
-  return picture;
 }

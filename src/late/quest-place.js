@@ -78,10 +78,12 @@ class QuestsPlace extends BoardPlace {
 const createQuestsButton = (button, places) => new BoardButton(button, places, {
   place: 'quests',
   label: 'Quests',
-  countNow() {
+  newsNow() {
     const { audience, day, stock } = places.game;
     const amounts = stock.amounts();
-    return audience.questPapers(day, amounts).length;
+    const papers = audience.questPapers(day, amounts);
+    return papers.map(({ id }) => id);
   },
+  comesBack: true,
   labelFor: (count) => `Quests, ${count} running`,
 });

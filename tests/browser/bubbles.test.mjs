@@ -221,6 +221,21 @@ const PLACES = `(() => {
 const isApart = (one, other) => one.right <= other.left + 1 || other.right <= one.left + 1 || one.bottom <= other.top + 1 || other.bottom <= one.top + 1;
 const TALL = ['attila-the-hungry', 'horrible-beast', 'al-liance', 'grumbold', 'adam-wondra', 'mawrice', 'osmund-threeroof', 'paloma-daub'];
 
+test('a wide bubble ends where its words end', options, async () => {
+  const tab = await page.open();
+  await tab.run(`goTo('asking'); setStock({ gold: 100 }); ${HOLD} document.fonts.ready.then(() => true)`);
+  for (const length of [135, 150, 180]) {
+    await tab.run(`${speak([longText(length)], { id: 'osmund-threeroof' })} tick(0.1); talkOver(); tick(0.7)`);
+    await pause(300);
+    const { bubble, letters, answers } = await tab.run(PLACES);
+    const leftOver = (bubble.right - letters.right) - (letters.left - bubble.left);
+    const isNarrowest = bubble.right - bubble.left < 44 * 14 + 2;
+    assert.ok(leftOver < 8 || isNarrowest, `${length}: ${leftOver}`);
+    assert.ok(answers.right <= bubble.right);
+  }
+  assertNoProblems(tab);
+});
+
 for (const [sizeName, size] of Object.entries(ALL_SIZES)) {
   test(`${sizeName}: usual words, 180 letters, and 215 in another language cover no button, number or name, also for the tallest guests`, options, async () => {
     const tab = await page.open(size);

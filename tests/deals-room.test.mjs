@@ -50,12 +50,9 @@ test('a deal that rests says why, and an ended one that lost its power is not ca
   Object.values(plain(run('RESTING_WORDS'))).forEach(({ sign }) => assert.ok(sign));
 });
 
-test('the secretary writes, blinks and rests her hand, and an owner talks only when he is called', () => {
+test('the secretary sits still and only blinks', () => {
   const moments = Array.from({ length: 1200 }, (_, i) => i / 100);
   const seen = moments.map((time) => run('clerkFrameAt')(time));
-  assert.deepEqual([...new Set(seen)].sort(), ['blinking', 'usual', 'writing']);
-  assert.ok(seen.filter((frame) => frame === 'usual').length > 500);
-  const frames = (calledAgo) => new Set(moments.map((time) => run('ownerFrameAt')(time, 1, calledAgo)));
-  assert.equal(frames(0.5).has('talking'), true);
-  assert.equal(frames(Infinity).has('talking'), false);
+  assert.deepEqual([...new Set(seen)].sort(), ['blinking', 'usual']);
+  assert.ok(seen.filter((frame) => frame === 'usual').length > 1100);
 });

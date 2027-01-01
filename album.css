@@ -1,17 +1,9 @@
-/* The book of faces, see src/album/window.js: its button, and a window like a red book with bookmarks. Loaded last; the
+/* A window like a red book with bookmarks, for the admin panel, see src/panel/window.js. Loaded last; the
    squares (--p), steps, colours and buttons are those of the game. */
-.album-button { right: 10.3em; }
-.home { right: 7.9em; } /* it stands left of the whole row now */
-.gear:is(.album-button, .trophies-button)::after { /* a small star: there is a new face, or a new thing on the shelf */
-  content: ''; position: absolute; top: -.55em; right: -.55em; width: 2em; height: 2em; image-rendering: pixelated;
-  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%231d1230' d='M4 0h3v3h4v3h-1v1h-1v4H6v-1H5v1H2V7H1V6H0V3h4z'/%3E%3Cpath fill='%23fccb42' d='M5 1h1v3h4v1H9v1H8v4H7V9H6V8H5v1H4v1H3V6H2V5H1V4h4z'/%3E%3C/svg%3E");
-  opacity: 0; transform: scale(0); transition: transform .3s var(--spring), opacity .1s;
-}
 .album-tab::after {
   content: ''; position: absolute; top: -.5em; right: -.5em; width: 1.5em; height: 1.5em; background: #fccb42; border: .3em solid #1d1230;
   opacity: 0; transform: scale(0); transition: transform .3s var(--spring), opacity .1s;
 }
-.gear:is(.album-button, .trophies-button).has-news::after, .album-tab.has-news::after { opacity: 1; transform: none; }
 
 /* ---- the book: outline, red cover, and the paper with one page at a time */
 .album {

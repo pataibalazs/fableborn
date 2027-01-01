@@ -7,15 +7,17 @@
 .bubble { z-index: 3; } /* the goods fly behind it, so they never hide a word */
 .bubble.is-high .name { left: 32%; } /* or it would lie behind the buttons at the top */
 /* long words, or a reason below them: wider towards the throne, and its smaller letters are still easy to read. How far up it may go is in bubble.js */
-.bubble.is-long { left: calc(79 * var(--p)); width: 58em; padding-block: calc(5 * var(--p)) calc(3.5 * var(--p)); transform-origin: 38% 112%; }
+/* As wide as its longest line, see fitWords() in bubble.js. Its right edge and its tail are where those of the usual bubble are. */
+.bubble.is-long { --wider: calc(var(--wide, 58em) - 44em); left: calc(110 * var(--p) - var(--wider)); width: var(--wide, 58em); padding-block: calc(5 * var(--p)) calc(3.5 * var(--p)); transform-origin: 38% 112%; }
 .bubble.is-long.is-open { transition: transform .34s var(--spring), opacity .1s, translate .24s var(--soft); }
 .bubble.is-long :is(.words, .words-room) { font-size: 1.9em; }
-.bubble.is-long .tail { left: calc(44 * var(--p)); }
+.bubble.is-long .tail { left: calc(21 * var(--p) + var(--wider)); }
 .bubble.is-long.is-low .tail { width: calc(4.67 * var(--p)); height: calc(4 * var(--p)); }
 .bubble.is-long.is-high .name { left: 32%; }
 .bubble:has(.words-room p) .words { align-self: center; } /* a short one in the room of a longer one */
-@media not all and (max-aspect-ratio: 1/1) { /* yes and no have the same place and size as in the usual bubble, so the mouse finds them again */
-  .bubble.is-long .answers:not(:has(:is(.third, .guess):not([hidden]))) { margin-inline: calc(31 * var(--p)) calc(14em - 31 * var(--p)); }
+@media not all and (max-aspect-ratio: 1/1) { /* yes and no stand in the middle, as large as in the usual bubble, and so does Continue */
+  .bubble.is-long .answers:not(:has(:is(.third, .guess):not([hidden]))) { grid-auto-columns: minmax(0, calc(22em - 6 * var(--p))); justify-content: center; }
+  .bubble.is-long .answers:has(.continue:not([hidden])) { grid-auto-columns: minmax(0, calc(44em - 10 * var(--p))); }
 }
 @media (max-aspect-ratio: 1/1) { /* on an upright phone the numbers are close above: a bit lower and flatter */
   .bubble.is-long { left: calc(var(--crop) + 50vw - 28.25em); bottom: calc(75 * var(--p)); width: 56.5em; gap: .9em; transform-origin: 63% 112%; }
@@ -23,16 +25,16 @@
   .bubble.is-long .why-not { font-size: 2em; line-height: 1.15; }
   .answers:has(.third:not([hidden])) .answer { font-size: 2.2em; } /* three words side by side, and high enough for a finger */
   .bubble.is-long .answers:has(.third:not([hidden])) .face { height: calc(10 * var(--p)); padding-inline: .3em; }
-  .bubble.is-long.is-long .tail { left: calc(87.05em - var(--crop) - 50vw); width: calc(7 * var(--p)); height: calc(6 * var(--p)); } /* it never goes up there */
+  .bubble.is-long.is-long .tail { left: calc(87.05em + 8 * var(--p) - var(--crop) - 50vw); width: calc(7 * var(--p)); height: calc(6 * var(--p)); } /* it never goes up there */
   .bubble.is-long .name { left: 50%; }
 }
 .bubble.is-open .name { animation: name-in .34s .1s var(--spring) backwards; }
 .bubble.is-open .answer { animation: pop-in .3s .2s var(--spring) backwards; }
 .bubble.is-open .answer + .answer { animation-delay: .27s; }
 .bubble.is-open .continue + .answer { animation-delay: .2s; }
-/* somebody in the queue joins in: the same bubble, but its tail is over the next one, who stands 41 squares further back */
-.bubble.is-from-queue .tail { left: calc(54 * var(--p)); }
-.bubble.is-long.is-from-queue .tail { left: calc(85 * var(--p)); }
+/* somebody in the queue joins in: the same bubble, but its tail is over the next one, who stands 39 squares further back */
+.bubble.is-from-queue .tail { left: calc(60 * var(--p)); }
+.bubble.is-long.is-from-queue .tail { left: calc(60 * var(--p) + var(--wider)); }
 @media (max-aspect-ratio: 1/1) { .bubble.is-from-queue.is-from-queue.is-from-queue .tail { left: 50em; } } /* the queue is outside the picture there, so it points to the edge */
 @keyframes name-in { from { transform: translate(-50%, 60%) scale(.6); opacity: 0; } }
 @keyframes pop-in { from { transform: scale(.7); opacity: 0; } }
@@ -64,18 +66,6 @@
   position: absolute; left: 0; top: 0; width: calc(9 * var(--p)); height: calc(9 * var(--p));
   background-repeat: no-repeat; image-rendering: pixelated; will-change: transform;
 }
-/* the thing for the shelf in the king's hand, see trophies/gift-flight.js */
-.gift-in-hand { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: calc(28 * var(--p)); height: calc(28 * var(--p)); }
-.stage:not([data-place='hall']) .gift-in-hand { visibility: hidden; }
-.gift-in-hand img { width: calc(22 * var(--p)); height: auto; image-rendering: pixelated; }
-.gift-in-hand b { position: absolute; left: calc(13.25 * var(--p)); top: calc(11 * var(--p)); width: calc(1.5 * var(--p)); height: calc(6 * var(--p)); background: #ffe27a; opacity: 0; }
-.gift-in-hand.is-held b { animation: gift-ray 1.1s both; }
-@keyframes gift-ray {
-  0% { opacity: 0; transform: rotate(var(--turn)) translateY(calc(-10 * var(--p))); }
-  25%, 70% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(var(--turn)) translateY(calc(-17 * var(--p))); }
-}
-.trophies-button.has-news img { animation: pop-in .4s var(--spring); }
 
 /* A picture instead of a dark page when the game needs long to arrive. It goes away as soon as the game begins, see start.js. */
 .coming { position: absolute; left: calc(50% - 4em); top: calc(50% - 4em); width: 8em; height: 8em; pointer-events: none; animation: coming 1.6s 2s infinite alternate both; }

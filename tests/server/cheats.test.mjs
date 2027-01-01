@@ -141,11 +141,11 @@ test('what a browser hears never has the seed, the state or an answer to a riddl
 test('beginning again gives nothing but a new kingdom', async () => {
   const { seen } = await playTurns(30);
   const { body } = await send({ turn: seen.turn, action: { type: 'restart' } });
-  assert.deepEqual([body.view.day, body.view.stock], [1, { gold: 150, bread: 40, wood: 20, people: 15, happiness: 50 }]);
+  assert.deepEqual([body.view.day, body.view.stock], [1, { gold: 150, bread: 40, wood: 40, people: 15, happiness: 50 }]);
   assert.equal((await send({ turn: seen.turn - 1, action: { type: 'sleep' } })).status, 409);
   await database.postgres.query("INSERT INTO kingdom_names (player_id, name, name_key) VALUES ($1, 'Again', 'again')", [player.user.id]);
   const { body: { gold } } = await call(readRankings, makeRequest('/api/ranking'), services);
-  assert.deepEqual(gold.map(({ amount, day }) => [amount, day]), [[150, 1]]);
+  assert.deepEqual(gold.entries.map(({ amount, day }) => [amount, day]), [[150, 1]]);
 });
 
 test('thirty players at the same time: every answer is quick, and nobody gets into another kingdom', async () => {

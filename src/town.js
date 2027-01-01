@@ -1,9 +1,7 @@
-// The view outside: sky, slow clouds, hills and the town. The town grows with the number of people, one house after
+// The view outside: sky, clouds, hills and the town. Nothing moves there except a new building, so the people in the hall stay in focus. The town grows with the number of people, one house after
 // the other; when a level is reached it looks exactly as TOWN_LEVELS says. New houses only rise in the morning. A large town has more
 // behind them, see large-town.js.
 const VIEW_ROWS = { first: 11, count: 61 }; // the part that can be seen through the windows
-const CLOUD_SPEED = 0.55; // squares per second
-const CLOUD_ROAD = { from: -44, length: 252 };
 const RISE_SECONDS = 0.6;
 const RISE_GAP = 0.34; // between two houses
 const LONGEST_BUILDING = 2.4; // seconds for all the houses together, before the last one rises
@@ -99,7 +97,6 @@ class Town {
     this.hills = tinted(VIEW.width, VIEW.height, drawHills);
     this.cloud = drawCloud();
     tintLayer(this.cloud, TINT.view);
-    this.time = 0;
     this.large = new LargeTown();
     this.people = people;
     this.buildings = townFor(people);
@@ -141,7 +138,6 @@ class Town {
   }
 
   update(delta) {
-    this.time += delta;
     if (this.rising.length === 0 || this.risingTime < 0) return;
     this.risingTime += delta;
     this.rising.forEach((entry) => {
@@ -163,22 +159,17 @@ class Town {
   draw(painter, darkness) {
     const { first, count } = VIEW_ROWS;
     painter.stampRows(this.sky, first, count);
-    CLOUDS.forEach(({ x, y }) => {
-      const drift = wantsLessMotion.matches ? 0 : this.time * CLOUD_SPEED;
-      const place = (x + drift - CLOUD_ROAD.from) % CLOUD_ROAD.length;
-      painter.stamp(this.cloud, place + CLOUD_ROAD.from, y);
-    });
-    if (this.people >= BALLOON_FROM) this.large.drawBalloon(painter, this.time);
+    CLOUDS.forEach(({ x, y }) => painter.stamp(this.cloud, x, y));
+    if (this.people >= BALLOON_FROM) this.large.drawBalloon(painter);
     const [risingBehind, risingInFront] = [true, false].map((isBehind) => this.rising.filter(({ building }) => isLandmark(building) === isBehind));
     risingBehind.forEach((entry) => this.drawRising(painter, entry)); // behind the hill, so nothing has to be cut off
     painter.stampRows(this.hills, first, count);
     painter.stampRows(this.standing, first, count);
-    this.large.drawSails(painter, this.homes, this.time);
     risingInFront.forEach((entry) => this.drawRising(painter, entry));
     this.rising.forEach((entry) => this.drawDust(painter, entry));
     this.lasting?.drawView(painter);
     this.unrest.renew(this.mood, this.buildings, this.homes, this.lasting?.view);
-    this.unrest.draw(painter, this.time);
+    this.unrest.draw(painter);
     if (darkness > 0) this.drawNight(painter, darkness);
   }
 
@@ -232,7 +223,7 @@ class Town {
         painter.rect(x, y, 1, 1, isShut ? LAMP.glow : LAMP.color); // only a chink of light behind a shutter
       });
     }));
-    this.unrest.drawNight(painter, brightness, this.time);
+    this.unrest.drawNight(painter, brightness);
     this.lasting?.drawLights(painter, brightness);
   }
 }

@@ -8,7 +8,7 @@ const options = { skip: CHROME ? false : 'no Chrome on this computer' };
 const WIDE = { width: 1400, height: 788 };
 const SIZES = [WIDE, { width: 390, height: 844, dots: 2, isPhone: true }, { width: 844, height: 390, dots: 2, isPhone: true }];
 const GUESTS_A_DAY = 7;
-const IS_READY = "typeof albumWindow === 'object' && document.querySelector('#day').textContent !== '' && !document.querySelector('#account').hidden";
+const IS_READY = "typeof places === 'object' && document.querySelector('#day').textContent !== '' && !document.querySelector('#account').hidden";
 // The clock of the game only moves when a test wants it.
 const HELP = `
   ${ONE_PRESS_DECIDES}
@@ -104,7 +104,7 @@ test('a key that is held down since the last guest does not answer the next one'
 test('the keys do nothing in a window, in a field, with Ctrl, on the way or in another place', options, async () => {
   const tab = await openAtGuest();
   const untouched = ['asking', 0, []];
-  for (const [button, dialog] of [['#gear', '#wardrobe'], ['#account', '.account-window'], ['#album-button', '.album']]) {
+  for (const [button, dialog] of [['#gear', '#wardrobe'], ['#account', '.account-window']]) {
     await openWindow(tab, button, dialog);
     await pause(ONE_MOMENT);
     await tab.press('a');
@@ -121,7 +121,7 @@ test('the keys do nothing in a window, in a field, with Ctrl, on the way or in a
   await tab.press('d');
   assert.equal(await tab.run("document.querySelector('#field').value"), 'ad');
   assert.deepEqual(await stateOf(tab), untouched, 'in a field');
-  await tab.run("document.querySelector('#field').remove(); places.go('trophies'); step(0.2)");
+  await tab.run("document.querySelector('#field').remove(); places.go('quests'); step(0.2)");
   await pause(ONE_MOMENT);
   await tab.press('a');
   assert.deepEqual(await stateOf(tab), untouched, 'on the way');
@@ -221,7 +221,7 @@ test('a mouse sees the names of the buttons and the numbers, a finger does not',
     const lines = [...plate.childNodes].map(({ textContent }) => textContent);
     return [plate.hidden ? '' : lines.join(' / '), isInWindow];
   })()`);
-  const names = { '#gear': 'Settings', '#album-button': 'Book of faces', '#trophies-button': 'Trophy room', '[data-key="wood"]': 'Wood / Your guests build things with it.', '[data-key="happiness"]': 'Happiness / Happy people bring new people every evening.', '.day-dots i': '0 of 7 decisions made' };
+  const names = { '#gear': 'Settings', '[data-key="wood"]': 'Wood / Your guests build things with it.', '[data-key="happiness"]': 'Happiness / Happy people bring new people every evening.', '.day-dots i': '0 of 7 decisions made' };
   for (const [place, name] of Object.entries(names)) {
     assert.deepEqual(await nameAt(place, 'mouse'), [name, true]);
     assert.deepEqual(await nameAt(place, 'touch'), ['', true]);
@@ -308,7 +308,7 @@ test('in the evening space or Enter goes on, but not before the button is there'
 test('a window in the evening gives the focus back to the button', options, async () => {
   const tab = await openGame();
   await tab.run('playUntilEvening(() => true); step(5)');
-  await openWindow(tab, '#album-button', '.album');
+  await openWindow(tab, '#stock [data-key=wood]', '#goods-window');
   await tab.press('Enter'); // for the window
   await tab.run("document.querySelector('dialog[open]')?.close()");
   await tab.until("document.activeElement.id === 'next-day'", 2);
@@ -389,20 +389,20 @@ test('seven wide, tall or small guests fit under the button, on every screen', o
 
 test('the account button stands in the row of the others, and nothing covers the row', options, async () => {
   const tab = await openAtGuest();
-  const boxes = "['#gear', '#ranking-button', '#trophies-button', '#album-button', '#account', '#home', '.summary', '#deals-button'].map((name) => { const { left, top, right, bottom } = document.querySelector(name).getBoundingClientRect(); return { left, top, right, bottom }; })";
-  const [gear, ranking, trophies, album, account, , , deals] = await tab.run(boxes);
-  const row = [ranking, account, album, trophies, gear].filter(({ left, right }) => right > left); // the ranking can be hidden
+  const boxes = "['#gear', '#ranking-button', '#account', '#home', '.summary', '#deals-button'].map((name) => { const { left, top, right, bottom } = document.querySelector(name).getBoundingClientRect(); return { left, top, right, bottom }; })";
+  const [gear, ranking, account, , , deals] = await tab.run(boxes);
+  const row = [ranking, account, gear].filter(({ left, right }) => right > left); // the ranking can be hidden
   row.forEach(({ top }) => assert.equal(top, gear.top));
   const gaps = row.slice(1).map(({ left }, i) => left - row[i].right);
   gaps.forEach((gap) => assert.ok(Math.abs(gap - gaps[0]) < 1 && gap > 0, String(gaps)));
   assert.ok(deals.top > gear.bottom && deals.right > deals.left, 'the deals stand at the foot of the hall');
-  await tab.run("places.go('trophies'); step(4)");
-  const home = (await tab.run(boxes))[5];
+  await tab.run("places.go('quests'); step(4)");
+  const home = (await tab.run(boxes))[3];
   await pause(800);
   assert.ok(home.right < account.left, 'the way to the throne stands beside it');
   await tab.run("places.go('hall'); step(4); playUntilEvening(() => false)");
   await pause(700);
-  const summary = (await tab.run(boxes))[6];
+  const summary = (await tab.run(boxes))[4];
   assert.ok(summary.top > gear.bottom, 'the evening window stands under the row');
 });
 

@@ -92,7 +92,7 @@ test('an answer that was meant for the kingdom of somebody else changes nothing'
 test('a new player gets a new kingdom, and the same one again', async () => {
   const first = await open();
   assert.equal(first.turn, 0);
-  assert.deepEqual(first.view.stock, { gold: 150, bread: 40, wood: 20, people: 15, happiness: 50 });
+  assert.deepEqual(first.view.stock, { gold: 150, bread: 40, wood: 40, people: 15, happiness: 50 });
   assert.equal(first.view.queue.length, 3);
   assert.deepEqual(await open(), first);
   const { seed, is_from_first_game: isFromFirstGame } = await rowOf();
@@ -123,7 +123,7 @@ test('the kingdom of the first game goes on, taken from the database and marked'
     await database.call('write_save', { player: he.id, new_kingdom: kingdom, new_saved_at: kingdom.savedAt, base_saved_at: null });
     const { turn, view } = await open({ cookie: his });
     assert.deepEqual([turn, view.day, view.decisions], [0, kingdom.day, kingdom.decisions]);
-    assert.equal(view.stock.wood, kingdom.stock.wood);
+    assert.equal(view.stock.wood, Math.max(0, kingdom.stock.wood), 'nobody owes wood any more');
     assert.ok(view.stock.gold >= kingdom.stock.gold && view.stock.people >= kingdom.stock.people, 'what waited in the harbour is there as well');
     const again = await open({ cookie: his });
     assert.deepEqual(again.view.stock, view.stock, 'and only once');

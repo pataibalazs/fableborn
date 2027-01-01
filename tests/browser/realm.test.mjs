@@ -187,12 +187,9 @@ const FLAMES_NOW = `[0, 0.3, 0.6].map((time) => {
   return pictureOfLayer(layer);
 })`;
 
-test('the flames move, but not for somebody who wants less motion', { skip }, async () => {
-  const moving = await tab.run(FLAMES_NOW);
-  const stillTab = await openGame({ isStill: true });
-  const still = await stillTab.run(FLAMES_NOW);
-  assert.equal(new Set(moving).size, 3);
-  assert.equal(new Set(still).size, 1);
+test('the flames of the town stand still, as everything in the background does', { skip }, async () => {
+  const pictures = await tab.run(FLAMES_NOW);
+  assert.equal(new Set(pictures).size, 1);
 });
 
 test('a new day brings a new mood, also after the gifts have changed', { skip }, async () => {

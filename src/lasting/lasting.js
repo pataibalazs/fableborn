@@ -53,7 +53,6 @@ class Lasting {
     if (this.parrot) this.residents.push(this.parrot);
     if (game.audience.isMarried) this.residents.push(new Queen(game));
     game.king.hat = royalHatFor(things.hats, day);
-    game.guard.hasSocks = things.scarf >= 3;
     this.lanternX = LANTERN_ROAD.evening;
   }
 

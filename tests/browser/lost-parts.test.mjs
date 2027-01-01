@@ -11,7 +11,7 @@ const KEY = 'king-game-kingdom';
 const OLD_SAVES = JSON.parse(readFileSync(gameFile('tests/old-saves.json'), 'utf8'));
 const TEXT = JSON.stringify(Object.values(OLD_SAVES).find(({ day }) => day > 1));
 const WINDOW = "document.querySelector('.lost-window')";
-const ONE_OF_EACH_KIND = ['src/languages/language.js', 'src/palette.js', 'src/quests/effects.js', 'src/late/strike.js', 'src/album/window.js', 'src/save.js', 'src/gate.js', 'src/start.js', 'src/main.js', 'src/account.js'];
+const ONE_OF_EACH_KIND = ['src/languages/language.js', 'src/palette.js', 'src/quests/effects.js', 'src/late/strike.js', 'src/album.js', 'src/save.js', 'src/gate.js', 'src/start.js', 'src/main.js', 'src/account.js'];
 
 async function openWithout(address, languages = '') {
   const tab = await page.browser.newPage({ languages });

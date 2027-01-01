@@ -1,11 +1,11 @@
 // The geese of the wish fish: a whole flock storms in, skids to a stop before the king, stares at him, and then it bursts:
-// HONK! Geese run and fly in all directions, one lands on the guard's head, one on the king's lap, one against a window.
+// HONK! Geese run and fly in all directions, one lands on the king's lap, one against a window.
 // At the very end a lost gosling comes running after them.
 {
   const TIMES = { seconds: 6, rumble: 0.1, enter: 0.25, stare: 1.3, breath: 1.62, burst: 1.74, gosling: 2.95, goslingStops: 4.35, motherCalls: 4.6, motherJumps: 4.85 };
   const FLOCK = 18;
   const GREY_ONES = [2, 7, 13, 17];
-  const GUARD_RIDER = 1;
+  const MOTHER = 1;
   const LOUDEST = 5; // one single honk in the silence
   const DREAMER = 8; // looks the wrong way first
   const DOOR_X = 218; // behind the right edge of the picture
@@ -13,8 +13,7 @@
   const FRAME = { width: 24, height: 24, footX: 9, footY: 22 };
   const LEG_SPEED = 15; // drawings per second
   const WING_SPEED = 13;
-  const GUARD_HEAD = { x: 7.5, y: 96, lift: 26 };
-  const KING_LAP = { x: 48, y: 97, lift: 31 };
+  const KING_LAP = { x: 44, y: 97, lift: 31 };
   const WINDOW = { x: 148, y: 74, lift: 30 };
 
   // ---- drawings. All of them look to the right; 4 to 1 are the feathers from light to dark.
@@ -227,18 +226,6 @@
     return way;
   };
 
-  const guardRider = (index) => {
-    const way = entranceOf(index);
-    way.go({ x: 34, y: 103, seconds: 0.42, hop: 12, pose: 'fly' });
-    way.go({ ...GUARD_HEAD, seconds: 0.36, hop: 9, pose: 'fly' });
-    way.wait(TIMES.motherCalls, 'ride', 'right');
-    way.wait(TIMES.motherJumps, 'sitHonk', 'right');
-    way.go({ x: 24, y: 103, seconds: 0.34, hop: 8, pose: 'fly' });
-    way.wait(5.32, 'stand', 'right');
-    way.go({ x: LEFT_EDGE, y: 106, speed: 78 });
-    return way;
-  };
-
   const lapSitter = (index) => {
     const way = entranceOf(index);
     way.go({ ...KING_LAP, seconds: 0.55, hop: 14, pose: 'fly' });
@@ -258,7 +245,6 @@
     return way;
   };
 
-  // A small kingdom has no guard: she stands at his place.
   const mother = (index) => {
     const way = entranceOf(index);
     way.go({ x: 30, y: 103, seconds: 0.5, hop: 12, pose: 'fly' });
@@ -268,8 +254,8 @@
     return way;
   };
 
-  const waysOfFlock = (hasGuard) => {
-    const specials = { [GUARD_RIDER]: hasGuard ? guardRider : mother, 3: lapSitter, 12: windowFlyer };
+  const waysOfFlock = () => {
+    const specials = { [MOTHER]: mother, 3: lapSitter, 12: windowFlyer };
     const runs = [...RUNS];
     const flights = [...FLIGHTS];
     return Array.from({ length: FLOCK }, (_, index) => {
@@ -393,12 +379,12 @@
     [3.4, 'goose-ask', -3, 0.34], [4.4, 'goose-ask', 13, 0.3], [4.62, 'goose-happy', -2, 0.45], [4.95, 'goose-happy', 14, 0.34],
   ];
   const NOISES = [
-    [1.72, 'whoosh', 2, 0.35], [1.74, 'hop', 0, 0.3], [2.24, 'boot', 5, 0.4], [2.52, 'armour', 2, 0.4], [4.85, 'armour', 5, 0.2],
+    [1.72, 'whoosh', 2, 0.35], [1.74, 'hop', 0, 0.3], [2.24, 'boot', 5, 0.4],
   ];
 
   HALL_SHOWS.geese = {
     seconds: TIMES.seconds,
-    sounds: ['goose-ask', 'goose-happy', 'goose-sad', 'whoosh', 'hop', 'boot', 'armour'],
+    sounds: ['goose-ask', 'goose-happy', 'goose-sad', 'whoosh', 'hop', 'boot'],
     make(hall) {
       const white = drawingsOf(WHITE);
       const grey = drawingsOf(GREY);
@@ -406,10 +392,10 @@
       const goslingDrawings = { stand: drawGosling('stand'), run0: drawGosling('run0'), run1: drawGosling('run1') };
       const featherDrawings = FEATHER_ROWS.map(drawFeather);
       const feathers = Array.from({ length: FEATHERS }, (_, index) => makeFeather(index));
-      const ways = waysOfFlock(hall.hasGuard);
+      const ways = waysOfFlock();
       const goslingWay = waysOfGosling();
       const hoppers = hall.crowd.map((figure) => new Hopper(hall, figure));
-      const calls = [...HONKS, ...NOISES.filter(([, name]) => hall.hasGuard || name !== 'armour')].sort((one, other) => one[0] - other[0]);
+      const calls = [...HONKS, ...NOISES].sort((one, other) => one[0] - other[0]);
       let now = 0;
       let hasShaken = false;
 
@@ -450,25 +436,6 @@
         }
       };
 
-      // The goose on his head goes up and down with him.
-      const followGuard = () => {
-        if (!hall.hasGuard) return;
-        const { place } = geese[GUARD_RIDER];
-        const isRiding = ['ride', 'sitHonk'].includes(place.pose);
-        if (isRiding) place.lift += hall.styleOf(hall.guard).lift ?? 0;
-      };
-
-      const moveGuard = (time) => {
-        if (!hall.hasGuard) return;
-        const landing = arch(shareOf(time, 2.5, 0.3));
-        const leaving = arch(shareOf(time, TIMES.motherJumps, 0.22));
-        const isRidden = time > 2.52 && time < TIMES.motherJumps;
-        const style = hall.styleOf(hall.guard);
-        style.middle = 0;
-        style.tall = 1 - 0.12 * landing - 0.07 * leaving;
-        if (isRidden) style.turn = 0.035 * Math.sin(time * 9);
-      };
-
       const moveKing = (time) => {
         const fright = arch(shareOf(time, TIMES.burst, 0.34));
         const landing = arch(shareOf(time, 2.28, 0.26));
@@ -483,8 +450,6 @@
           playCalls(time);
           const places = geese.map((goose) => goose.place);
           hoppers.forEach((hopper) => hopper.update(time, places));
-          moveGuard(time);
-          followGuard();
           if (!hasShaken && time >= 2.95) hall.king.shakeHead();
           if (time >= 2.95) hasShaken = true;
           moveKing(time);

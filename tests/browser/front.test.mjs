@@ -57,7 +57,7 @@ test('an answer shows in the bubble what the guest says and what comes of it, an
 
 test('the button at the throne starts the game', { skip }, async () => {
   const tab = await openFront();
-  assert.equal(await tab.run("document.querySelector('.sit').innerText"), 'Play');
+  assert.equal(await tab.run("document.querySelector('.sit').innerText"), 'Play!');
   await tab.click('.sit');
   await tab.until('typeof game !== "undefined" && game.state');
   assert.equal(await tab.run('location.pathname'), '/play');
@@ -70,16 +70,14 @@ test('kings who have played before go on where they stopped', { skip }, async ()
   const saves = Object.values(JSON.parse(text)); // real ones, made by earlier versions of the game
   assert.ok(saves.length > 0);
   for (const save of saves) {
-    const { day, decisions, stock } = save;
-    const isPlayed = day > 1 || decisions > 0; // an empty kingdom is left behind by everybody who only looks at /play
-    const words = isPlayed ? `Back to day ${day}` : 'Play';
+    const { day, stock } = save;
     const tab = await browser.newPage({ width: 1400, height: 788 });
     await tab.goTo(`${server.address}/privacy.html`); // the same storage, and no game that writes into it
     const saved = JSON.stringify(save);
     await tab.run(`localStorage.setItem('${SAVED_KEY}', ${JSON.stringify(saved)})`);
     await tab.goTo(`${server.address}/`);
-    assert.equal(await tab.run("document.querySelector('.sit').innerText"), words);
-    assert.equal(await tab.run("document.querySelector('a.last').innerText"), words);
+    assert.equal(await tab.run("document.querySelector('.sit').innerText"), 'Play!');
+    assert.equal(await tab.run("document.querySelector('a.last').innerText"), 'Play!');
     assert.equal(await tab.run(`localStorage.getItem('${SAVED_KEY}')`), saved); // the front page only reads
     await tab.click('.sit');
     await tab.until('typeof game !== "undefined" && game.state');
@@ -91,17 +89,18 @@ test('kings who have played before go on where they stopped', { skip }, async ()
   }
 });
 
-test('the way back into the kingdom is said in every language, and fits a phone', { skip }, async () => {
-  const words = { en: 'Back to day 1250', es: 'Volver al día 1250', hu: 'Tovább: 1250. nap', de: 'Zurück zu Tag 1250' };
-  const tab = await openFront({ width: 360, height: 640 });
-  const saved = JSON.stringify({ version: 2, day: 1250 });
-  await tab.run(`localStorage.setItem('${SAVED_KEY}', '${saved}')`);
+test('Play, the ranking and the rules are there in every language, and fit a small phone', { skip }, async () => {
+  const words = { en: 'Play!', es: '¡Jugar!', hu: 'Play!', de: 'Spielen!' };
+  const tab = await openFront({ width: 320, height: 568 });
   for (const [id, expected] of Object.entries(words)) {
     await tab.run(`localStorage.setItem('king-game-language', '${id}')`);
     await tab.reload();
     await tab.run('document.fonts.ready.then(() => true)');
     const shown = await tab.run("[...document.querySelectorAll('.sit, .last')].map((button) => button.innerText)");
     assert.deepEqual(shown, [expected, expected], id);
+    const links = await tab.run("[...document.querySelectorAll('.head nav a')].filter((link) => link.offsetWidth > 0).map((link) => link.pathname)");
+    assert.deepEqual(links, ['/rules']);
+    assert.equal(await tab.run("document.querySelector('.second').offsetWidth > 0 && document.querySelector('.second').pathname"), '/ranking');
     const over = await tab.run('document.documentElement.scrollWidth - innerWidth');
     assert.ok(over <= 0, `${id} can be moved sideways by ${over}`);
   }
@@ -114,39 +113,42 @@ test('something unreadable in the storage does no harm', { skip }, async () => {
   for (const text of ['{', 'null', '{"version":1,"day":9}', '{"version":2}']) {
     await tab.run(`localStorage.setItem('${SAVED_KEY}', ${JSON.stringify(text)})`);
     await tab.reload();
-    assert.equal(await tab.run("document.querySelector('.sit').innerText"), 'Play', text);
+    assert.equal(await tab.run("document.querySelector('.sit').innerText"), 'Play!', text);
   }
   assert.deepEqual(problemsOf(tab), []);
   await tab.run('localStorage.clear()');
   await tab.close();
 });
 
-test('it fits every window, and the button is in the middle below the throne', { skip }, async () => {
+test('it fits every window: the button stands below the title beside the throne, and below the throne on an upright screen', { skip }, async () => {
   for (const [width, height] of SIZES) {
     const tab = await openFront({ width, height });
-    const { over, off, isCrossed, isCut, below, gap } = await tab.run(`(() => {
+    const { over, off, beside, isCrossed, last, below, gap, apart } = await tab.run(`(() => {
       const boxOf = (selector) => document.querySelector(selector).getBoundingClientRect();
-      const button = boxOf('.sit');
-      const picture = boxOf('.picture');
-      const head = boxOf('.head');
-      const title = boxOf('h1 span');
-      const over = document.documentElement.scrollWidth - innerWidth;
-      const off = Math.abs((button.left + button.right) - (picture.left + picture.right)) / 2;
-      const isCrossed = title.top < head.bottom - 20; // the box of these letters is higher than they are
-      const night = boxOf('.night');
-      const square = picture.height / 296;
-      const steps = picture.bottom - 69 * square; // the last row of the throne in the picture
-      const isPhone = Math.min(innerWidth, innerHeight) < 480;
-      const isCut = isPhone && button.bottom > innerHeight;
-      return { over, off, isCrossed, isCut, below: night.bottom - button.bottom, gap: button.top - steps };
+      const [button, second, picture, head, title, words, night] = ['.sit', '.second', '.picture', '.head', 'h1', '.words', '.night'].map(boxOf);
+      const square = picture.height / 336;
+      const middle = (picture.left + picture.right) / 2;
+      const lowest = second.width > 0 ? second : button;
+      return {
+        over: document.documentElement.scrollWidth - innerWidth,
+        off: Math.abs((button.left + button.right) / 2 - middle),
+        beside: Math.min(title.left, button.left) - (middle + 60 * square), // the steps are 120 squares wide
+        isCrossed: title.top < head.bottom - 20, // the box of these letters is higher than they are
+        last: Math.max(title.right, button.right) - innerWidth,
+        below: night.bottom - lowest.bottom,
+        gap: button.top - (picture.bottom - 109 * square), // from the last row of the throne
+        apart: button.top - words.bottom,
+      };
     })()`);
     const name = `${width}x${height}`;
+    const isUpright = height > width;
     assert.ok(over <= 0, `${name} can be moved sideways by ${over}`);
-    assert.ok(off <= 1, `${name}: the button is ${off} beside the throne`);
+    assert.ok(last <= 0, `${name}: the title is cut by ${last}`);
     assert.equal(isCrossed, false, `${name}: the title runs into the links`);
-    assert.ok(below >= (height < 460 ? 12 : 24), `${name}: only ${below} below the button`);
-    assert.ok(gap >= 6, `${name}: the button is ${gap} from the steps`);
-    assert.equal(isCut, false, `${name}: the button is cut off`);
+    assert.ok(below >= 12, `${name}: only ${below} below the buttons`);
+    assert.ok(apart >= 6, `${name}: the button is ${apart} below the sentence`);
+    if (isUpright) assert.ok(off <= 1 && gap >= 6, `${name}: the button is ${off} beside the throne and ${gap} below it`);
+    else assert.ok(beside >= 6, `${name}: the words are ${beside} beside the steps`);
     await tab.close();
   }
 });

@@ -66,15 +66,12 @@ function requestWithNumbers(request, { chance = MIDDLE_CHANCE, ...amounts }) {
 
 // ---- why the king cannot say yes
 // Gold and wood are named with their numbers, because the guests say them, too.
-const REASONS_WITH_NUMBERS = { gold: ['gold', 'goldInDebt'], wood: ['wood', 'woodInDebt'] };
-
-function whyTooMuch(good, price, amounts) {
+function whyTooMuchGold(price, { gold }) {
   const { tooMuch } = REALM_WORDS;
-  const [usual, inDebt] = REASONS_WITH_NUMBERS[good];
-  const most = -STOCK_LIMITS[good];
+  const most = -STOCK_LIMITS.gold;
   const needed = price - most;
-  if (needed > 0) return filled(tooMuch[usual], { most, needed });
-  return filled(tooMuch[inDebt], { most, debt: -amounts[good] }); // such a price can only be too much for somebody with debts
+  if (needed > 0) return filled(tooMuch.gold, { most, needed });
+  return filled(tooMuch.goldInDebt, { most, debt: -gold }); // such a price can only be too much for somebody with debts
 }
 
 // The sentence beside the grey button, or '' when he can pay.
@@ -82,12 +79,12 @@ function whyNotPayable(change, amounts) {
   const missingGood = missingGoodFor(change, amounts);
   if (!missingGood) return '';
   const { tooMuch, blocked } = REALM_WORDS;
-  const canBorrow = missingGood === 'gold' ? canStillBorrow(amounts) : amounts[missingGood] > leastOf(missingGood, amounts);
-  const isTooMuch = canBorrow && missingGood in tooMuch; // nobody lends people
-  if (!isTooMuch) return blocked[missingGood];
   const price = -change[missingGood];
-  const hasNumbers = missingGood in REASONS_WITH_NUMBERS;
-  return hasNumbers ? whyTooMuch(missingGood, price, amounts) : tooMuch[missingGood];
+  if (missingGood === 'wood') return filled(tooMuch.wood, { needed: price });
+  if (missingGood === 'gold') return canStillBorrow(amounts) ? whyTooMuchGold(price, amounts) : blocked.gold;
+  const hasSome = amounts[missingGood] > leastOf(missingGood, amounts);
+  const isTooMuch = hasSome && missingGood in tooMuch;
+  return isTooMuch ? tooMuch[missingGood] : blocked[missingGood];
 }
 
 // ---- the places of a day

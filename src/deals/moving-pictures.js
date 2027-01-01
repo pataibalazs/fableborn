@@ -1,5 +1,5 @@
-// The evening pictures that move. Each one is a file of its own in the folder moving-pictures/, and only the pictures of this evening
-// are loaded, so the game begins as quickly as before. Until a file is there, or when it does not come, the picture stands still.
+// The pictures that move, in the evening and on the board of the deals. Each one is a file of its own in the folder moving-pictures/, and
+// only those that can be seen soon are loaded, so the game begins as quickly as before. Until a file is there, or when it does not come, the picture stands still.
 //
 //   MOVING_PICTURES[name] = { intro, loop, make({ look, still }) -> draw(layer, time) }
 //     intro   seconds that are seen once
@@ -41,8 +41,12 @@ function loadMovingPicture(name) {
 
 // The pictures of this evening, so that they are there when their card comes.
 function loadMovingPicturesOf(cards) {
-  if (wantsLessMotion.matches) return;
   const deals = cards.map(({ deal }) => deal).filter(Boolean);
+  loadMovingPictures(deals);
+}
+
+function loadMovingPictures(deals) {
+  if (wantsLessMotion.matches) return;
   const names = deals.map(movingNameOf).filter((name) => MOVING_NAMES.has(name));
   names.forEach(loadMovingPicture);
 }

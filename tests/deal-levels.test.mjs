@@ -96,7 +96,7 @@ test('the level of a deal is saved', () => {
 
 test('the mine still costs wood every evening, and rests without it', () => {
   const { effects } = townWith(['cole-digwell']);
-  const after = plain(effects.endDay(1, { ...TOWN, wood: -20 }, []));
+  const after = plain(effects.endDay(1, { ...TOWN, wood: 4 }, []));
   const mine = effects.arrived.find(({ id }) => id === 'cole-digwell');
-  assert.deepEqual([after.wood, plain(mine.change), mine.isUnpaid], [-20, {}, true]);
+  assert.deepEqual([after.wood, plain(mine.change), mine.isUnpaid], [4, {}, true]);
 });

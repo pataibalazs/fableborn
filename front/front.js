@@ -40,31 +40,6 @@
   entries.forEach(addAnswers);
 }
 
-// Whoever has played in this browser reads on the buttons where the kingdom goes on.
-{
-  const KINGDOM_KEY = 'king-game-kingdom'; // both the same as in src/save.js
-  const KINGDOM_VERSION = 2;
-
-  function savedDay() {
-    try {
-      const text = localStorage.getItem(KINGDOM_KEY);
-      const kingdom = JSON.parse(text);
-      const isReadable = kingdom?.version === KINGDOM_VERSION && Number.isInteger(kingdom.day);
-      const isPlayed = isReadable && (kingdom.day > 1 || kingdom.decisions > 0); // the window before the game leaves an empty one
-      return isPlayed ? kingdom.day : null;
-    } catch {
-      return null; // no storage, or something in it that nobody can read
-    }
-  }
-
-  const day = savedDay();
-  const hasKingdom = day !== null;
-  if (hasKingdom) {
-    const buttons = document.querySelectorAll('.answer > .face');
-    buttons.forEach((button) => { button.textContent = translated(`Back to day ${day}`); });
-  }
-}
-
 // Some links lead to the other address of the game. The language that somebody has chosen here goes along, see languageOfAddress().
 {
   const chosen = savedLanguage();

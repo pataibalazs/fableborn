@@ -4,8 +4,6 @@ const PANEL_LASTING = {
   'In the castle': [
     { guest: 'paloma-daub', visit: 1, title: 'Crooked painting' },
     { guest: 'paloma-daub', visit: 2, title: 'Painting of a sheep' },
-    { guest: 'chancellor-quillby', visit: 1, title: 'Shelf of long laws' },
-    { guest: 'chancellor-quillby', visit: 2, title: 'One more law' },
     { guest: 'duchess-wilhelmina-of-highcone', visit: 1, title: 'Door for a hat' },
     { guest: 'duchess-wilhelmina-of-highcone', visit: 2, title: 'Door for a taller hat' },
     { guest: 'wendel-manyshields', visit: 2, title: 'Rack of shields' },

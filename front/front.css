@@ -45,32 +45,25 @@ a { color: inherit; }
 .head nav a { padding: 9px 0; text-decoration: none; white-space: nowrap; }
 .head nav a:hover { text-decoration: underline 2px; text-underline-offset: 6px; }
 
-/* ---- the first view. Everything in it is placed from the middle of the picture, counted in its squares. */
-/* What is new: small, in the row of the crown. */
-.head .fresh { padding: 5px 14px; box-shadow: inset 0 0 0 var(--p) var(--soft); color: var(--cream); font-size: 17px; line-height: 1.25; text-decoration: none; white-space: nowrap; }
-.head .fresh:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 var(--p) var(--cream); }
-.night { position: relative; height: max(100dvh, 222 * var(--p) + var(--more) + 104px); overflow: hidden; background: var(--night); }
-.picture { position: absolute; bottom: calc(var(--more) - 28 * var(--p)); left: calc(50% - 400 * var(--p)); width: calc(800 * var(--p)); max-width: none; height: auto; }
+/* ---- the first view: the throne, and beside it the title, a sentence and the button. Everything is placed from the middle of the throne,
+   counted in the squares of the picture. All of it stands in the middle of the window, as far as the picture is wide enough. */
+.night { --throne: max(50% - 113 * var(--p), 100% - 400 * var(--p)); --beside: calc(var(--throne) + 68 * var(--p)); --title: calc(224 * var(--p)); position: relative; height: max(100dvh, 222 * var(--p) + var(--more) + 104px); overflow: hidden; background: var(--night); }
+.picture { position: absolute; bottom: calc(var(--more) - 68 * var(--p)); left: calc(var(--throne) - 400 * var(--p)); width: calc(800 * var(--p)); max-width: none; height: auto; }
 /* The light of the throne gets brighter once, and then nothing moves any more. */
 .glow { animation: light-up 2s steps(5) .8s backwards; }
 @keyframes light-up { from { opacity: 0; } }
 
-/* The button stands in the light, right below the steps. */
-.sit { position: absolute; z-index: 2; left: 50%; bottom: calc(36 * var(--p) + var(--more)); transform: translate(-50%, 100%); }
-.sit, .last { font-size: 40px; }
-:is(.sit, .last) .face { min-height: 76px; padding-inline: 80px; }
+.sit { position: absolute; z-index: 2; left: calc(var(--beside) + var(--title) / 2); bottom: calc(104 * var(--p) + var(--more)); transform: translate(-50%, 100%); }
+.sit { font-size: calc(18 * var(--p)); }
+.sit .face { min-height: calc(36 * var(--p)); padding-inline: calc(38 * var(--p)); }
+.last { font-size: 40px; }
+.last .face { min-height: 76px; padding-inline: 80px; }
+.second { display: none; position: absolute; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); font-size: 21px; } /* only on upright screens, the others have the ranking at the top */
+.second .face { min-height: 42px; }
 
-/* The throne stands between the two words. */
-.words { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
-h1 { font: 400 calc(66 * var(--p))/.8 'Jacquard 24', 'Baloo 2', serif; white-space: nowrap; }
-h1 span { position: absolute; bottom: calc(165 * var(--p) + var(--more)); }
-h1 span:first-child { right: calc(50% + 54 * var(--p)); }
-h1 span:last-child { left: calc(50% + 54 * var(--p)); }
-
-/* One sentence with the throne in its middle, as the title. */
-.words p span { position: absolute; bottom: calc(146 * var(--p) + var(--more)); transform: translateY(100%); font-size: max(10 * var(--p), 18px); font-weight: 700; line-height: 1.26; text-align: center; white-space: nowrap; }
-.words p span:first-child { right: calc(50% + 54 * var(--p)); width: calc(134 * var(--p)); }
-.words p span:last-child { left: calc(50% + 54 * var(--p)); width: calc(116 * var(--p)); }
+.words { position: absolute; z-index: 2; left: var(--beside); bottom: calc(114 * var(--p) + var(--more)); width: var(--title); text-align: center; pointer-events: none; }
+h1 { font: 400 calc(58 * var(--p))/.8 'Jacquard 24', 'Baloo 2', serif; white-space: nowrap; }
+.words p { margin-top: calc(6 * var(--p)); font-size: max(9 * var(--p), 18px); font-weight: 700; line-height: 1.26; }
 
 /* ---- every part below the first view: a title in the middle, and much air */
 h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; text-align: center; text-wrap: balance; }
@@ -129,27 +122,26 @@ h2 { font-size: clamp(32px, 3.2vw, 52px); font-weight: 800; line-height: 1.1; le
 
 /* small windows: the picture and its words are smaller, the button too */
 @media (max-width: 1239px), (max-height: 679px) {
-  .sit { font-size: 32px; }
-  .sit .face { min-height: 60px; padding-inline: 64px; }
+  .sit { font-size: max(18 * var(--p), 28px); }
+  .sit .face { min-height: max(36 * var(--p), 52px); }
 }
 /* ---- upright screens: words above, throne below them in the middle */
 @media (max-width: 1000px) and (orientation: portrait) {
-  :root { --more: clamp(0px, (100dvh - 176 * var(--p) - 310px) * .6, 28 * var(--p)); }
-  .night { height: max(100dvh, 176 * var(--p) + var(--more) + 310px); }
-  .words, h1 span, .words p span { position: static; width: auto; transform: none; }
-  .words p { margin-top: 16px; }
-  .words p span { font-size: clamp(20px, 3vw, 27px); }
-  .words { position: absolute; inset: max(110px, 20dvh) var(--side) auto; text-align: center; }
+  :root { --more: clamp(154px - 36 * var(--p), (100dvh - 176 * var(--p) - 290px) * .6, 68 * var(--p)); } /* two buttons stand below the throne */
+  .night { --throne: 50%; height: max(100dvh, 176 * var(--p) + var(--more) + 280px); }
+  .words { inset: max(110px, 18dvh) var(--side) auto; width: auto; }
+  .words p { margin-top: 16px; font-size: clamp(20px, 3vw, 27px); }
   h1 { font-size: min(22vw, 150px); }
+  .sit { left: 50%; bottom: calc(36 * var(--p) + var(--more)); transform: translate(-50%, 100%); }
+  .second { display: inline-block; bottom: calc(36 * var(--p) + var(--more) - 68px - 12px); transform: translate(-50%, 100%); }
 }
-@media (min-width: 761px) and (max-width: 1000px) and (orientation: portrait) { .sit { font-size: 40px; } .sit .face { min-height: 76px; padding-inline: 80px; } } /* the title is larger there */
+@media (min-width: 761px) and (max-width: 1000px) and (orientation: portrait) { .sit { font-size: 40px; } .sit .face { min-height: 76px; padding-inline: 80px; } .second { bottom: calc(36 * var(--p) + var(--more) - 84px - 14px); } } /* the title is larger there */
 @media (max-width: 760px) {
   .head { padding-block: 24px; }
   .sit, .last { font-size: 30px; }
-  :is(.sit, .last) .face { min-width: 192px; min-height: 60px; padding-inline: 24px; } /* a long one, "Back to day 123", still fits */
+  :is(.sit, .last) .face { min-width: 192px; min-height: 60px; padding-inline: 24px; }
   .head { gap: 0 20px; }
-  .head .fresh { padding-inline: 10px; font-size: 15px; }
-  .head nav { display: none; } /* both links stand at the foot of the page */
+  .head nav a:not([href^='/rules']) { display: none; } /* the ranking has its button below, the others stand at the foot of the page */
   .story ol, .shots { grid-template-columns: minmax(0, 1fr); }
   .numbers { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 48px; text-align: left; }
   .numbers li { grid-template-columns: 70px 1fr; align-items: center; justify-items: start; gap: 16px; }

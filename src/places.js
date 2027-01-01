@@ -1,26 +1,14 @@
-// The rooms of the castle that the king can go to: the throne room, the trophy room behind a button at the top, and the rooms of
-// the deals, of the quests, of the food and of the wood behind those at the foot. While he is away, the queue waits exactly as he left it. The news at the top of the picture are here as well.
-// light: where the picture opens when he arrives.
+// The rooms of the castle that the king can go to: the throne room, and those of the deals, the quests, the food and the wood behind the
+// buttons at the foot. Each of them is there at once. While he is away, the queue waits exactly as he left it. The news at the top of the
+// picture are here as well.
 const PLACES = {
-  hall: { title: 'Throne room', light: { x: 47, y: 48 } },
-  trophies: { title: 'Trophy room', light: { x: 100, y: 50 } },
-  deals: { title: 'Deals', light: { x: 100, y: 60 } },
-  quests: { title: 'Quests', light: { x: 100, y: 60 } },
-  food: { title: 'Food', light: { x: 100, y: 60 } },
-  yard: { title: 'Lumber yard', light: { x: 100, y: 60 } },
+  hall: { title: 'Throne room' },
+  deals: { title: 'Deals' },
+  quests: { title: 'Quests' },
+  food: { title: 'Food' },
+  yard: { title: 'Lumber yard' },
 };
 const TOAST_SECONDS = { last: 5, more: 2.8, gap: 0.35 }; // shorter when more news is waiting
-
-// A medal on its ribbon
-const TROPHIES_ICON = ['rrR..Rbb', 'rrR..Rbb', '.rrRRbb.', '..rrbb..', '..gGGd..', '.gGwGGd.', '.GwGGGd.', '.GGGGGd.', '.gGGGdd.', '..gddd..'];
-ICONS.trophies = {
-  size: [16, 14],
-  draw(layer) {
-    const { red, blue, gold, white } = PALETTE;
-    const colors = { r: red[3], R: red[2], b: blue[3], g: gold[3], G: gold[4], d: gold[2], w: white[4] };
-    layer.outlined((part) => part.map(TROPHIES_ICON, colors, 4, 2));
-  },
-};
 
 class Places {
   constructor(stage, { game, stockBar, goods }) {
@@ -35,7 +23,6 @@ class Places {
     this.toastLeft = 0;
     this.messages = []; // news that waits for its turn
     this.rooms = {};
-    this.veil = new Veil(stage.querySelector('#veil'));
     this.gearButton = stage.querySelector('#gear');
     this.boardButtons = {
       deals: stage.querySelector('#deals-button'), quests: stage.querySelector('#quests-button'), food: stage.querySelector('#food-button'), yard: stage.querySelector('#yard-button'),
@@ -43,9 +30,6 @@ class Places {
     this.footButtons = Object.values(this.boardButtons);
     this.homeButton = stage.querySelector('#home');
     this.homeButton.addEventListener('click', () => this.go('hall'));
-    this.trophiesButton = stage.querySelector('#trophies-button');
-    this.trophiesButton.innerHTML = pictureOf(drawIcon('trophies'));
-    this.trophiesButton.addEventListener('click', () => this.go('trophies'));
     this.listen();
     stage.dataset.place = 'hall';
   }
@@ -54,10 +38,10 @@ class Places {
     return this.rooms[this.now];
   }
 
-  // A room is built when the king goes there for the first time. It is dark then, so nobody sees the short stop.
+  // A room is built when the king goes there for the first time.
   build(name) {
     const { game, stockBar, goods } = this;
-    const Room = { trophies: TrophyPlace, deals: DealsPlace, quests: QuestsPlace, food: FoodPlace, yard: YardPlace }[name];
+    const Room = { deals: DealsPlace, quests: QuestsPlace, food: FoodPlace, yard: YardPlace }[name];
     const room = new Room({ game, stockBar, goods, painter: game.painter });
     this.stage.querySelector('#places').append(room.root);
     this.rooms[name] = room;
@@ -69,18 +53,14 @@ class Places {
 
   // ---- going there
   go(name) {
-    if (name === this.now || this.veil.isClosing) return;
-    const { light: lightHere } = PLACES[this.now];
-    const { light: lightThere } = PLACES[name];
-    this.veil.start(lightHere, lightThere, () => this.arrive(name));
+    if (name === this.now) return;
     sound.play('button-in');
-    sound.play('iris', { volume: 0.25 });
+    this.arrive(name);
   }
 
-  // It is completely dark now.
   arrive(name) {
     this.goods.finish();
-    const buttonOfRoom = this.boardButtons[this.now] ?? this.trophiesButton; // he comes back to it
+    const buttonOfRoom = this.boardButtons[this.now]; // he comes back to it
     if (this.isAway) this.room.leave();
     else this.game.finishTalk(); // so the whole sentence stands there when he comes back
     this.now = name;
@@ -90,7 +70,6 @@ class Places {
     this.homeButton.hidden = !this.isAway;
     this.gearButton.disabled = this.isAway; // his seat is not here
     this.footButtons.forEach((button) => { button.hidden = this.isAway; });
-    this.trophiesButton.disabled = this.isAway; // he is there already
     this.canvas.setAttribute('aria-label', this.isAway ? translated(PLACES[name].title) : this.hallLabel);
     sound.time = this.isAway ? name : 'day';
     this.room?.enter();
@@ -98,9 +77,9 @@ class Places {
     this.focusNext = this.isAway ? this.room.startButton : buttonOfRoom;
   }
 
-  // For the keyboard: when the picture is open again, the button that comes next is ready.
+  // For the keyboard: the button that comes next is ready.
   giveFocus() {
-    if (!this.focusNext || this.veil.isActive) return;
+    if (!this.focusNext) return;
     if (document.activeElement === document.body) this.focusNext.focus();
     this.focusNext = null;
   }
@@ -114,7 +93,7 @@ class Places {
   updateToast(delta) {
     const isShown = this.toast.classList.contains('is-open');
     const isWindowOpen = document.querySelector('dialog[open]') !== null;
-    if (this.veil.isActive || isWindowOpen) return;
+    if (isWindowOpen) return;
     this.toastLeft -= delta;
     if (this.toastLeft > 0) return;
     if (isShown) {
@@ -135,7 +114,7 @@ class Places {
       const box = this.canvas.getBoundingClientRect();
       return [((clientX - box.left) / box.width) * VIEW.width, ((clientY - box.top) / box.height) * PLACE_HEIGHT - CEILING_HEIGHT];
     };
-    const isListening = () => this.room && !this.veil.isClosing && !document.querySelector('dialog[open]');
+    const isListening = () => this.room && !document.querySelector('dialog[open]');
     document.addEventListener('pointermove', (event) => { if (isListening()) this.room.point(...placeOf(event)); });
     document.addEventListener('pointerdown', (event) => {
       if (isListening() && !event.target.closest('button')) this.room.tap(...placeOf(event));
@@ -160,10 +139,8 @@ class Places {
       this.goods.update(delta);
     } else game.update(delta);
     this.updateToast(delta);
-    this.veil.update(delta);
     this.giveFocus();
     const isNight = NIGHT_STATES.includes(game.state);
-    this.trophiesButton.disabled = this.isAway || isNight;
     this.footButtons.forEach((button) => { button.disabled = isNight; });
   }
 

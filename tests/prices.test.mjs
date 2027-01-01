@@ -201,11 +201,12 @@ test('evening lines and reasons are short', () => {
   });
   [shortTomorrow, bakeryFull, noBakery].forEach((line) => assert.ok(line.length <= 64, line));
   ['leaving'].forEach((kind) => evening[kind].forEach((line) => assert.match(line, /^\{count\} people /)));
-  assert.deepEqual(Object.keys(blocked).sort(), ['bread', 'gold', 'people', 'wood']);
+  assert.deepEqual(Object.keys(blocked).sort(), ['bread', 'gold', 'people']);
   [...Object.values(blocked), forced].forEach((line) => assert.ok(line.length <= 45, line));
   assert.ok(firstDebt.length <= 95, firstDebt); // two lines
   Object.values(morning).forEach((line) => assert.ok(line.length <= 64, line));
   Object.values(tooMuch).forEach((line) => assert.ok(line.length <= 80, line));
   assert.doesNotMatch(tooMuch.bread, /[\d{]/, 'nobody says a number for bread');
-  [tooMuch.gold, tooMuch.goldInDebt, tooMuch.wood, tooMuch.woodInDebt].forEach((line) => assert.match(line, /\{most\} (gold|wood)/));
+  [tooMuch.gold, tooMuch.goldInDebt].forEach((line) => assert.match(line, /\{most\} gold/));
+  assert.match(tooMuch.wood, /\{needed\} wood/);
 });

@@ -16,7 +16,6 @@ const DEALS_WORDS = {
 };
 const ONE_ROW = 5; // more tiles than these hang in two rows
 const LEAST_TILES = 3; // so wide is a tile at the most, a third of the row
-const SCENE_BLINK = { every: 3.4, seconds: 0.14 };
 
 // The mine that has fallen in has pictures of its own, with the people inside and without them.
 function outcomeOfMine({ isCollapsed, isBuried }) {
@@ -31,10 +30,9 @@ class DealsPlace extends Place {
   constructor(tools) {
     super('deals', tools);
     this.pictures = null; // drawn when the king comes for the first time
-    this.scenes = new Map(); // the pictures of the deals and the owners for their tiles, drawn once each
-    this.owners = new Map();
+    this.owners = new Map(); // for their tiles, drawn once each
+    this.scene = null; // the large picture, see sceneOf()
     this.open = null; // whose picture hangs there
-    this.calledAt = -Infinity;
     this.board = this.add('div', 'deals-board');
     this.board.setAttribute('role', 'region');
     this.board.setAttribute('aria-label', translated(DEALS_WORDS.board));
@@ -57,7 +55,8 @@ class DealsPlace extends Place {
   enter() {
     this.pictures ??= { room: drawDealRoom(), clerk: drawClerkFrames() };
     this.time = 0;
-    this.calledAt = -Infinity;
+    this.scene = null;
+    loadMovingPictures(this.deals.map((deal) => this.pictureOf(deal)));
     const [firstToGrow] = dealsToGrow(this.deals, this.game.stock.amounts());
     if (firstToGrow) this.open = firstToGrow.id;
     this.write();
@@ -98,7 +97,6 @@ class DealsPlace extends Place {
     board.replaceChildren(scene, row, paper);
     this.namePartsForFocus();
     if (focused) board.querySelector(`[data-part="${focused}"]:not(:disabled)`)?.focus({ preventScroll: true });
-    this.move();
   }
 
   namePartsForFocus() {
@@ -114,13 +112,18 @@ class DealsPlace extends Place {
     return dealPart('section', 'deal-sheet is-plain', heading, words);
   }
 
-  // The large picture, with a sign over it when the deal rests.
+  // The large picture, with a sign over it when the deal rests. It moves like the one of the evening, and it goes on moving when the
+  // board is written anew.
   sceneOf(deal) {
     const rest = restOfDeal(deal);
-    const frames = this.scenesOf(deal);
-    const { width, height } = DEAL_PICTURE;
-    this.scene = { frames, shown: null, canvas: document.createElement('canvas'), isStill: rest !== undefined };
-    Object.assign(this.scene.canvas, { width, height });
+    const shown = this.pictureOf(deal);
+    const name = [shown.id, shown.title, shown.outcome].join();
+    if (this.scene?.name !== name) {
+      const layer = layerOfDeal(shown);
+      layer.canvas.className = '';
+      this.scene = { name, canvas: layer.canvas, picture: new MovingPicture(layer, shown) };
+    }
+    this.scene.isStill = rest !== undefined;
     const scene = dealPart('div', 'deal-scene', this.scene.canvas);
     scene.setAttribute('aria-hidden', 'true');
     if (!rest) return scene;
@@ -131,37 +134,33 @@ class DealsPlace extends Place {
     return scene;
   }
 
-  scenesOf(deal) {
+  pictureOf(deal) {
     const { id } = deal;
+    const { look } = this.game.audience.personOf(id);
     const title = titleOfDeal(deal);
     const outcome = outcomeOfMine(deal);
-    const name = [id, title, outcome].join();
-    if (this.scenes.has(name)) return this.scenes.get(name);
-    const { look } = this.game.audience.personOf(id);
-    const shown = { id, look, title, outcome };
-    const frames = { usual: dealPicture(shown), blinking: blinkingDealPicture(shown) };
-    this.scenes.set(name, frames);
-    return frames;
+    return { id, look, title, outcome };
   }
 
-  ownersOf({ id }) {
+  ownerOf({ id }) {
     if (this.owners.has(id)) return this.owners.get(id);
     const { look } = this.game.audience.personOf(id);
-    const frames = drawOwnerFrames({ id, look });
-    this.owners.set(id, frames);
-    return frames;
+    const drawing = drawOwnerForTile({ id, look });
+    this.owners.set(id, drawing);
+    return drawing;
   }
 
   tileOf(deal, isInSecondRow, amounts) {
     const { id } = deal;
-    const frames = this.ownersOf(deal);
-    const { width, height } = frames.usual;
+    const drawing = this.ownerOf(deal);
+    const { width, height } = drawing;
     const isOpen = id === this.open;
     const isGrowing = canGrowDeal(deal, amounts);
     const canvas = document.createElement('canvas');
     Object.assign(canvas, { width, height });
     canvas.style.setProperty('--wide', width);
     canvas.style.setProperty('--tall', height);
+    canvas.getContext('2d').drawImage(drawing.canvas, 0, 0);
     const owner = dealPart('span', 'deal-owner', canvas);
     const tile = dealButton('deal-tile', () => this.call(id), owner);
     const mark = dealPart('i', 'deal-can-grow', upArrow());
@@ -190,7 +189,6 @@ class DealsPlace extends Place {
   call(id) {
     if (id === this.open) return;
     this.open = id;
-    this.calledAt = this.time;
     this.write();
     sound.play('button-in', { volume: 0.4 });
   }
@@ -277,47 +275,14 @@ class DealsPlace extends Place {
   update(delta) {
     super.update(delta);
     if (this.couldBuy !== this.game.canVisitBaker) this.write(); // an answer was still on its way
-    this.move();
-  }
-
-  move() {
-    if (this.deals.length === 0 || !this.scene) return;
-    const time = wantsLessMotion.matches ? 1 : this.time; // then everybody stands still with open eyes
-    const isBlinking = time % SCENE_BLINK.every > SCENE_BLINK.every - SCENE_BLINK.seconds;
-    this.show(this.scene, this.scene.isStill || !isBlinking ? 'usual' : 'blinking');
-    const tiles = [...this.board.querySelectorAll('.deal-tile')];
-    tiles.forEach((tile, index) => {
-      const { deal } = tile.dataset;
-      const isCalled = deal === this.open && !wantsLessMotion.matches;
-      const calledAgo = isCalled ? time - this.calledAt : Infinity;
-      const isAwake = !tile.classList.contains('is-resting') && !wantsLessMotion.matches;
-      const frame = isAwake ? ownerFrameAt(time, index, calledAgo) : 'usual';
-      this.showOwner(tile, deal, frame);
-    });
-  }
-
-  showOwner(tile, id, frame) {
-    if (tile.dataset.frame === frame) return;
-    tile.dataset.frame = frame;
-    const canvas = tile.querySelector('canvas');
-    this.paint(canvas, this.owners.get(id)[frame].canvas);
-  }
-
-  show(scene, frame) {
-    if (scene.shown === frame) return;
-    scene.shown = frame;
-    this.paint(scene.canvas, scene.frames[frame]);
-  }
-
-  paint(canvas, drawing) {
-    const context = canvas.getContext('2d');
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(drawing, 0, 0);
+    const isMoving = this.deals.length > 0 && this.scene && !this.scene.isStill;
+    if (isMoving) this.scene.picture.update(delta);
   }
 
   draw() {
     const { room, clerk } = this.pictures;
-    const frame = wantsLessMotion.matches ? 'usual' : clerkFrameAt(this.time);
+    const time = wantsLessMotion.matches ? 0 : this.time;
+    const frame = clerkFrameAt(time);
     this.painter.stamp(room, 0, -CEILING_HEIGHT);
     this.painter.stamp(clerk[frame], CLERK.x, CLERK.y - CEILING_HEIGHT);
   }
@@ -327,11 +292,11 @@ class DealsPlace extends Place {
 const createDealsButton = (button, places) => new BoardButton(button, places, {
   place: 'deals',
   label: 'Deals',
-  countNow: () => {
+  newsNow: () => {
     const { audience, stock } = places.game;
     const amounts = stock.amounts();
     const ready = dealsToGrow(audience.effects.missions, amounts);
-    return ready.length;
+    return ready.map(({ id, level }) => `${id} ${level}`);
   },
   labelFor: (count) => `Deals, ${count} can grow`,
 });

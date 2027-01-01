@@ -11,6 +11,8 @@ const TALL = 13; // squares that the bubble goes up; so high there is less room 
 const LONGEST_WORDS_OF_TALL = 85;
 const BUTTONS_AT_THE_TOP = 11; // squares of the hall, a long bubble stays below them
 const NAME_OVER_BUBBLE = 3.5; // squares; on a phone on its side the buttons are so large that the name stays below them, too
+const LEAST_WIDE = 44; // em, as wide as the usual bubble
+const MOST_WIDE = 58;
 const LOW_OVER_A_HEAD = 4; // squares; a bubble that should be so much higher has a short tail, or it would lie in a face
 const LINE_END = ' / '; // in the words of a rhyme
 const RANK_EMBLEMS = { noble: 'crown', church: 'faith', court: 'note' };
@@ -44,7 +46,10 @@ class SpeechBubble {
     this.doors = new Doors(root.closest('.stage')); // instead of the three answers when he asks for a door
     this.gear = document.getElementById('gear');
     this.announcer = document.getElementById('announcer');
-    window.addEventListener('resize', () => this.limitRaise());
+    window.addEventListener('resize', () => {
+      this.fitWords();
+      this.limitRaise();
+    });
     this.visitor = null;
     this.next = null; // whoever stands behind the visitor and can join in
     this.speaker = null; // which of the two is talking
@@ -82,6 +87,7 @@ class SpeechBubble {
     if (hasMark) sound.play(request.mark, { volume: 0.4, delay: 0.1 });
     this.say(this.bubbles[0], 'ask', delay);
     this.addCoins();
+    this.fitWords();
     this.limitRaise();
     this.root.classList.add('is-open');
   }
@@ -95,6 +101,27 @@ class SpeechBubble {
     const hasReason = whyNot !== '';
     const hasThreeAnswers = this.visitor.request.third !== undefined;
     if (hasLongWords || hasReason || hasThreeAnswers) this.root.classList.add('is-long');
+  }
+
+  // A wide bubble ends where its longest line ends, so no empty paper is beside the words. Three buttons need all of the width. What comes
+  // later in the same visit, like the thanks, finds its place in this width.
+  fitWords() {
+    const { root, visitor } = this;
+    root.style.removeProperty('--wide');
+    if (!visitor || !root.classList.contains('is-long')) return;
+    const { third, questions } = visitor.request;
+    if (third || questions) return;
+    const words = [...root.querySelectorAll('.words .word, .words-room .word')];
+    const others = [this.whyNot, this.bakeButton].filter((element) => element.offsetWidth > 0);
+    const parts = [...words, ...others];
+    const start = Math.min(...parts.map((part) => part.offsetLeft));
+    const end = Math.max(...parts.map((part) => part.offsetLeft + part.offsetWidth));
+    const { fontSize, paddingLeft, paddingRight } = getComputedStyle(root);
+    const roundedAway = 2;
+    const pixels = end - start + roundedAway + parseFloat(paddingLeft) + parseFloat(paddingRight);
+    const width = pixels / parseFloat(fontSize);
+    const wide = clamp(width, LEAST_WIDE, MOST_WIDE);
+    root.style.setProperty('--wide', `${wide.toFixed(2)}em`);
   }
 
   // For somebody tall the bubble goes up, see game.js. A long one goes only as far as there is room below the buttons at the top, and
@@ -276,6 +303,7 @@ class SpeechBubble {
     this.showBaking(toBake);
     if (whyNot) this.announcer.textContent += ` ${whyNot}`;
     this.widen(reason); // the purse can change while somebody waits
+    this.fitWords();
     this.limitRaise();
   }
 

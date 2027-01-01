@@ -1,8 +1,8 @@
 // The rules of debt, taxes, food, growth, happiness and unrest: tables, and functions that only calculate. Nothing here needs the page,
 // so the simulator in tools/balance and the server can use this file as well. "amounts" is always { gold, bread, wood, people, happiness }.
 
-// No amount ever falls below its limit. A yes may lead into debt, but not further than this.
-const STOCK_LIMITS = { gold: -300, bread: 0, wood: -20, people: 0, happiness: 0 };
+// No amount ever falls below its limit. Only gold can be owed, and not more than this.
+const STOCK_LIMITS = { gold: -300, bread: 0, wood: 0, people: 0, happiness: 0 };
 const STOCK_MOST = 1e12; // of anything; the ranking believes no more, see lib/ranking-rules.mjs
 const PRICE_GOODS = ['gold', 'bread', 'wood', 'people']; // what a guest can ask for
 
@@ -35,11 +35,11 @@ const TAX_PER_PERSON = 2; // and never more than this
 const PEOPLE_PER_LOAF = 5;
 
 // Every evening the town grows by a share of its people, times a factor of the happiness, and always rounded up. Between two
-// points there is a straight line, and above them it stays the same. An average small town grows by 8% and a very happy one by 20%.
+// points there is a straight line, and above them it stays the same. An average small town grows by 8% and a very happy one by 16%, twice as fast.
 // Below the unrest nobody comes.
 const GROWTH = {
   shares: [{ people: 100, share: 0.1 }, { people: 1000, share: 0.05 }, { people: 3000, share: 0.03 }],
-  factors: [{ happiness: 30, factor: 0.1 }, { happiness: 50, factor: 0.8 }, { happiness: 75, factor: 1.2 }, { happiness: 100, factor: 2 }],
+  factors: [{ happiness: 30, factor: 0.1 }, { happiness: 50, factor: 0.8 }, { happiness: 100, factor: 1.6 }],
 };
 
 // The tax collector comes to everybody who owes gold, once a day. The king has no choice, and hears that.

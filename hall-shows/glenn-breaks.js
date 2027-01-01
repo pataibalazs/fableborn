@@ -1,4 +1,4 @@
-// Glitchy Glenn comes apart like a broken computer picture while he speaks: slices of him slip, his head visits the guard and the
+// Glitchy Glenn comes apart like a broken computer picture while he speaks: slices of him slip, his head visits the
 // king, a second Glenn looks at the first one, and some blocks of the hall jump. Short bursts with quiet in between.
 {
   const CYAN = '#3fe0e8';
@@ -6,7 +6,6 @@
   const TICK = 0.09; // seconds; a broken picture jumps, it never glides
   const FIRST_SLIP = [0.5, 0.95];
   const BEFORE_TRIP = [1.45, 1.6];
-  const HEAD_ON_GUARD = [1.6, 2.4];
   const HEAD_ON_KING = [2.4, 3.1];
   const AFTER_TRIP = [3.1, 3.3];
   const SECOND_GLENN = [3.85, 4.75];
@@ -15,7 +14,7 @@
   const LAST_SLIP = 5.55; // ...and then he is as always again
   const SLIPS = [FIRST_SLIP, BEFORE_TRIP, AFTER_TRIP];
   const STRIPS = [[20, 7], [27, 3], [30, 4], [34, 3], [37, 5], [42, 3], [45, 8]]; // rows of the drawing: first and count
-  const SECOND_PLACE = 101;
+  const SECOND_PLACE = 109;
   const NECK_ROW = 36; // the first row below his head
   // Parts of the hall, in squares, and where each of them jumps to. None of them is near the bubble.
   const BLOCKS = [
@@ -79,8 +78,8 @@
     seconds: 6,
     sounds: ['shimmer'],
     make(hall) {
-      const { first, guard, king, hasGuard } = hall;
-      const tripBegins = hasGuard ? HEAD_ON_GUARD[0] : HEAD_ON_KING[0]; // a small kingdom has no guard, then his head only visits the king
+      const { first, king } = hall;
+      const [tripBegins] = HEAD_ON_KING;
       const usual = first.look;
       const tidy = { id: 'glenn-in-one-piece', hair: 'brown', top: 'green', legs: 'brown' };
       const talking = { ...STANDING, mouthOpen: true };
@@ -104,7 +103,6 @@
       };
       const playSounds = (time) => {
         once('slip', time, FIRST_SLIP[0], () => crackle(1));
-        if (hasGuard) once('guard', time, HEAD_ON_GUARD[0], () => crackle(1.3));
         once('king', time, HEAD_ON_KING[0], () => crackle(1.7));
         once('back', time, AFTER_TRIP[0], () => crackle(0.8));
         once('second', time, SECOND_GLENN[0], () => crackle(1.1));
@@ -136,10 +134,6 @@
         else stampWithEdges(painter, second, [0, SPRITE.height], SECOND_PLACE, first.y);
       };
       const headNow = (time) => headParts[Math.floor(time / 0.13) % 2];
-      const drawHeadOnGuard = (painter, time) => {
-        if (!hasGuard || !isWithin(time, HEAD_ON_GUARD)) return;
-        painter.stamp(headNow(time), guard.x - SPRITE.footX, guard.y - SPRITE.footY);
-      };
       // Under the crown: the king keeps his crown and his beard, only the face between them is another one.
       const drawHeadOnKing = (painter, time) => {
         if (!isWithin(time, HEAD_ON_KING)) return;
@@ -189,16 +183,13 @@
           this.over = isInOneOf(time, HALL_JUMPS) ? moveBlocks : null;
           const isAway = time >= tripBegins && time < HEAD_ON_KING[1];
           hall.styleOf(first).hidden = isAway || isInOneOf(time, SLIPS) || isWithin(time, TIDY);
-          const guardHop = arch(shareOf(time, HEAD_ON_GUARD[1] + 0.05, 0.3));
           const kingHop = arch(shareOf(time, HEAD_ON_KING[1] + 0.05, 0.3));
           const [next] = hall.others;
           const fright = arch(shareOf(time, tripBegins + 0.1, 0.3));
-          if (hasGuard) hall.styleOf(guard).lift = guardHop * 4;
           hall.styleOf(king).lift = kingHop * 2.5;
           if (next) hall.styleOf(next).lift = fright * 3;
         },
         front(painter, time) {
-          drawHeadOnGuard(painter, time);
           drawHeadOnKing(painter, time);
         },
         end() { hall.removeActor(actor); },

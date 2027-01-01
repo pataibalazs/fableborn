@@ -76,18 +76,18 @@ test('a changed kingdom has the mark and leaves the ranking; put back it is as b
   await database.postgres.query("INSERT INTO kingdom_names (player_id, name, name_key) VALUES ($1, 'Adminia', 'adminia')", [admin.user.id]);
   const placesOf = async () => (await call(readRankings, makeRequest('/api/ranking?me', { cookie: admin.cookie }), services)).body;
   const before = await rowOf();
-  assert.equal((await placesOf()).gold.length, 1);
+  assert.equal((await placesOf()).gold.entries.length, 1);
   await change(['setGood', 'gold', 77]);
   const changed = await change(['setDay', 9]);
   assert.deepEqual([changed.panelChanges, changed.copy], [2, { day: 1 }]);
   const seen = await placesOf();
-  assert.deepEqual([seen.gold.length, seen.mine.trouble], [0, 'marked']);
+  assert.deepEqual([seen.gold.entries.length, seen.mine.trouble], [0, 'marked']);
   const back = await panel({ turn: changed.turn, isBack: true });
   assert.deepEqual([back.status, back.body.day, back.body.copy, back.body.panelChanges], [200, 1, null, 0]);
   const after = await rowOf();
   assert.deepEqual({ ...after.state, savedAt: 0 }, { ...before.state, savedAt: 0 });
   assert.equal(after.is_changed_by_admin, false);
-  assert.equal((await placesOf()).gold.length, 1);
+  assert.equal((await placesOf()).gold.entries.length, 1);
   assert.equal((await panel({ turn: back.body.turn, isBack: true })).status, 422);
 });
 
@@ -119,6 +119,15 @@ test('anything else is refused as a whole, and an old number of a turn too', asy
 test('whatever an admin changes, the kingdom can be played on', () => {
   const rules = loadRules();
   const [guests, faces] = JSON.parse(JSON.stringify(rules.run('[[...new GuestBook().guests.values()].map(({ id, visits }) => [id, visits.length]), [...album.ids]]')));
+  // Nobody can be called when only people of the realm are waiting. Everything else has to work.
+  const changeIfAllowed = (wanted) => {
+    try {
+      return rules.changeWithPanel(wanted);
+    } catch (error) {
+      assert.equal(error.message, 'This guest cannot come next');
+      return null;
+    }
+  };
   for (let round = 0; round < 25; round += 1) {
     const luck = new Chance(round + 1).next;
     const pick = (list) => list[Math.floor(luck() * list.length)];
@@ -133,8 +142,9 @@ test('whatever an admin changes, the kingdom can be played on', () => {
       const command = pick(all);
       const { speaker } = rules.changeWithPanel({ state: kingdom.state, seed, turn, commands: [] }).view;
       const isPossible = command[0] !== 'callNext' || speaker !== guest;
-      if (i % 3 === 0 && isPossible) {
-        const { state, view } = rules.changeWithPanel({ state: kingdom.state, seed, turn, commands: [command] });
+      const changed = i % 3 === 0 && isPossible ? changeIfAllowed({ state: kingdom.state, seed, turn, commands: [command] }) : null;
+      if (changed) {
+        const { state, view } = changed;
         kingdom = { state, view: rules.look({ state, seed, turn: turn + 1, now }).view };
         if (command[0] === 'callNext' && !view.next.isTomorrow) assert.equal(kingdom.view.queue[1].id, guest, `${round} ${i}`);
       } else {

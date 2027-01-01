@@ -148,7 +148,7 @@ test('long words on the buttons have room, also beside a third button and on a d
     const tooLong = await tab.run("[...document.querySelectorAll('.answers .face')].filter((face) => face.offsetWidth > 0 && face.scrollWidth > face.clientWidth).map((face) => face.textContent)");
     assert.deepEqual(tooLong, [], id);
     await tab.run("document.querySelector('#deals-button').click()");
-    await tab.until("places.now === 'deals' && !places.veil.isActive");
+    await tab.until("places.now === 'deals'");
     const isTooWide = "[...document.querySelectorAll('.deals-board :is(button, p, h3), .deal-question :is(button, p, h3)')].filter((part) => part.offsetWidth > 0 && !part.matches('.deal-leave') && part.scrollWidth > part.clientWidth + 1).map((part) => part.textContent)";
     assert.deepEqual(await tab.run(isTooWide), [], id);
     await tab.run("document.querySelector('.deal-leave').click()");

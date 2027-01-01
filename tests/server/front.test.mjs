@@ -7,7 +7,7 @@ import { loadGame } from '../load-game.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const OWN_ADDRESS = 'https://fableborn.vercel.app/';
-const PAGES = ['front.html', 'index.html', 'admin.html', 'ideas.html', 'privacy.html', 'characters.html', 'news.html', 'rules.html'];
+const PAGES = ['front.html', 'index.html', 'admin.html', 'ideas.html', 'privacy.html', 'characters.html', 'news.html', 'rules.html', 'ranking.html'];
 const ICONS = ['icons/king-32.png', 'icons/king.svg', 'icons/king-180.png'];
 const readOwn = (path) => readFile(new URL(path, ROOT), 'utf8');
 const settings = JSON.parse(await readOwn('vercel.json'));
@@ -145,8 +145,8 @@ test('every page has the icon of the game', async () => {
 });
 
 test('the other pages have the same bar at the top: to the front page, into the game, and the flag', async () => {
-  const buttons = '<nav class="ways"><a class="way" href="/"><span>Back</span></a><a class="way into-game" href="/play"><span>Play</span></a><div class="languages" role="group" aria-label="Language"></div></nav>';
-  for (const name of ['characters.html', 'news.html', 'ideas.html', 'privacy.html', 'rules.html']) {
+  const buttons = '<nav class="ways"><a class="way" href="/"><span>Back</span></a><a class="way into-game" href="/play"><span>Play!</span></a><div class="languages" role="group" aria-label="Language"></div></nav>';
+  for (const name of ['characters.html', 'news.html', 'ideas.html', 'privacy.html', 'rules.html', 'ranking.html']) {
     const page = await readOwn(name);
     assert.ok(page.includes(buttons), name);
     assert.match(page, /href="ways\.css"/, name);
@@ -157,15 +157,6 @@ test('the admin page leads back to the game, not to the front page', async () =>
   const page = await readOwn('admin.html');
   assert.match(page, /href="\/play"/);
   assert.doesNotMatch(page, /href="(\.?\/)"/);
-});
-
-test('the front page looks for the same saved kingdom as the game', async () => {
-  const save = await readOwn('src/save.js');
-  const script = await readOwn('front/front.js');
-  const [key] = valuesOf(save, /const SAVE_KEY = '([^']+)'/g);
-  const [version] = valuesOf(save, /const SAVE_VERSION = (\d+)/g);
-  assert.match(script, new RegExp(`KINGDOM_KEY = '${key}'`));
-  assert.match(script, new RegExp(`KINGDOM_VERSION = ${version};`));
 });
 
 test('nothing of the front page is left out when the site is put online', async () => {

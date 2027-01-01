@@ -159,33 +159,6 @@ function placeShieldRack(hall) {
   hall.outlined((part) => part.map(SHIELD_RACK_ROWS, ITEM_COLORS, 125, 51));
 }
 
-// ---- the shelf of Chancellor Quillby. Every new law is one more roll on it.
-const LAW_SHELF = { left: 0, top: 65, width: 13, height: 17 };
-const LAW_PLACES = [[1, 2], [4, 2], [7, 2], [10, 2], [1, 9], [4, 9], [7, 9], [10, 9]];
-const FIRST_LAWS = 3; // the shelf comes with the ones that Quillby carried
-
-function placeLawShelf(hall, count) {
-  const { left, top, width, height } = LAW_SHELF;
-  const { wood, plaster, brown, red } = PALETTE;
-  const lawCount = Math.min(FIRST_LAWS + count, LAW_PLACES.length);
-  const laws = LAW_PLACES.slice(0, lawCount);
-  hall.outlined((part) => {
-    part.rect(left, top, width, height, brown[0]);
-    part.rect(left, top, width, 1, wood[4]);
-    [7, 14].forEach((down) => {
-      part.rect(left, top + down, width, 1, wood[4]);
-      part.rect(left, top + down + 1, width, 1, wood[2]);
-    });
-    part.rect(left + width - 1, top, 1, height, wood[3]);
-    laws.forEach(([x, down], i) => {
-      const shorter = i % 3;
-      part.rect(left + x, top + down + shorter, 2, 5 - shorter, plaster[4]);
-      part.rect(left + x + 1, top + down + shorter, 1, 5 - shorter, plaster[2]);
-      part.rect(left + x, top + down + 3, 2, 1, red[2]);
-    });
-  });
-}
-
 // ---- the door of Duchess Wilhelmina. It has a place for her hat, and later for a taller one.
 const HAT_DOOR = { left: 195, width: 13, top: 41, floor: 73 };
 const HAT_ROOM_TOPS = [29, 14]; // where the narrow part above the door ends
@@ -223,7 +196,6 @@ function furnishHall(hall, things) {
   if (things.door >= 1) placeDoor(hall, things.door);
   hangPaintings(hall, things.paintings);
   placeMirrors(hall, things.mirrors);
-  if (things.laws >= 1) placeLawShelf(hall, things.laws);
   if (things.armour >= 1) placeArmour(hall);
   if (things.shields >= 2) placeShieldRack(hall);
 }

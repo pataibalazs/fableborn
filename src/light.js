@@ -142,7 +142,6 @@ class HallLight {
     const dim = LIGHT.othersDim * smooth(this.strength);
     const still = (layer) => ({ draw: () => stampShaded(painter, layer, 0, 0, dim) });
     const standing = [...game.queue.visitors, { y: ROPE.frontY, ...still(room.frontRope) }];
-    if (game.hasGuard) standing.push(game.guard);
     if (game.hen && game.lasting.isHenHere) standing.push(game.hen);
     standing.push(...game.lasting.residents, ...game.shows.actors);
     const fromBackToFront = [...standing.sort((a, b) => a.y - b.y), ...game.queue.leaving]; // those who walk away are in front of everybody
@@ -160,7 +159,6 @@ class HallLight {
     painter.rect(0, -CEILING_HEIGHT, VIEW.width, VIEW.height + CEILING_HEIGHT, `rgba(${SHADE_COLOR}, ${LIGHT.hallDark})`);
     this.drawBeam(painter, this.kingBeam, KING_PLACE.x, Math.round(KING_PLACE.y), this.kingStrength);
     if (this.speaker) this.drawBeam(painter, this.speakerBeam, this.speaker.x, this.speaker.y, this.strength);
-    drawHallFire(painter, game.stock.amounts().wood);
     game.drawKingCorner(room, smooth(this.kingStrength));
     this.drawPeople(painter, room);
   }

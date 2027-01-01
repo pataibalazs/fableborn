@@ -173,9 +173,7 @@ class HallShows {
   // Those who can be seen behind him.
   get others() { return this.game.queue.visitors.slice(1).filter(({ x }) => x < VIEW.width); }
   get king() { return this.game.king; }
-  get guard() { return this.game.guard; }
-  get hasGuard() { return this.game.hasGuard; }
-  get crowd() { return this.hasGuard ? [this.guard, this.first, ...this.others] : [this.first, ...this.others]; }
+  get crowd() { return [this.first, ...this.others]; }
   get levels() { return this.game.room.levels; }
   kingCorner() { return this.game.kingCorner(); }
   isInHall(visitor) { return this.game.queue.everyone().includes(visitor); }

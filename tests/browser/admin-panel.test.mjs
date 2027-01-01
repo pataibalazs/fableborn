@@ -162,7 +162,7 @@ Object.entries(SIZES).forEach(([name, size]) => {
     assert.equal(isCovered, false);
     await turnTo(tab, 'kingdom');
     await tab.click(key('wood+100'));
-    assert.equal(await tab.run("document.querySelectorAll('.stock-label b')[2].textContent"), '120');
+    assert.equal(await tab.run("document.querySelectorAll('.stock-label b')[2].textContent"), '140');
     assert.deepEqual(realProblems(tab), []);
   });
 });
@@ -179,7 +179,7 @@ test('goods and the day: quick steps, exact numbers, the keyboard, and what is n
   await setAmount(tab, 'people', 999999999);
   await tab.click(key('people+1000'));
   const { gold, bread, wood, people } = await tab.run('stockBar.amounts()');
-  assert.deepEqual({ gold, bread, wood, people }, { gold: 1160, bread: 0, wood: 20, people: 999999999 });
+  assert.deepEqual({ gold, bread, wood, people }, { gold: 1160, bread: 0, wood: 40, people: 999999999 });
   assert.equal(await tab.run("document.querySelectorAll('.panel-icon').length === STOCK_ITEMS.length"), true);
   await setAmount(tab, 'people', '-5');
   assert.match(await tab.run("document.querySelector('.panel-note.is-problem:not(:empty)').textContent"), /whole numbers/);
@@ -337,9 +337,9 @@ test('whoever speaks cannot be called, and says the right thing when his things 
 
 test('whoever speaks begins again while the king is away: the whole sentence stands there when he comes back', options, async () => {
   const tab = await openGame();
-  await tab.run("places.go('trophies')");
-  await tab.until('places.isAway && !places.veil.isActive');
   await openPanel(tab);
+  await tab.run("places.go('quests')");
+  await tab.until('places.isAway');
   await tab.run('AdminPanel.only.kingdom.askAgain()');
   assert.deepEqual(await tab.run('[game.state, Boolean(game.bubble.whatIsNext)]'), ['asking', false]);
   assert.deepEqual(realProblems(tab), []);

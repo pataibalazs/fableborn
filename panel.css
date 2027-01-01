@@ -1,5 +1,5 @@
 /* The admin panel, see src/panel/window.js. It is loaded only when an admin opens it. The window, the bookmarks and the
-   paper are those of the book of faces (album.css). */
+   paper are those of a red book (album.css). */
 .admin-panel {
   --cover: #35608f; --cover-shine: #5e93c4; --cover-shade: #1c3357; --bookmarks: 15.5em;
   width: 87em; margin: auto auto auto calc(max(0px, 50vw - 50em) + 11em); /* the amounts on the left edge stay in sight */

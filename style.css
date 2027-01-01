@@ -84,7 +84,7 @@ body {
   padding-top: calc(5.5 * var(--p)); transform-origin: 8% 112%;
 }
 .bubble :is(.words, .words-room) { grid-area: 1 / 1; font-size: 2.03em; font-weight: 700; }
-.bubble .tail { left: calc(13 * var(--p)); }
+.bubble .tail { left: calc(21 * var(--p)); }
 .frame, .frame i { position: absolute; inset: 0; }
 .frame { z-index: -1; }
 .frame i:nth-child(1) { background: var(--outline); clip-path: var(--two-steps); }
@@ -192,7 +192,7 @@ body {
 .answers .answer[aria-disabled='true'] { --edge: #8a8698; --face: #dcd9e0; --face-shade: #c6c2cf; --letters: #726d80; cursor: not-allowed; }
 .answers .answer[aria-disabled='true']:is(:hover, :active) { transform: none; }
 .answers .answer[aria-disabled='true']:is(:hover, :active) .face { background: var(--face); box-shadow: inset 0 calc(-1 * var(--p)) var(--face-shade); }
-.why-not { font-size: 1.7em; line-height: 1.2; font-weight: 700; color: #a3213a; }
+.why-not { justify-self: start; font-size: 1.7em; line-height: 1.2; font-weight: 700; color: #a3213a; }
 .why-not[hidden] { display: none; }
 /* in its place, when the baker can make the bread that is missing */
 .bake-bread.bake-bread { justify-self: start; }
@@ -235,7 +235,7 @@ body {
 }
 .wardrobe::before { content: ''; position: absolute; z-index: -1; inset: var(--p); background: #fffaf0; clip-path: var(--one-step); }
 .wardrobe[open] { display: flex; flex-direction: column; }
-#wardrobe { height: fit-content; padding-bottom: 1.6em; }
+#wardrobe { width: 60em; height: fit-content; padding-bottom: .6em; }
 .wardrobe::backdrop { background: rgba(29, 18, 48, .6); }
 .wardrobe-top { display: flex; align-items: center; justify-content: space-between; padding: 1em 1.6em; border-bottom: .2em solid #e6dccb; }
 .wardrobe-top h2 { font-size: 2.6em; line-height: 1.1; font-weight: 800; }
@@ -283,7 +283,7 @@ body {
 @media (max-aspect-ratio: 1/1) {
   /* The picture is wider than the page. On a tablet it is smaller, so that everything above it fits as well. --crop is what is cut off at its left
      edge, and --v is one percent of a phone's width: what belongs to the picture is measured in it, because it shrinks with the picture. */
-  :root { --stage-width: min(167vw, 101dvh); --crop: calc((var(--stage-width) - 100vw) * 19 / 67); --v: calc(var(--stage-width) / 167); }
+  :root { --stage-width: min(160vw, 101dvh); --crop: calc((var(--stage-width) - 100vw) * 14 / 60); --v: calc(var(--stage-width) / 160); }
   body { place-content: center start; }
   .stage { margin: 5em 0 0 calc(-1 * var(--crop)); } /* all in all the picture and the numbers above it stay in the middle */
   .hud {
@@ -295,12 +295,12 @@ body {
   .stock { grid-auto-flow: column; justify-content: space-evenly; width: 100%; gap: .4em; font-size: 1.38em; }
   .stock-change { left: 50%; top: 105%; translate: -50% 0; }
   .bubble { left: calc(var(--crop) + 50vw - 28.25em); bottom: calc(79 * var(--p)); width: 56.5em; transform-origin: 63% 112%; } /* above the king's face */
-  .bubble .tail { left: calc(87.05em - var(--crop) - 50vw); } /* over the guest, wherever the bubble is */
+  .bubble .tail { left: calc(87.05em + 8 * var(--p) - var(--crop) - 50vw); } /* over the guest, wherever the bubble is */
   .bubble .name-plate { font-size: 2em; line-height: calc(5.4 * var(--p)); }
   .bubble .name { top: calc(-4 * var(--p)); height: calc(7 * var(--p)); }
   .summary, .news-cards { top: 5em; left: calc(var(--crop) + 50vw); margin-left: -26em; width: 52em; height: auto; min-height: 45em; padding: 3.4em 3.5em 1em; } /* there is room below */
   .summary-mood { font-size: 2.3em; }
-  .summary-guests { flex: none; height: 10em; margin-top: auto; }
+  .summary-guests { flex: none; height: 10em; margin: auto -3em 0; }
   :is(.summary, .news-cards) h2 { font-size: 4.4em; }
   .moon { left: auto; right: 2em; top: 2em; width: 4.4em; } /* beside the heading, above the numbers */
   .summary-list .what { font-size: 2.6em; }

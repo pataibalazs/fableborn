@@ -89,7 +89,7 @@ test('a stranger sees one window, and nothing behind it can be pressed', options
   assert.equal(isInWindow, false);
   await tab.clickAt({ x, y });
   await pause(200);
-  assert.deepEqual(await tab.run('[places.now, places.veil.isActive]'), ['hall', false]);
+  assert.deepEqual(await tab.run('[places.now]'), ['hall']);
   await tab.press('a');
   await tab.press('d');
   await tab.press('Escape');

@@ -3,7 +3,7 @@
 const SECOND_TAP = { from: 0.6, to: 6 }; // seconds in which the second tap counts, so a double tap forgets nothing
 const START_OVER_WORDS = {
   sure: 'Yes, restart',
-  warning: 'Really? Your kingdom, your trophies and your book of faces will be gone for good.',
+  warning: 'Really? Your kingdom will be gone for good.',
 };
 
 class StartOver {

@@ -70,19 +70,17 @@ REALM_VISITORS.forEach(({ visits }) => {
 });
 
 const REALM_WORDS = {
-  // why Accept cannot be pressed: somebody asks for more than the king can borrow ...
+  // why Accept cannot be pressed: somebody asks for more than the king has or can borrow ...
   tooMuch: {
     gold: 'You can only borrow {most} gold. This needs {needed} in your purse.',
     goldInDebt: 'You can borrow {most} gold. You already owe {debt}.',
     bread: 'You do not have so much bread. Bake more of it.',
-    wood: 'You can only borrow {most} wood. For this you need {needed} of your own.',
-    woodInDebt: 'You can borrow {most} wood. You already owe {debt}.',
+    wood: 'You need {needed} wood for this.',
   },
   // ... or nobody lends anything any more
   blocked: {
     gold: 'Nobody lends the king any more.',
     bread: 'No bread is left. Bake more of it.',
-    wood: 'Nobody lends the king any more wood.',
     people: 'There are not enough people left for this.',
   },
   forced: 'The king has no choice today.', // why Refuse cannot be pressed

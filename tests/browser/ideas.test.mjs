@@ -122,7 +122,7 @@ test('the buttons at the top lead to the front page and into the game', { skip }
   for (const path of ['/ideas', '/privacy']) {
     const tab = await browser.newPage(WIDE);
     await tab.goTo(`${server.address}${path}`);
-    assert.deepEqual(await textsOf(tab, '.ways .way'), ['Back', 'Play']);
+    assert.deepEqual(await textsOf(tab, '.ways .way'), ['Back', 'Play!']);
     await tab.waitForLoad(() => tab.click('.ways .way:first-child'));
     assert.equal(await tab.run('location.pathname'), '/');
     await tab.close();

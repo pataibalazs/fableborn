@@ -10,11 +10,11 @@ const START = `goTo('asking'); setStock({ gold: 600, people: 30, happiness: 50 }
   places.update(1 / 20);`;
 const openRoom = async (tab) => {
   await tab.click('#deals-button');
-  await tab.until("places.now === 'deals' && !places.veil.isActive");
+  await tab.until("places.now === 'deals'");
 };
 const leaveRoom = async (tab) => {
   await tab.click('#home');
-  await tab.until("places.now === 'hall' && !places.veil.isActive");
+  await tab.until("places.now === 'hall'");
 };
 const SHEET = "document.querySelector('.deal-sheet').innerText";
 const TILES = "[...document.querySelectorAll('.deal-tile')].map((tile) => tile.getAttribute('aria-label'))";
@@ -88,7 +88,7 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   assertNoProblems(tab);
 });
 
-test('the king enlarges a deal, and the number on the button says how many can grow', options, async () => {
+test('the king enlarges a deal, and the number on the button says how many can grow, until he has been there', options, async () => {
   const tab = await page.open();
   await tab.run(withDeals({ 'cole-digwell': 2, 'sven-sweatson': 1, 'shady-sid': 1 }, { gold: 420, wood: 130, people: 640, happiness: 50 }));
   await tab.until(`${BADGE} === '2'`);
@@ -103,7 +103,7 @@ test('the king enlarges a deal, and the number on the button says how many can g
   assert.match(await tab.run(SHEET), /Level 3 needs[^]*640 \/ 1000/);
   assert.equal(await tab.run("document.querySelector('.deal-grow').disabled"), true);
   await leaveRoom(tab);
-  await tab.until(`${BADGE} === '1'`);
+  await tab.until(`${BADGE} === ''`); // he has just seen in there that another one can grow
   assertNoProblems(tab);
 });
 
@@ -183,9 +183,11 @@ test('up to ten deals hang on the board, everything on it is in its place, and n
     assert.deepEqual([tiles.length, new Set(tiles.map(({ tile }) => tile.top)).size, isFull], [count, rows, false]);
     assert.ok(Math.abs(scene.top - sheet.top) < 1 && Math.abs(tiles.at(-1).tile.bottom - sheet.bottom) < 1, 'both sides are equally high');
     tiles.forEach(({ tile, owner }) => {
-      const [x, y] = middleOf(tile);
-      const [ownerX, ownerY] = middleOf(owner);
-      assert.ok(Math.abs(x - ownerX) < 1 && Math.abs(y - ownerY) < 1, 'he stands in the middle');
+      const [x] = middleOf(tile);
+      const [ownerX] = middleOf(owner);
+      assert.ok(Math.abs(x - ownerX) < 1, 'he stands in the middle');
+      const ground = tile.bottom - owner.bottom;
+      assert.ok(Math.abs(ground - (tiles[0].tile.bottom - tiles[0].owner.bottom)) < 1, 'all feet are on one line');
       assert.ok(owner.left > tile.left && owner.right < tile.right && owner.top > tile.top && owner.bottom < tile.bottom, 'nothing of him touches the edge');
     });
   };

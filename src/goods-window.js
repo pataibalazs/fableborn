@@ -14,9 +14,23 @@ const heartOfTax = (amounts) => (isTaxSmaller(amounts) ? heartFor(amounts.happin
 
 function supperNewsFor(amounts, { bakery }) {
   const loaves = bakery.loavesFor(amounts);
-  if (loaves === 0) return 'So few people do not need your bread yet.';
+  const isBakerAwaited = bakery.ownBakers > 0 && loaves === 0;
+  if (isBakerAwaited) return `When your bakery opens, they eat ${loavesFor(amounts)} loaves every evening.`;
   if (loaves === 1) return 'This evening they eat 1 loaf.';
   return `This evening they eat ${loaves} loaves.`;
+}
+
+// From how much gold or wood on something looks better: the king with his throne and his crown, and the hall.
+const LOOKS = {
+  gold: { starts: [...LEVEL_STARTS.gold, ...CROWN_STARTS], next: (amount) => `From ${amount} gold on your king looks richer.`, best: 'Your king cannot look richer.' },
+  wood: { starts: LEVEL_STARTS.wood, next: (amount) => `From ${amount} wood on your hall gets nicer.`, best: 'Your hall cannot get nicer.' },
+};
+
+function nextLookFor(key, amounts) {
+  if (!(key in LOOKS)) return '';
+  const { starts, next, best } = LOOKS[key];
+  const nextStart = starts.find((start) => start > Math.max(0, amounts[key]));
+  return nextStart === undefined ? best : next(nextStart);
 }
 
 // news: what the evening brings, when there is something to tell, iconOfNews: a small picture beside it
@@ -25,16 +39,15 @@ const GOODS_WORDS = {
     about: 'You pay your guests with it.',
     news: taxNewsFor,
     iconOfNews: heartOfTax,
-    rule: `You can owe up to ${-STOCK_LIMITS.gold} gold. But then the tax collector comes, and he makes people unhappy.`,
+    rule: `You can owe up to ${-STOCK_LIMITS.gold} gold, but then the tax collector comes.`,
   },
   bread: {
-    about: 'Your people eat it every evening.',
+    about: `${PEOPLE_PER_LOAF} people eat 1 loaf every evening.`,
     news: supperNewsFor,
-    rule: 'You bake it in the room with the bread, and it is ready at once. Without bread your people get sad, and nobody new comes.',
+    rule: 'Without bread your people get sad, and nobody new comes.',
   },
   wood: {
     about: 'Your guests build things with it.',
-    rule: `You can owe up to ${-STOCK_LIMITS.wood} wood. With a lot of wood your hall gets nicer.`,
   },
   people: {
     about: 'They live in your town and pay taxes.',
@@ -123,7 +136,7 @@ class GoodsWindow {
   write(key) {
     const { dialog } = this;
     const { label } = STOCK_ITEMS.find((item) => item.key === key);
-    const { about, news, iconOfNews, rule } = GOODS_WORDS[key];
+    const { about, news, iconOfNews, rule = '' } = GOODS_WORDS[key];
     const amounts = this.stockBar.amounts();
     const hasNews = news !== undefined && !this.isEveningTold();
     const newsText = hasNews ? news(amounts, this.audience) : '';
@@ -133,13 +146,20 @@ class GoodsWindow {
     dialog.querySelector('.mood-heart').innerHTML = iconPicture(key);
     dialog.querySelector('.goods-amount').textContent = shortAmount(amounts[key]);
     dialog.querySelector('.goods-about').textContent = translated(about);
-    dialog.querySelector('.goods-rule').textContent = translated(rule);
+    this.writeLine('.goods-look', nextLookFor(key, amounts));
+    this.writeLine('.goods-rule', rule);
     newsElement.textContent = newsText && translated(newsText);
     if (newsIcon) newsElement.insertAdjacentHTML('afterbegin', iconPicture(newsIcon));
     newsElement.hidden = newsText === '';
     this.writeSources(key);
     const hasBakery = key === 'bread' && this.audience.bakery.isOpen;
     this.bakeryButton.hidden = !hasBakery || !this.canVisitBakery();
+  }
+
+  writeLine(selector, text) {
+    const line = this.dialog.querySelector(selector);
+    line.textContent = text && translated(text);
+    line.hidden = text === '';
   }
 
   writeSources(key) {

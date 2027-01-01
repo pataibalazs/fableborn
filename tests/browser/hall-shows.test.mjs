@@ -40,7 +40,7 @@ const HELP = `
     return game.shows.isAfterAnswer;
   };
   var traces = () => {
-    const everybody = [...game.queue.everyone(), game.guard, game.king];
+    const everybody = [...game.queue.everyone(), game.king];
     const isChanged = (figure) => ['draw', 'pose', 'motion'].some((name) => Object.hasOwn(figure, name)) || Boolean(figure.style);
     return everybody.filter(isChanged).length;
   };
@@ -54,7 +54,7 @@ const AFTER_YES = {
 async function openHall(people = RICH.people) {
   const tab = await page.open();
   await tab.run(HELP);
-  await tab.run(`setStock(${JSON.stringify({ ...RICH, people })}); game.hasGuard = ${people >= 50}`);
+  await tab.run(`setStock(${JSON.stringify({ ...RICH, people })})`);
   await tab.run('window.requestAnimationFrame = () => 0'); // only the test moves the clock
   await tab.run('Promise.all(ALL_SHOWS.map(loadHallShow)).then(() => 1)');
   return tab;

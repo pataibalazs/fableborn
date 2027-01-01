@@ -130,9 +130,7 @@ function drawHead(layer, look, pose, colors, left, top, flipped) {
 
 function drawLegs(layer, look, pose, colors, left, flipped) {
   const legRows = look.skirt ? SKIRT_ROWS[pose.legs] : TROUSER_ROWS[pose.legs];
-  const finalRows = look.socks ? putOnSocks(legRows) : legRows;
-  const finalColors = look.socks ? { ...colors, ...SOCK_COLORS } : colors;
-  layer.map(finalRows, finalColors, left, SPRITE.footY - finalRows.length, flipped);
+  layer.map(legRows, colors, left, SPRITE.footY - legRows.length, flipped);
 }
 
 function drawBody(layer, look, pose, colors, left, top, flipped) {

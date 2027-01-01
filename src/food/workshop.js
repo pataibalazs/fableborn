@@ -127,7 +127,9 @@ class WorkshopPlace extends BoardPlace {
     this.showMaking();
     this.partRows.forEach((partRow) => this.showPart(partRow));
     this.drawParts();
-    this.words.textContent = translated(this.greeting());
+    const greeting = this.greeting();
+    this.words.textContent = greeting && translated(greeting);
+    this.words.hidden = greeting === '';
   }
 
   // The slider and the button that makes it at once.

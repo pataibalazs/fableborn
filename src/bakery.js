@@ -21,12 +21,26 @@ class Bakery {
     this.bought = { oven: 0, worker: 0, shelf: 0 };
     this.bakedToday = 0;
     this.isAutomatic = true; // in the evening the baker makes what is still missing
-    this.ownBakers = 0; // people of an older kingdom who have always baked for themselves
+    this.ownBakers = 0; // people of a kingdom from before the bakery: they need no bread from the king until it opens
     this.hungryEvenings = 0; // a good supper takes one of them away
     this.isHungry = false; // whether more than a few got nothing on the last evening
     this.areFewHungry = false; // whether it was only a few
     this.isFull = false; // whether somebody stayed away on it because the bakery could not feed him
     this.fullEvenings = 0; // how often that has happened since the last purchase
+  }
+
+  // The baker has got his yes. In a town that is larger than a new one he opens a bakery that can feed everybody in it.
+  open(people) {
+    this.isOpen = true;
+    if (this.ownBakers === 0) return;
+    this.ownBakers = 0;
+    while (this.mostPeople < people && this.canGrow) this.addPart(this.cheapestPart);
+  }
+
+  get cheapestPart() {
+    const parts = Object.keys(BAKERY_PARTS).filter((part) => this.canGetBetter(part));
+    const priceOf = (part) => this.nextOf(part).gold;
+    return parts.reduce((cheapest, part) => (priceOf(part) < priceOf(cheapest) ? part : cheapest));
   }
 
   // How many loaves a day.
@@ -187,13 +201,24 @@ class Bakery {
   }
 }
 
-// A kingdom from before the bakery: whoever lives there goes on baking for himself, and nobody owes bread any more.
+// Where the bakery is open, everybody eats from it: one that did not yet feed the older part of the town grows at once.
+function withBreadForAll(saved) {
+  const { bakery, stock } = saved;
+  const isForAll = !bakery.isOpen || bakery.ownBakers === 0;
+  if (isForAll) return saved;
+  const grown = new Bakery();
+  grown.unpack(bakery);
+  grown.open(stock.people);
+  return { ...saved, bakery: grown.pack() };
+}
+
+// A kingdom from before the bakery: nobody there needs bread from the king until the baker comes, and nobody owes bread any more.
 function withBakery(saved) {
   if (saved.bakery !== undefined) return saved;
   const withoutBreadDebt = (amounts) => ({ ...amounts, bread: Math.max(0, amounts.bread) });
   const stock = withoutBreadDebt(saved.stock);
   const morning = withoutBreadDebt(saved.morning);
   const isNew = saved.day === 1;
-  const bakery = { ...new Bakery().pack(), isOpen: !isNew, ownBakers: isNew ? 0 : saved.stock.people };
+  const bakery = { ...new Bakery().pack(), ownBakers: isNew ? 0 : saved.stock.people };
   return { ...saved, stock, morning, bakery };
 }

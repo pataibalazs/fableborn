@@ -628,12 +628,15 @@ function hangBannersFor(layer, level) {
 
 const CLOTH_LEVELS = [drawRaggedCloth, drawPlainCloth, drawTapestry, drawFringedTapestry, drawCurtainedTapestry, drawCanopyTapestry, drawCrownedTapestry];
 
+const CLOTH_SHIFT = -3; // so it hangs right behind the king, see KING_PLACE in game.js
 const HALL_ITEMS = { rope: false, banners: false }; // switched off: they pulled the eye away from the people
 
 // The hall without the throne, with see-through windows.
 function buildHallFor(levels) {
   const hall = buildWallsLayer(levels.wood);
-  CLOTH_LEVELS[levels.gold](hall);
+  const cloth = new PixelLayer(VIEW.width, VIEW.height);
+  CLOTH_LEVELS[levels.gold](cloth);
+  hall.stamp(cloth, CLOTH_SHIFT, 0);
   const carpet = new PixelLayer(VIEW.width, VIEW.height);
   drawCarpet(carpet, levels.gold);
   hall.stamp(carpet, 0, FORWARD);
@@ -714,13 +717,6 @@ function drawKingFor(level, eyesClosed) {
   const finished = new PixelLayer(24, 40);
   finished.outlined((layer) => [body, head].forEach((piece) => layer.stamp(piece)));
   return splitDrawing(finished, [[body, 'body'], [head, 'head']], 'body');
-}
-
-function guardLookFor(level) {
-  const look = { top: 'blue', legs: 'black', hat: 'helmet', tabard: true, item: 'spear' };
-  if (level === 0) return { ...look, top: 'brown', legs: 'brown', hat: null, tabard: false };
-  if (level === 1) return { ...look, tabard: false };
-  return look;
 }
 
 // ---- bread: the people

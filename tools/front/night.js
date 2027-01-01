@@ -11,13 +11,10 @@ function putPerson(layer, id, x, y, { flipped = false, sad = false, happy = fals
   stampPerson(layer, parts, x, y, { headDrop });
 }
 
-const NIGHT_LEAF = mixRamp(PALETTE.leaf, '#241c58', 0.38);
-const NIGHT_BARK = mixRamp(PALETTE.brown, '#241c58', 0.3);
 
-const NIGHT = { width: 800, height: 296 };
+const NIGHT = { width: 800, height: 336 };
 const THRONE = { x: 400, base: 208, size: 1.95 }; // size: how many times larger than in the hall
 const HOUSES = [22, 35, 90, 200, 214, 306, 320, 470, 486, 497, 515, 600, 690, 703, 742];
-const WAITING = [['don-banana', 272, 221], ['granny-purl', 244, 225], ['kingsley-knockoff', 212, 222]];
 const DARK = '#120e30';
 const FAR_HILL = '#2f2662';
 const NEAR_HILL = '#1f1a4a';
@@ -57,56 +54,6 @@ function nightGround(layer) {
     const isLight = noiseAt(i, 15) > 0.5;
     layer.rect(x, y, 2 + Math.floor(noiseAt(i, 16) * 2), 1, isLight ? GRASS[2] : GRASS[0]);
   }
-}
-
-// ---- the tree, in any size, lit by the moon from one side
-const LEAF_PUFFS = [
-  [-44, 66, 20, 15], [44, 70, 21, 16], [-30, 86, 24, 19], [34, 92, 24, 19], [0, 76, 26, 15], [-52, 84, 15, 12], [54, 88, 14, 12], [-14, 106, 25, 19], [18, 110, 23, 17], [0, 92, 26, 18], [2, 122, 17, 12],
-];
-
-function leaves(part, puffs, x, base, size, side) {
-  puffs.forEach(([dx, up, wide, tall]) => {
-    const radiusX = wide * size;
-    const radiusY = tall * size;
-    const middleX = Math.round(x + dx * size);
-    const middleY = Math.round(base - up * size);
-    for (let y = -Math.ceil(radiusY); y <= radiusY; y += 1) {
-      for (let column = -Math.ceil(radiusX); column <= radiusX; column += 1) {
-        const distance = (column / radiusX) ** 2 + (y / radiusY) ** 2;
-        const edge = 1 - noiseAt(Math.floor((column + 400) / 3), Math.floor((y + 400) / 3), dx) * 0.22;
-        if (distance > edge) continue;
-        const light = 0.36 + side * (column / radiusX) * 0.26 - (y / radiusY) * 0.36;
-        part.dot(middleX + column, middleY + y, toneAt(NIGHT_LEAF, light, middleX + column, middleY + y, 0.55));
-      }
-    }
-  });
-}
-
-function trunk(part, x, base, height, halfAt, side) {
-  for (let up = 0; up < height; up += 1) {
-    const half = Math.round(halfAt(up));
-    for (let column = -half; column < half; column += 1) {
-      const across = (column + half) / (half * 2);
-      const groove = noiseAt(column, 0, 5) * 0.28 - 0.14;
-      const light = side > 0 ? 0.25 + across * 0.55 : 0.8 - across * 0.55;
-      part.dot(x + column, base - 1 - up, toneAt(NIGHT_BARK, light + groove, x + column, up, 0.35));
-    }
-  }
-}
-
-function branch(part, fromX, fromY, toX, toY, thick) {
-  for (let i = 0; i < thick * 2; i += 1) part.line(fromX + i / 2, fromY - i / 2, toX + i / 2, toY, NIGHT_BARK[i < thick ? 1 : 2]);
-}
-
-function smallTree(layer, x, base, size, side) {
-  layer.outlined((part) => {
-    const halfAt = (up) => (11 + Math.max(0, 9 - up / size) ** 1.55 * 0.62 - Math.min(3, up / size / 16)) * size;
-    trunk(part, x, base, Math.round(66 * size), halfAt, side);
-    [[-3, 30, -30, 60], [3, 36, 30, 66]].forEach(([dx, fromUp, reach, toUp]) => {
-      branch(part, x + dx * size, base - fromUp * size, x + reach * size, base - toUp * size, Math.max(1, Math.round(5 * size)));
-    });
-  }, DARK);
-  layer.outlined((part) => leaves(part, LEAF_PUFFS, x, base, size, side), DARK);
 }
 
 // ---- the king's own throne from the front, empty. Its back is the light.
@@ -267,7 +214,6 @@ function litNight(dark, extra) {
   const lightAt = throneLight(THRONE_LIGHT);
   shine(lit, lightAt, extra);
   emptyThrone(lit, THRONE.x, THRONE.base, THRONE.size);
-  WAITING.forEach(([id, x, y]) => putPerson(lit, id, x, y, { flipped: false, shadow: 0 }));
   return lit;
 }
 
@@ -276,7 +222,6 @@ function nightPicture() {
   const dark = new PixelLayer(NIGHT.width, NIGHT.height);
   nightSky(dark);
   nightGround(dark);
-  smallTree(dark, 592, 203, 0.36, -1);
   const calm = litNight(dark, 0);
   const bright = litNight(dark, 0.11);
   const calmData = calm.context.getImageData(0, 0, NIGHT.width, NIGHT.height).data;

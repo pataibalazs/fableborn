@@ -13,7 +13,7 @@ const BACKGROUND = {
 };
 const EFFECTS = [
   'button', 'button-in', 'stamp', 'accept', 'refuse', 'panel', 'log1', 'log2', 'coin1', 'coin2',
-  'coinfinal', 'pouch', 'heart', 'cheer', 'row', 'step1', 'hop', 'whoosh', 'night', 'iris', 'rooster',
+  'coinfinal', 'pouch', 'heart', 'cheer', 'row', 'step1', 'hop', 'whoosh', 'night', 'rooster',
   'hammer', 'housepop', 'shimmer', 'chest', 'armour', 'sit', 'cluck', 'egg', 'lute', 'fanfare', 'bell', 'mill', 'sneeze',
   'squirrel', 'sheep', 'hush', 'storyend', 'build', 'shipbell',
 ];
