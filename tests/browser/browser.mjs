@@ -35,7 +35,24 @@ const KEYS = {
 export const ONE_PRESS_DECIDES = `{
   const waiting = game.queue.visitors.map(({ request }) => request);
   const known = [...audience.guestBook.guests.values()].flatMap(({ visits }) => visits);
-  [...waiting, ...known].forEach((request) => { delete request.sells; delete request.questions; request.bubbles = request.bubbles?.slice(-1); });
+  const withWholeGold = ({ change, ...request }) => { // one log costs half a coin, and here nobody asks for more of them
+    const gold = Math.floor(change?.gold ?? 0);
+    const isFree = gold === 0;
+    return { ...request, change: isFree ? change : { ...change, gold } };
+  };
+  const usualRequest = audience.readyRequest.bind(audience);
+  audience.readyRequest = (...asked) => {
+    const ready = usualRequest(...asked);
+    return withWholeGold(ready);
+  };
+  const makeSimple = (request) => {
+    const { change } = withWholeGold(request);
+    if (change) request.change = change;
+    delete request.sells;
+    delete request.questions;
+    request.bubbles = request.bubbles?.slice(-1);
+  };
+  [...waiting, ...known].forEach(makeSimple);
   audience.withRiddleOf = (day, request) => request; // the Dark One is content with a yes
   while (game.state === 'asking' && game.bubble.hasMore) game.goOn(); // whoever speaks already
 }`;

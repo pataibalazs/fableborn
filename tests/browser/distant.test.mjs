@@ -23,6 +23,7 @@ const HELP = `
     return game.state;
   };
   var sayAll = () => { while (game.state === 'asking' && game.bubble.hasMore) game.goOn(); };
+  var buttonsToGuess = () => game.bubble.guessButtons.filter((button) => !button.hidden).length; // he can offer two or three
   // Presses what a king would press. The number is his mood.
   var takeTurn = async (roll) => {
     const state = await goTo('asking', 'summary');
@@ -30,7 +31,7 @@ const HELP = `
     sayAll();
     const { request } = game.queue.first;
     const { canAccept, canRefuse } = game.choice;
-    if (request.questions) { game.guess(roll % 3); await goTo('asking', 'reacting'); return 'guess'; }
+    if (request.questions) { game.guess(roll % buttonsToGuess()); await goTo('asking', 'reacting'); return 'guess'; }
     if (request.third && roll % 3 === 0) { game.answerThird(); await goTo('reacting'); return 'third'; }
     const wantsYes = !canRefuse || (canAccept && roll % 4 !== 0);
     if (wantsYes && request.sells) {
