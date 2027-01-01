@@ -2,8 +2,6 @@
 // nothing of it is saved anywhere else. visit: with which yes the thing comes
 const PANEL_LASTING = {
   'In the castle': [
-    { guest: 'paloma-daub', visit: 1, title: 'Crooked painting' },
-    { guest: 'paloma-daub', visit: 2, title: 'Painting of a sheep' },
     { guest: 'duchess-wilhelmina-of-highcone', visit: 1, title: 'Door for a hat' },
     { guest: 'duchess-wilhelmina-of-highcone', visit: 2, title: 'Door for a taller hat' },
     { guest: 'wendel-manyshields', visit: 2, title: 'Rack of shields' },

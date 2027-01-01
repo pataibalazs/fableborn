@@ -137,12 +137,29 @@ test('an empty list, and a server that fails', options, async () => {
   assert.match(await textOf(failed, '#ranking-words'), /^The ranking cannot be read/);
 });
 
-test('the button in the hall leads to the page', options, async () => {
-  const tab = await browser.newPage(SIZES[0]);
-  openTab = tab;
-  await tab.goTo(`${server.address}/index.html`);
-  await tab.until("!document.querySelector('#ranking-button').hidden");
-  assert.equal(await tab.run("document.querySelector('#ranking-button').pathname"), '/ranking');
+test('the button in the hall opens the ranking in the game, with the same lists and pages', options, async () => {
+  for (const size of SIZES) {
+    const tab = await browser.newPage(size);
+    openTab = tab;
+    await tab.goTo(`${server.address}/index.html?language=de`);
+    await tab.until("!document.querySelector('#ranking-button').hidden");
+    await tab.run("document.querySelector('#ranking-button').click()");
+    await tab.until(`document.querySelectorAll('.ranking-window ${ROW}').length === 10`);
+    const inWindow = '.ranking-window .ranking-';
+    await tab.run(`document.querySelector('${inWindow}tab[data-ranking="gold"]').click()`);
+    await tab.until(`document.querySelector('${inWindow}amount').textContent === '1.234.567'`);
+    if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/ranking-${size.width}.png`);
+    const isOutside = `(() => { const { left, right, top, bottom } = document.querySelector('.ranking-window').getBoundingClientRect(); return left < 0 || top < 0 || right > innerWidth || bottom > innerHeight; })()`;
+    const isTooWide = `[...document.querySelectorAll('${inWindow}tab, ${inWindow}turn, ${inWindow}row')].some((part) => part.scrollWidth > part.clientWidth + 1)`;
+    assert.deepEqual(await tab.run(`[${isOutside}, ${isTooWide}]`), [false, false], `${size.width} x ${size.height}`);
+    await tab.run(`document.querySelector('${inWindow}turn.is-own').click()`);
+    await tab.until(`document.querySelector('.ranking-window ${ROW}.is-mine .ranking-place')?.textContent === '27'`);
+    await tab.run("document.querySelector('.ranking-window .wardrobe-top .answer').click()");
+    const after = await tab.run("[document.querySelector('.ranking-window').open, location.pathname]");
+    assert.deepEqual(after, [false, '/index.html'], 'he is still in the game');
+    await tab.send('Page.close');
+    openTab = null;
+  }
 });
 
 test('the page fits every window', options, async () => {

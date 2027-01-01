@@ -102,7 +102,7 @@ test('what 3.0 gave without a question is taken back, and the two founders come 
   const unasked = { ...state, day: 36, stock: { ...RICH, people: 613, wood: -7 }, yard: { ...state.yard, isOpen: true }, bakery: { ...state.bakery, isOpen: true, ownBakers: 613 } };
   const { state: repaired } = look(unasked);
   assert.deepEqual([repaired.yard.isOpen, repaired.bakery.isOpen, repaired.stock.wood], [false, false, 0]);
-  assert.deepEqual([repaired.founders.yard.day, repaired.founders.bakery.day], [37, 38]);
+  assert.deepEqual([repaired.founders.yard.day, repaired.founders.bakery.day], [37, 37]);
   assert.deepEqual(look(repaired).state, repaired, 'and only once');
   const larger = { ...unasked, yard: { ...unasked.yard, bought: { ...unasked.yard.bought, axe: 1 } }, bakery: { ...unasked.bakery, bought: { oven: 1, worker: 0, shelf: 0 } } };
   const { state: kept } = look(larger);

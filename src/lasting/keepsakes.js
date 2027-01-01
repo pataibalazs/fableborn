@@ -12,7 +12,6 @@ const KEEPSAKE_GIVERS = {
   nightWatch: 'humphrey-lampwick',
   star: 'celeste-farsight',
   door: 'duchess-wilhelmina-of-highcone',
-  paintings: 'paloma-daub',
   mirrors: NOBODY,
   laws: NOBODY,
   armour: NOBODY,

@@ -306,7 +306,7 @@ test('a kingdom from before the roles is opened and played on', options, async (
     await playDay(tab);
     await waitForMorning(tab);
     const nextDay = await playDay(tab);
-    assert.ok(nextDay.length >= 6, `${nextDay.length} guests`); // the seventh one may found the bakery or the lumber yard
+    assert.ok(nextDay.length >= 5, `${nextDay.length} guests`); // the other two may found the bakery and the lumber yard
     assert.deepEqual(realProblems(tab), []);
   }
 });

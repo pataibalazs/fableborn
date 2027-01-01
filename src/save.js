@@ -129,8 +129,8 @@ function withTown(saved) {
   return { ...saved, leastTown };
 }
 
-// A kingdom from before the lumber yard and the bakery gets neither of them for nothing: the woodcutter comes on the next day and the
-// baker on the one after it, and they ask, see quests/founders.js. Its deals have grown with the town by themselves, so they begin with
+// A kingdom from before the lumber yard and the bakery gets neither of them for nothing: the woodcutter and the baker come on the
+// next day, and they ask, see quests/founders.js. Its deals have grown with the town by themselves, so they begin with
 // the level that this town can fill.
 function withThirdGame(packed) {
   const saved = withoutWoodDebt(packed);
@@ -160,7 +160,8 @@ function withoutWoodDebt(saved) {
 function foundersForOlderKingdom(day) {
   const isNew = day === 1;
   if (isNew) return createFounderPlans();
-  return { yard: { refused: 0, day: day + 1 }, bakery: { refused: 0, day: day + 2 } };
+  const tomorrow = { refused: 0, day: day + 1 };
+  return { yard: { ...tomorrow }, bakery: { ...tomorrow } };
 }
 
 // In its first hours 3.0 gave both places to older kingdoms, and nobody had asked the king. Such a kingdom is known by its people who

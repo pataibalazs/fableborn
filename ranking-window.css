@@ -1,0 +1,60 @@
+/* The ranking in the game, see src/ranking/window.js: its button and its window. Loaded after account.css; the frames, colours and buttons are those of the game. */
+.ranking-button { right: 5.6em; }
+.stage:has(.account:not([hidden])) .ranking-button { right: 10.3em; } /* left of the account */
+@media (min-aspect-ratio: 1/1) {
+  /* the way to the throne stands left of the whole row */
+  .stage:has(.ranking-button:not([hidden])) .home { right: 5.5em; }
+  .stage:has(.ranking-button:not([hidden])):has(.account:not([hidden])) .home { right: 7.9em; }
+}
+
+.ranking-window { width: 66em; height: fit-content; max-height: 94dvh; }
+.ranking-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1em; padding: 1.2em 1.9em .2em; }
+.ranking-tab {
+  display: flex; align-items: center; justify-content: center; gap: .4em; padding: .3em; border: 0; cursor: pointer; clip-path: var(--one-step);
+  font: 800 1.9em/1.2 'Baloo 2', 'Trebuchet MS', sans-serif; color: #2b1225; background: #ecdcc6;
+}
+.ranking-picture { display: grid; }
+.ranking-tab img { width: 1.75em; height: 1.25em; }
+.ranking-tab:hover { background: #f6e8d2; }
+.ranking-tab[aria-pressed='true'] { background: #fccb42; }
+.ranking-tab:focus-visible { outline: none; background: #fff18e; }
+
+.ranking-list { flex: 0 1 auto; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); padding: .8em 1.9em .4em; list-style: none; font-variant-numeric: tabular-nums; }
+.ranking-row { display: flex; align-items: center; gap: 1em; padding: .22em .9em; }
+.ranking-row > * { font-size: 1.8em; line-height: 1.3; }
+.ranking-place { flex: none; min-width: 2em; text-align: center; font-weight: 800; }
+.ranking-row[data-place] .ranking-place { background: var(--medal); clip-path: var(--one-step); }
+.ranking-row[data-place='1'] { --medal: #fccb42; }
+.ranking-row[data-place='2'] { --medal: #cfd2e0; }
+.ranking-row[data-place='3'] { --medal: #e5aa56; }
+.ranking-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-weight: 700; }
+.ranking-day { flex: none; color: #6d5361; font-weight: 600; }
+.ranking-amount { flex: none; min-width: 3.4em; text-align: right; font-weight: 800; }
+.ranking-amount.is-below { color: #b3263a; }
+.ranking-row.is-mine { background: #dff3d2; }
+.ranking-row .account-link { flex: none; font-size: 1.4em; }
+
+.ranking-words { padding: .8em 1em 1em; font-size: 1.9em; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+.ranking-foot { flex: none; display: grid; justify-items: start; gap: .8em; padding: 1em 1.9em 1.6em; }
+.ranking-foot .hint { font-size: 1.6em; line-height: 1.3; font-weight: 600; color: #6d5361; }
+.ranking-hidden .account-link { font-size: 1em; }
+
+.ranking-pager { flex: none; display: flex; justify-content: center; gap: 1em; padding: .8em 1.9em 1.4em; }
+.ranking-turn {
+  min-width: 7em; padding: .3em .8em; border: 0; cursor: pointer; clip-path: var(--one-step); font: 800 1.7em/1.2 'Baloo 2', 'Trebuchet MS', sans-serif;
+  color: #2b1225; background: #ecdcc6;
+}
+.ranking-turn.is-own { background: #dff3d2; }
+.ranking-turn:hover { background: #f6e8d2; }
+.ranking-turn:focus-visible { outline: none; background: #fff18e; }
+.ranking-window :is(.ranking-list, .ranking-words, .ranking-pager, .ranking-foot)[hidden] { display: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  .ranking-window { width: 94vw; }
+  .ranking-tab { font-size: 2.8em; }
+  .ranking-row > * { font-size: 2.6em; }
+  .ranking-row { padding-block: .4em; }
+  .ranking-words { font-size: 2.7em; }
+  .ranking-foot .hint { font-size: 2.3em; }
+  .ranking-turn { font-size: 2.5em; }
+}

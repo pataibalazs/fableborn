@@ -10,58 +10,6 @@ const ITEM_COLORS = {
   4: PALETTE.stone[4], 3: PALETTE.stone[3], 2: PALETTE.stone[2], 1: PALETTE.stone[1],
 };
 
-// ---- the paintings of Paloma Daub. They hang a little crooked.
-const KING_PAINTING_ROWS = [
-  'lgggggggggG',
-  'gcccccccccG',
-  'gcccgrgcccG',
-  'gcccgggcccG',
-  'gccckskcccG',
-  'gccchhhcccG',
-  'gccwhhhwccG',
-  'gcRRwhwRRcG',
-  'gRRRRwRRRRG',
-  'gRRRRwRRRRG',
-  'GGGGGGGGGGd',
-];
-const SHEEP_PAINTING_ROWS = [
-  'lgggggggggggggG',
-  'glggggggggggGgG',
-  'ggcccccccccccGG',
-  'ggcgcgccccccrGG',
-  'ggcgggcccccrrGG',
-  'ggc111ccccccrGG',
-  'gg1w1w1wwwcccGG',
-  'gg11111wwwwwcGG',
-  'ggc111wwwwwwwGG',
-  'ggccwwwwwwwwwGG',
-  'ggeewwwwwwwwwGG',
-  'ggeeewwwwwwweGG',
-  'ggeee1ee1e1eeGG',
-  'ggEEEeeEEEeeeGG',
-  'gGGGGGGGGGGGGGG',
-  'GGGGGGGGGGGGGGd',
-];
-
-// Every column hangs a bit lower than the one before it.
-function hangCrooked(layer, rows, left, top, columnsPerStep) {
-  layer.outlined((part) => {
-    const width = rows[0].length;
-    for (let column = 0; column < width; column += 1) {
-      const drop = Math.floor(column / columnsPerStep);
-      rows.forEach((row, y) => {
-        const color = ITEM_COLORS[row[column]];
-        part.dot(left + column, top + y + drop, color);
-      });
-    }
-  });
-}
-
-function hangPaintings(hall, count) {
-  if (count >= 1) hangCrooked(hall, KING_PAINTING_ROWS, 93, 20, 4);
-  if (count >= 2) hangCrooked(hall, SHEEP_PAINTING_ROWS, 124, 13, 6);
-}
-
 // ---- the mirrors of Count Valentin
 const MIRROR_ROWS = [
   '....gg....',
@@ -194,7 +142,6 @@ function placeDoor(hall, count) {
 // Called while the hall is drawn, before it gets its pale colours.
 function furnishHall(hall, things) {
   if (things.door >= 1) placeDoor(hall, things.door);
-  hangPaintings(hall, things.paintings);
   placeMirrors(hall, things.mirrors);
   if (things.armour >= 1) placeArmour(hall);
   if (things.shields >= 2) placeShieldRack(hall);
