@@ -11,35 +11,71 @@ const ON_MISSION = 'kenji-mission';
 // Only the wanted stories run, and none begins by itself but that of Kenji.
 function quietKingdom(seed = 1) {
   const run = loadRules(seed);
-  run('LATE_RULES.richFrom = Infinity; CROWN_RULES.richFrom = Infinity; GUEST_STORY_RULES.firstDay = Infinity');
+  run('LATE_RULES.firstDay = Infinity; CROWN_RULES.richFrom = Infinity; GUEST_STORY_RULES.firstDay = Infinity');
   run('Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity })');
   return new TestKingdom({ seed, amounts: TOWN, run });
 }
 
 const visitOf = (seen, id) => seen.find(({ request }) => request.id === id);
 
-test('on one evening in ten somebody is on his way, and every one of the nine comes some time', () => {
+test('each friend comes again after about 36 days, and they come in turn', () => {
   const run = loadRules(5);
   const friends = run('ENVOYS');
-  const drawn = Array.from({ length: 4000 }, () => run('drawEnvoy')(friends)).filter(Boolean);
-  const share = drawn.length / 4000;
-  assert.ok(share > 0.08 && share < 0.12, `${share}`);
-  assert.equal(new Set(drawn.map(({ id }) => id)).size, 9);
+  const wanted = run('GUEST_SETTINGS').daysBetweenFriends;
+  const metOn = {};
+  const breaks = [];
+  for (let day = 1; day <= 4000; day += 1) {
+    const friend = run('drawEnvoy')(friends, metOn);
+    if (!friend) continue;
+    if (metOn[friend.id]) breaks.push(day - metOn[friend.id]);
+    metOn[friend.id] = day;
+  }
+  const average = breaks.reduce((sum, days) => sum + days, 0) / breaks.length;
+  assert.equal(Object.keys(metOn).length, 9);
+  assert.ok(Math.abs(average - wanted) < 4, `${average}`);
+  assert.ok(Math.min(...breaks) >= 9, 'eight others are there in between');
 });
 
-test('every friend has a present and wants nothing for it', () => {
-  const run = loadRules();
-  const presents = Object.fromEntries(run('ENVOYS').map(({ look, change, teaches, stays }) => [look, plain({ ...change, ...teaches, ...(stays && { stays }) })]));
-  assert.deepEqual(presents, {
-    'desert-queen': { place: 'bakery', part: 'worker' }, 'tea-master': { stays: true }, highlander: { wood: 10 }, 'llama-trader': { bread: 20 }, hussar: { gold: 50 },
-    'mask-maker': { happiness: 5 }, singer: { people: 5 }, drummer: { gold: 50 }, northerner: { place: 'yard', part: 'axe' },
+// What they bring and want in a town of 150 people.
+function visitsOfFriends(run, places) {
+  const requests = run('ENVOYS').map(({ id, look }) => [look, run('envoyRequest')({ id }, TOWN, places)]);
+  const visits = requests.map(([look, { change, teaches, stays }]) => {
+    const amounts = Object.entries(change).filter(([, amount]) => amount !== 0);
+    return [look, plain({ ...Object.fromEntries(amounts), ...teaches, ...(stays && { stays }) })];
   });
+  return Object.fromEntries(visits);
+}
+
+test('the friends bring presents or offers, and what a large town pays is more', () => {
+  const run = loadRules();
+  const places = { bakery: run('new Bakery()'), yard: run('new Yard()') };
+  assert.deepEqual(visitsOfFriends(run, places), {
+    'desert-queen': { place: 'bakery', part: 'worker' }, 'tea-master': { stays: true }, highlander: { gold: -50, wood: 40, happiness: -4 },
+    'llama-trader': { gold: -45, bread: 45, happiness: 1 }, hussar: { gold: 50 }, 'mask-maker': { gold: -80, happiness: 11 },
+    singer: { gold: -40, people: 15, happiness: 1 }, drummer: { gold: 85, wood: -25, happiness: 1 }, northerner: { place: 'yard', part: 'axe' },
+  });
+  const inCity = run('envoyRequest')({ id: 'envoy-highlander' }, { ...TOWN, people: 3000 }, places);
+  assert.deepEqual(plain(inCity.change), { gold: -400, wood: 600, happiness: -4 });
+});
+
+test('an offer of a friend can be a present again with one word in the settings', () => {
+  const run = loadRules();
+  run('GUEST_SETTINGS').friendsComeWith['envoy-drummer'] = 'present';
+  assert.deepEqual(visitsOfFriends(run).drummer, { gold: 50 });
+});
+
+test('Aino builds a sledge when there is nothing left to sharpen', () => {
+  const run = loadRules();
+  const yard = run('new Yard()');
+  while (yard.canGetBetter('axe')) yard.addPart('axe');
+  const { northerner } = visitsOfFriends(run, { bakery: run('new Bakery()'), yard });
+  assert.deepEqual(northerner, { wood: -15, happiness: 7 });
 });
 
 test('the baker of Semira and the axes of Aino are one level more, for nothing', () => {
   const { audience, run } = quietKingdom();
   const answerYes = (look) => {
-    const request = run('envoyRequest')({ id: `envoy-${look}` });
+    const request = run('envoyRequest')({ id: `envoy-${look}` }, TOWN, audience.places);
     audience.begin(request, 1);
   };
   answerYes('desert-queen');
@@ -54,14 +90,14 @@ test('nobody teaches what cannot get better, nobody brings people on a closed ro
   audience.bakery.bought.worker = 6;
   audience.yard.isOpen = false;
   audience.storybook.facts.add('kenji-lives-here');
-  assert.deepEqual(looks(), ['highlander', 'llama-trader', 'hussar', 'mask-maker', 'singer', 'drummer']);
+  assert.deepEqual(looks(), ['highlander', 'llama-trader', 'hussar', 'mask-maker', 'singer', 'drummer', 'northerner']);
   audience.late.running.blocker = { days: 1, fights: [], tried: 0 };
   assert.equal(looks().includes('singer'), false);
 });
 
 function kingdomWithKenji(seed) {
   const kingdom = quietKingdom(seed);
-  const request = kingdom.run('envoyRequest')({ id: 'envoy-tea-master' });
+  const request = kingdom.run('envoyRequest')({ id: 'envoy-tea-master' }, TOWN, kingdom.audience.places);
   kingdom.audience.begin(request, 1);
   return kingdom;
 }

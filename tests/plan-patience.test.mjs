@@ -60,7 +60,7 @@ test('the tax collector and the angry villagers still come when the plan comes l
   page.audience.effects.running = []; // Monky could have calmed everybody on the first day
   const visitors = page.run("['tax-collector', 'angry-villagers'].map((id) => realmRequest({ id }))");
   const ids = visitors.map(({ id }) => id);
-  page.queue = page.audience.makeRoomFor(visitors, page.queue, page.day);
+  page.queue = page.audience.withPlacesFor(visitors, page.queue, page.day);
   keepPlan(page);
   openDoors(page);
   const day = page.playDay();

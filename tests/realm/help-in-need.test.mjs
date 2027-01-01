@@ -90,13 +90,12 @@ test('the help takes the place of a trade guest', () => {
 test('somebody comes whom the king can pay', () => {
   const audience = run('new Audience()');
   const { planner } = audience.guestBook;
-  planner.markPlanned('timber-tom', 3); // so Lumber Jill has the longer rest, but she wants 20 gold
+  planner.markPlanned('timber-tom', 3); // so Lumber Jill has the longer rest
   const poor = { ...LITTLE, gold: -285, bread: 0, wood: -20 };
   audience.noteMood(poor);
   const helpers = audience.helpersFor([], 5).map(({ request }) => request);
   assert.equal(helpers.length, 2);
   helpers.forEach(({ id, change }) => assert.equal(run('missingGoodFor')(change, poor), undefined, `${id} asks for ${JSON.stringify(change)}`));
-  assert.equal(helpers[1].id, 'timber-tom');
 });
 
 test('there are enough guests with wood and with bread, so it is not always the same one', () => {

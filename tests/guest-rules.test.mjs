@@ -1,0 +1,82 @@
+// The rules of the guests that the owner of the game has written down: what every no costs, what comes only once, how many come for free
+// on one day, and when Sir Osbert, Zark and the attackers come.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { TestKingdom } from './realm/kingdom.mjs';
+
+const TOWN = { gold: 900, bread: 400, wood: 300, people: 300, happiness: 70 };
+const DAYS = 160;
+const NO_COSTS_NOTHING = ['tax-collector', 'late-blocker', 'the-dark-one', 'mighty-envoy'];
+const ATTACKERS = ['attila-the-hungry', 'ragnar-lothbrok', 'grumbold', 'horrible-beast'];
+
+// Plays with the same amounts every morning, so that everybody finds what he needs. Returns all visits: { day, id, visit, ... }.
+function playLong(decide, { seed = 1, amounts = TOWN, days = DAYS } = {}) {
+  const kingdom = new TestKingdom({ seed, amounts });
+  const visits = [];
+  for (let day = 1; day <= days; day += 1) {
+    const seen = kingdom.playDay(decide);
+    seen.forEach((visit) => visits.push({ ...visit, day, id: visit.request.id }));
+    kingdom.sleep();
+    kingdom.amounts = { ...amounts };
+  }
+  return { kingdom, visits };
+}
+
+const yes = playLong(() => true);
+const no = playLong(() => false);
+
+test('every no costs at least 1 happiness, and only those who were named are free', () => {
+  const refused = no.visits.filter(({ accepted, before }) => !accepted && before.happiness > 20);
+  assert.ok(refused.length > 600);
+  refused.filter(({ id }) => !NO_COSTS_NOTHING.includes(id)).forEach(({ id, request, before, kingdom }) => {
+    const { happiness = 0 } = no.kingdom.rules.changeOfAnswer(request, false, 'trade', before);
+    assert.ok(happiness <= -1, `${id}: ${happiness}`);
+  });
+});
+
+test('on one day at most one of the planned guests asks for nothing', () => {
+  const { guests } = yes.kingdom.audience.guestBook;
+  for (let day = 2; day <= DAYS; day += 1) {
+    const today = no.visits.filter((visit) => visit.day === day && guests.has(visit.id));
+    const free = today.filter(({ request }) => request.isForFree);
+    assert.ok(free.length <= 1, `day ${day}: ${free.map(({ id }) => id)}`);
+  }
+});
+
+test('the big tree, the feast of Osmund and the weddings of Bridget do not come again', () => {
+  const linesOf = (id) => yes.visits.filter((visit) => visit.id === id).map(({ request }) => request.words);
+  const countOf = (id, pattern) => linesOf(id).filter((words) => pattern.test(words)).length;
+  assert.ok(linesOf('timber-tom').length > 15);
+  assert.equal(countOf('timber-tom', /big old tree/), 1);
+  const weddings = linesOf('bridget-again');
+  const laterOnes = weddings.slice(5);
+  assert.ok(laterOnes.length > 10);
+  laterOnes.forEach((words) => assert.match(words, /divorced at breakfast/));
+  const oneCountry = /Let us be one country/;
+  assert.ok(countOf('osmund-threeroof', oneCountry) <= 1);
+  assert.ok(no.visits.filter(({ id }) => id === 'osmund-threeroof').every(({ request }) => !/feast/.test(request.words)), 'no feast before they are one country');
+});
+
+test('Sir Osbert only talks about shouting people when they are unhappy', () => {
+  const ofOsbert = ({ id }) => id === 'sir-osbert-rustwick';
+  const calm = yes.visits.filter(ofOsbert);
+  assert.ok(calm.length > 10);
+  calm.filter(({ before }) => before.happiness >= 40).forEach(({ request }) => assert.doesNotMatch(request.words, /shouting|angry/));
+  const sad = playLong(() => false, { amounts: { ...TOWN, happiness: 35 }, days: 60 });
+  const heard = sad.visits.filter(ofOsbert).map(({ request }) => request.words);
+  assert.ok(heard.some((words) => /shouting|angry/.test(words)), `${heard}`);
+});
+
+test('Zark only comes when there is enough gold and wood for him', () => {
+  const ofZark = ({ id }) => id === 'zark-muckerberg';
+  assert.ok(no.visits.some(ofZark));
+  const withoutWood = playLong(() => false, { amounts: { ...TOWN, wood: 20 }, days: 60 });
+  assert.ok(!withoutWood.visits.some(ofZark));
+});
+
+test('the attackers keep away from each other, and each of them comes about every 17 days', () => {
+  const attacks = no.visits.filter(({ id }) => ATTACKERS.includes(id));
+  attacks.slice(1).forEach(({ day, id }, index) => assert.ok(day - attacks[index].day >= 3, `${id} on day ${day}`));
+  const daysBetween = DAYS / attacks.length;
+  assert.ok(daysBetween > 3.5 && daysBetween < 6, `one every ${daysBetween} days`);
+});

@@ -89,13 +89,13 @@ test('somebody who thinks a little buys a small thing every day or two, and a bi
   assert.ok(daysToBig >= 1 && daysToBig <= 10, `a big thing every ${daysToBig} days`);
 });
 
-test('he makes debts, but hardly ever sleeps with one, and is never stuck', () => {
+test('he makes debts, but hardly ever sleeps with one, and is seldom stuck', () => {
   const withDebts = sensible.filter(({ decisions }) => decisions.some(isOwing));
   assert.ok(withDebts.length >= KINGDOMS * 0.7, `only ${withDebts.length} kingdoms have debts`);
-  sensible.forEach(({ evenings }, i) => {
-    const stuck = Math.max(0, ...runsOf(evenings, isStuck));
-    assert.ok(stuck <= 5, `kingdom ${i + 1} is stuck for ${stuck} days`);
-  });
+  // In 3.0 every no costs happiness, so a few small towns fall into the unrest and need weeks to get out of it.
+  const longestTrouble = sensible.map(({ evenings }) => Math.max(0, ...runsOf(evenings, isStuck)));
+  const stuck = longestTrouble.filter((length) => length > 5);
+  assert.ok(stuck.length <= KINGDOMS * 0.2, `${stuck.length} kingdoms are stuck: ${stuck}`);
   const debts = sensible.flatMap(({ evenings }) => runsOf(evenings, isInDebt));
   const longest = Math.max(0, ...debts);
   assert.ok(longest <= 3, `a debt of ${longest} evenings`);
@@ -110,10 +110,10 @@ test('prices still mean something on day 60, and nearly two decisions a day are 
   assert.ok(aDay >= 1.5, `${aDay} dilemmas a day`);
 });
 
-test('a careful king has next to no trouble, but has to say no now and then', () => {
+test('a careful king, who says no whenever his reserve is in danger, pays for it with happiness, but has no debts', () => {
   const careful = playAll('careful');
   const stuckEvenings = careful.flatMap(({ evenings }) => evenings.filter(isStuck));
-  assert.ok(stuckEvenings.length <= 8, `${stuckEvenings.length} evenings in all kingdoms`); // of 1800; the secret group can bring one
+  assert.ok(stuckEvenings.length <= KINGDOMS * DAYS * 0.4, `${stuckEvenings.length} evenings in all kingdoms`); // since every no costs happiness
   careful.forEach(({ decisions, evenings }, i) => {
     const debts = evenings.filter(isInDebt);
     assert.ok(debts.length <= 5, `kingdom ${i + 1} has ${debts.length} evenings with a debt`);
@@ -122,7 +122,7 @@ test('a careful king has next to no trouble, but has to say no now and then', ()
   });
 });
 
-test('always yes leads into debt within days and brings the tax collector at once, always no costs little, but no king gets through two months with it', () => {
+test('always yes leads into debt within days and brings the tax collector at once, and always no brings the unrest within the first week', () => {
   const yes = playAll('yes');
   const firstDebts = yes.map(({ decisions }) => firstDayOf(decisions, isOwing));
   const firstTaxes = yes.map(({ decisions }) => firstDayOf(decisions, ({ request }) => request.id === 'tax-collector'));
@@ -130,12 +130,12 @@ test('always yes leads into debt within days and brings the tax collector at onc
   firstTaxes.forEach((day, i) => assert.ok(day <= firstDebts[i] + 1, `kingdom ${i + 1}: debt on day ${firstDebts[i]}, tax collector on day ${day}`));
   const no = playAll('no');
   const firstUnrests = no.map(({ evenings }) => firstDayOf(evenings, ({ mood }) => mood === 'unrest'));
-  const isLate = firstUnrests.every((day) => day >= 6 && day <= DAYS); // the false news of Zark can come early, see late/false-news.js
-  assert.ok(isLate, `unrest on days ${firstUnrests}`);
+  const isInFirstWeek = firstUnrests.every((day) => day >= 3 && day <= 7); // every no costs at least 1
+  assert.ok(isInFirstWeek, `unrest on days ${firstUnrests}`);
 });
 
 test('happiness is a number that lives: in a month most answers of a king who thinks a little move it, at once or by the evening', () => {
-  // The others are mostly a no that hurts nobody: it costs nothing.
+  // The others are mostly a yes to a trade: it is about the gold alone.
   const decisions = playAll('sensible').flatMap((kingdom) => kingdom.decisions);
   const ofTheMonth = decisions.filter(({ day }) => day <= 30);
   const moving = ofTheMonth.filter(({ differences, later }) => {
@@ -144,10 +144,10 @@ test('happiness is a number that lives: in a month most answers of a king who th
     return isMovedNow || isMovedLater;
   });
   const share = moving.length / ofTheMonth.length;
-  assert.ok(share >= 0.65, `only ${Math.round(share * 100)}% of the answers move the happiness`);
+  assert.ok(share >= 0.55, `only ${Math.round(share * 100)}% of the answers move the happiness`);
 });
 
-test('whoever says yes to five of seven and never looks into his purse feels the strict tax collector, but most evenings are calm', () => {
+test('whoever says yes to five of seven and never looks into his purse feels the strict tax collector and the deals that the people do not like', () => {
   let noesLeft = 0;
   let guestsLeft = 0;
   const player = {
@@ -171,7 +171,7 @@ test('whoever says yes to five of seven and never looks into his purse feels the
   const calm = evenings.filter(({ mood }) => mood === 'calm');
   const unrests = evenings.filter(({ mood }) => mood === 'unrest');
   // In 2.0 it was 1 evening in 18. In 3.0 nobody can send the tax collector away: he fills the purse up to 100 gold and takes 15, 20 or 25
-  // happiness and a little more. This king owes gold every third day, so it is 3 evenings in 10. That comes from this rule alone.
-  assert.ok(unrests.length <= evenings.length * 0.33, `${unrests.length} evenings of unrest`);
-  assert.ok(calm.length >= evenings.length * 0.55, `${calm.length} calm evenings of ${evenings.length}`);
+  // happiness and a little more. This king also signs every deal that costs happiness on every evening, and each of his noes costs 1.
+  assert.ok(unrests.length <= evenings.length * 0.5, `${unrests.length} evenings of unrest`);
+  assert.ok(calm.length >= evenings.length * 0.45, `${calm.length} calm evenings of ${evenings.length}`);
 });

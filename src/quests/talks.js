@@ -26,20 +26,7 @@ function memoryOfBride({ request, wasYes, visit }) {
   return { words: filled(no.words, { price }), changeIfRefused: sadder };
 }
 
-const MOUNTAIN_TALK = {
-  yes: { words: 'The three from last time are well, Your Majesty! One of them taught me to sing. So today two people are enough. If you say no, I howl all night. Yes?', people: -2 },
-  no: {
-    words: 'You said no last time, Your Majesty, and I howled all night. Now my voice is gone! Give me three people. If you say no, I can only whisper. Yes?',
-    sorry: 'Then I whisper all night. Can you hear me? No? What a pity.', changeIfRefused: { happiness: 0 },
-  },
-};
-
-function memoryOfMountain({ request, wasYes }) {
-  const { yes, no } = MOUNTAIN_TALK;
-  return wasYes ? { words: yes.words, change: { ...request.change, people: yes.people } } : no;
-}
-
-const MEMORY_TALKS = { 'bridget-again': memoryOfBride, mawrice: memoryOfMountain };
+const MEMORY_TALKS = { 'bridget-again': memoryOfBride };
 
 // ---- the request with its talk
 function withVoiceFromQueue(request, world) {

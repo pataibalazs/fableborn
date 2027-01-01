@@ -19,10 +19,13 @@ const cardOf = (page, id) => plain(page.audience.effects.arrived).find((gift) =>
 
 test('the evening knows the outcome, and it belongs to the line', async () => {
   const page = await openPage();
-  const luck = plain(page.run('LUCK'));
-  const seenInTheEvening = Object.entries(luck).filter(([, { isAtOnce }]) => !isAtOnce);
-  seenInTheEvening.forEach(([id, { outcomes, good, bad }]) => {
-    const linesOf = outcomes ? outcomes.map(({ lines }) => lines) : { good: good.lines, bad: bad.lines };
+  const everybody = [...page.audience.guestBook.guests.values()];
+  const seenInTheEvening = everybody.filter(({ visits }) => visits.some(({ isLucky }) => isLucky));
+  assert.ok(seenInTheEvening.length >= 8);
+  seenInTheEvening.forEach(({ id }) => {
+    const { outcomes, good, bad, share } = requestOf(page, id).luck;
+    const linesOfBoth = share === 0 ? { bad: bad.lines } : { good: good?.lines, bad: bad?.lines };
+    const linesOf = outcomes ? outcomes.map(({ lines }) => lines) : linesOfBoth;
     const seen = new Set();
     for (let day = 1; day <= 200; day += 1) {
       page.audience.begin(requestOf(page, id), day);
@@ -45,14 +48,14 @@ test('an illness is an outcome as well, and what happens in any case has none', 
 
 test('the picture of Al Liance shows whom he brings tomorrow, and there is none on an evening without news', async () => {
   const page = await openPage();
-  page.run('ENVOY_RULES').chance = 0.5;
+  page.run('GUEST_SETTINGS').daysBetweenFriends = 18; // twice as often as in the game
   const envoys = plain(page.run('ENVOYS').map(({ id, look }) => ({ id, look })));
   page.audience.begin(requestOf(page, 'al-liance'), 1);
   let newsCount = 0;
   for (let day = 1; day <= 40; day += 1) {
     page.audience.endDay(day, START);
     const card = cardOf(page, 'al-liance');
-    const [coming] = plain(page.audience.effects.envoysOfTomorrow());
+    const [coming] = plain(page.audience.effects.envoysOfTomorrow(page.audience.places));
     assert.equal(coming !== undefined, card !== undefined, `day ${day}`);
     if (!card) continue;
     newsCount += 1;
@@ -78,19 +81,22 @@ test('a save keeps the outcome before the evening and in the middle of it', asyn
   });
 });
 
-test('only the race of Lightning is left to luck: half the time it pays twice the price', async () => {
+test('the races of Thunder and Lightning are left to luck, and the third snail never wins', async () => {
   const page = await openPage();
   const { visits, movesOn } = page.audience.guestBook.guests.get('nanette-slick');
-  assert.deepEqual(plain(visits.map(({ isLucky }) => isLucky === true)), [false, true, false]);
+  assert.deepEqual(plain(visits.map(({ isLucky }) => isLucky === true)), [true, true, true]);
   assert.equal(movesOn, false, 'she tells the story in its order');
-  const race = { ...visits[1], id: 'nanette-slick', change: { gold: -70 } };
+  const race = { ...visits[1], id: 'nanette-slick' };
   const draw = page.run('drawLuck');
   const results = Array.from({ length: 2000 }, () => plain(draw(race, 1)));
   const wins = results.filter(({ outcome }) => outcome === 'good');
   assert.ok(wins.length > 850 && wins.length < 1150, `${wins.length} of 2000`);
-  wins.forEach(({ change }) => assert.deepEqual(change, { gold: 140 }));
+  const stake = -race.change.gold;
+  wins.forEach(({ change }) => assert.ok(change.gold > stake, `${change.gold} for ${stake}`));
   results.filter(({ outcome }) => outcome === 'bad').forEach(({ change }) => assert.deepEqual(change, {}));
-  assert.equal(draw({ ...visits[0], id: 'nanette-slick' }, 1), null);
+  const emperor = { ...visits[2], id: 'nanette-slick' };
+  const lost = Array.from({ length: 200 }, () => draw(emperor, 1).outcome);
+  assert.ok(lost.every((outcome) => outcome === 'bad'));
 });
 
 test('an older kingdom without outcomes is still opened, and nonsense is not', async () => {

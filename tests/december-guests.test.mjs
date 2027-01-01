@@ -11,32 +11,35 @@ const START = { gold: 1000, bread: 100, wood: 50, people: 100, happiness: 50 };
 const requestOf = (id, visit = 0) => ({ ...guests.get(id).visits[visit], id });
 const lookOf = ({ id, carries }) => run('new GuestBook()').lookOf(id, carries);
 
-test('Ragnar and Attila take a tenth of the people, at least two and three, and leave sad people behind, sadder in a larger town', () => {
-  const ragnar = (people) => plain(run('hungryRequest')(requestOf('ragnar-lothbrok'), { ...START, people }).changeIfRefused);
-  const attila = (people) => plain(run('hungryRequest')(requestOf('attila-the-hungry'), { ...START, people }).changeIfRefused);
-  assert.deepEqual(ragnar(100), { happiness: -5, people: -10 });
-  assert.deepEqual(ragnar(50), { happiness: -3, people: -5 });
-  assert.deepEqual(ragnar(20), { happiness: -3, people: -2 });
-  assert.deepEqual(attila(100), { happiness: -5, people: -10 });
-  assert.deepEqual(attila(121), { happiness: -7, people: -12 });
-  assert.deepEqual(attila(1015), { happiness: -10, people: -101 });
-  assert.deepEqual(attila(20), { happiness: -3, people: -3 });
-  assert.deepEqual(attila(5), { happiness: -3 }, 'the last ones stay');
+test('Ragnar and Attila take a tenth of the people and leave sad people behind, sadder in a larger town', () => {
+  ['ragnar-lothbrok', 'attila-the-hungry'].forEach((id) => {
+    const afterNo = (people) => plain(run('requestWithNumbers')(requestOf(id), { ...START, people }).changeIfRefused);
+    assert.deepEqual(afterNo(100), { people: -10, happiness: -5 });
+    assert.deepEqual(afterNo(50), { people: -5, happiness: -5 });
+    assert.deepEqual(afterNo(1010), { people: -101, happiness: -10 });
+    assert.equal(afterNo(5).people, 0, 'the last ones stay');
+  });
 });
 
-test('Kingsley always insults the people, and nothing else', () => {
+test('Kingsley insults the people, or they pay him for it: one of the two, by chance', () => {
   const audience = run('new Audience()');
-  for (let day = 1; day <= 50; day += 1) {
-    audience.begin(requestOf('kingsley-knockoff'), day);
+  const outcomes = [];
+  for (let day = 1; day <= 200; day += 1) {
+    const ready = audience.readyRequest(requestOf('kingsley-knockoff'), day, START);
+    audience.begin(ready, day);
     const after = withoutRealm(run, START, plain(audience.endDay(day, START)));
-    assert.deepEqual(after, { ...START, happiness: START.happiness - 8 });
     const { line, outcome } = audience.effects.arrived.find(({ id }) => id === 'kingsley-knockoff');
+    const expected = [{ ...START, happiness: START.happiness - 8 }, { ...START, gold: START.gold + 25 }];
+    assert.deepEqual(after, expected[outcome]);
     assert.ok(line.length > 20);
-    assert.equal(outcome, 0);
+    outcomes.push(outcome);
+    audience.whenAsked = null;
   }
+  const insults = outcomes.filter((outcome) => outcome === 0).length;
+  assert.ok(insults > 70 && insults < 130, `${insults} of 200`);
 });
 
-test('Al Liance comes alone, and his deal brings nothing but people: news on about every tenth evening, and somebody in the morning', async () => {
+test('Al Liance comes alone, and his deal brings nothing but friends: news on about every fourth evening, and somebody in the morning', async () => {
   const ENVOYS = plain(run('ENVOYS').map(({ id, announced }) => ({ id, announced })));
   const request = requestOf('al-liance');
   const page = await openPage();
@@ -50,7 +53,7 @@ test('Al Liance comes alone, and his deal brings nothing but people: news on abo
     const evening = withoutRealm(run, START, plain(page.audience.endDay(day, START)));
     assert.deepEqual(evening, START, `day ${day}`);
     const news = effects.arrived.filter(({ id }) => id === 'al-liance');
-    const coming = plain(effects.envoysOfTomorrow());
+    const coming = plain(effects.envoysOfTomorrow(page.audience.places));
     assert.equal(news.length, coming.length, `day ${day}`);
     if (coming.length === 0) continue;
     const [{ id }] = coming;
@@ -58,15 +61,15 @@ test('Al Liance comes alone, and his deal brings nothing but people: news on abo
     told.push(id);
     page.audience.record(coming[0], day + 1, true, 1);
   }
-  assert.ok(told.length > evenings * 0.06 && told.length < evenings * 0.14, `${told.length} of ${evenings} evenings`);
+  assert.ok(told.length > evenings * 0.2 && told.length < evenings * 0.3, `${told.length} of ${evenings} evenings`);
   assert.equal(new Set(told).size, ENVOYS.length, 'all of them come');
   const { audience } = await openPage({ saved: page.save() });
   assert.deepEqual(plain(audience.effects.heard), plain(page.audience.effects.heard));
   audience.effects.askToStop('al-liance');
-  assert.deepEqual(plain(audience.effects.envoysOfTomorrow()), []);
+  assert.deepEqual(plain(audience.effects.envoysOfTomorrow(audience.places)), []);
 });
 
-test('the nine friends of Al Liance stand beside him, take the place of a guest, and bring a present for nothing', async () => {
+test('the nine friends of Al Liance stand beside him, take the place of a guest, and say what they bring and what it costs', async () => {
   const page = await openPage();
   const { audience } = page;
   const ENVOYS = run('ENVOYS');
@@ -74,7 +77,7 @@ test('the nine friends of Al Liance stand beside him, take the place of a guest,
   assert.equal(new Set(ENVOYS.map(({ id }) => audience.personOf(id).look.id)).size, 9);
   ENVOYS.forEach(({ id, announced }) => {
     const planned = audience.guestBook.requests.slice(0, 7);
-    const coming = audience.makeRoomFor([{ id }], planned, 2);
+    const coming = audience.withPlacesFor([{ id }], planned, 2);
     assert.equal(coming.length, planned.length, 'never one decision more');
     const waiting = coming.find((request) => request.id === id);
     const request = audience.readyRequest(waiting, 2, START);
@@ -82,9 +85,9 @@ test('the nine friends of Al Liance stand beside him, take the place of a guest,
     request.bubbles.forEach((bubble) => assert.ok(bubble.length <= 180, bubble));
     assert.ok(announced.length <= 80, announced); // it stands below the picture of the evening
     [request.thanks, request.sorry].forEach((words) => assert.ok(words.length <= 66, words));
-    const { happiness, ...goods } = request.change;
-    const amounts = [happiness ?? 0, ...Object.values(goods)];
-    assert.ok(amounts.every((amount) => amount >= 0), `${id} asks for nothing`);
+    const amounts = Object.values(request.change);
+    const price = request.change.gold < 0 ? -request.change.gold : 0;
+    assert.ok(price === 0 || request.words.includes(`${price} gold`), `${id} says his price`);
     const isSpecial = request.teaches !== undefined || request.stays === true;
     assert.ok(isSpecial || amounts.some((amount) => amount > 0), `${id} brings something`);
     assert.deepEqual(plain(request.changeIfRefused), {}, 'nobody is hurt when they go home');
@@ -124,13 +127,13 @@ test('Monky comes first when the people are angry, and after his work nobody rio
   const { planner } = audience.guestBook;
   audience.noteMood(START);
   assert.equal(planner.isUrgent('monky'), false);
-  assert.equal(planner.extraRestOf('monky'), 10);
+  assert.equal(planner.daysOf('monky'), planner.settingsOf('monky').days);
   audience.noteMood({ ...START, happiness: 0 });
   assert.equal(planner.isUrgent('monky'), true);
-  assert.equal(planner.extraRestOf('monky'), 0);
+  assert.equal(planner.daysOf('monky'), run('GUEST_SETTINGS').daysWhenUrgent);
   const queue = ['old-nemo', 'nanette-slick', 'linus-hum'].map((id) => requestOf(id));
   const angry = [{ id: 'angry-villagers' }];
-  const comingOf = () => audience.makeRoomFor(angry, queue, 2).filter(({ id }) => id === 'angry-villagers').length;
+  const comingOf = () => audience.withPlacesFor(angry, queue, 2).filter(({ id }) => id === 'angry-villagers').length;
   assert.equal(comingOf(), 1);
   audience.begin(requestOf('monky'), 1);
   assert.equal(comingOf(), 0);
@@ -140,5 +143,5 @@ test('Monky comes first when the people are angry, and after his work nobody rio
 
 test('the party of the crab makes happy people happier, too', () => {
   const change = (happiness) => plain(run('changeOfAnswer')(requestOf('sir-rave-of-the-crab'), true, 'funny', { ...START, happiness }));
-  assert.deepEqual([change(20), change(70)], [{ gold: -200, happiness: 12 }, { gold: -200, happiness: 12 }]);
+  assert.deepEqual([change(20), change(70)], [{ gold: -50, wood: -25, happiness: 12 }, { gold: -50, wood: -25, happiness: 12 }]);
 });

@@ -10,7 +10,7 @@ const DEALS = ['shady-sid', 'adam-wondra', 'sven-sweatson', 'baron-bubbles'];
 // Only the story of the test runs, and none begins by itself.
 function kingdomWith(id, { seed = 1, day = 30, amounts = {}, deals = [] } = {}) {
   const run = loadRules(seed);
-  run('LATE_RULES.richFrom = Infinity');
+  run('LATE_RULES.firstDay = Infinity');
   run('CROWN_RULES.richFrom = Infinity');
   run('Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity })'); // his soldiers would take gold and people in between
   run('GUEST_STORY_RULES.firstDay = Infinity');
@@ -46,55 +46,48 @@ const nextDay = (kingdom, amounts) => {
 
 // ---- roaches
 const isExterminator = ({ request }) => request.id === 'exterminator';
-const alwaysVisits = (king, chance) => king.run(`ROACH_RULES.chanceOfVisit = ${chance}`);
 
-test('roaches: every evening one loaf in five is thrown away, and one payment ends it', () => {
+test('roaches: they eat of the bread every evening, and one payment ends it', () => {
   const king = kingdomWith('roaches');
   assert.match(king.audience.late.announcement, /roaches in your storeroom/);
-  alwaysVisits(king, 1);
   playDay(king, () => false);
   const first = giftOf(king, 'roaches');
-  const breadBefore = king.amounts.bread - first.change.bread;
-  assert.equal(-first.change.bread, Math.ceil(breadBefore / 5));
+  assert.equal(first.change.bread, -2, 'a small part of a supper');
   assert.equal(first.change.happiness, undefined);
   assert.equal(first.picture, 'roaches-bad');
   assert.equal(king.audience.late.announcement, undefined, 'the herald says it once');
   nextDay(king, RICH);
   const [visit] = playDay(king, () => true).filter(isExterminator);
-  assert.equal(visit.request.change.gold, -500, 'a quarter of the gold');
-  assert.match(visit.request.words, /500 gold/);
+  assert.equal(visit.request.change.gold, -400, 'a fifth of the gold');
+  assert.match(visit.request.words, /400 gold/);
   const last = giftOf(king, 'roaches');
   assert.equal(last.picture, 'roaches-good');
   assert.equal(last.change.bread, undefined);
   assert.equal(ownOf(king, 'roaches'), null);
 });
 
-test('roaches: they stay after a no, and the exterminator comes on about every second day', () => {
-  let days = 0;
-  let visits = 0;
+test('roaches: after a no the exterminator does not ask again, and they move on by themselves', () => {
   for (let seed = 1; seed <= 12; seed += 1) {
     const king = kingdomWith('roaches', { seed });
-    for (let day = 0; day < 10; day += 1) {
+    let visits = 0;
+    let evenings = 0;
+    while (ownOf(king, 'roaches')) {
       visits += playDay(king, () => false).filter(isExterminator).length;
-      days += 1;
-      assert.ok(ownOf(king, 'roaches'));
+      evenings += 1;
       nextDay(king, RICH);
     }
+    assert.equal(visits, 1);
+    assert.ok(evenings >= 3 && evenings <= 10, `${evenings}`); // the first evening has no visit in this test, and on the last one they go
   }
-  const share = visits / days;
-  assert.ok(share > 0.35 && share < 0.65, String(share));
 });
 
-test('roaches: they need a full storeroom, move on from an empty one, and a poor king pays little', () => {
-  const king = kingdomWith('roaches', { amounts: { bread: 0 } });
+test('roaches: they need bread for two evenings and a king who can pay, and eat more in a larger town', () => {
+  const king = kingdomWith('roaches');
   const { isReady } = king.run('LATE_STORIES').get('roaches');
-  assert.equal(isReady({ amounts: { ...RICH, bread: 400 }, audience: king.audience }), true);
-  assert.equal(isReady({ amounts: { ...RICH, bread: 60 }, audience: king.audience }), false);
-  playDay(king, () => false);
-  assert.equal(ownOf(king, 'roaches'), null);
-  assert.equal(giftOf(king, 'roaches').picture, 'roaches-good');
-  const priceOf = king.run('priceOfExterminator');
-  assert.deepEqual([900, 100, -50].map((gold) => priceOf({ gold })), [220, 20, 20]);
+  const comesTo = (amounts) => isReady({ amounts: { ...RICH, ...amounts }, audience: king.audience });
+  assert.deepEqual([comesTo({}), comesTo({ bread: 30 }), comesTo({ people: 199 }), comesTo({ gold: 70 })], [true, false, false, false]);
+  const eatenIn = (people, bread = 1000) => king.run('breadOfRoaches')({ ...RICH, people, bread });
+  assert.deepEqual([eatenIn(200), eatenIn(2000), eatenIn(2000, 3)], [2, 16, 3], 'and never more than there is');
 });
 
 test('roaches: the paper has the bread of until now and of tonight', () => {
@@ -103,7 +96,7 @@ test('roaches: the paper has the bread of until now and of tonight', () => {
   const thrown = -giftOf(king, 'roaches').change.bread;
   nextDay(king, RICH);
   const [paper] = plain(king.audience.late.papers(king.day, king.amounts));
-  assert.deepEqual(paper.rows.map(([, value]) => value), [String(thrown), '40']);
+  assert.deepEqual(paper.rows.map(([, value]) => value), [String(thrown), '2']);
   king.reopen();
   assert.deepEqual(plain(king.audience.late.papers(king.day, king.amounts))[0], paper, 'also after closing the page');
 });
@@ -280,37 +273,37 @@ test('fire: with help the whole town is happy, and whoever finds no place today 
   const [first] = seen;
   assert.equal(first.request.id, 'fire-family');
   assert.equal(first.request.change.gold, -Math.floor(before.gold / 50) * 10, 'a fifth of the gold');
-  assert.equal(first.request.change.wood, -60, 'or 15% of the wood, when that is more');
+  assert.equal(first.request.change.wood, -30);
   assert.deepEqual(giftOf(king, 'fire').change, { happiness: 15 });
   assert.equal(giftOf(king, 'fire').picture, 'fire-good');
   assert.equal(ownOf(king, 'fire'), null);
 });
 
-test('fire: without help the people are unhappy, and a fifth of them leaves', () => {
+test('fire: without help the people are unhappy, and a tenth of them leaves', () => {
   const king = kingdomWith('fire', { amounts: LARGE_TOWN });
   playDay(king, () => false);
   nextDay(king, { ...RICH, ...LARGE_TOWN });
   playDay(king, () => false);
   const { people, happiness } = giftOf(king, 'fire').change;
   assert.equal(happiness, -15);
-  assert.ok(people <= -56 && people >= -66, String(people));
+  assert.ok(people <= -28 && people >= -34, String(people));
   assert.equal(giftOf(king, 'fire').picture, 'fire-bad');
   assert.equal(ownOf(king, 'fire'), null);
 });
 
 test('fire: its price, and only in a large town with a king who can pay it', () => {
   const run = loadRules();
-  const priceOf = run('priceAfterFire');
-  assert.deepEqual(plain(priceOf({ gold: 200, wood: 70 })), { gold: 150, wood: 60 });
-  assert.deepEqual(plain(priceOf({ gold: 1234, wood: 1000 })), { gold: 240, wood: 150 });
-  const { isReady } = run("LATE_STORIES.get('fire')");
-  const town = { gold: 150, wood: 60, bread: 0, people: 201, happiness: 50 };
+  const { isReady, requestOf } = run("LATE_STORIES.get('fire')");
+  const town = { gold: 80, wood: 30, bread: 0, people: 200, happiness: 50 };
+  const priceOf = (amounts) => plain(requestOf({ amounts: { ...town, ...amounts } }).change);
+  assert.deepEqual(priceOf({}), { gold: -80, wood: -30 });
+  assert.deepEqual(priceOf({ gold: 2000, wood: 1000, people: 3000 }), { gold: -400, wood: -100 });
   assert.equal(isReady({ amounts: town }), true);
-  [{ people: 200 }, { gold: 149 }, { wood: 59 }].forEach((less) => assert.equal(isReady({ amounts: { ...town, ...less } }), false));
+  [{ people: 199 }, { gold: 79 }, { wood: 29 }].forEach((less) => assert.equal(isReady({ amounts: { ...town, ...less } }), false));
 });
 
 // ---- the statues
-for (const [id, visitor, evening] of [['statue-fine', 'sculptor-fine', { happiness: 3 }]]) {
+for (const [id, visitor, evening] of [['statue-fine', 'sculptor-fine', { happiness: 4 }]]) {
   test(`${id}: a deal like every other one, and unhappy people pull it down`, () => {
     const king = kingdomWith(id);
     playDay(king, () => true);
@@ -350,12 +343,13 @@ for (const [id, visitor, evening] of [['statue-fine', 'sculptor-fine', { happine
   });
 }
 
-test('the sculptor only comes to a rich king with calm people', () => {
+test('the sculptor only comes to a king with enough gold and calm people', () => {
   const king = kingdomWith('fire');
   const statue = king.run('LATE_STORIES').get('statue-fine');
   const world = () => ({ ...king.audience.late.world, amounts: RICH });
   assert.equal(statue.isReady(world()), true);
-  assert.equal(statue.isReady({ ...world(), amounts: { ...RICH, gold: 990 } }), false, 'never more than half of the gold');
+  assert.equal(statue.isReady({ ...world(), amounts: { ...RICH, gold: 490 } }), false);
+  assert.equal(statue.isReady({ ...world(), amounts: { ...RICH, happiness: 20 } }), false);
 });
 
 // ---- the strike

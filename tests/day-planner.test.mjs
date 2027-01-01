@@ -19,7 +19,7 @@ run(`function setSeed(seed) {
     return state / 4294967296;
   };
 }`);
-const mix = { ...run('DAY_MIX') };
+const ROLES = ['villager', 'funny', 'trade'];
 
 // Returns one entry for every day: { day, guests: [{ id, role, size, isAnimal, accepted, effect, isNew }] }.
 function playKingdom(seed, king) {
@@ -53,19 +53,12 @@ const kingdoms = Object.entries(KINGS).flatMap(([name, king]) => {
 const countOf = (guests, isWanted) => guests.filter(isWanted).length;
 const hasRole = (wanted) => ({ role }) => role === wanted;
 
-test('every day has exactly seven guests of today, mostly mixed as it should be', () => {
-  let usualCount = 0;
-  let dayCount = 0;
+test('every day has exactly seven guests of today', () => {
   kingdoms.forEach(({ name, days, known }) => days.forEach(({ day, guests }) => {
     const place = `${name}, day ${day}`;
     assert.equal(guests.length, 7, place);
     assert.ok(guests.every(({ id }) => known.get(id).comesToCourt), place);
-    ['villager', 'funny'].forEach((role) => assert.ok(countOf(guests, hasRole(role)) >= 1, `${place}: no ${role}`));
-    const isUsual = Object.keys(mix).every((role) => countOf(guests, hasRole(role)) === mix[role]);
-    if (isUsual) usualCount += 1;
-    dayCount += 1;
   }));
-  assert.ok(usualCount >= dayCount * 0.4, `${usualCount} of ${dayCount} days`);
 });
 
 // Some leave for ever, and thirteen people cannot fill seven places on two days.
@@ -101,7 +94,7 @@ test('the average day', (context) => {
     const allDays = kingdoms.filter((kingdom) => kingdom.king === king).flatMap((kingdom) => kingdom.days);
     const days = allDays.filter(({ day }) => day >= first && day <= last);
     const average = (isWanted) => (countOf(days.flatMap(({ guests }) => guests), isWanted) / days.length).toFixed(2);
-    const roles = Object.keys(mix).map((role) => `${role} ${average(hasRole(role))}`);
+    const roles = ROLES.map((role) => `${role} ${average(hasRole(role))}`);
     const others = [
       `all ${average(() => true)}`, `animals ${average(({ isAnimal }) => isAnimal)}`,
       `returning ${average(({ isNew }) => !isNew)}`, `big ${average(({ size }) => size === 'big')}`,

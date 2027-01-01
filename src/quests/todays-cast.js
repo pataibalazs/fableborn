@@ -511,7 +511,7 @@ const EVENING_EVENTS = {
     ],
   },
   // The people have gone with the yes. All of them together bring more from visit to visit, but each of them less: 8 gold at first
-  // and 5 at last, because the town grows. It is always less than Giga Chadwick takes for a new one.
+  // and 5 at last, because the town grows.
   'madame-dusa': {
     title: 'People of gold', changes: ['g40', 'g75', 'g100', 'g150', 'g215'],
     lines: [

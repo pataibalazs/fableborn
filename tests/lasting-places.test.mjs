@@ -24,8 +24,8 @@ test('after a no a guest comes back with his next words, or with the same when h
     const { page, request } = await meetOnFirstDay(id, false);
     const { lastPlanned, nextDay } = page.audience.guestBook.planner.history.get(id);
     assert.equal(lastPlanned, 1, `${id} is not away for ever`);
-    assert.equal(nextDay, 9);
-    const { visits, movesOn } = page.audience.guestBook.guests.get(id);
+    const { visits, movesOn, days } = page.audience.guestBook.guests.get(id);
+    assert.equal(nextDay, 1 + days + 1);
     assert.equal(movesOn, !askAgain.includes(id), id);
     const expected = movesOn ? visits[1].words : request.words;
     assert.equal(page.audience.guestBook.requestOf(id).words, expected, id);
@@ -55,7 +55,7 @@ const requestAt = (page, id, visit) => {
 };
 
 test('luck is decided with the yes, comes in the evening, and whoever was lucky for good does not come again', async () => {
-  const goodDays = { 'granny-purl': 400, 'scarlet-the-pirate': 500 };
+  const goodDays = { 'granny-purl': 400, 'scarlet-the-pirate': 250 };
   for (const [id, prize] of Object.entries(goodDays)) {
     const page = await openPage({ protocol: 'file:' });
     const { audience } = page;
@@ -70,7 +70,7 @@ test('luck is decided with the yes, comes in the evening, and whoever was lucky 
       const isGood = left.gold === prize;
       if (isGood) goodCount += 1;
       assert.equal(audience.storybook.facts.has(`gone-${id}`), isGood);
-      if (!isGood) assert.deepEqual({ ...left }, { happiness: 1 });
+      if (!isGood) assert.deepEqual({ ...left }, {});
     }
     assert.ok(goodCount > rounds * 0.07 && goodCount < rounds * 0.13, `${id}: ${goodCount} of ${rounds}`);
     audience.storybook.facts.add(`gone-${id}`);
@@ -87,23 +87,22 @@ test('Sir Evenfall wins on even days and Sir Oddbright on odd ones, always, and 
     for (let day = 1; day <= 40; day += 1) {
       const { isGood, change, line, isLast } = drawLuck(request, day);
       assert.equal(isGood, day % 2 === rest, `${id} on day ${day}`);
-      assert.equal(change.gold, isGood ? 100 : undefined, `${id} on day ${day}`);
+      assert.equal(change.gold, isGood ? 65 : undefined, `${id} on day ${day}`);
       assert.ok(line.length > 0 && !isLast);
     }
   });
 });
 
-test('Brock takes everything, but not more than he can carry, and gives to a king who has nothing', async () => {
+test('Brock takes a fifth of the gold, and at least what a small town can pay', async () => {
   const page = await openPage({ protocol: 'file:' });
   const ready = (gold) => page.run('readyRequest')(requestAt(page, 'griselda-the-witch', 0), 1, amountsWith(gold));
-  assert.equal(ready(120).change.gold, -120);
-  assert.equal(ready(300).change.gold, -300);
-  assert.equal(ready(5000).change.gold, -300);
-  assert.match(ready(5000).words, /300 gold/);
-  assert.equal(ready(0).change.gold, 10);
-  assert.equal(ready(-50).change.gold, 10);
-  const lucky = page.run('goodLuckChange')(page.run("LUCK['griselda-the-witch']"), ready(120));
-  assert.equal(lucky.gold, 1200);
+  assert.equal(ready(120).change.gold, -30);
+  assert.equal(ready(300).change.gold, -60);
+  assert.equal(ready(5000).change.gold, -1000);
+  assert.match(ready(5000).words, /1000 gold/);
+  assert.equal(ready(0).change.gold, -30);
+  assert.equal(ready(120).luck.good.change.gold, 300);
+  assert.match(ready(120).words, /300 gold/);
 });
 
 test('the magic lasts until the last decision of the day, begins only with a yes, and is kept in the save', async () => {

@@ -11,9 +11,9 @@ const newBook = () => run('new GuestBook()');
 
 // What the guest says when the thing comes, before or after the yes.
 const WORDS_OF = {
-  honey: /brought you honey/, pumpkin: /FOLLOWS me everywhere/, mug: /threw my cup away/, egg: /eleven eggs/, painting: /threw paint at a wall/, chest: /their chest of gold/,
+  honey: /brought you honey/, pumpkin: /FOLLOWS me everywhere/, mug: /soup/, egg: /eleven eggs/, painting: /threw paint at a wall/, chest: /Their chest has/,
   map: /That is jam/, mushrooms: /sang all night/, pot: /sip/, daisy: /apple/, flower: /A thousand roses/,
-  blanket: /longest scarf/, key: /ALL your gold/, spoon: /go hunting for you/, star: /./,
+  blanket: /a scarf for a horse/, key: /a trick with gold/, spoon: /cat|paw|spoon|silver|mouse|mice/i, star: /./,
 };
 
 test('every thing belongs to one guest, and nothing is there twice', () => {

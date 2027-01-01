@@ -13,13 +13,14 @@ const ALL_SIZES = { ...SIZES, small: { width: 1100, height: 620 } };
 const HOLD = 'places.realUpdate ??= places.update; places.update = () => {}; var tick = (seconds) => { for (let i = 0; i < seconds * 20; i += 1) places.realUpdate(1 / 20); };';
 
 // "id" stands before the king and says these bubbles for this price.
-const speak = (bubbles, { id = 'paloma-daub', gold = -10 } = {}) => `{
+const speak = (bubbles, { id = 'paloma-daub', gold = -10, keepsPieces = false } = {}) => `{
   const { first } = game.queue;
   const { name, rank, look } = audience.personOf('${id}');
   const usual = audience.guestBook.guests.has('${id}') ? audience.guestBook.requestOf('${id}') : {};
   const said = spokenWords(${JSON.stringify(bubbles.join(' // '))});
   first.look = look;
-  first.request = { ...usual, ...said, id: '${id}', name, rank, look, thanks: 'Thank you.', sorry: 'Oh.', change: { gold: ${gold} } };
+  const { plan, ${keepsPieces ? '' : 'sells, '}...others } = usual; // without a plan nothing is worked out, and he says what stands here
+  first.request = { ...others, ...said, id: '${id}', name, rank, look, thanks: 'Thank you.', sorry: 'Oh.', change: { gold: ${gold} } };
   game.startAsking();
 }`;
 const seen = (tab) => tab.run(`({
@@ -137,7 +138,7 @@ test('after a window the focus is on Continue, so Space does not open the window
 
 test('closed and opened again between two bubbles, nothing is decided and the same guest begins again', options, async () => {
   const tab = await page.open();
-  const change = `audience.guestBook.guests.forEach(({ visits }) => visits.forEach((visit) => Object.assign(visit, spokenWords('Wait. // ' + visit.words))));`;
+  const change = `audience.guestBook.guests.forEach(({ visits }) => visits.forEach((visit) => Object.assign(visit, spokenWords('Wait. // ' + visit.words), { plan: undefined })));`;
   await tab.run(`goTo('asking'); ${change} ${speak(THREE)} talkOver(); saveKingdom()`);
   const before = await tab.run('kingdomNow()');
   await reopen(tab);
@@ -155,6 +156,7 @@ test('a whole day of guests with two bubbles ends in the evening, also with taxe
       if (visit.again !== undefined) visit.again = \`Wait, {gold} {price}. // \${visit.again}\`; // the collector was here yesterday, too
     };
     REALM_VISITORS.forEach(({ visits, forcedVisits = [] }) => [...visits, ...forcedVisits].forEach(withOneMore));
+    audience.bakery.isOpen = true; // so the baker does not come on the second day
     goTo('asking'); setStock(${JSON.stringify(WORST)}); finishDay(false); setStock({ gold: -300, happiness: 60 }); // glad people, or angry ones could push in, too
   }`); // the tax of the evening is spent
   await tab.run('goOn()');
@@ -186,10 +188,11 @@ test('the Dark One can say more before his two questions, and a seller before he
   await tab.run('game.guess(audience.riddle.right[0])');
   assert.equal(await tab.run('game.questionsDone'), 1);
   assert.equal(await tab.run("document.querySelector('.words-room').childElementCount"), 0);
+  await tab.run('game.guess(1)'); // he plays on
   await tab.run('game.guess(audience.riddle.right[1])');
   assert.deepEqual(await tab.run('[game.state, game.decisions, game.today[0].accepted]'), ['reacting', 1, true]);
   await tab.run("places.update = places.realUpdate; goTo('asking')");
-  await tab.run(`${speak(['Logs!', 'How many?'], { id: 'timber-tom' })} talkOver(); game.answer(true)`);
+  await tab.run(`${speak(['Logs!', 'How many?'], { id: 'timber-tom', keepsPieces: true })} talkOver(); game.answer(true)`);
   assert.equal(await tab.run('game.bubble.isCounting'), true);
   assertNoProblems(tab);
 });

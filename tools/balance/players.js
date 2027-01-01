@@ -53,12 +53,23 @@ function onlyCosts(mission) {
   return amounts.length > 0 && amounts.every((amount) => amount < 0);
 }
 
+// Whoever hears that the people will not like it says no, until they are happy enough. Some deals cost happiness on every evening.
+const HAPPY_ENOUGH = 60;
+function hurtsSadPeople(change, stock, { mission, event }) {
+  const atOnce = change.happiness ?? 0;
+  const everyEvening = mission?.everyEvening?.happiness ?? 0;
+  const inTheEvening = event?.change?.happiness ?? 0;
+  const isHurting = Math.min(atOnce, everyEvening, inTheEvening) < 0;
+  return isHurting && stock.happiness < HAPPY_ENOUGH;
+}
+
 // Somebody who thinks a little: he pays what he has, makes debts only for something big that he can pay back, and looks
 // after the people as soon as they grumble.
 function sensibleAnswer(change, refusal, stock, random, { request, role, mood }) {
   const costsForEver = onlyCosts(request.mission);
   if (request.isIll || costsForEver) return false; // a fifth of the people would die, or the king would pay for ever
   if (request.id === 'angry-villagers') return true;
+  if (hurtsSadPeople(change, stock, request)) return false;
   if (isOfferNobodyLeaves(request)) return hasInHand(change, stock);
   if (request.id === 'tax-collector') return isDeepInDebt(stock) || (mood === 'calm' && stock.gold <= SENSIBLE.taxesFrom);
   const isFree = GOODS.every((key) => change[key] >= 0);
@@ -93,6 +104,7 @@ function carefulAnswer(change, refusal, stock, random, { request, role, mood } =
   const costsForEver = onlyCosts(request?.mission);
   if (request?.isIll || costsForEver) return false;
   if (request?.id === 'angry-villagers') return true;
+  if (request && mood !== undefined && hurtsSadPeople(change, stock, request)) return false;
   if (request !== undefined && isOfferNobodyLeaves(request)) return hasInHand(change, stock);
   if (request?.id === 'tax-collector') return isDeepInDebt(stock);
   if (mood !== undefined && isHelpInTrouble(change, stock, role, mood)) return true;

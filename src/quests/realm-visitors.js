@@ -35,10 +35,12 @@ function angryRequest(request, day, amounts) {
 // Whoever sells by the piece can have more of it for a large town, see SELLERS.
 function sellingRequest(request, { people }) {
   const { inLargeTown, ...usual } = request.sells;
+  const priceOfOne = Math.ceil(usual.price); // nobody pays with half a coin, see withPieces()
+  const change = { ...request.change, gold: -priceOfOne };
   const isLarge = inLargeTown !== undefined && people > inLargeTown.above;
-  if (!isLarge) return { ...request, sells: usual };
+  if (!isLarge) return { ...request, change, sells: usual };
   const { most, ask } = inLargeTown;
-  return { ...request, sells: { ...usual, most, ask } };
+  return { ...request, change, sells: { ...usual, most, ask } };
 }
 
 // The request as he asks it now. "amounts" are those of this moment, and "asked" those from the moment when he began to speak, with the

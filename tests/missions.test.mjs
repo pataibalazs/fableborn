@@ -161,19 +161,19 @@ test('an older kingdom loses the deals that are none any more, and whoever came 
 test('nobody takes anything when a deal stays ended, and whoever came for it in an older kingdom is a guest again', async () => {
   const visitor = run('realmRequest')({ id: 'stop-telon-pusk' });
   const { change, changeIfRefused } = plain(run('readyRequest')(visitor, 1, START));
-  assert.deepEqual([change, changeIfRefused], [{ happiness: -1 }, { happiness: 2 }]);
+  assert.deepEqual([change, changeIfRefused], [{ happiness: -1 }, { happiness: -1 }]);
   const saved = (await openPage()).save();
   saved.queue[1] = { id: 'revenge-telon-pusk', isForced: true };
   const { queue } = await openPage({ saved });
   assert.deepEqual([queue[1].id, queue[1].isForced], ['telon-pusk', undefined]);
 });
 
-test('an illness takes 20 to 25 percent of the people in the same evening, and the last five live', () => {
+test('an illness takes a tenth of the people in the same evening, and the last five live', () => {
   for (let i = 0; i < 50; i += 1) {
     const audience = run('new Audience()');
     audience.begin(requestOf('coughing-carl'), 1);
     const [{ people }] = playEvenings(audience);
-    assert.ok(people <= -20 && people >= -25, `${people}`);
+    assert.equal(people, -10);
     assert.match(audience.effects.arrived[0].line, /died|dead/);
   }
   const audience = run('new Audience()');
@@ -190,7 +190,7 @@ test('a visitor about a mission takes the next place that is not taken by the re
 });
 
 test('nobody who comes about a deal takes the place of an attacker', () => {
-  const [attacker] = Object.keys(run('EATERS'));
+  const [attacker] = run('ATTACKERS');
   const request = (id) => ({ id, name: id });
   const next = run('withVisitorNext')([request('bumbles'), request(attacker), request('chestnut')], 'stop-shady-sid', 1);
   assert.deepEqual([next.place, next.leaving.id], [2, 'chestnut']);

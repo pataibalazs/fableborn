@@ -5,6 +5,7 @@ import { TestKingdom, alwaysNo, loadRules, sensibleKing } from './realm/kingdom.
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const TOWN = { gold: 1500, bread: 60, wood: 60, people: 200, happiness: 70 };
+const LARGE_TOWN = { ...TOWN, people: 300 }; // King Hops does not bet with a smaller one
 
 // A kingdom on the morning of the day on which this quest begins, after some quiet weeks without deals.
 function withQuest(id, { seed = 1, days = 24, amounts = TOWN } = {}) {
@@ -36,13 +37,13 @@ function nextDay(kingdom, amounts = {}) {
 }
 
 test('King Hops asks for the bet, a no ends it, and a yes gives a paper with both numbers', () => {
-  const refused = withQuest('neighbour');
+  const refused = withQuest('neighbour', { amounts: LARGE_TOWN });
   assert.equal(paperOf(refused), undefined, 'no paper before the answer');
   const seen = refused.playDay(alwaysNo);
   const visit = seen.find(({ request }) => request.id === 'neighbour');
-  assert.match(visit.request.words, /500 gold/);
+  assert.match(visit.request.words, /you get 80 gold\. If not, I get \d+ gold/);
   assert.equal(own(refused, 'neighbour'), null);
-  const king = withQuest('neighbour');
+  const king = withQuest('neighbour', { amounts: LARGE_TOWN });
   king.playDay(({ id }) => id === 'neighbour');
   const { rows, bar } = paperOf(king);
   assert.deepEqual(rows.map(([label]) => label), ['Your people', 'His people', 'Evenings left']);
@@ -50,26 +51,31 @@ test('King Hops asks for the bet, a no ends it, and a yes gives a paper with bot
   assert.ok(bar.rival >= 80 && bar.rival <= 90, String(bar.rival));
 });
 
-test('the other village stays between 80 and 90, and the king who loses pays, but never more than half of his gold', () => {
-  const king = withQuest('neighbour');
+test('the other village stays between 80 and 90, and the king who loses pays what was said, but never more than he has', () => {
+  const king = withQuest('neighbour', { amounts: LARGE_TOWN });
   king.playDay(({ id }) => id === 'neighbour');
+  let said;
   for (let evening = 2; evening <= 5; evening += 1) {
     nextDay(king, { gold: 800, happiness: 60 });
-    const { rival } = own(king, 'neighbour');
+    const { rival, lose } = own(king, 'neighbour');
+    said = lose;
     assert.ok(rival >= 80 && rival <= 90, String(rival));
     king.playDay(alwaysNo);
   }
   const card = cardOf(king, 'neighbour');
   assert.equal(own(king, 'neighbour'), null);
   assert.match(card.line, /You lost the bet/);
-  assert.ok(card.change.gold <= -350 && card.change.gold >= -500, String(card.change.gold));
+  assert.equal(card.change.gold, -said);
   assert.equal(card.picture, 'neighbour-bad');
+  const { evening } = king.run("LATE_STORIES.get('neighbour')");
+  const poor = { ...LARGE_TOWN, gold: 30, happiness: 60 };
+  assert.equal(evening({ amounts: poor, own: { evenings: 1, rival: 80, isOn: true, win: 80, lose: 300 } }).change.gold, -30);
 });
 
 test('people with more happiness than his win the bet, and Zark has nothing to do with it', () => {
   const run = loadRules(1);
   const { evening, visitorsOf } = run("LATE_STORIES.get('neighbour')");
-  const lastEvening = { evenings: 1, rival: 80, isOn: true };
+  const lastEvening = { evenings: 1, rival: 80, isOn: true }; // as older kingdoms have saved it
   assert.equal(evening({ amounts: { ...TOWN, happiness: 95 }, own: lastEvening }).change.gold, 500);
   assert.equal(evening({ amounts: { ...TOWN, happiness: 60 }, own: lastEvening }).change.gold, -500);
   assert.deepEqual(plain(visitorsOf({ day: 26, own: { beginDay: 25, isOn: true } })), []);

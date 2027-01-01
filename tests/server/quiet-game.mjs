@@ -127,7 +127,9 @@ export function chooseAction({ guest, deals }, roll) {
   const running = deals.filter(({ isStopping }) => !isStopping);
   if (running.length > 0 && roll() < 0.02) return { type: 'stop', deal: running[0].id };
   if (!guest) return { type: 'sleep', release: GAME_RELEASE };
-  if (guest.questions) return { type: 'guess', index: Math.floor(roll() * 3) };
+  if (guest.questions) {
+    return { type: 'guess', index: Math.floor(roll() * guest.questions.answers.length) };
+  }
   if (guest.third && roll() < 0.4) return { type: 'third' };
   const { canAccept, canRefuse } = guest.choice;
   const wantsYes = !canRefuse || (canAccept && roll() < 0.75);

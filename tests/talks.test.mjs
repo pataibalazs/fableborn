@@ -43,15 +43,15 @@ test('only the queue may join in, and with every form off nobody says anything m
   requests.forEach((request) => {
     assert.equal(request.speakers, undefined);
   });
-  assert.equal(requests[1].change.people, -3);
+  assert.equal(requests[1].change.wood, -60, 'a fifth of the wood, as always');
 });
 
 test('nobody writes down an answer while the talks are off', () => {
   const run = loadTalks();
   run("var audience = new Audience(); audience.record(audience.introduce(audience.guestBook.requestOf('mawrice')), 5, true, 1)");
   assert.deepEqual(plain(run('audience.lastAnswers')), {});
-  run("TALK_FORMS.remembers = true; audience.record(audience.introduce(audience.guestBook.requestOf('mawrice')), 5, true, 1)");
-  assert.deepEqual(plain(run('audience.lastAnswers')), { mawrice: true });
+  run("TALK_FORMS.remembers = true; audience.record(audience.introduce(audience.guestBook.requestOf('bridget-again')), 5, true, 1)");
+  assert.deepEqual(plain(run('audience.lastAnswers')), { 'bridget-again': true });
 });
 
 test('whoever stands behind the guest joins in, and nobody else', () => {
@@ -64,19 +64,13 @@ test('whoever stands behind the guest joins in, and nobody else', () => {
   assert.equal(alone.speakers, undefined);
 });
 
-test('the bride and the mountain come back with what the king said last time', () => {
+test('the bride comes back with what the king said last time', () => {
   const run = loadTalks({ remembers: true });
   const brideAfterYes = requestWithTalk(run, 'bridget-again', { visit: 2, last: true });
   const brideAfterNo = requestWithTalk(run, 'bridget-again', { visit: 2, last: false });
-  const unknown = requestWithTalk(run, 'mawrice', { visit: 1 });
-  const afterYes = requestWithTalk(run, 'mawrice', { visit: 1, last: true });
-  const afterNo = requestWithTalk(run, 'mawrice', { visit: 1, last: false });
   assert.equal(brideAfterYes.change.bread, 15);
   assert.equal(brideAfterNo.change.bread, undefined);
   assert.ok(brideAfterNo.changeIfRefused.happiness < 0);
-  assert.equal(unknown.change.people, -3);
-  assert.equal(afterYes.change.people, -2);
-  assert.equal(afterNo.changeIfRefused.happiness, 0);
 });
 
 test('every sentence fits into one bubble', () => {
@@ -85,7 +79,7 @@ test('every sentence fits into one bubble', () => {
     if (typeof value === 'string') return [value];
     return value && typeof value === 'object' ? Object.values(value).flatMap(textsOf) : [];
   };
-  const talks = plain(run('[BRIDE_TALK, MOUNTAIN_TALK]'));
+  const talks = plain(run('BRIDE_TALK'));
   const tooLong = textsOf(talks).filter((text) => text.length > 180);
   assert.deepEqual(tooLong, []);
 });

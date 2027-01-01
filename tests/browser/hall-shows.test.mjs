@@ -120,7 +120,7 @@ test('a tap ends a scene at any moment, and the guest goes', options, async () =
   await assertNoProblems(tab);
 });
 
-test('a scene comes only now and then, never after a no, and the fish has only the geese', options, async () => {
+test('a scene comes only now and then, never after a no, and the fish has the geese only when she makes a wish come true', options, async () => {
   const tab = await openHall();
   const chosen = await tab.run(`(() => {
     const request = (id, visit = 0) => audience.guestBook.guests.get(id).visits[visit];
@@ -136,7 +136,7 @@ test('a scene comes only now and then, never after a no, and the fish has only t
     const other = audience.guestBook.guests.get(fish).visits.findIndex((visit, index) => index !== fishOfGeese());
     return {
       lucky: isChosen(dave, 'dozy-dave', true, 0.2), unlucky: isChosen(dave, 'dozy-dave', true, 0.3), no: isChosen(dave, 'dozy-dave', false, 0),
-      geese: isChosen(request(fish, fishOfGeese()), fish, true, 0.9), wish: isChosen(request(fish, other), fish, true, 0),
+      geese: isChosen(request(fish, fishOfGeese()), fish, true, 0.2), wish: isChosen(request(fish, other), fish, true, 0),
     };
   })()`);
   assert.deepEqual(chosen, { lucky: true, unlucky: false, no: false, geese: true, wish: false });

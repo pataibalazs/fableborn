@@ -1,6 +1,6 @@
-// Compares what guests say about their price with what they really take. From 50 gold on they say the exact number ("One hundred and
-// fifty gold" and "150 gold" are both 150), and below it they only hint at it, see price-hints.js. Whoever builds needs wood, and he says
-// the number of the wood and of the gold, however little it is. For bread there is never a number.
+// Compares what guests say about their price with what they really take. From 30 gold on they say the exact number ("One hundred and
+// fifty gold" and "150 gold" are both 150), and below it they may also only hint at it, see price-hints.js. Whoever builds needs wood, and he says
+// the number of the wood and of the gold, however little it is. For bread a hint is enough, but a number has to be the right one.
 const { sizeOf, hintsIn } = require('./price-hints.js');
 
 const NUMBER_WORDS = {
@@ -9,12 +9,13 @@ const NUMBER_WORDS = {
 };
 const PART = `(?:${Object.keys(NUMBER_WORDS).join('|')}|hundred|and|\\d+)`;
 const UNITS = { gold: 'gold', bread: 'loaves', wood: 'wood' }; // what stands behind the number
+const WORDS_OF_UNITS = { gold: 'gold', bread: '(?:loaves|bread)', wood: '(?:wood|pieces)' }; // Mawrice counts his wood in pieces
 const GOODS = Object.keys(UNITS);
 const COUNTED_THINGS = 'gold|coins?|pennies|purses?|bags?|chests?|loaves|loaf|bread|baskets?|logs?|wood|planks?|boards?|sticks?|carts?|cartloads?';
 const COUNTED_PRICE = new RegExp(`\\b(?:${Object.keys(NUMBER_WORDS).join('|')}|hundred|\\d+)(?: \\w+)? (?:${COUNTED_THINGS})\\b`, 'i'); // "ten gold", "two full purses"
 
 const MOST_TAKEN = 1600; // the wedding of Isabella Rose, and nobody else takes more than 500
-const EXACT_FROM = 50; // gold
+const EXACT_FROM = 30; // gold, see EXACT_PRICE_FROM in src/quests/town-prices.js
 
 function numberFrom(text) {
   const parts = text.toLowerCase().split(/[ -]/);
@@ -29,7 +30,7 @@ function numberFrom(text) {
 
 // All amounts of one good in a request, in the order in which they are said.
 function saidAmounts(words, good) {
-  const unit = UNITS[good];
+  const unit = WORDS_OF_UNITS[good];
   const amount = new RegExp(`\\b(${PART}(?:[ -]${PART})*) ${unit}\\b`, 'gi');
   const matches = [...words.matchAll(amount)];
   const numbers = matches.map((match) => match[1]).filter((text) => text.toLowerCase() !== 'and'); // "gold and wood" is no number
@@ -75,12 +76,15 @@ function describePriceProblem(words, change) {
   const expensive = GOODS.find((good) => takenOf(change, good) > MOST_TAKEN);
   if (expensive) return `takes more than ${MOST_TAKEN} ${expensive}`;
   const isBuilding = takenOf(change, 'wood') > 0;
-  const isExact = isBuilding || takenOf(change, 'gold') >= EXACT_FROM;
+  const isNumberSaid = saidPrices(words).length > 0; // also allowed for a small price, but then it has to be the right one
+  const isExact = isBuilding || isNumberSaid || takenOf(change, 'gold') >= EXACT_FROM;
   const [countedPrice] = words.match(COUNTED_PRICE) ?? [];
-  if (countedPrice && !isExact) return `only hints at prices, but says "${countedPrice}"`;
+  const isOtherSaid = ['bread', 'wood'].some((good) => saidAmounts(words, good).length > 0); // how much somebody brings is a number, too
+  if (countedPrice && !isExact && !isOtherSaid) return `only hints at prices, but says "${countedPrice}"`;
   const problems = GOODS.map((good) => {
     const taken = takenOf(change, good);
-    const isNumberWanted = good === 'wood' || (good === 'gold' && isExact);
+    const isBreadSaid = good === 'bread' && saidAmounts(words, good).length > 0;
+    const isNumberWanted = good === 'wood' || isBreadSaid || (good === 'gold' && isExact);
     return isNumberWanted ? describeNumberProblem(good, words, change) : describeHintProblem(good, words, taken);
   });
   const found = problems.filter((problem) => problem !== null);

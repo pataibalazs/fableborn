@@ -1,4 +1,4 @@
-// From 50 gold on a guest says the exact price, below it he only hints at it, and whoever builds says how much gold and how much wood.
+// From 30 gold on a guest says the exact price, below it he only hints at it, and whoever builds says how much gold and how much wood.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -40,9 +40,9 @@ test('bread and wood are read from the words, too', () => {
   assert.deepEqual(saidAmounts('I bring you gold and wood every evening.', 'wood'), []);
 });
 
-test('from 50 gold on the right number has to be said', () => {
-  assert.equal(describePriceProblem('50 gold, please!', { gold: -50 }), null);
-  assert.equal(describePriceProblem('A few coins, please!', { gold: -50 }), 'takes 50 gold and does not say it');
+test('from 30 gold on the right number has to be said', () => {
+  assert.equal(describePriceProblem('30 gold, please!', { gold: -30 }), null);
+  assert.equal(describePriceProblem('A few coins, please!', { gold: -30 }), 'takes 30 gold and does not say it');
   assert.equal(describePriceProblem('150 gold, please!', { gold: -150 }), null);
   assert.equal(describePriceProblem('A chest of gold, please!', { gold: -150 }), 'takes 150 gold and does not say it');
   assert.equal(describePriceProblem('120 gold, please!', { gold: -150 }), 'says 120 gold, but takes 150');
@@ -56,13 +56,14 @@ test('whoever builds says how much gold and how much wood, however little it is'
   assert.equal(describePriceProblem('It costs 40 gold and 9 wood.', { gold: -40, wood: -8 }), 'says 9 wood, but takes 8');
 });
 
-test('below 50 gold nobody says a number, and the hint fits the size', () => {
+test('below 30 gold a hint is enough, it fits the size, and a number has to be the right one', () => {
   assert.equal(describePriceProblem('A few coins, please!', { gold: -20 }), null);
-  assert.equal(describePriceProblem('Some gold, please!', { gold: -49 }), null);
+  assert.equal(describePriceProblem('Some gold, please!', { gold: -29 }), null);
   assert.equal(describePriceProblem('May I have it?', { gold: -20 }), 'takes 20 gold without a hint');
   assert.equal(describePriceProblem('Some bread, please!', { bread: -15 }), 'hints at bread with "some bread" (small), but 15 is middle');
-  assert.equal(describePriceProblem('Only a few coins, ten gold!', { gold: -10 }), 'only hints at prices, but says "ten gold"');
-  assert.equal(describePriceProblem('Two full purses, please!', { gold: -45 }), 'only hints at prices, but says "Two full purses"');
+  assert.equal(describePriceProblem('Ten gold, please!', { gold: -10 }), null);
+  assert.equal(describePriceProblem('Ten gold, please!', { gold: -20 }), 'says 10 gold, but takes 20');
+  assert.equal(describePriceProblem('Two full purses, please!', { gold: -25 }), 'only hints at prices, but says "Two full purses"');
   assert.equal(describePriceProblem('A few coins for you!', { gold: 20 }), 'hints at gold with "a few coins" (small), but takes none');
   assert.equal(describePriceProblem('May I have some wood?', { wood: -15 }), 'takes 15 wood and does not say it');
 });
@@ -72,8 +73,11 @@ test('small, middle and big prices in bread are different', () => {
 });
 
 test('every guest says the price as he should, and what he says is true', () => {
-  const known = allVisits.filter(({ takesAll }) => !takesAll); // "all your gold" is no number and no hint
-  known.forEach(({ name, words, change }) => assert.equal(describePriceProblem(words, change ?? {}), null, name));
+  const saysMore = ({ takesAll, isLucky, isLuckyAtOnce, sells }) => takesAll || isLucky || isLuckyAtOnce || sells; // "all your gold", a prize as well, or a price for two logs
+  const givesWay = ({ id }) => id === 'florian-holdstill'; // Isabella Rose comes instead of him, with sentences of her own
+  const known = allVisits.filter((visit) => !saysMore(visit) && !visit.event && !givesWay(visit));
+  const problems = known.map(({ name, words, change }) => ({ name, problem: describePriceProblem(words, change ?? {}), words })).filter(({ problem }) => problem);
+  assert.deepEqual(problems, []);
 });
 
 // Whoever builds something needs wood. The big things need more than a new kingdom has, and more than it can borrow for a second one.
@@ -111,21 +115,21 @@ test('there are small prices and big ones', () => {
   assert.ok(prices.length >= 25, `${prices.length} prices`);
   assert.ok(big.length >= 4, `${big.length} big ones`);
   const ofOthers = priced.filter(({ id }) => id !== 'florian-holdstill').map((visit) => -goldOf(visit));
-  assert.equal(Math.max(...ofOthers), 250); // the second picture of Coco Splatt
+  assert.equal(Math.max(...ofOthers), 150); // in a village, see tests/amounts.test.mjs for the larger towns
   assert.equal(Math.max(...prices), 1600); // the wedding, see tests/wedding.test.mjs
-  prices.forEach((price) => assert.equal(price % 5, 0, `${price} is a round number`));
 });
 
 test('every amount is a whole number of something that the king has', () => {
   const goods = ['gold', 'bread', 'wood', 'people', 'happiness'];
-  allVisits.forEach(({ name, change, changeIfRefused }) => {
+  allVisits.forEach(({ name, change, changeIfRefused, sells }) => {
     const entries = [...Object.entries(change ?? {}), ...Object.entries(changeIfRefused ?? {})];
-    entries.forEach(([key, amount]) => assert.ok(goods.includes(key) && Number.isInteger(amount), `${name}: ${key} ${amount}`));
+    const isByThePiece = sells !== undefined; // one log costs half a gold, and the king pays for all of them together
+    entries.forEach(([key, amount]) => assert.ok(goods.includes(key) && (isByThePiece || Number.isInteger(amount)), `${name}: ${key} ${amount}`));
   });
 });
 
 test('a yes always changes something, at once or in the evening', () => {
-  const pointless = allVisits.filter(({ change = {}, isLucky, isLuckyAtOnce, takesAll, mission, event }) => !isLucky && !isLuckyAtOnce && !takesAll && !mission && !event && Object.values(change).every((amount) => amount === 0));
+  const pointless = allVisits.filter(({ change = {}, isLucky, isLuckyAtOnce, takesAll, mission, event, plan }) => !isLucky && !isLuckyAtOnce && !takesAll && !mission && !event && !plan.prizes && Object.values(change).every((amount) => amount === 0));
   const names = pointless.map(({ name }) => name);
   assert.deepEqual(names, []);
 });

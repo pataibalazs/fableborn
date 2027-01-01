@@ -59,7 +59,7 @@ test('the angry owner signs again and the deal of the other one ends quietly', a
 
   const planned = audience.guestBook.requests.slice(0, 7);
   const count = planned.length;
-  const coming = audience.makeRoomFor(audience.effects.angryOwnersOfTomorrow(), planned, 2);
+  const coming = audience.withPlacesFor(audience.effects.angryOwnersOfTomorrow(), planned, 2);
   assert.equal(coming.length, count, 'never one decision more');
   const angry = audience.readyRequest(coming.find(({ id }) => id === 'power-telon-pusk'), 2, START);
   assert.equal(angry.name, 'Telon Pusk');

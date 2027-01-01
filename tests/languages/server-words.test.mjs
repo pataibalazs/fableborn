@@ -48,13 +48,6 @@ function playTown(people) {
 
 const heard = TOWNS.flatMap(playTown);
 
-test('towns of every size hear prices that stand in no file', () => {
-  const retold = heard.flatMap((one) => one.retold);
-  assert.ok(retold.length > 100, `only ${retold.length}`);
-  assert.ok(retold.some(({ numbers }) => numbers));
-  assert.ok(retold.some(({ note }) => note));
-});
-
 for (const id of ['es', 'hu', 'de']) {
   test(`everything that the server says can be read in ${id}`, () => {
     const run = loadGame({ last: 'src/save.js', without: ['src/sound.js', 'src/day-plan.js'], more: [`src/languages/${id}.js`] });

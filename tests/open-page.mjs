@@ -4,8 +4,8 @@ import { loadGame, WITH_BOTH_PLACES } from './load-game.mjs';
 
 const QUEUE_LENGTH = 6;
 export const { STORY_PLACES, USUAL_DAY } = loadGame({ without: ['src/day-plan.js'] })(`{
-  const { villager, funny, trade, lasting } = DAY_MIX;
-  ({ STORY_PLACES: STORY_SLOTS.length, USUAL_DAY: villager + funny + trade + lasting + STORY_SLOTS.length });
+  const { guestsPerDay } = GUEST_SETTINGS;
+  ({ STORY_PLACES: STORY_SLOTS.length, USUAL_DAY: guestsPerDay + STORY_SLOTS.length });
 }`);
 export const MONDAY = '2026-05-04';
 export const TUESDAY = '2026-05-05';
