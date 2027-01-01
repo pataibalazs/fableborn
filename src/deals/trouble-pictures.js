@@ -1,5 +1,5 @@
 // How a deal is over, see late/deal-trouble.js: "accident-" and the id of the deal when it was bad luck, "trouble-" when the king has
-// given away what the deal needed. The friends of Al Liance and the floating machine: quarrel-dinner.js and fallen-houses.js.
+// given away what the deal needed. The friends of Al Liance: quarrel-dinner.js.
 {
   const P = PALETTE;
   const { width, height, ground } = DEAL_PICTURE;

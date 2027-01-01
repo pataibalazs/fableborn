@@ -24,16 +24,21 @@ const isShown = (tab, selector) => tab.run(`document.querySelector('${selector}'
 
 test('whoever stands behind joins in under his own name', options, async () => {
   const tab = await tools.open();
-  await tab.run('TALK_FORMS.queue = true');
-  await beginWith(tab, { id: 'late-noble', next: 'late-architect', own: { noble: { rights: [], comesDay: 1 }, thief: { warnsDay: 1 } } });
+  // nobody has such a talk at the moment, so the test brings one of its own
+  await tab.run(`{
+    TALK_FORMS.queue = true;
+    const talk = { bubbles: [{ by: 'next', words: 'Be quiet!' }, { by: '', words: 'No.' }] };
+    QUEUE_TALKS['late-alchemist'] = { 'late-architect': () => talk };
+  }`);
+  await beginWith(tab, { id: 'late-alchemist', next: 'late-architect', own: { alchemist: {}, thief: { warnsDay: 1 } } });
   const nameNow = () => tab.run("document.querySelector('.name-text').textContent");
   const goOn = () => tab.run('game.goOn(); wholeBubble(); step(1)');
-  assert.equal(await nameNow(), 'Lord Ferdinand the Grand');
+  assert.equal(await nameNow(), 'Al Kemist');
   await goOn();
   assert.equal(await nameNow(), 'Esther Angle');
   assert.equal(await isShown(tab, '#accept'), false);
   await goOn();
-  assert.equal(await nameNow(), 'Lord Ferdinand the Grand');
+  assert.equal(await nameNow(), 'Al Kemist');
   assert.equal(await isShown(tab, '#accept'), true);
   await assertNoProblems(tab);
 });

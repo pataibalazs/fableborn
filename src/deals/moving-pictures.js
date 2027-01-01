@@ -9,16 +9,17 @@
 const MOVING_TIMES = { patience: 0.4 }; // seconds
 const MOVING_PICTURES = {};
 const MOVING_NAMES = new Set([
-  'accident-adam-wondra', 'accident-barnaby-bugg', 'accident-baron-bubbles', 'accident-shady-sid', 'accident-sven-sweatson',
-  'accident-telon-pusk', 'accident-zark-muckerberg', 'adam-wondra', 'al-liance', 'al-liance-drummer', 'al-liance-highlander',
-  'al-liance-hussar', 'al-liance-llama-trader', 'al-liance-mask-maker', 'al-liance-singer', 'barnaby-bugg', 'baron-bubbles', 'blocker-bad',
-  'blocker-lost', 'cole-digwell', 'cole-digwell-bad', 'cole-digwell-good', 'cole-digwell-lost', 'coughing-carl-ill', 'crown-meeting',
-  'doctor-downside', 'fire-bad', 'fire-good', 'florian-holdstill-yes', 'glitchy-glenn', 'granny-purl-bad', 'granny-purl-good',
-  'griselda-the-witch-bad', 'griselda-the-witch-good', 'kingsley-knockoff-0', 'macs-bad', 'madame-dusa', 'nanette-slick-bad',
-  'nanette-slick-good', 'neighbour-bad', 'neighbour-good', 'noble-good', 'roaches-bad', 'roaches-good', 'scarlet-the-pirate-bad',
-  'scarlet-the-pirate-good', 'sir-evenfall-bad', 'sir-evenfall-good', 'sir-rave-of-the-crab-yes', 'statue-fine-bad', 'statue-fine-good',
-  'telon-pusk', 'trouble-adam-wondra', 'trouble-barnaby-bugg', 'trouble-baron-bubbles', 'trouble-shady-sid', 'trouble-telon-pusk',
-  'zark-muckerberg',
+  'accident-adam-wondra', 'accident-al-liance', 'accident-barnaby-bugg', 'accident-baron-bubbles', 'accident-shady-sid',
+  'accident-sven-sweatson', 'accident-telon-pusk', 'accident-zark-muckerberg', 'adam-wondra', 'al-liance-desert-queen',
+  'al-liance-drummer', 'al-liance-highlander', 'al-liance-hussar', 'al-liance-llama-trader', 'al-liance-mask-maker',
+  'al-liance-northerner', 'al-liance-singer', 'al-liance-tea-master', 'al-liance', 'barnaby-bugg', 'baron-bubbles', 'blocker-bad',
+  'blocker-good', 'blocker-lost', 'bridget-again-yes', 'cole-digwell-bad', 'cole-digwell-good', 'cole-digwell-lost', 'cole-digwell',
+  'coughing-carl-ill', 'crown-meeting', 'doctor-downside', 'fire-bad', 'fire-good', 'florian-holdstill-yes', 'glitchy-glenn',
+  'granny-purl-bad', 'granny-purl-good', 'griselda-the-witch-bad', 'griselda-the-witch-good', 'kingsley-knockoff-0', 'macs-bad',
+  'macs-good', 'madame-dusa', 'nanette-slick-bad', 'nanette-slick-good', 'neighbour-bad', 'neighbour-good', 'roaches-bad', 'roaches-good',
+  'scarlet-the-pirate-bad', 'scarlet-the-pirate-good', 'shady-sid', 'sir-evenfall-bad', 'sir-evenfall-good', 'sir-rave-of-the-crab-yes',
+  'statue-fine-bad', 'statue-fine-good', 'sven-sweatson', 'telon-pusk', 'trouble-adam-wondra', 'trouble-barnaby-bugg',
+  'trouble-baron-bubbles', 'trouble-shady-sid', 'trouble-sven-sweatson', 'trouble-telon-pusk', 'zark-muckerberg',
 ]);
 
 function movingNameOf({ id, title, outcome, picture }) {

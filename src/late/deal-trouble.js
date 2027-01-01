@@ -11,7 +11,8 @@ const TROUBLE_RULES = {
 const TROUBLE_VISIT = 'trouble-'; // before the id of the deal that ends with a yes
 
 // Every deal that can have an accident: what the card of the evening says. The drawing has the same name, with TROUBLE_VISIT before
-// it, see deals/trouble-pictures.js. The statues are not here, they fall in another way.
+// it, see deals/trouble-pictures.js. The statues are not here, they fall in another way, and the floating machine only stops when the
+// king wants it.
 const DEAL_ACCIDENTS = {
   'telon-pusk': 'The data center got too hot and melted. It is over with the gold from there.',
   'shady-sid': 'The night watch found the secret market. Everybody ran away. It is over.',
@@ -21,7 +22,6 @@ const DEAL_ACCIDENTS = {
   'sven-sweatson': 'The sauna caught fire and burned down. Everybody got out in time.',
   'baron-bubbles': 'The big kettle of the bath burst. The bath is broken and closed.',
   'al-liance': 'Your friends had a quarrel at dinner, and all of them went home. It is over.',
-  'doctor-downside': 'The machine flew away over the mountains. Nobody can catch it now.',
 };
 
 // For another deal, from the file where it is made.

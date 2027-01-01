@@ -1873,7 +1873,6 @@ learnLanguage({
     'The sauna caught fire and burned down. Everybody got out in time.': 'A szauna kigyulladt és leégett. Mindenki időben kijutott.',
     'The big kettle of the bath burst. The bath is broken and closed.': 'Szétrepedt a fürdő nagy üstje. A fürdő tönkrement és bezárt.',
     'Your friends had a quarrel at dinner, and all of them went home. It is over.': 'A barátaid összevesztek a vacsoránál, és mind hazamentek. Vége a barátságnak.',
-    'The machine flew away over the mountains. Nobody can catch it now.': 'A gép elszállt a hegyek fölött. Már senki sem tudja elkapni.',
     'Wilma Wheatley': 'Kalász Vilma',
     'My fields are dry, Your Majesty! Let me lead the stream from the town to my wheat. You get a whole cart of bread for it. In the town it only fills a very big tub. May I?': 'Kiszáradt a földem, felség! Hadd vezessem a patakot a városból a búzámhoz. Egy egész szekér kenyeret adok érte. A városban úgyis csak egy nagyon nagy kádat tölt meg. Szabad?',
     'Thank you! Tonight the water runs over my fields.': 'Köszönöm! Ma este már a földemen folyik a víz.',
@@ -1950,8 +1949,7 @@ learnLanguage({
     'Paid so far': 'Eddig kifizetve',
     '(That is all your bread.)': '(Ez az összes kenyered.)',
 
-    // ---- the guests for every king: Lord Ferdinand, the plant, the ants, Blind Odile and whom she sees (src/late)
-    'Lord Ferdinand the Grand': 'Nagyúr Nándor',
+    // ---- the guests for every king: the plant, the ants, Blind Odile and whom she sees (src/late)
     'Pongo of the Cellar': 'Pince Pongrác',
     'Hugo the Enormous': 'Hatalmas Hugó',
     'Blind Odile': 'Vak Odília',
@@ -1965,18 +1963,6 @@ learnLanguage({
     'Thomas Oakley': 'Tölgyes Tamás',
     'Kate Scythe': 'Kaszás Katalin',
     'Ignatius Gift': 'Ingyen Ignác',
-    'Every king needs gold, Your Majesty. I give you {gold} now. For it I collect a third of your taxes on the next twenty evenings. Do we agree?': 'Minden királynak kell arany, felség. Most rögtön adok {gold} aranyat. Cserébe húsz estén át én szedem be az adód harmadát. Megegyeztünk?',
-    'A pleasure, Your Majesty. My people start tonight.': 'Örömömre szolgál, felség. Az embereim ma este kezdenek.',
-    'Then keep everything, Your Majesty. And your worries, too.': 'Akkor tarts meg mindent, felség. A gondjaidat is.',
-    'Here I am again, Your Majesty! Another {gold} gold, and for twenty evenings I also take the toll at your gate. Do we agree?': 'Itt vagyok újra, felség! Kapsz még {gold} aranyat, és húsz estén át a kapunál fizetett vám is az enyém. Megegyeztünk?',
-    'The key of the gate suits me, Your Majesty.': 'Jól áll nekem a kapu kulcsa, felség.',
-    'You are careful, Your Majesty. That is a pity.': 'Óvatos vagy, felség. Kár.',
-    'The taxes and the gate are mine, Your Majesty. Your throne looks comfortable, too. Or do you buy both back for {gold} gold?': 'Az adó és a kapu már az enyém, felség. A trónod is kényelmesnek látszik. Vagy visszaveszed mindkettőt {gold} aranyért?',
-    'As you wish, Your Majesty. Here are your keys.': 'Ahogy kívánod, felség. Itt vannak a kulcsaid.',
-    'Then I stay, Your Majesty. I like it here.': 'Akkor maradok, felség. Tetszik itt nekem.',
-    'For Lord Ferdinand': 'Nagyúr Nándor része',
-    'The time of Lord Ferdinand is over. The whole tax is yours again.': 'Letelt Nagyúr Nándor ideje. Megint a tiéd az egész adó.',
-    'Lord Ferdinand sat on your throne and took a third of your gold.': 'Nagyúr Nándor beleült a trónodba, és elvitte az aranyad harmadát.',
     'Something is growing in the cellar, Your Majesty. It is white, it glows, and yesterday it ate my supper. Shall we feed it, with ten loaves every evening?': 'Valami nő a pincében, felség. Fehér, világít, és tegnap megette a vacsorámat. Etessük minden este tíz kenyérrel?',
     'It smacks its lips already, Your Majesty.': 'Már csámcsog is, felség.',
     'Then I cut it down before it gets any larger.': 'Akkor kivágom, mielőtt még nagyobb lesz.',
@@ -2215,8 +2201,6 @@ learnLanguage({
     'A thousand gold? Ha! Then I dance twice as fast!': 'Ezer arany? Ha! Akkor kétszer olyan gyorsan táncolok!',
     // ---- end of the ideas for the third button
     // ---- conversations, see quests/talks.js
-    'This lord borrowed my ruler, Your Majesty. He measured your throne with it!': 'Ez a nagyúr kölcsönkérte a vonalzómat, felség. A trónodat méregette vele!',
-    'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?': 'Csak szeretem a szép székeket, felség. Most kapsz {gold} aranyat, én pedig húsz estén át az adód harmadát. Megegyeztünk?',
     'You paid for my last dress, Your Majesty! Help me again, and the baker sends you bread. Tonight I marry the fisherman. I need {price} gold for flowers. Yes?': 'Te fizetted a múltkori ruhámat, felség! Ha most is segítesz, a pék kenyeret küld neked. Ma este a halászhoz megyek hozzá. Kell {price} arany virágra. Megkapom?',
     'Last time you gave me nothing, Your Majesty, so I danced in my old dress. Everybody laughed! Tonight I marry the fisherman. Flowers cost {price} gold. Yes?': 'Múltkor nem adtál semmit, felség, így a régi ruhámban táncoltam. Mindenki nevetett! Ma este a halászhoz megyek hozzá. A virág {price} arany. Most segítesz?',
     'The three from last time are well, Your Majesty! One of them taught me to sing. So today two people are enough. If you say no, I howl all night. Yes?': 'A múltkori három ember jól van, felség! Egyikük megtanított énekelni. Ma már kettő is elég lesz. Ha nem adsz, egész éjjel üvöltök. Megkapom őket?',

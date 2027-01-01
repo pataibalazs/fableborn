@@ -1,10 +1,10 @@
-// The stories for every king: Lord Ferdinand, the plant in the cellar, Hugo and his ants, and Blind Odile with her ten guests.
+// The stories for every king: the plant in the cellar, Hugo and his ants, and Blind Odile with her ten guests.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TestKingdom, alwaysNo, alwaysYes, loadRules } from './realm/kingdom.mjs';
 
 const USUAL = { gold: 400, bread: 200, wood: 60, people: 60, happiness: 60 };
-const IDS = ['noble', 'cellar', 'ants', 'seer'];
+const IDS = ['cellar', 'ants', 'seer'];
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const run = loadRules(5);
 const storyOf = (id) => run('LATE_STORIES').get(id);
@@ -36,40 +36,6 @@ function playStory(id, decide, { days = 12, own, amounts: start = USUAL } = {}) 
   }
   return { ...amounts, cards, visits, own: memory };
 }
-
-// ---- Lord Ferdinand
-test('what Lord Ferdinand pays is worth about 50 gold more today than what he collects, in a town of any size', () => {
-  [12, 20, 60, 2000].forEach((people) => {
-    const amounts = { ...USUAL, people };
-    const [first] = playStory('noble', alwaysNo, { amounts }).visits;
-    const part = run('partOfNoble')(amounts);
-    const nights = Array.from({ length: 20 }, (_, index) => index + 1);
-    const collected = nights.reduce((sum, night) => sum + part / 1.03 ** night, 0);
-    const gain = first.request.change.gold - collected;
-    assert.ok(gain >= 45 && gain <= 55, `${people} people: ${gain}`);
-  });
-  const priceAtUsual = run('priceOfRight')(USUAL);
-  assert.equal(playStory('noble', alwaysNo).visits[0].request.change.gold, priceAtUsual);
-});
-
-test('one sold right takes a third of the tax on twenty evenings, and then it is over', () => {
-  let answers = 0;
-  const { gold, cards, own } = playStory('noble', () => { answers += 1; return answers === 1; }, { days: 40 });
-  assert.equal(gold, USUAL.gold + 300 - 20 * 17);
-  assert.deepEqual(cards.map(({ day, picture }) => [day, picture]), [[20, 'noble-good']]);
-  assert.equal(own, null);
-});
-
-test('whoever sells both rights can buy them back for what they are worth, or loses a third of his gold', () => {
-  const wise = playStory('noble', alwaysYes, { days: 40 });
-  assert.equal(wise.visits.length, 3);
-  const [first, second, third] = wise.visits.map(({ request }) => request.change.gold);
-  assert.ok(first > 0 && second > 0 && third < 0);
-  assert.ok(Math.abs(wise.gold - USUAL.gold) <= 20, 'nothing for nothing');
-  const greedy = playStory('noble', ({ change }) => change.gold > 0, { days: 40 });
-  assert.deepEqual(greedy.cards.map(({ picture }) => picture), ['noble-bad', 'noble-good']);
-  assert.ok(greedy.gold < wise.gold - 100, `${greedy.gold}, ${wise.gold}`);
-});
 
 // ---- the plant
 test('the plant eats more and more, flowers, and then gives 60 gold every third day for good', () => {

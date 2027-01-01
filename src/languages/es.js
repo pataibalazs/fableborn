@@ -1873,7 +1873,6 @@ learnLanguage({
     'The sauna caught fire and burned down. Everybody got out in time.': 'La sauna se incendió y se quemó. Todos salieron a tiempo.',
     'The big kettle of the bath burst. The bath is broken and closed.': 'Reventó la gran caldera del baño. El baño está roto y cerrado.',
     'Your friends had a quarrel at dinner, and all of them went home. It is over.': 'Tus amigos se pelearon en la cena y todos se fueron a casa. Se acabó.',
-    'The machine flew away over the mountains. Nobody can catch it now.': 'La máquina se fue volando sobre las montañas. Ya nadie puede atraparla.',
     'Wilma Wheatley': 'Vilma Trigales',
     'My fields are dry, Your Majesty! Let me lead the stream from the town to my wheat. You get a whole cart of bread for it. In the town it only fills a very big tub. May I?': '¡Mis campos están secos, Majestad! Déjame llevar el arroyo de la ciudad a mi trigo. Te doy un carro entero de pan. En la ciudad solo llena una bañera muy grande. ¿Puedo?',
     'Thank you! Tonight the water runs over my fields.': '¡Gracias! Esta noche el agua corre por mis campos.',
@@ -1950,8 +1949,7 @@ learnLanguage({
     'Paid so far': 'Pagado hasta ahora',
     '(That is all your bread.)': '(Es todo tu pan.)',
 
-    // ---- the guests for every king: Lord Ferdinand, the plant, the ants, Blind Odile and whom she sees (src/late)
-    'Lord Ferdinand the Grand': 'Don Fernando el Grande',
+    // ---- the guests for every king: the plant, the ants, Blind Odile and whom she sees (src/late)
     'Pongo of the Cellar': 'Pongo de la Bodega',
     'Hugo the Enormous': 'Hugo el Enorme',
     'Blind Odile': 'Odilia la Ciega',
@@ -1965,18 +1963,6 @@ learnLanguage({
     'Thomas Oakley': 'Tomás Robles',
     'Kate Scythe': 'Catalina Hoz',
     'Ignatius Gift': 'Ignacio Regalo',
-    'Every king needs gold, Your Majesty. I give you {gold} now. For it I collect a third of your taxes on the next twenty evenings. Do we agree?': 'Todo rey necesita oro, Majestad. Te doy {gold} ahora mismo. A cambio, durante veinte noches un tercio de tus impuestos es mío. ¿Trato hecho?',
-    'A pleasure, Your Majesty. My people start tonight.': 'Un placer, Majestad. Mi gente empieza esta noche.',
-    'Then keep everything, Your Majesty. And your worries, too.': 'Entonces quédatelo todo, Majestad. También tus problemas.',
-    'Here I am again, Your Majesty! Another {gold} gold, and for twenty evenings I also take the toll at your gate. Do we agree?': '¡Aquí estoy otra vez, Majestad! Otros {gold} de oro, y durante veinte noches cobro también el peaje de tu puerta. ¿Trato hecho?',
-    'The key of the gate suits me, Your Majesty.': 'La llave de la puerta me sienta bien, Majestad.',
-    'You are careful, Your Majesty. That is a pity.': 'Eres prudente, Majestad. Qué pena.',
-    'The taxes and the gate are mine, Your Majesty. Your throne looks comfortable, too. Or do you buy both back for {gold} gold?': 'Los impuestos y la puerta son míos, Majestad. Tu trono también parece cómodo. ¿O me compras las dos cosas por {gold} de oro?',
-    'As you wish, Your Majesty. Here are your keys.': 'Como desees, Majestad. Aquí tienes tus llaves.',
-    'Then I stay, Your Majesty. I like it here.': 'Entonces me quedo, Majestad. Me gusta este lugar.',
-    'For Lord Ferdinand': 'Para Don Fernando',
-    'The time of Lord Ferdinand is over. The whole tax is yours again.': 'El tiempo de Don Fernando ha terminado. Todos los impuestos vuelven a ser tuyos.',
-    'Lord Ferdinand sat on your throne and took a third of your gold.': 'Don Fernando se sentó en tu trono y se llevó un tercio de tu oro.',
     'Something is growing in the cellar, Your Majesty. It is white, it glows, and yesterday it ate my supper. Shall we feed it, with ten loaves every evening?': 'Algo crece en la bodega, Majestad. Es blanco, brilla, y ayer se comió mi cena. ¿Le damos diez panes cada noche?',
     'It smacks its lips already, Your Majesty.': 'Ya se relame, Majestad.',
     'Then I cut it down before it gets any larger.': 'Entonces la corto antes de que crezca más.',
@@ -2215,8 +2201,6 @@ learnLanguage({
     'A thousand gold? Ha! Then I dance twice as fast!': '¿Mil de oro? ¡Ja! ¡Entonces bailo el doble de rápido!',
     // ---- end of the ideas for the third button
     // ---- conversations, see quests/talks.js
-    'This lord borrowed my ruler, Your Majesty. He measured your throne with it!': 'Este señor me pidió prestada la regla, Majestad. ¡Midió su trono con ella!',
-    'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?': 'Solo me gustan las sillas bonitas, Majestad. Usted recibe {gold} de oro ahora, y yo un tercio de sus impuestos durante veinte noches. ¿De acuerdo?',
     'You paid for my last dress, Your Majesty! Help me again, and the baker sends you bread. Tonight I marry the fisherman. I need {price} gold for flowers. Yes?': '¡Usted pagó mi último vestido, Majestad! Ayúdeme otra vez y el panadero le manda pan. Esta noche me caso con el pescador. Necesito {price} de oro para flores. ¿Sí?',
     'Last time you gave me nothing, Your Majesty, so I danced in my old dress. Everybody laughed! Tonight I marry the fisherman. Flowers cost {price} gold. Yes?': 'La última vez no me dio nada, Majestad, y bailé con mi vestido viejo. ¡Todos se rieron! Esta noche me caso con el pescador. Las flores cuestan {price} de oro. ¿Sí?',
     'The three from last time are well, Your Majesty! One of them taught me to sing. So today two people are enough. If you say no, I howl all night. Yes?': '¡Los tres de la última vez están bien, Majestad! Uno me enseñó a cantar. Hoy me bastan dos personas. Si dice que no, aúllo toda la noche. ¿Sí?',

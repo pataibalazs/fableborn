@@ -12,7 +12,7 @@ const LATE_RULES = {
 // Stories with "isForEverybody" do not wait for a rich king. They have days of their own, so they never keep a trap away.
 const GUEST_STORY_RULES = { firstDay: 8, daysBetween: 4, chance: 0.5 };
 // These are finished, but they wait for a later version: none of them begins. Whoever leaves this list is in the game.
-const WAITING_STORIES = new Set(['strike', 'deal-accident', 'deal-guest', 'captain', 'noble', 'cellar', 'ants', 'seer']);
+const WAITING_STORIES = new Set(['strike', 'deal-accident', 'deal-guest', 'captain', 'cellar', 'ants', 'seer']);
 const LATE_GIFT = 'late-'; // before the id of a story: its rows in the evening, and its name in the ranking
 const COMES_FIRST = 'first:'; // before the id of a visitor who has to be the first one of the day
 const NEVER_ENDED = 0; // a day

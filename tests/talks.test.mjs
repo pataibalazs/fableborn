@@ -28,14 +28,16 @@ function requestWithTalk(run, id, { story, own, next = null, visit = 0, last } =
   })(${setting})`);
 }
 
-const FERDINAND = { story: 'noble', own: { rights: [], comesDay: 5 }, next: 'late-architect' };
+// Nobody has such a talk at the moment, so the test brings one of its own.
+const TALK_OF_TWO = `QUEUE_TALKS.mawrice = { 'dozy-dave': () => ({ bubbles: [{ by: 'next', words: 'Be quiet!' }, { by: '', words: 'No.' }] }) }`;
 
 test('only the queue may join in, and with every form off nobody says anything more', () => {
   const chosen = loadTalks();
   assert.deepEqual(plain(chosen('TALK_FORMS')), { queue: true, remembers: false });
   const run = loadTalks({ queue: false });
+  run(TALK_OF_TWO);
   const requests = [
-    requestWithTalk(run, 'late-noble', FERDINAND),
+    requestWithTalk(run, 'mawrice', { next: 'dozy-dave' }),
     requestWithTalk(run, 'mawrice', { visit: 1, last: true }),
   ];
   requests.forEach((request) => {
@@ -52,12 +54,13 @@ test('nobody writes down an answer while the talks are off', () => {
   assert.deepEqual(plain(run('audience.lastAnswers')), { mawrice: true });
 });
 
-test('the architect warns the king of Lord Ferdinand', () => {
+test('whoever stands behind the guest joins in, and nobody else', () => {
   const run = loadTalks({ queue: true });
-  const request = requestWithTalk(run, 'late-noble', FERDINAND);
-  assert.deepEqual(plain(request.speakers), ['', 'next', '']);
-  assert.match(request.bubbles[1], /measured your throne/);
-  const alone = requestWithTalk(run, 'late-noble', { ...FERDINAND, next: 'crumbs' });
+  run(TALK_OF_TWO);
+  const { speakers, bubbles } = requestWithTalk(run, 'mawrice', { next: 'dozy-dave' });
+  assert.deepEqual(plain(speakers), ['', 'next', '']);
+  assert.deepEqual(plain(bubbles).slice(1), ['Be quiet!', 'No.']);
+  const alone = requestWithTalk(run, 'mawrice', { next: 'lumber-jill' });
   assert.equal(alone.speakers, undefined);
 });
 
@@ -82,7 +85,7 @@ test('every sentence fits into one bubble', () => {
     if (typeof value === 'string') return [value];
     return value && typeof value === 'object' ? Object.values(value).flatMap(textsOf) : [];
   };
-  const talks = plain(run('[ARCHITECT_TALK, BRIDE_TALK, MOUNTAIN_TALK]'));
+  const talks = plain(run('[BRIDE_TALK, MOUNTAIN_TALK]'));
   const tooLong = textsOf(talks).filter((text) => text.length > 180);
   assert.deepEqual(tooLong, []);
 });

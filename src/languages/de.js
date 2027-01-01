@@ -1873,7 +1873,6 @@ learnLanguage({
     'The sauna caught fire and burned down. Everybody got out in time.': 'Die Sauna hat gebrannt und ist weg. Alle kamen rechtzeitig heraus.',
     'The big kettle of the bath burst. The bath is broken and closed.': 'Der große Kessel im Bad ist geplatzt. Das Bad ist kaputt und geschlossen.',
     'Your friends had a quarrel at dinner, and all of them went home. It is over.': 'Deine Freunde haben beim Essen gestritten und sind alle heimgegangen. Es ist vorbei.',
-    'The machine flew away over the mountains. Nobody can catch it now.': 'Die Maschine ist über die Berge davongeflogen. Niemand kann sie mehr fangen.',
     'Wilma Wheatley': 'Wilma Weizenfeld',
     'My fields are dry, Your Majesty! Let me lead the stream from the town to my wheat. You get a whole cart of bread for it. In the town it only fills a very big tub. May I?': 'Meine Felder sind trocken, Majestät! Lass mich den Bach aus der Stadt zu meinem Weizen leiten. Du bekommst einen ganzen Wagen Brot. In der Stadt füllt er nur eine sehr große Wanne. Darf ich?',
     'Thank you! Tonight the water runs over my fields.': 'Danke! Heute Abend fließt das Wasser über meine Felder.',
@@ -1950,8 +1949,7 @@ learnLanguage({
     'Paid so far': 'Bisher bezahlt',
     '(That is all your bread.)': '(Das ist dein ganzes Brot.)',
 
-    // ---- the guests for every king: Lord Ferdinand, the plant, the ants, Blind Odile and whom she sees (src/late)
-    'Lord Ferdinand the Grand': 'Ferdinand der Prächtige',
+    // ---- the guests for every king: the plant, the ants, Blind Odile and whom she sees (src/late)
     'Pongo of the Cellar': 'Pankraz Keller',
     'Hugo the Enormous': 'Hugo der Gewaltige',
     'Blind Odile': 'Die blinde Odilia',
@@ -1965,18 +1963,6 @@ learnLanguage({
     'Thomas Oakley': 'Thomas Eichner',
     'Kate Scythe': 'Kathrin Sense',
     'Ignatius Gift': 'Ignaz Geschenk',
-    'Every king needs gold, Your Majesty. I give you {gold} now. For it I collect a third of your taxes on the next twenty evenings. Do we agree?': 'Jeder König braucht Gold, Majestät. Ich gebe dir jetzt {gold}. Dafür bekomme ich zwanzig Abende lang ein Drittel deiner Steuern. Einverstanden?',
-    'A pleasure, Your Majesty. My people start tonight.': 'Sehr erfreut, Majestät. Meine Leute beginnen heute Abend.',
-    'Then keep everything, Your Majesty. And your worries, too.': 'Dann behalte alles, Majestät. Auch deine Sorgen.',
-    'Here I am again, Your Majesty! Another {gold} gold, and for twenty evenings I also take the toll at your gate. Do we agree?': 'Da bin ich wieder, Majestät! Noch einmal {gold} Gold, und zwanzig Abende lang bekomme ich auch den Zoll an deinem Tor. Einverstanden?',
-    'The key of the gate suits me, Your Majesty.': 'Der Schlüssel zum Tor steht mir gut, Majestät.',
-    'You are careful, Your Majesty. That is a pity.': 'Du bist vorsichtig, Majestät. Schade.',
-    'The taxes and the gate are mine, Your Majesty. Your throne looks comfortable, too. Or do you buy both back for {gold} gold?': 'Die Steuern und das Tor gehören mir, Majestät. Dein Thron sieht auch bequem aus. Oder kaufst du beides für {gold} Gold zurück?',
-    'As you wish, Your Majesty. Here are your keys.': 'Wie du wünschst, Majestät. Hier sind deine Schlüssel.',
-    'Then I stay, Your Majesty. I like it here.': 'Dann bleibe ich, Majestät. Mir gefällt es hier.',
-    'For Lord Ferdinand': 'Für Ferdinand',
-    'The time of Lord Ferdinand is over. The whole tax is yours again.': 'Die Zeit von Ferdinand ist vorbei. Die ganze Steuer gehört wieder dir.',
-    'Lord Ferdinand sat on your throne and took a third of your gold.': 'Ferdinand saß auf deinem Thron und nahm ein Drittel deines Goldes.',
     'Something is growing in the cellar, Your Majesty. It is white, it glows, and yesterday it ate my supper. Shall we feed it, with ten loaves every evening?': 'Im Keller wächst etwas, Majestät. Es ist weiß, es leuchtet, und gestern hat es mein Abendessen gefressen. Füttern wir es jeden Abend mit zehn Broten?',
     'It smacks its lips already, Your Majesty.': 'Es schmatzt schon, Majestät.',
     'Then I cut it down before it gets any larger.': 'Dann schneide ich es ab, bevor es größer wird.',
@@ -2215,8 +2201,6 @@ learnLanguage({
     'A thousand gold? Ha! Then I dance twice as fast!': 'Tausend Gold? Ha! Dann tanze ich doppelt so schnell!',
     // ---- end of the ideas for the third button
     // ---- conversations, see quests/talks.js
-    'This lord borrowed my ruler, Your Majesty. He measured your throne with it!': 'Dieser Herr hat sich mein Lineal geliehen, Majestät. Er hat damit Euren Thron gemessen!',
-    'I just like beautiful chairs, Your Majesty. You get {gold} gold now, and for twenty evenings I get a third of your taxes. Do we agree?': 'Ich mag nur schöne Stühle, Majestät. Ihr bekommt jetzt {gold} Gold, und ich bekomme zwanzig Abende lang ein Drittel Eurer Steuern. Sind wir uns einig?',
     'You paid for my last dress, Your Majesty! Help me again, and the baker sends you bread. Tonight I marry the fisherman. I need {price} gold for flowers. Yes?': 'Ihr habt mein letztes Kleid bezahlt, Majestät! Helft mir wieder, und der Bäcker schickt Euch Brot. Heute heirate ich den Fischer. Ich brauche {price} Gold für Blumen. Ja?',
     'Last time you gave me nothing, Your Majesty, so I danced in my old dress. Everybody laughed! Tonight I marry the fisherman. Flowers cost {price} gold. Yes?': 'Letztes Mal habt Ihr mir nichts gegeben, Majestät, und ich tanzte im alten Kleid. Alle lachten! Heute heirate ich den Fischer. Blumen kosten {price} Gold. Ja?',
     'The three from last time are well, Your Majesty! One of them taught me to sing. So today two people are enough. If you say no, I howl all night. Yes?': 'Den dreien vom letzten Mal geht es gut, Majestät! Einer hat mir das Singen beigebracht. Heute reichen zwei Leute. Sagt Ihr nein, heule ich die ganze Nacht. Ja?',

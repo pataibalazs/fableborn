@@ -40,14 +40,15 @@ function playUntil(kingdom, isDone, answer, most = 60) {
   return null;
 }
 
-test('every deal that runs until the king ends it can have an accident, with a drawing for each end', () => {
+test('every deal that runs until the king ends it can have an accident, but not the floating machine, with a drawing for each end', () => {
   const run = loadRules(1);
   run('WAITING_STORIES').clear(); // the test is about parts that wait for a later version
-  const files = ['trouble-pictures', 'quarrel-dinner', 'fallen-houses'].map((name) => readFileSync(gameFile(`src/deals/${name}.js`), 'utf8'));
+  const files = ['trouble-pictures', 'quarrel-dinner'].map((name) => readFileSync(gameFile(`src/deals/${name}.js`), 'utf8'));
   const drawings = files.join('\n'); // they need a canvas, so only their names count here
   const isDrawn = (name) => drawings.includes(`LATE_PICTURES['${name}'] =`);
   const missions = Object.entries(run('MISSIONS'));
-  const endsInItsOwnWay = (id) => id.startsWith('sculptor-') || id === 'cole-digwell'; // the statues are toppled, and the mine falls in
+  const OWN_WAY = ['cole-digwell', 'doctor-downside']; // the mine falls in, and the floating machine only stops when the king wants it
+  const endsInItsOwnWay = (id) => id.startsWith('sculptor-') || OWN_WAY.includes(id); // the statues are toppled
   const open = missions.filter(([id, { isOpen }]) => isOpen && !endsInItsOwnWay(id)).map(([id]) => id);
   assert.deepEqual([...ALL_WITH_ACCIDENT].sort(), plain(open).sort());
   ALL_WITH_ACCIDENT.forEach((id) => assert.ok(isDrawn(`accident-${id}`), id));

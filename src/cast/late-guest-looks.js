@@ -1,4 +1,4 @@
-// Who else comes with a story of src/late/: Lord Ferdinand, Pongo with his plant, Hugo the king of the ants, and Blind Odile with the
+// Who else comes with a story of src/late/: Pongo with his plant, Hugo the king of the ants, and Blind Odile with the
 // ten guests whom only she can see. The same grid as in late-looks.js: x 0-11 is the body, y 0 the top of the head, y 24 the floor.
 {
   const P = PALETTE;
@@ -23,14 +23,6 @@
   };
 
   Object.assign(HATS, {
-    guestNoble: (brush) => {
-      brush(-2, 0, 16, 2, P.black[1]);
-      brush(1, -3, 10, 3, P.black[1]);
-      brush(1, -3, 5, 1, P.black[3]);
-      brush(1, -1, 10, 1, P.gold[3]);
-      brush(-4, -5, 5, 4, P.white[4]);
-      brush(-5, -3, 3, 3, P.white[2]);
-    },
     guestVeil: (brush) => {
       brush(1, -3, 10, 3, P.purple[2]);
       brush(-1, -1, 13, 4, P.purple[2]);
@@ -76,30 +68,6 @@
       brush(8, -5, 4, 4, P.white[2]);
     },
   });
-
-  // ---- Lord Ferdinand the Grand, in a fur that is too large for most doors
-  LATE_LOOKS.noble = {
-    build: 'round', hair: 'black', beard: 'black', top: 'red', legs: 'black', hat: 'guestNoble', raised: 'right',
-    back: (brush) => {
-      brush(-9, 18, 9, 5, P.red[1]);
-      brush(-9, 18, 9, 1, P.red[2]);
-      brush(-10, 22, 12, 2, P.white[4]);
-      brush(-4, 12, 6, 11, P.red[1]);
-    },
-    front: (brush) => {
-      brush(-3, 10, 7, 14, P.red[1]);
-      brush(-3, 10, 2, 14, P.red[2]);
-      brush(4, 10, 2, 14, P.white[4]);
-      brush(-1, 9, 14, 3, P.white[4]);
-      dots(brush, [[1, 10], [4, 11], [8, 10], [11, 11], [5, 15], [4, 19]], OUTLINE);
-      brush(7, 13, 4, 1, P.gold[3]);
-      brush(8, 14, 2, 2, P.gold[4]);
-      brush(11, 12, 3, 3, P.red[2]);
-      brush(15, 3, 1, 20, P.gold[2]);
-      brush(14, 1, 3, 3, P.gold[3]);
-      brush(14, 12, 3, 2, T.light[3]);
-    },
-  };
 
   // ---- Pongo, with something in his barrel
   const barrel = (brush, x, y) => {
@@ -383,7 +351,7 @@
     },
   };
 
-  const GUEST_LOOKS = ['noble', 'cellar', 'ant-king', 'seer'];
+  const GUEST_LOOKS = ['cellar', 'ant-king', 'seer'];
   const isOfThisFile = (name) => GUEST_LOOKS.includes(name) || name.startsWith('seen-');
   Object.entries(LATE_LOOKS).filter(([name]) => isOfThisFile(name)).forEach(([name, look]) => { look.id = `late-${name}`; });
   Object.assign(LATE_TOOLS, { ant, shellChest, whiteHorse, loaf });

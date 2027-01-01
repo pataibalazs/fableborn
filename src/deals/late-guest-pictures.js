@@ -47,6 +47,13 @@
       for (let i = 0; i < rows - row; i += 1) drawPictureCoin(part, x + i * 5 + row * 2.5, ground - 4 - row * 4);
     }
   });
+  const drawEmptyChest = (layer, x) => layer.outlined((part) => {
+    part.rect(x, 35, 24, 12, P.wood[3]);
+    part.rect(x, 24, 24, 8, P.wood[2]);
+    part.rect(x + 2, 32, 20, 3, OUTLINE);
+    [x + 3, x + 18].forEach((band) => part.rect(band, 35, 3, 12, P.stone[3]));
+    part.rect(x + 10, 36, 4, 4, P.gold[3]);
+  });
   const drawBed = (layer, x, person) => {
     putFigure(layer, person, x + 6, ground - 3, SAD);
     layer.outlined((part) => {
@@ -55,32 +62,6 @@
       part.rect(x - 2, 37, 25, 1, P.blue[4]);
       part.rect(x - 2, 44, 25, 2, P.wood[2]);
       part.rect(x + 23, 35, 3, 12, P.wood[3]);
-    });
-  };
-
-  // ---- Lord Ferdinand
-  const drawEmptyChest = (layer, x) => layer.outlined((part) => {
-    part.rect(x, 35, 24, 12, P.wood[3]);
-    part.rect(x, 24, 24, 8, P.wood[2]);
-    part.rect(x + 2, 32, 20, 3, OUTLINE);
-    [x + 3, x + 18].forEach((band) => part.rect(band, 35, 3, 12, P.stone[3]));
-    part.rect(x + 10, 36, 4, 4, P.gold[3]);
-  });
-  LATE_PICTURES['noble-good'] = (layer) => {
-    drawEveningRoom(layer);
-    drawCoins(layer, 8, 4);
-    putFigure(layer, townsman(0), 44, ground, GLAD);
-    putFigure(layer, LATE_LOOKS.noble, 78, ground);
-  };
-  LATE_PICTURES['noble-bad'] = (layer) => {
-    drawEveningRoom(layer);
-    drawEmptyChest(layer, 8);
-    putFigure(layer, LATE_LOOKS.noble, 64, ground, GLAD);
-    dropCoins(layer, [[36, 42], [46, 43]]);
-    layer.outlined((part) => { // his sack
-      part.rect(77, 34, 12, 13, P.dirt[3]);
-      part.rect(80, 31, 6, 3, P.dirt[2]);
-      part.rect(81, 38, 4, 4, P.gold[3]);
     });
   };
 
