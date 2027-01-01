@@ -430,15 +430,20 @@ const INVENTION_PICTURES = {
 
 const pictureOfDeal = (id, title) => INVENTION_PICTURES[title] ?? DEAL_PICTURES[id] ?? EVENT_PICTURES[id];
 
-// { id, look, title, outcome }: a canvas, drawn anew every time because the card moves it in anew. Only what could end in several
+// { id, look, title, outcome }: a layer with its canvas, drawn anew every time because the card moves it in anew. Only what could end in several
 // ways has an "outcome".
-function dealPicture({ id, look, title, outcome, picture }) {
+function layerOfDeal({ id, look, title, outcome, picture }) {
   const draw = lateDrawing(picture) ?? outcomePicture(id, outcome) ?? pictureOfDeal(id, title).draw;
   const layer = new PixelLayer(DEAL_PICTURE.width, DEAL_PICTURE.height);
   draw(layer, { look });
   layer.canvas.className = 'deal-picture';
   layer.canvas.style.setProperty('--wide', DEAL_PICTURE.width);
   layer.canvas.setAttribute('aria-hidden', 'true');
+  return layer;
+}
+
+function dealPicture(deal) {
+  const layer = layerOfDeal(deal);
   return layer.canvas;
 }
 

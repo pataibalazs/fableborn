@@ -66,6 +66,7 @@ class NewsCards {
     this.cards = [];
     this.index = 0;
     this.counters = [];
+    this.movingPicture = null; // of the card that is open, see deals/moving-pictures.js
     this.time = 0;
   }
 
@@ -82,6 +83,7 @@ class NewsCards {
   open(day, cards, { sky, moon }) {
     this.cards = cards;
     this.index = 0;
+    loadMovingPicturesOf(cards);
     this.title.textContent = translated(`Day ${day} is over`);
     this.root.style.backgroundImage = `url(${sky})`;
     this.moon.style.backgroundImage = `url(${moon})`;
@@ -114,6 +116,7 @@ class NewsCards {
     this.changes.hidden = Boolean(arrivals);
     this.arrivals.hidden = !arrivals;
     if (items.length === 0) this.counters = [];
+    this.movingPicture = null;
     if (arrivals) this.showArrivals(arrivals);
     else if (deal) this.showDeal(deal);
     else this.showGuest(this.current);
@@ -139,7 +142,9 @@ class NewsCards {
   }
 
   showDeal(deal) {
-    const picture = dealPicture(deal);
+    const layer = layerOfDeal(deal);
+    const picture = layer.canvas;
+    this.movingPicture = new MovingPicture(layer, deal);
     this.guest.style.setProperty('--row-width', picture.width);
     this.guest.style.setProperty('--row-height', picture.height);
     this.guest.replaceChildren(picture, dealTitle(deal));
@@ -231,6 +236,7 @@ class NewsCards {
     if (!isOpen) return;
     this.time += delta;
     this.countUp();
+    this.movingPicture?.update(delta);
   }
 
   // So the space bar and Enter go on.
