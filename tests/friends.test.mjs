@@ -11,7 +11,7 @@ const ON_MISSION = 'kenji-mission';
 // Only the wanted stories run, and none begins by itself but that of Kenji.
 function quietKingdom(seed = 1) {
   const run = loadRules(seed);
-  run('LATE_RULES.richFrom = Infinity; Object.assign(CROWN_RULES, { richFrom: Infinity, lastQuietDay: Infinity }); GUEST_STORY_RULES.firstDay = Infinity');
+  run('LATE_RULES.richFrom = Infinity; CROWN_RULES.richFrom = Infinity; GUEST_STORY_RULES.firstDay = Infinity');
   run('Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity })');
   return new TestKingdom({ seed, amounts: TOWN, run });
 }

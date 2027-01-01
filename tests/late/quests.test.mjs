@@ -11,7 +11,7 @@ const DEALS = ['shady-sid', 'adam-wondra', 'sven-sweatson', 'baron-bubbles'];
 function kingdomWith(id, { seed = 1, day = 30, amounts = {}, deals = [] } = {}) {
   const run = loadRules(seed);
   run('LATE_RULES.richFrom = Infinity');
-  run('Object.assign(CROWN_RULES, { richFrom: Infinity, lastQuietDay: Infinity })');
+  run('CROWN_RULES.richFrom = Infinity');
   run('Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity })'); // his soldiers would take gold and people in between
   run('GUEST_STORY_RULES.firstDay = Infinity');
   const kingdom = new TestKingdom({ seed, day: 1, amounts: { ...RICH, ...amounts }, run });
@@ -180,20 +180,20 @@ test('road: after a victory it is free on the same evening, and new people come 
   assert.equal(hasNewcomers(king), true);
 });
 
-test('road: every fighter wins as often as he says, and nobody wants more than half of a small purse', () => {
+test('road: every fighter wins as often as he says, and they want a part of the gold, but at least what the town can pay', () => {
   const run = loadRules(3);
   const story = run('LATE_STORIES').get('blocker');
   const fighters = plain(run('FIGHTERS_OF_ROAD'));
   const own = plain(story.begin({}));
-  const audience = { guestBook: { nameOf: (id) => id } };
-  const priceFor = (id, gold) => -story.requestOf({ visitorId: `fight-${id}`, amounts: { gold }, own, audience }).change.gold;
+  const audience = { guestBook: { nameOf: (id) => id }, late: { noteFight() {} } };
+  const priceFor = (id, gold, people = 100) => -story.requestOf({ visitorId: `fight-${id}`, amounts: { gold, people }, own, audience }).change.gold;
   const shareOn = (id, day) => {
-    const fights = Array.from({ length: 2000 }, () => story.answer({ visitorId: `fight-${id}`, accepted: true, own, day }).fights[0]);
+    const fights = Array.from({ length: 2000 }, () => story.answer({ visitorId: `fight-${id}`, accepted: true, own, day, audience }).fights[0]);
     return fights.filter(Boolean).length / fights.length;
   };
   const words = { 2: 'two', 3: 'three', 6: 'six' };
   assert.deepEqual(Object.keys(fighters), FIGHTERS);
-  Object.entries(fighters).forEach(([id, { winShare, winsOn, price, words: [exact, cheap] }]) => {
+  Object.entries(fighters).forEach(([id, { winShare, winsOn, words: [exact, cheap] }]) => {
     if (winsOn) {
       const [goodDay, badDay] = winsOn === 'even' ? [8, 9] : [9, 8];
       const otherKind = winsOn === 'even' ? 'odd' : 'even';
@@ -204,9 +204,31 @@ test('road: every fighter wins as often as he says, and nobody wants more than h
       assert.match(exact, new RegExp(`I win ${words[Math.round(winShare * 10)]}\\.`));
     }
     assert.match(cheap, /better than/);
-    assert.equal(priceFor(id, 5000), price);
-    assert.ok(priceFor(id, 400) <= 200);
+    const { changeIfRefused } = story.requestOf({ visitorId: `fight-${id}`, amounts: RICH, own, audience });
+    assert.deepEqual(plain(changeIfRefused), { happiness: -1 });
   });
+  assert.deepEqual(FIGHTERS.map((id) => priceFor(id, 2000)), [100, 160, 500, 500, 400], 'a part of the gold');
+  assert.deepEqual(FIGHTERS.map((id) => priceFor(id, 50)), [10, 20, 60, 60, 50], 'in a village');
+  assert.deepEqual(FIGHTERS.map((id) => priceFor(id, 50, 4000)), [50, 80, 250, 250, 200], 'in a city');
+});
+
+test('road: he keeps a tenth of the tax every evening, also when somebody has lost against him, and the paper counts it', () => {
+  const king = kingdomWith('blocker');
+  king.run('FIGHTER_IDS.forEach((id) => { Object.assign(FIGHTERS_OF_ROAD[id], { winShare: 0, winsOn: undefined }); })'); // everybody loses
+  let taken = 0;
+  for (let day = 0; day < 3; day += 1) {
+    playDay(king, () => true);
+    const { change } = giftOf(king, 'blocker');
+    const before = { ...king.amounts };
+    assert.ok(change.gold < 0, String(change.gold));
+    assert.ok(Math.abs(-change.gold - king.run('taxOf')(before) / 10) <= 1, `${change.gold} of ${king.run('taxOf')(before)}`);
+    taken -= change.gold;
+    nextDay(king, RICH);
+  }
+  const [paper] = plain(king.audience.late.papers(king.day, king.amounts));
+  assert.deepEqual(paper.rows.find(([label]) => label === 'Gold that he kept'), ['Gold that he kept', String(taken)]);
+  assert.equal(king.run('takenOnRoad')({ ...RICH, gold: 3, people: 2000 }), 3, 'never more than there is');
+  assert.equal(king.run('takenOnRoad')({ ...RICH, gold: -50 }), 0);
 });
 
 test('road: nobody comes to the king who brings people, no knight has time for a dragon, and a friend from far away says it', () => {

@@ -154,6 +154,7 @@ const ALWAYS = 0;
 // A kingdom with a mine, in which chance does what the test wants when the evening comes.
 function kingdomWithMine(amounts = START) {
   const kingdom = new TestKingdom({ amounts });
+  kingdom.run('CROWN_RULES.richFrom = Infinity; GUEST_STORY_RULES.firstDay = Infinity'); // whoever comes with a story would take a place
   bring(kingdom, MINER);
   answerFirst(kingdom, true);
   const mine = () => kingdom.audience.effects.missionOf(MINER);

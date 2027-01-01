@@ -487,6 +487,15 @@ class RunningEffects {
     return changeOfPrice(next);
   }
 
+  // Somebody has taken what the deal needs. Returns whether it is still there: on the first level there is nothing less.
+  shrinkDeal(id) {
+    const mission = this.missionOf(id);
+    const level = levelOfDeal(mission);
+    const isStillOpen = hasLevels(mission) && level > 1;
+    if (isStillOpen) mission.level = level - 1;
+    return isStillOpen;
+  }
+
   // More of what stands in the list of this evening, or the first of it. Returns the amounts after it.
   takeMore(id, before, change) {
     const after = amountsAfter(before, change);

@@ -13,8 +13,8 @@ const ALL_WITH_GUEST = plain(Object.keys(loadRules(1)('TROUBLE_GUESTS')));
 function kingdomWithDeals(deals, { seed = 1, chance = 0, guestChance = 0, amounts = {} } = {}) {
   const run = loadRules(seed);
   run('WAITING_STORIES').clear(); // the test is about parts that wait for a later version
-  run('LATE_RULES.richFrom = Infinity');
-  run(`TROUBLE_RULES.chance = ${chance}; TROUBLE_RULES.guestChance = ${guestChance}`);
+  run('LATE_RULES.richFrom = Infinity; CROWN_RULES.richFrom = Infinity; GUEST_STORY_RULES.firstDay = Infinity');
+  run(`TROUBLE_RULES.chance = ${chance}; Object.assign(TROUBLE_RULES.guests, { chance: ${guestChance} })`);
   const kingdom = new TestKingdom({ seed, day: 1, amounts: { ...RICH, ...amounts }, run });
   deals.forEach((dealId) => {
     const [visit] = run('TODAYS_CAST').get(dealId).visits;
@@ -22,6 +22,7 @@ function kingdomWithDeals(deals, { seed = 1, chance = 0, guestChance = 0, amount
   });
   return kingdom;
 }
+const SECOND_DEAL = 'adam-wondra'; // nobody comes to a king with one deal, and nobody wants anything of this one
 const isTrouble = ({ id }) => id.startsWith('trouble-');
 const isRunning = (kingdom, id) => kingdom.audience.effects.missionOf(id) !== undefined;
 const giftOf = (kingdom, id) => plain(kingdom.audience.effects.arrived.find((gift) => gift.id === `late-${id}`) ?? null);
@@ -85,27 +86,47 @@ test('the chance is one percent an evening for each deal', () => {
   assert.equal(loadRules(1)('TROUBLE_RULES.chance'), 0.01);
 });
 
-test('a yes to the guest brings his goods at once and ends the deal, a no leaves it alone', () => {
+const isTroubleHere = (seen) => seen.some(({ request }) => isTrouble(request));
+
+test('a yes to the guest ends a deal of the first level, a no leaves it alone and costs one happiness', () => {
   ALL_WITH_GUEST.forEach((id) => {
-    const isHere = (seen) => seen.some(({ request }) => isTrouble(request));
-    const giver = kingdomWithDeals([id], { guestChance: 1 });
-    const visit = playUntil(giver, isHere, () => true);
+    const giver = kingdomWithDeals([id, SECOND_DEAL], { guestChance: 1 });
+    const visit = playUntil(giver, isTroubleHere, () => true);
     assert.ok(visit, id);
     assert.ok(visit.day > 5, `${id} on day ${visit.day}`);
     assert.equal(isRunning(giver, id), false, id);
-    assert.equal(giftOf(giver, 'deal-guest').picture, `trouble-${id}`);
+    const gift = giftOf(giver, 'deal-guest');
+    assert.deepEqual([gift.picture, gift.line], [`trouble-${id}`, giver.run('TROUBLE_GUESTS')[id].over]);
 
-    const keeper = kingdomWithDeals([id], { guestChance: 1 });
-    playUntil(keeper, isHere, () => false);
+    const keeper = kingdomWithDeals([id, SECOND_DEAL], { guestChance: 1 });
+    const { seen } = playUntil(keeper, isTroubleHere, () => false);
     assert.equal(isRunning(keeper, id), true, id);
     assert.equal(giftOf(keeper, 'deal-guest'), null);
+    const { request } = seen.find((one) => isTrouble(one.request));
+    assert.deepEqual(plain(request.changeIfRefused), { happiness: -1 });
   });
 });
 
-test('the birds bring their bread in the evening, when the museum is closed', () => {
-  const king = kingdomWithDeals(['barnaby-bugg'], { guestChance: 1 });
-  playUntil(king, (seen) => seen.some(({ request }) => isTrouble(request)), () => true);
-  assert.deepEqual(giftOf(king, 'deal-guest').change, { bread: 40 });
+test('a larger deal only falls back one level, and the evening says so', () => {
+  ALL_WITH_GUEST.forEach((id) => {
+    const king = kingdomWithDeals([id, SECOND_DEAL], { guestChance: 1 });
+    king.audience.effects.missionOf(id).level = 3;
+    playUntil(king, isTroubleHere, () => true);
+    assert.equal(king.audience.effects.missionOf(id).level, 2, id);
+    const gift = giftOf(king, 'deal-guest');
+    assert.deepEqual([gift.picture, gift.line], [`trouble-${id}`, king.run('TROUBLE_GUESTS')[id].smaller]);
+  });
+});
+
+test('what they bring grows with the town, and the birds bring their bread in the evening', () => {
+  const run = loadRules(1);
+  const broughtIn = (id, people) => plain(run('troubleChange')(run('TROUBLE_GUESTS')[id].change, { ...RICH, people }));
+  assert.deepEqual([199, 200, 1000, 2000, 3000].map((people) => broughtIn('baron-bubbles', people).bread), [100, 150, 300, 450, 700]);
+  assert.deepEqual([199, 200, 1000, 2000, 3000].map((people) => broughtIn('sven-sweatson', people).gold), [150, 200, 350, 500, 800]);
+  assert.deepEqual(broughtIn('telon-pusk', 250), { bread: 120, happiness: 2 });
+  const king = kingdomWithDeals(['barnaby-bugg', SECOND_DEAL], { guestChance: 1 });
+  playUntil(king, isTroubleHere, () => true);
+  assert.deepEqual(giftOf(king, 'deal-guest').change, { bread: 120 });
 });
 
 test('whoever had a deal before asks for it again', () => {
@@ -119,19 +140,21 @@ test('whoever had a deal before asks for it again', () => {
   });
 });
 
-test('the guests keep ten days between them, and nobody comes without a deal', () => {
+test('the guests keep 45 days between them, and nobody comes to a king with less than two deals', () => {
   const king = kingdomWithDeals(ALL_WITH_GUEST, { guestChance: 1 });
   const days = [];
-  for (let played = 0; played < 40; played += 1) {
+  for (let played = 0; played < 110; played += 1) {
     const seen = playDay(king);
-    if (seen.some(({ request }) => isTrouble(request))) days.push(king.day);
+    if (isTroubleHere(seen)) days.push(king.day);
     nextDay(king);
   }
-  assert.ok(days.length >= 3, String(days));
-  days.slice(1).forEach((day, index) => assert.ok(day - days[index] >= 10, String(days)));
+  assert.ok(days.length >= 2, String(days));
+  days.slice(1).forEach((day, index) => assert.ok(day - days[index] >= 45, String(days)));
 
-  const lonely = kingdomWithDeals([], { guestChance: 1 });
-  assert.equal(playUntil(lonely, (seen) => seen.some(({ request }) => isTrouble(request)), undefined, 20), null);
+  [[], ['baron-bubbles']].forEach((deals) => {
+    const calm = kingdomWithDeals(deals, { guestChance: 1 });
+    assert.equal(playUntil(calm, isTroubleHere, undefined, 20), null, String(deals));
+  });
 });
 
 test('whoever asks for gold says how much, and those who bring something only hint at it', () => {

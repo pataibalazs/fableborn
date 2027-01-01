@@ -14,19 +14,34 @@ function groupWith(luck) {
   return { run, story, people, facts: new Set() };
 }
 
-test('the herald warns on the morning after damage, and he does not say what the sign is', () => {
+test('the herald announces them before the first one comes, and he does not say what the signs are', () => {
+  const { story, people, facts } = groupWith(0);
+  const begun = story.begin({ facts });
+  const arrival = story.announces({ own: begun });
+  assert.match(arrival, /secret group[^]*secret sign[^]*talk strangely/);
+  assert.doesNotMatch(arrival, /crown|scarf|fts|neck/i);
+  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: begun, amounts: RICH })), [], 'on this day nobody of them comes');
+  const { own: nextMorning } = story.evening({ facts, own: begun, amounts: RICH });
+  assert.equal(story.announces({ own: nextMorning }), undefined, 'he says it once');
+  assert.deepEqual(plain(story.visitorsOf({ day: 10, own: nextMorning, amounts: RICH })), [people[0]]);
+});
+
+test('after the first damage he says nothing, because the king has heard of them', () => {
   const { story, people, facts } = groupWith(0);
   const [visitorId] = people;
-  const begun = story.begin({ facts });
-  assert.equal(story.announces({ own: begun }), undefined, 'nothing has happened yet');
-  const tricked = story.answer({ visitorId, accepted: true, own: { left: people, strikes: 0 } });
+  const { own: heard } = story.evening({ facts, own: story.begin({ facts }), amounts: RICH });
+  const tricked = story.answer({ visitorId, accepted: true, day: 10, own: heard });
   const { own: morning } = story.evening({ facts, own: tricked, amounts: RICH });
-  const warning = story.announces({ own: morning });
-  assert.match(warning, /secret group[^]*secret sign[^]*talk strangely/);
-  assert.doesNotMatch(warning, /crown|scarf|fts/i);
-  assert.deepEqual(plain(story.visitorsOf({ day: 9, own: morning, amounts: RICH })), []);
-  const { own: later } = story.evening({ facts, own: morning, amounts: RICH });
-  assert.equal(story.announces({ own: later }), undefined, 'without damage he says nothing');
+  assert.equal(story.announces({ own: morning }), undefined);
+  assert.deepEqual(plain(story.visitorsOf({ day: 11, own: morning, amounts: RICH })), []);
+});
+
+test('an older kingdom in which they have done nothing yet hears of them as well, and nobody comes before', () => {
+  const { story, people, facts } = groupWith(0);
+  const old = { left: people, strikes: 0, lastDay: 8, delay: 0 };
+  const { own: morning } = story.evening({ facts, own: old, amounts: RICH });
+  assert.match(story.announces({ own: morning }), /secret group/);
+  assert.deepEqual(plain(story.visitorsOf({ day: 20, own: morning, amounts: RICH })), []);
 });
 
 test('after more damage he only says what is gone, also when it was the last of them', () => {
@@ -67,7 +82,7 @@ test('they come one by one, each of them once', () => {
     const [visitorId] = story.visitorsOf({ day, own, amounts: RICH });
     seen.push(visitorId);
     own = story.answer({ visitorId, accepted: false, day, own });
-    day += 4;
+    day += 6;
   }
   assert.deepEqual(seen, people);
   assert.equal(people.length, 9);
@@ -91,34 +106,32 @@ test('what all of them offer is so good that everybody says yes, and the evening
     assert.doesNotMatch(line, /\{|somebody/i, 'he has to find out himself');
     return plain(change);
   });
-  assert.deepEqual(lost, [{ people: -40, happiness: -15 }, { people: -35 }, { people: -30, happiness: -25 }, { wood: -100, happiness: -15 }, { gold: -1000 }, { bread: -160 },
-    { gold: -1000 }, { bread: -160 }, { happiness: -30 }]);
+  assert.deepEqual(lost, [{ people: -25, happiness: -15 }, { people: -25 }, { people: -25, happiness: -25 }, { wood: -100, happiness: -15 }, { gold: -665 }, { bread: -65 },
+    { gold: -665 }, { bread: -200 }, { happiness: -30 }]);
 });
 
-test('to a rich king one of them comes every two to four days, to everybody else every three to five', () => {
+test('one of them comes every four to six days, and only to a king with more than 600 gold', () => {
   const daysUntilNext = (gold, luck) => {
     const { story, people } = groupWith(luck);
     const amounts = { ...RICH, gold };
     const own = story.answer({ visitorId: people[0], accepted: false, day: 30, own: { left: people, strikes: 0 } });
     const comes = (day) => plain(story.visitorsOf({ day, own, amounts })).length === 1;
-    return [31, 32, 33, 34, 35, 36].find(comes) - 30;
+    return [31, 32, 33, 34, 35, 36, 37, 90].find(comes) - 30;
   };
   const lucks = [0, 0.5, 0.99];
-  assert.deepEqual(lucks.map((luck) => daysUntilNext(601, luck)), [2, 3, 4]);
-  assert.deepEqual(lucks.map((luck) => daysUntilNext(600, luck)), [3, 4, 5]);
+  assert.deepEqual(lucks.map((luck) => daysUntilNext(601, luck)), [4, 5, 6]);
+  assert.deepEqual(lucks.map((luck) => daysUntilNext(600, luck)), [NaN, NaN, NaN]);
+  const { story } = groupWith(0);
+  assert.deepEqual([600, 601].map((gold) => story.isReady({ day: 90, amounts: { ...RICH, gold } })), [false, true]);
 });
 
-test('they come to a king with more than 600 gold, and after the 20th day to everybody', () => {
+test('whoever was promised by the seer comes on his day also when the gold is gone', () => {
   const { story, people } = groupWith(0);
-  const own = { left: people, strikes: 0 };
-  const isTime = (day, gold) => {
-    const amounts = { ...RICH, gold };
-    const isReady = story.isReady({ day, amounts });
-    const comes = plain(story.visitorsOf({ day, own, amounts })).length === 1;
-    assert.equal(isReady, comes);
-    return comes;
-  };
-  assert.deepEqual([isTime(5, 600), isTime(5, 601), isTime(20, 50), isTime(21, 50)], [false, true, false, true]);
+  const own = { left: people, strikes: 1, lastDay: 10, delay: 1, promisedDay: 16 };
+  const comes = (day) => plain(story.visitorsOf({ day, own, amounts: { ...RICH, gold: 5 } })).length === 1;
+  assert.deepEqual([15, 16, 17].map(comes), [false, true, true]);
+  assert.equal(story.isPromised({ own }), true);
+  assert.equal(story.answer({ visitorId: people[0], accepted: false, day: 16, own }).promisedDay, undefined);
 });
 
 test('the joy that they promise is given whole, also to happy people', () => {
@@ -129,12 +142,12 @@ test('the joy that they promise is given whole, also to happy people', () => {
   assert.equal(joyOf({ ...request, isWholeJoy: false }), 2, 'any other guest gives less to them');
 });
 
-test('a poor king never loses more than he has, and at most half of his gold and of his people', () => {
+test('a poor king never loses more than he has, and the goat leaves no bread at all', () => {
   const { run } = groupWith(0);
   const lostOf = (id, amounts) => plain(run('damageOfCrown')(id, { ...RICH, ...amounts }).change);
-  assert.deepEqual(lostOf('crown-apples', { gold: 120 }), { gold: -60 });
+  assert.deepEqual(lostOf('crown-apples', { gold: 120 }), { gold: -40 });
   assert.deepEqual(lostOf('crown-goat', { bread: 7 }), { bread: -7 });
-  assert.deepEqual(lostOf('crown-hiding', { people: 45 }), { people: -22 });
+  assert.deepEqual(lostOf('crown-hiding', { people: 45 }), { people: -10 });
 });
 
 test('whoever wears no scarf says a strange word in italics, and nobody else of them does', () => {
@@ -145,6 +158,11 @@ test('whoever wears no scarf says a strange word in italics, and nobody else of 
   const tops = people.filter(hasScarf).map((id) => run('LATE_LOOKS')[id].top);
   tops.forEach((top) => assert.ok(!['purple', 'brown', 'red'].includes(top), `the scarf cannot be seen on ${top}`));
   people.forEach((id) => assert.notEqual(hasScarf(id), saysSecretWord(id), id));
+});
+
+test('a no costs one happiness, whoever it was', () => {
+  const { story, people } = groupWith(0);
+  people.forEach((visitorId) => assert.deepEqual(plain(story.requestOf({ visitorId }).changeIfRefused), { happiness: -1 }, visitorId));
 });
 
 test('nobody of them shouts a word in capital letters', () => {

@@ -349,10 +349,9 @@ function withOtherSecrets(state) {
     if (!effect.isMission && effect.line) Object.assign(effect, { line: 'another end', left: { gold: 1 }, outcome: 'bad' });
     if (effect.isSecret) Object.assign(effect, { line: 'another end', title: 'another thing' });
   });
-  const { crown, seer, dice, blocker } = saved.late.running;
-  const isSeerComing = saved.queue.slice(0, 3).some(({ id }) => id.startsWith('late-see'));
-  if (seer?.truth !== undefined && !isSeerComing) seer.truth = 1 - seer.truth;
+  const { crown, dice, blocker } = saved.late.running;
   if (crown?.left) crown.left.reverse();
+  saved.late.fights = (saved.late.fights ?? []).map((fight) => ({ ...fight, isWon: !fight.isWon }));
   if (crown?.delay !== undefined) crown.delay = -crown.delay;
   if (dice?.faces) dice.faces = dice.faces.map((face) => 7 - face);
   if (blocker) {

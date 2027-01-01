@@ -1,109 +1,116 @@
-// Blind Odile sees who comes tomorrow. For her price she says one half-hidden sentence, and on the next day somebody comes who is
-// never here without her. Everybody of seer-guests.js has two truths, and her sentence tells which one it is this time.
+// Blind Odile tells the king one thing for a small part of his gold, and it is always true. She says what helps him most on this day:
+// who is the best and who is the weakest against the man on the road, whom the secret group sends in the next three days, or how his
+// fighters have done so far. Without anything new to tell she stays at home.
 const SEER = 'late-seer';
-const SEER_RULES = { price: 60, leastGold: 200, restDays: 8 };
-const SEER_GUEST = 'late-seen-'; // before the id of somebody whom she has seen
-const SEER_KNOWS = 'seer-has-seen-'; // among the facts: who has been here already
-
-// Only these can come. Without anybody she stays at home. The owner of the game decides about each of them.
-const SEER_APPROVED = ['well', 'prisoner', 'cup', 'oak', 'field', 'bread'];
+const SEER_RULES = {
+  price: { share: 0.05, least: [50, 100, 100, 100, 100] }, // of the gold
+  seesAhead: 2, // days; she speaks of three, so somebody who finds no place on his day is still in time
+};
+const SEER_HAS_TOLD = 'seer-has-told-'; // among the facts: what she has told last
 
 const SEER_WORDS = {
   name: 'Blind Odile',
-  words: [
-    'I see nothing, Your Majesty, and still I know who comes tomorrow. For {price} gold I tell you, but only once. Do you want to hear it?',
-    'Somebody is on the way to you, Your Majesty, and will be here tomorrow. For {price} gold I tell you what I saw in the smoke. Shall I?',
-  ],
-  thanks: 'Then listen, and think of it tomorrow.',
-  sorry: 'Then tomorrow stays dark, Your Majesty.',
+  words: 'I see nothing, Your Majesty, and still I know everything. For {price} gold I tell you whom you should not trust. Do you want to hear it?',
+  thanks: 'Then come a little closer.',
+  sorry: 'Then you see no more than I do.',
+  tips: {
+    road: 'The best one against the man on the road today: {best}. The weakest one today: {worst}. Send the right one!',
+    kenji: 'Kenji beats the man on the road for sure, and he wants no gold for it. The weakest one today: {worst}.',
+    record: 'Your best fighter so far: {best}, with {won} of {tried} fights won. The weakest one: {worst}, with only {few} of {many}.',
+    fighters: 'Monky is the best one of your fighters. He wins six of ten fights. Sir Osbert Rustwick is the weakest one. He wins only two.',
+  },
 };
 
-const seenVisitor = (guest) => `${SEER_GUEST}${guest}`;
-const FALSE_TWIN = '-false'; // behind the id and the look of somebody who only looks like the real one
+const isOnRoad = (late) => late.running.blocker !== undefined;
 
-function visitorOfTruth({ guest, truth }) {
-  const { hasTwin = false } = SEEN_GUESTS[guest];
-  const isTwin = hasTwin && truth === 1;
-  return isTwin ? `${seenVisitor(guest)}${FALSE_TWIN}` : seenVisitor(guest);
+// Who can go today, the best one first.
+function fightersFromBest({ effects, day }) {
+  const ready = FIGHTER_IDS.filter((id) => !effects.isMourning(id));
+  return ready.sort((one, other) => winShareOn(day, other) - winShareOn(day, one));
 }
 
-// Nobody comes a second time before all the others were here. Then it begins again.
-function chooseSeenGuest(facts) {
-  const fresh = SEER_APPROVED.filter((guest) => !facts.has(`${SEER_KNOWS}${guest}`));
-  if (fresh.length === 0) SEER_APPROVED.forEach((guest) => facts.delete(`${SEER_KNOWS}${guest}`));
-  const possible = fresh.length > 0 ? fresh : SEER_APPROVED;
-  const index = Math.floor(Math.random() * possible.length);
-  return possible[index];
+function tipAboutRoad({ audience, effects, day }) {
+  const { late, guestBook } = audience;
+  if (!isOnRoad(late)) return undefined;
+  const fighters = fightersFromBest({ effects, day });
+  const best = guestBook.nameOf(fighters[0]);
+  const worst = guestBook.nameOf(fighters.at(-1));
+  const { road, kenji } = SEER_WORDS.tips;
+  const words = isKenjiHome(late) ? kenji : road;
+  return { key: `road-${day}`, words: filled(words, { best, worst }) };
 }
 
-function beginSeer({ facts }) {
-  const guest = chooseSeenGuest(facts);
-  const truth = Math.random() < 0.5 ? 0 : 1;
-  const visit = Math.floor(Math.random() * SEER_WORDS.words.length);
-  return { guest, truth, visit };
+// Who of the secret group stands before the king soon. Her word holds: then this one comes whatever happens, see secret-crown.js.
+function tipAboutCrown({ audience, day, amounts }) {
+  const own = audience.late.running.crown;
+  const comesDay = own && nextDayOfCrown({ own, day, amounts });
+  const isSoon = comesDay !== undefined && comesDay <= day + SEER_RULES.seesAhead;
+  if (!isSoon) return undefined;
+  const [id] = own.left;
+  return { key: id, words: CROWN_PEOPLE[id].tip, promisedDay: comesDay };
 }
 
-function seerRequest({ guest, truth, visit }) {
-  const { words, thanks, sorry } = SEER_WORDS;
-  const { price } = SEER_RULES;
-  const { prophecy } = SEEN_GUESTS[guest].truths[truth];
-  return { words: filled(words[visit], { price }), thanks, sorry, riddle: prophecy, change: { gold: -price }, changeIfRefused: {} };
+// Only when one is really better than all the others, and one really worse.
+function tipAboutRecord({ audience, day }) {
+  const { late, guestBook } = audience;
+  const fighters = late.recordOfFighters(day);
+  const shares = fighters.map(({ won, tried }) => won / tried);
+  const [best, worst] = [Math.max(...shares), Math.min(...shares)].map((share) => fighters.filter((fighter, i) => shares[i] === share));
+  const isClear = fighters.length > 1 && best.length === 1 && worst.length === 1;
+  if (!isClear) return undefined;
+  const [{ id: bestId, won, tried }] = best;
+  const [{ id: worstId, won: few, tried: many }] = worst;
+  const names = { best: guestBook.nameOf(bestId), worst: guestBook.nameOf(worstId) };
+  const words = filled(SEER_WORDS.tips.record, { ...names, won, tried, few, many });
+  return { key: words, words };
 }
 
-function seenRequest({ guest }) {
-  const { words, thanks, sorry, change } = SEEN_GUESTS[guest];
-  return { words, thanks, sorry, change: { ...change }, changeIfRefused: {} };
+const tipAboutFighters = () => ({ key: 'fighters', words: SEER_WORDS.tips.fighters });
+
+function tipOfSeer(world) {
+  return tipAboutRoad(world) ?? tipAboutCrown(world) ?? tipAboutRecord(world) ?? tipAboutFighters();
 }
 
-function answerOfSeer({ visitorId, accepted, day, own, facts }) {
-  if (visitorId !== SEER) return { ...own, isAccepted: accepted };
-  if (!accepted) return null;
-  facts.add(`${SEER_KNOWS}${own.guest}`);
-  return { ...own, comesDay: day + 1 };
-}
+const isToldAlready = ({ key }, facts) => facts.has(`${SEER_HAS_TOLD}${key}`);
 
-function visitorsOfSeer({ day, own }) {
-  if (own.comesDay === undefined) return [SEER];
-  const isDecided = own.isAccepted !== undefined;
-  return !isDecided && day >= own.comesDay ? [visitorOfTruth(own)] : [];
-}
-
-// In the evening everybody sees what the sentence has meant. What a guest takes is never more than there is.
-function eveningOfSeer({ day, amounts, own }) {
-  const { guest, truth, isAccepted, comesDay } = own;
-  if (isAccepted === undefined) return null;
-  const { truths, waits = 0 } = SEEN_GUESTS[guest];
-  const isTooEarly = !isAccepted && day < comesDay + waits;
-  if (isTooEarly) return { own, change: {} };
-  const { yes, no } = truths[truth];
-  const { change = {}, share, line, picture = `seen-${guest}-${truth + 1}` } = isAccepted ? yes : no;
-  const shared = Object.entries(share ?? {}).map(([key, { part, most }]) => [key, -Math.min(most, Math.round(Math.max(0, amounts[key]) * part))]);
-  const whole = { ...change, ...Object.fromEntries(shared) };
-  const isThere = ([key, amount]) => key === 'happiness' || amount > 0 || amounts[key] > 0;
-  const possible = Object.entries(whole).filter(isThere).map(([key, amount]) => {
-    const isTaken = amount < 0 && key !== 'happiness';
-    return [key, isTaken ? Math.max(amount, -amounts[key]) : amount];
-  });
-  const visitorId = visitorOfTruth(own);
-  return { own: null, visitorId, change: Object.fromEntries(possible), line, picture };
+function rememberTip({ key }, facts) {
+  const earlier = [...facts].filter((fact) => fact.startsWith(SEER_HAS_TOLD));
+  earlier.forEach((fact) => facts.delete(fact));
+  facts.add(`${SEER_HAS_TOLD}${key}`);
 }
 
 addLateVisitor(SEER, { name: SEER_WORDS.name, voice: { voice: 'tilda', tone: -3 }, look: lateLook('seer') });
-Object.entries(SEEN_GUESTS).forEach(([guest, { name, rank, voice, hasTwin = false }]) => {
-  addLateVisitor(seenVisitor(guest), { name, rank, voice, look: lateLook(`seen-${guest}`) });
-  if (hasTwin) addLateVisitor(`${seenVisitor(guest)}${FALSE_TWIN}`, { name, rank, voice, look: lateLook(`seen-${guest}${FALSE_TWIN}`) });
-});
 addLateStory({
   id: 'seer',
   face: SEER,
-  isForEverybody: true,
-  most: { gold: 400, people: 15 },
-  restDays: SEER_RULES.restDays,
-  words: { ...SEER_WORDS, guests: Object.values(SEEN_GUESTS).map(textsOfSeenGuest) },
-  isReady: ({ amounts }) => SEER_APPROVED.length > 0 && amounts.gold >= SEER_RULES.leastGold,
-  begin: beginSeer,
-  visitorsOf: visitorsOfSeer,
-  requestOf: ({ visitorId, own }) => (visitorId === SEER ? seerRequest(own) : seenRequest(own)),
-  answer: answerOfSeer,
-  evening: eveningOfSeer,
+  beginsByItself: true,
+  restDays: RARE_DAYS.seer.restDays,
+  words: { ...SEER_WORDS, tips: Object.values(SEER_WORDS.tips) },
+
+  isReady(world) {
+    const { day, amounts, facts } = world;
+    const isTime = day >= GUEST_STORY_RULES.firstDay && amounts.gold >= rarePrice(SEER_RULES.price, amounts);
+    if (!isTime || !isLuckyEvening(RARE_DAYS.seer)) return false;
+    const tip = tipOfSeer(world);
+    return !isToldAlready(tip, facts);
+  },
+
+  begin: () => ({}),
+  visitorsOf: () => [SEER],
+
+  requestOf(world) {
+    const { words, thanks, sorry } = SEER_WORDS;
+    const price = rarePrice(SEER_RULES.price, world.amounts);
+    const { words: riddle } = tipOfSeer(world);
+    return { words: filled(words, { price }), thanks, sorry, riddle, change: { gold: -price }, changeIfRefused: { ...SAD_ABOUT_NO } };
+  },
+
+  answer(world) {
+    if (!world.accepted) return null;
+    const tip = tipOfSeer(world);
+    rememberTip(tip, world.facts);
+    const { crown } = world.audience.late.running;
+    if (tip.promisedDay !== undefined) crown.promisedDay = tip.promisedDay;
+    return null;
+  },
 });

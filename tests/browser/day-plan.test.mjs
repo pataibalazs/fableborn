@@ -55,7 +55,7 @@ async function openGame() {
 // Answers until the evening and goes to bed; returns the guests of the day.
 const playDay = (tab) => tab.run(`(() => {
   const seen = [];
-  Object.assign(CROWN_RULES, { richFrom: Infinity, lastQuietDay: Infinity }); // the secret group comes by itself
+  CROWN_RULES.richFrom = Infinity; // the secret group comes by itself
   LATE_RULES.chance = 0; // a king with so much gold would get a trap or a quest, whose visitor takes the place of a planned guest
   GUEST_STORY_RULES.firstDay = Infinity; // the same for these
   Object.assign(TRIBUTE_RULES, { gold: Infinity, people: Infinity }); // and for the envoy of the Great Kingdom

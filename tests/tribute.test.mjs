@@ -22,15 +22,13 @@ test('the Great Kingdom notices a king with 1000 gold or 500 people, and never f
   assert.equal(state.isNoticed, true);
 });
 
-test('the envoy comes back every week, after a yes and after a no, and at once when the size of the town has changed', () => {
+test('the envoy comes back after 7 days to somebody who pays, after 10 days after a no, and at once when the size of the town has changed', () => {
   const noticed = { ...tribute.createTribute(), isNoticed: true };
   const isDue = (state, day = 20, people = 100) => tribute.isEnvoyDue({ ...noticed, ...state }, amountsWith({ people }), day);
   assert.equal(isDue({}), true);
   assert.equal(isDue({ isNoticed: false }), false);
-  [true, false].forEach((isPaying) => {
-    const days = [21, 26, 27].map((day) => isDue({ isPaying, askedDay: 20, size: 1 }, day));
-    assert.deepEqual(days, [false, false, true]);
-  });
+  const firstDayAfter = (isPaying) => [21, 26, 27, 29, 30].find((day) => isDue({ isPaying, askedDay: 20, size: 1 }, day));
+  assert.deepEqual([true, false].map(firstDayAfter), [27, 30]);
   const afterOneDay = (size, people) => isDue({ isPaying: true, askedDay: 20, size }, 21, people);
   assert.deepEqual([afterOneDay(1, 199), afterOneDay(1, 200), afterOneDay(2, 199), afterOneDay(3, 1000)], [false, true, true, false]);
   assert.equal(afterOneDay(0, 5000), false, 'an older kingdom has not heard of the sizes yet');
