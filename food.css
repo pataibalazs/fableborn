@@ -29,9 +29,17 @@
 .workshop-picture img { display: block; width: calc(11 * var(--p)); height: auto; image-rendering: pixelated; }
 .workshop-shop h4 { display: flex; align-items: center; justify-content: space-between; gap: .5em; margin: 0; font-size: 1.8em; line-height: 1; }
 .workshop-shop h4 b { font-size: 1.1em; font-weight: 800; }
+.workshop-shop h4 .is-short { color: #b3263a; }
+/* the baker works by himself, so what he makes at once is the last and smallest part */
+.is-working-alone .workshop-shop { gap: 1.3em; margin-top: 0; padding-top: 0; box-shadow: none; }
+.is-working-alone .workshop-shop h4 + h4 { margin: -.3em 0 .2em; }
+.workshop-at-once { display: grid; align-items: center; gap: .7em 1.6em; padding-top: 1.3em; box-shadow: inset 0 calc(.5 * var(--p)) #e4d2ad; }
+.workshop-at-once > span { grid-column: 1 / -1; font-size: 1.5em; line-height: 1; font-weight: 700; color: #7d6570; }
 .workshop-paper .workshop-make { font-size: 2.1em; }
 .workshop-make .face { min-height: calc(10.5 * var(--p)); gap: .4em; padding-inline: .3em; white-space: nowrap; }
 .workshop-paper .workshop-make.is-long { font-size: 1.75em; }
+.is-working-alone .workshop-make, .is-working-alone .workshop-make.is-long { font-size: 1.6em; }
+.is-working-alone .workshop-make .face { min-height: calc(7.5 * var(--p)); padding-inline: .5em; }
 .workshop .secretary-words { left: calc(26 * var(--p)); top: calc(2 * var(--p)); width: auto; max-width: calc(112 * var(--p)); font-size: 1.6em; }
 .workshop-slider { -webkit-appearance: none; appearance: none; width: 100%; height: calc(9 * var(--p)); margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
 .workshop-slider::-webkit-slider-runnable-track { height: calc(3 * var(--p)); background: linear-gradient(90deg, #f0b45c var(--filled), #ecdcc6 0); box-shadow: 0 0 0 calc(.6 * var(--p)) #b99c88; }
@@ -57,6 +65,9 @@
   .workshop-paper { gap: 1.1em; padding: 1.8em 2em; }
   .workshop-paper h3 { font-size: 3.4em; }
   .workshop-left { font-size: 2.8em; }
+  .workshop-at-once { grid-template-columns: minmax(0, 1fr) auto; }
+  .workshop-at-once > span { font-size: 2.5em; }
+  .is-working-alone .workshop-make, .is-working-alone .workshop-make.is-long { font-size: 2.5em; }
   .workshop-row > div { font-size: 2.8em; }
   .workshop-row { grid-template-columns: auto minmax(0, 1fr) calc(48 * var(--p)); }
   .workshop-paper .deal-end, .workshop-paper .workshop-part { font-size: 2.7em; }

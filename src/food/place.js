@@ -1,5 +1,5 @@
-// The room of the food, behind the third button at the foot of the hall: how much bread can still be baked today, a slider for how much of
-// it the king wants now, and what makes the bakery larger. The rules are in src/bakery.js, the paper is in workshop.js.
+// The room of the food, behind the third button at the foot of the hall: how much bread is needed tonight, what makes the bakery larger, and
+// a slider for bread that the king wants to have at once. The rules are in src/bakery.js, the paper is in workshop.js.
 Object.assign(BACKGROUND, { food: { ...BACKGROUND.deals } });
 
 const BAKER_WORDS = {
@@ -35,7 +35,10 @@ class FoodPlace extends WorkshopPlace {
     super('food', tools, {
       label: 'The board of the baker',
       title: 'Bakery',
-      capacity: 'Capacity of the bakery',
+      needed: 'Bread for tonight',
+      capacity: 'The baker can make',
+      atOnce: 'Do you need bread now?',
+      first: 10,
       amount: 'Loaves to bake now',
       verb: 'Bake',
       goods: 'bread',
@@ -93,7 +96,8 @@ class FoodPlace extends WorkshopPlace {
   get numbers() {
     const { bakery } = this;
     const amounts = this.game.stock.amounts();
-    return { left: bakery.loavesLeftToday, most: bakery.mostLoaves, payable: bakery.mostToBake(amounts) };
+    const { loaves, isFed } = this.game.audience.planOfEvening(amounts);
+    return { left: bakery.loavesLeftToday, most: bakery.mostLoaves, payable: bakery.mostToBake(amounts), needed: loaves, isEnough: isFed };
   }
 
   make(count) {

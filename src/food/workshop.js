@@ -1,5 +1,6 @@
-// The paper in the bakery and in the lumber yard: how much can still be made today, a slider for how much of it the king wants now, the
-// button that makes it at once, and what makes the place larger, with its levels and prices.
+// The paper in the bakery and in the lumber yard: what makes the place larger, with its levels and prices, and a slider for how much the
+// king wants to have at once. In the yard the slider stands first. The baker works by himself in the evening, so in the bakery it is the
+// last and smallest part, and first comes how much bread is needed tonight.
 const LONG_NUMBER = 1000; // from here on the button of the making needs smaller letters
 
 function goodsPart(key, amount, sign = '') {
@@ -31,7 +32,8 @@ function textPart(text) {
 
 // Each place says itself: numbers { left, most, payable }, make(count), grow(part), aboutPart(part) and pictureOfPart(part).
 class WorkshopPlace extends BoardPlace {
-  // words: { label, title, capacity, amount, verb, goods, price, parts }, parts: { name: what it is called }
+  // words: { label, title, capacity, amount, verb, goods, price, parts, needed, atOnce, first }, parts: { name: what it is called }.
+  // Only for a place that works by itself: needed and atOnce are its two headings, and first is how many the slider shows at first.
   constructor(name, tools, words) {
     super(name, tools, { label: words.label, nothing: '' });
     this.root.classList.add('workshop');
@@ -50,7 +52,7 @@ class WorkshopPlace extends BoardPlace {
   }
 
   makePaper() {
-    const { title, capacity, parts } = this.texts;
+    const { title, capacity, parts, needed } = this.texts;
     const paper = document.createElement('li');
     const shop = document.createElement('div');
     const head = document.createElement('header');
@@ -63,16 +65,41 @@ class WorkshopPlace extends BoardPlace {
     this.partRows = Object.keys(parts).map((part) => this.makePartRow(part));
     const rows = this.partRows.map(({ row }) => row);
     paper.className = 'deal-paper workshop-paper';
+    paper.classList.toggle('is-working-alone', needed !== undefined);
     shop.className = 'workshop-shop';
     left.className = 'workshop-left';
     heading.textContent = translated(title);
     left.append(textPart('Left today'), this.leftToday);
-    head.append(heading, left);
     this.capacity = document.createElement('b');
     shopHead.append(textPart(capacity), this.capacity);
+    if (needed) {
+      const neededHead = this.makeNeededHead();
+      const atOnce = this.makeAtOnce();
+      head.append(heading);
+      shop.append(neededHead, shopHead, ...rows);
+      paper.append(head, shop, atOnce);
+      return paper;
+    }
+    head.append(heading, left);
     shop.append(shopHead, ...rows);
     paper.append(head, this.slider, this.makingButton, shop);
     return paper;
+  }
+
+  makeNeededHead() {
+    const head = document.createElement('h4');
+    this.neededNumber = document.createElement('b');
+    head.append(textPart(this.texts.needed), this.neededNumber);
+    return head;
+  }
+
+  // The small part at the foot, for somebody who cannot wait until the evening.
+  makeAtOnce() {
+    const part = document.createElement('div');
+    const head = textPart(this.texts.atOnce);
+    part.className = 'workshop-at-once';
+    part.append(head, this.slider, this.makingButton);
+    return part;
   }
 
   makeSlider() {
@@ -121,7 +148,9 @@ class WorkshopPlace extends BoardPlace {
   }
 
   showNumbers() {
-    const { left, most } = this.numbers;
+    const { left, most, needed, isEnough = true } = this.numbers;
+    if (this.neededNumber) this.neededNumber.textContent = shortAmount(needed);
+    this.capacity.classList.toggle('is-short', !isEnough);
     this.leftToday.textContent = shortAmount(left);
     this.capacity.textContent = shortAmount(most);
     this.showMaking();
@@ -135,10 +164,10 @@ class WorkshopPlace extends BoardPlace {
   // The slider and the button that makes it at once.
   showMaking() {
     const { slider, makingButton } = this;
-    const { verb, goods, price } = this.texts;
+    const { verb, goods, price, first = Infinity } = this.texts;
     const { left, payable } = this.numbers;
     const most = Math.max(1, payable);
-    const chosen = this.chosen ?? payable;
+    const chosen = this.chosen ?? Math.min(first, payable);
     const count = clamp(chosen, 1, most);
     const canMake = this.game.canVisitBaker && payable > 0;
     const face = makingButton.querySelector('.face');

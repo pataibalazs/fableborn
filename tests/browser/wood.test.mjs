@@ -25,7 +25,7 @@ async function enter(tab, place) {
 
 const paperNow = (tab) => tab.run(`(() => {
   const paper = places.room.paper;
-  const textOf = (node) => node.textContent.trim();
+  const textOf = (node) => node?.textContent.trim();
   const rows = [...paper.querySelectorAll('.workshop-row')].map((row) => ({
     level: row.querySelectorAll('.is-reached').length, levels: row.querySelectorAll('.workshop-steps i').length, price: textOf(row.querySelector('.workshop-part')), canBuy: !row.querySelector('.workshop-part').disabled,
   }));
@@ -142,7 +142,7 @@ test('whoever wants less motion sees the forest standing still', options, async 
 });
 
 // Nothing may stand outside of its button or outside of the screen.
-const tooLong = (tab) => tab.run(`[...document.querySelectorAll('.board-buttons span, .workshop-paper h3, .workshop-paper h4 span, .workshop-left, .workshop-row p, .workshop-paper .face')].filter((node) => {
+const tooLong = (tab) => tab.run(`[...document.querySelectorAll('.board-buttons span, .workshop-paper h3, .workshop-paper h4 span, .workshop-at-once > span, .workshop-left, .workshop-row p, .workshop-paper .face')].filter((node) => {
   const { left, right, width } = node.getBoundingClientRect();
   const around = node.parentElement.getBoundingClientRect();
   const isOutside = left < Math.max(0, around.left) - 1 || right > Math.min(innerWidth, around.right) + 1;
@@ -181,6 +181,11 @@ test('the bakery shows its prices in gold and in wood, and takes both', options,
   const tab = await openTown(SIZES.wide, { place: 'food' });
   const { title, rows } = await paperNow(tab);
   assert.deepEqual([title, rows[0].price], ['Bakery', '250 gold50 wood']);
+  const headings = await tab.run("[...document.querySelectorAll('.place-food .workshop-paper h4')].map((head) => head.textContent)");
+  const lastPart = await tab.run("document.querySelector('.place-food .workshop-paper').lastElementChild.className");
+  assert.match(headings[0], /^Bread for tonight\d+$/);
+  assert.equal(headings[1], 'The baker can make20');
+  assert.equal(lastPart, 'workshop-at-once'); // he bakes by himself in the evening, so this comes last
   await tab.click('.place-food .workshop-row:nth-of-type(1) .workshop-part');
   const { gold, wood } = await stockOf(tab);
   assert.deepEqual([gold, wood], [RICH.gold - 250, RICH.wood - 50]);
