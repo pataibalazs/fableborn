@@ -2,8 +2,55 @@
 // they can sink, hop and nod. The drawings themselves stay as they are in cast/kit.js.
 const ANIMAL_FEET = 44; // from this row on an animal's drawing stays on the floor when the body sinks
 const LOWER_FEET = { 'papa-waddle': 47 }; // his chicks are very small
-const THINGS_ON_FLOOR = 46; // the same for a stick, a goose or a twin next to a person
 const LAST_ROW = SPRITE.footY - 1;
+
+// A whole figure is one drawing, so nobody knows what in it is a thing. Here is where the things are that reach below the feet row:
+// without this they would be cut there and get shorter and longer with every step and every nod. Columns count as in the drawings
+// (0 to 11 is the body, facing right), rows as in the sprite, and both ends belong to it.
+const placeIn = (part) => (left, right, top = 0, bottom = SPRITE.height - 1) => ({ part, left, right, top, bottom });
+const standing = placeIn('legs'); // heavy, or alive: it stands on the floor by itself and never moves with the body
+const held = placeIn('body'); // a stick on the floor: it goes along with the steps, but not with the nods
+const hanging = (left, right, bottom) => placeIn('head')(left, right, ANIMAL_FEET, bottom); // its lower end: all of it moves with the hand
+
+const worldFlag = (x) => [held(x, x + 15, 0, 17), held(x, x + 2, 18)];
+const FLAG_ALONE = worldFlag(-4);
+const FLAG_BESIDE = worldFlag(-16);
+const THINGS = {
+  'goldie-the-wish-fish': [standing(-18, 29)], // the bowl stands on its cart, only the fish swims
+  'today-sir-osbert-rustwick': [held(14, 17), hanging(-5, 0), hanging(12, 13)], // his stick and the cloak
+  'today-telon-pusk': [standing(-14, -2), hanging(-1, 13, 45), hanging(10, 12, 46)], // his cupboard and the wire
+  'today-dozy-dave': [hanging(12, 18, 46)],
+  'today-shady-sid': [hanging(-1, 17, 46)],
+  'today-coughing-carl': [held(13, 20, 36)],
+  'today-brother-gabriel': [held(13, 18)],
+  'today-timber-tom': [hanging(13, 15)],
+  'today-doctor-pricey': [held(14, 16, 33)],
+  'today-don-banana': [held(13, 17, 28)],
+  'today-adam-wondra': [standing(15, 27)],
+  'steam-sauna-1': [standing(12, 21, 41), standing(17, 21, 34)], // his arm lies on the bucket and may move
+  'today-lumber-jill': [hanging(14, 17)],
+  'today-ragnar-lothbrok': [hanging(-5, -2, 45), hanging(10, 12, 46), hanging(13, 23)],
+  'today-monky': [held(14, 17)],
+  'today-al-liance': FLAG_ALONE,
+  'today-al-liance-desert-queen': FLAG_BESIDE,
+  'today-al-liance-tea-master': [...FLAG_BESIDE, hanging(-2, 6, 45), hanging(-2, 2, 47)],
+  'today-al-liance-highlander': [...FLAG_BESIDE, hanging(21, 23)],
+  'today-al-liance-llama-trader': [...FLAG_BESIDE, standing(17, 28), standing(15, 16, 33)],
+  'today-al-liance-hussar': [...FLAG_BESIDE, hanging(1, 6, 46), hanging(1, 4), hanging(16, 22, 46), hanging(18, 22)],
+  'today-al-liance-mask-maker': FLAG_BESIDE,
+  'today-al-liance-singer': [...FLAG_BESIDE, hanging(14, 20, 45), hanging(17, 19, 46)],
+  'today-al-liance-drummer': [...FLAG_BESIDE, standing(17, 27, 36)],
+  'today-al-liance-northerner': [...FLAG_BESIDE, standing(15, 28)],
+  'picture-al-liance-tea-master': [hanging(-7, 1, 45), hanging(-7, -3, 47)], // Kenji alone
+  'today-doctor-downside': [standing(-10, -1, 39)],
+  'late-envoy': [held(-6, 20, 0, 13), held(16, 20, 14)],
+  'late-macs': [hanging(12, 24, 47), hanging(-5, -1)], // the contract and the cape
+  'late-exterminator': [hanging(14, 22, 47)],
+  'late-sculptor-fine': [standing(14, 28), standing(12, 13, 44)],
+  'late-ant-king': [standing(-17, -6), hanging(-4, 18, 44)], // the ant with the flag, and the leaf
+  'late-herald': [hanging(16, 25, 45)],
+};
+const thingsOf = (look) => look.things ?? THINGS[look.id] ?? [];
 
 // The kit asks how much lower a body or a head is drawn. Here the parts move, so the drawing stays upright.
 const bodyDropOf = () => 0;
@@ -15,18 +62,38 @@ function blankSprite(draw) {
   return layer;
 }
 
-// Only the rows of a drawing between two of them.
-function rowsOf({ canvas }, from, to = SPRITE.height) {
-  const { width } = SPRITE;
-  return blankSprite((layer) => layer.context.drawImage(canvas, 0, from, width, to - from, 0, from, width, to - from));
+// The rows of a drawing from one of them down to the floor.
+function rowsFrom({ canvas }, first) {
+  const { width, height } = SPRITE;
+  const high = height - first;
+  return blankSprite(({ context }) => context.drawImage(canvas, 0, first, width, high, 0, first, width, high));
 }
 
-// An animal nods with everything above its feet.
-function animalPieces({ id }, finished) {
-  return [[finished, 'head'], [rowsOf(finished, LOWER_FEET[id] ?? ANIMAL_FEET), 'legs'], [blankSprite(), 'body']];
+// Only what the drawing has in some places, see THINGS.
+function placesOf({ canvas }, places, flipped) {
+  return blankSprite(({ context }) => places.forEach(({ left, right, top, bottom }) => {
+    const wide = right - left + 1;
+    const high = bottom - top + 1;
+    const firstColumn = SPRITE.footX - 6 + left;
+    const x = flipped ? SPRITE.width - firstColumn - wide : firstColumn;
+    context.drawImage(canvas, x, top, wide, high, x, top, wide, high);
+  }));
 }
 
-// The same places as in drawCastPerson(), from back to front.
+// An animal nods with everything above its feet. Every thing is one piece, wherever its lower end is.
+function animalPieces(look, finished, flipped) {
+  const firstFeetRow = LOWER_FEET[look.id] ?? ANIMAL_FEET;
+  const feet = rowsFrom(finished, firstFeetRow);
+  const things = thingsOf(look);
+  const thingPieces = ['legs', 'body', 'head'].map((part) => {
+    const places = things.filter((place) => place.part === part);
+    return [placesOf(finished, places, flipped), part];
+  });
+  return [[finished, 'head'], [feet, 'legs'], ...thingPieces];
+}
+
+// The same places as in drawCastPerson(), from back to front. What somebody has is one piece and moves with the body, also when it
+// stands on the floor.
 function personPieces(look, pose, flipped) {
   const colors = castColors(look, pose);
   const isChild = look.build === 'child';
@@ -46,21 +113,20 @@ function personPieces(look, pose, flipped) {
     const apronEnd = top + 12 + (isChild ? 5 : 9);
     if (look.apron) gridBrush(layer, left, legTop, flipped)(4, 0, isRound ? 6 : 5, apronEnd - legTop, OUTLINE); // only its place counts
   };
+  const drawWith = (draw) => (layer) => {
+    const brush = gridBrush(layer, left, top, flipped);
+    draw?.(brush, pose);
+  };
+  const behind = blankSprite(drawWith(look.back));
+  const before = blankSprite(drawWith(look.front));
+  const inHand = blankSprite((layer) => drawItem?.(layer, flipped ? left : left + 12, top + (isChild ? 13 : 15), side));
   return [
-    ...carried((layer) => look.back?.(gridBrush(layer, left, top, flipped), pose)),
+    [behind, 'body'],
     [blankSprite(drawLegs), 'legs'],
-    ...carried((layer) => look.front?.(gridBrush(layer, left, top, flipped), pose)),
+    [before, 'body'],
     [blankSprite((layer) => drawCastHead(layer, look, pose, colors, left + (isOld ? 2 * side : 0), top + (isOld ? 2 : 0), headFlipped)), 'head'],
-    ...carried((layer) => drawItem?.(layer, flipped ? left : left + 12, top + (isChild ? 13 : 15), side)),
+    [inHand, 'body'],
   ];
-}
-
-// What somebody has moves with the body, but whatever stands on the floor stays there.
-function carried(draw) {
-  const thing = blankSprite(draw);
-  const isOnFloor = thing.context.getImageData(0, LAST_ROW - 1, SPRITE.width, 1).data.some((value) => value > 0);
-  if (!isOnFloor) return [[thing, 'body']];
-  return [[rowsOf(thing, 0, THINGS_ON_FLOOR), 'body'], [rowsOf(thing, THINGS_ON_FLOOR), 'legs']];
 }
 
 // Takes everything away from a layer that lies behind another one.
@@ -98,7 +164,7 @@ function groupParts({ members }, pose, flipped, breadLevel) {
 
 function partsOf(look, pose, flipped, breadLevel, finished) {
   if (look.members) return groupParts(look, pose, flipped, breadLevel);
-  const pieces = look.animal ? animalPieces(look, finished) : personPieces(look, pose, flipped);
+  const pieces = look.animal ? animalPieces(look, finished, flipped) : personPieces(look, pose, flipped);
   return splitDrawing(finished, pieces, 'body');
 }
 
