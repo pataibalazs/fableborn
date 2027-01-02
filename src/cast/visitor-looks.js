@@ -198,10 +198,17 @@ const LONG_STEPS = {
     brush(pupil, y + 1, 2, wide - 2, OUTLINE);
     brush(x, y - 1, wide, 1, lid);
   };
-  const CLAW_ROWS = ['..RR....rr.', '.LRR....rrr', 'LRRR....rrr', 'LRRRR..rrrd', 'LRRRRRRrrrd', '.RRRRRRrrd.', '..RRRRrrd..', '...rrrdd...'];
-  const claw = (brush, x, y, ramp, isRight) => { // a pair of pincers that is open at the top, the thicker one is outside
-    const rows = isRight ? CLAW_ROWS.map((row) => [...row].reverse().join('')) : CLAW_ROWS;
-    paint(brush, rows, { L: ramp[4], R: ramp[3], r: ramp[isRight ? 2 : 3], d: ramp[2] }, x - 5, y - 5);
+  // pose.claws: how far one of them is closed, for example { side: 'left', state: 'shut' }, see small-moves/sir-rave-of-the-crab.js
+  const CLAWS = {
+    open: ['..RR....rr.', '.LRR....rrr', 'LRRR....rrr', 'LRRRR..rrrd', 'LRRRRRRrrrd', '.RRRRRRrrd.', '..RRRRrrd..', '...rrrdd...'],
+    wide: ['.RR......rr', 'LRR.....rrr', 'LRR.....rrr', 'LRRR...rrrd', 'LRRRRRRrrrd', '.RRRRRRrrd.', '..RRRRrrd..', '...rrrdd...'],
+    half: ['..RR...rr..', '.LRR...rrr.', '.LRRR..rrr.', 'LRRRR..rrrd', 'LRRRRRRrrrd', '.RRRRRRrrd.', '..RRRRrrd..', '...rrrdd...'],
+    shut: ['...RR.rr...', '..LRRkrrr..', '.LRRRkrrrr.', '.LRRRkrrrr.', 'LRRRRkrrrrd', 'LRRRRRrrrrd', '.RRRRRRrrd.', '...rrrrdd..'],
+  };
+  const claw = (brush, x, y, ramp, isRight, state = 'open') => { // a pair of pincers, the thicker one is outside
+    const leftRows = CLAWS[state];
+    const rows = isRight ? leftRows.map((row) => [...row].reverse().join('')) : leftRows;
+    paint(brush, rows, { L: ramp[4], R: ramp[3], r: ramp[isRight ? 2 : 3], d: ramp[2], k: OUTLINE }, x - 5, y - 5);
   };
   // Three on each side, every one with a knee and a pointed foot. In a step three of the six are in the air, drawn in to the body:
   // the outer and the inner one of one side with the middle one of the other.
@@ -229,7 +236,9 @@ const LONG_STEPS = {
       brush(isRight ? 15 : -8, 9, 5, 3, ramp[2]);
       brush(isRight ? 18 : -11, 5, 4, 6, ramp[2]);
       brush(x - 1, y + 3, 4, 4, ramp[isRight ? 2 : 3]);
-      claw(brush, x, y, ramp, isRight);
+      const side = isRight ? 'right' : 'left';
+      const state = pose.claws?.side === side ? pose.claws.state : 'open';
+      claw(brush, x, y, ramp, isRight, state);
     });
     blob(brush, 5, 12, 13, 7, ramp);
     brush(-2, 17, 15, 1, P.plaster[2]); brush(0, 18, 11, 1, P.plaster[1]); // the pale belly

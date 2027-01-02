@@ -1,7 +1,6 @@
 // The room of the food, behind the third button at the foot of the hall: how much bread is needed tonight, what makes the bakery larger, and
 // a slider for bread that the king wants to have at once. The rules are in src/bakery.js, the paper is in workshop.js.
-Object.assign(BACKGROUND, { food: { 'music-bakery': 0.3, kitchen: 0.1 } }); // what can be heard there, see sound.js
-const BAKERY_SOUNDS = ['dough', 'oven']; // only for this room, so they are loaded here
+Object.assign(BACKGROUND, { food: { ...BACKGROUND.deals } });
 
 const BAKER_WORDS = {
   closed: 'The oven is cold already, Your Majesty. Come back tomorrow.',
@@ -48,7 +47,6 @@ class FoodPlace extends WorkshopPlace {
     });
     this.shownParts = '';
     this.rackStock = new RackStock();
-    this.workSounds = new WorkSounds();
   }
 
   get bakery() {
@@ -58,8 +56,6 @@ class FoodPlace extends WorkshopPlace {
   // ---- the picture
   enter() {
     this.drawParts();
-    this.workSounds.enter();
-    sound.prepareAll(BAKERY_SOUNDS);
     super.enter();
   }
 
@@ -84,16 +80,6 @@ class FoodPlace extends WorkshopPlace {
     const drawTable = () => painter.stamp(pictures.table, 0, -CEILING_HEIGHT);
     [pictures.room, fires[step]].forEach((layer) => painter.stamp(layer, 0, -CEILING_HEIGHT));
     drawCrew(painter, { workers: bought.worker, ovens: 1 + bought.oven, stock: this.rackStock, boards: boardsOf(bought), time, isBlinking }, drawTable);
-    this.playWork(time);
-  }
-
-  // The dough and the bread of the picture that was just drawn.
-  playWork(time) {
-    const { bought } = this.bakery;
-    const ovens = 1 + bought.oven;
-    const crew = CREW_PLACES.slice(0, 1 + bought.worker);
-    const rounds = crew.map((place) => crewRound(place, ovens));
-    this.workSounds.update(time, rounds);
   }
 
   // Where the bread comes from: the baker at his table.

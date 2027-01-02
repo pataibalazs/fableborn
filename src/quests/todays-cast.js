@@ -73,11 +73,11 @@ Two villages are fighting over one well, Your Majesty. From {wood} wood I build 
 The strongest man in town says that he can beat me, Your Majesty. If I win, they cheer. If he wins, they laugh at your knights for days. May I fight him? |  | Then he stands at the gate and shows his arms. | h0
 I caught a boy with {bread} bread of yours, Your Majesty. He says it is for his six sisters. I counted them: there are seven! Do I take the bread back? | Here it is. One loaf has small teeth marks. | Good. I gave them my apple, too. | b10%s(8:20:45:75:100) h-5
 # count-valentin-plumeworth | Giga Chadwick | special |  | funny | 10 | now
-Your chin is too soft, Your Majesty! For {gold} gold I teach the whole town how to looksmax. People want to live where the beautiful ones are. Shall I? | Chin up. HIGHER! Now you see the ceiling. Perfect. | Then your chin stays as soft as cheese. | g-5%g(10) p5%p(3) h0
-With muscles like mine nobody needs a shirt, Your Majesty! For {gold} gold I train your town. New people will come and stay. Shall I start? | Day one: lift the horse. Day two: thank the horse. | All right. (He shows his muscles, but sadly.) | g-5%g(10) p5%p(3) h0
+Your chin is too soft, Your Majesty! For {gold} gold I teach the whole town how to looksmax. People want to live where the beautiful ones are. Shall I? | Chin up. HIGHER! Now you see the ceiling. Perfect. | Then your chin stays as soft as cheese. | g-5%g(10:50:100:150:200) p5%p(3..10:50:70:85:100) h0
+With muscles like mine nobody needs a shirt, Your Majesty! For {gold} gold I train your town. New people will come and stay. Shall I start? | Day one: lift the horse. Day two: thank the horse. | All right. (He shows his muscles, but sadly.) | g-5%g(10:50:100:150:200) p5%p(3..10:50:70:85:100) h0
 I chop {wood} wood with one hand, Your Majesty! With the other one I wave to the ladies. It costs {gold} gold. May I start? | They all clap! I need more trees. | Then I chop at night. The owls will watch. | g-10%g(60..200) w80 h0
-My legs are so strong that I even sleep standing up, Your Majesty! For {gold} gold I teach your town my tricks. New people will come to learn them. Shall I start? | Eat eleven eggs. Then say sorry to the hen. | Then stay on your chair. Kings are good at that. | g-5%g(10) p5%p(3) h0
-I carried your bridge over the river, Your Majesty! For {gold} gold I bring it back. Then new people can come. Do you want it back? | I carry it with one hand. I wave with the other. | Then it stays there. Now nobody can cross the river! | g-5%g(10) p5%p(3) h0
+My legs are so strong that I even sleep standing up, Your Majesty! For {gold} gold I teach your town my tricks. New people will come to learn them. Shall I start? | Eat eleven eggs. Then say sorry to the hen. | Then stay on your chair. Kings are good at that. | g-5%g(10:50:100:150:200) p5%p(3..10:50:70:85:100) h0
+I carried your bridge over the river, Your Majesty! For {gold} gold I bring it back. Then new people can come. Do you want it back? | I carry it with one hand. I wave with the other. | Then it stays there. Now nobody can cross the river! | g-5%g(10:50:100:150:200) p5%p(3..10:50:70:85:100) h0
 # florian-holdstill | Isabella Rose | court | noble | villager | 7 | now
 There is a ball on Saturday, Your Majesty, and I have nothing to wear! Only forty dresses. A new one costs {gold} gold. Will you buy it for me? | Everybody will look at me. As always! | Then I stay at home. Poor ball! | g-100 h1 / h-1
 My new dress cannot walk through the mud, Your Majesty! It needs a golden carriage. That costs {gold} gold. Will you pay for it? | The dress sits inside. I walk beside it. | The dress is angry now. We begin again, with a new one! | g-200 h1 / h-1
@@ -485,7 +485,7 @@ const LUCK = {
     null, null, null, null, null,
     {
       share: 0.45, isAtOnce: true, returnsStake: true,
-      good: { change: 'g12%g(30:60:90:135:180)', lines: ['(She is back already, with flowers around her neck. She has eaten half of them.)'] },
+      good: { change: 'g12%g(30:60:90:135:180..400)', lines: ['(She is back already, with flowers around her neck. She has eaten half of them.)'] },
       bad: { change: '-', lines: ['(She is back already. She stopped for an apple. The others did not.)'] },
     },
   ],
@@ -530,7 +530,7 @@ const LUCK = {
   },
   'goldie-the-wish-fish': [
     null, // she needs a new bucket
-    { share: 0.5, good: { change: 'g20%g(100)', lines: ['Blub! For once I heard it right. Here is your gold.'] }, bad: { change: 'b-30%b', lines: ['Blub! I thought you said geese. They eat a lot.'] } },
+    { share: 0.5, good: { change: 'g20%g(100..500)', lines: ['Blub! For once I heard it right. Here is your gold.'] }, bad: { change: 'b-30%b', lines: ['Blub! I thought you said geese. They eat a lot.'] } },
     { share: 1 / 3, good: { change: 'g30%t(50:80:120:160:200)', lines: ['Blub! It WAS a treasure! I had forgotten how pretty it is.'] }, bad: { change: 'h3', lines: ['Blub! It was a boot. But the whole town is laughing about it.'] } },
   ],
 };

@@ -1,18 +1,11 @@
-// What is heard while somebody works in the bakery or in the forest. Every sound belongs to a moment of a movement that is seen, see
-// cutterRound() and crewRound(), so the two never drift apart. However many people work, there are only a few sounds, with rests between.
-// isCommon: it happens so often that it waits longer for its turn. apart: at least so many seconds from one to the next of the same kind
+// What is heard while the woodcutters work. Every sound belongs to a moment of a movement that is seen: each hit of an axe, each tree that
+// falls and each log that lands on the cart, see cutterRound(). Nothing is left out, but the more people work, the softer each of them is.
 const WORK_SOUNDS = {
-  chop: { file: 'chop', volume: 0.13, isCommon: true },
-  tree: { file: 'treefall', volume: 0.16, apart: 8 }, // of five woodcutters somebody fells one every other second
+  chop: { file: 'chop', volume: 0.15 },
+  tree: { file: 'treefall', volume: 0.16 }, // it cracks, and the tree lands at the end of it
   log: { file: 'log1', volume: 0.12 },
-  dough: { file: 'dough', volume: 0.13 }, // it is put on the table
-  catch: { file: 'dough', volume: 0.07, tone: 3, isCommon: true }, // it comes down from the air into two hands
-  oven: { file: 'oven', volume: 0.1 },
-  rack: { file: 'sit', volume: 0.08, tone: 4 },
 };
-const WORK_REST = { least: 1.6, most: 4.4 }; // seconds from one sound to the next; the longer ones are for the common sounds
-const WORK_BEGINS = 1; // seconds after the king has come in
-const WORK_TONES = 1.5; // half tones up or down, so no two are the same
+const WORK_TONES = 1; // half tones up or down, so no two are the same
 const LONGEST_PICTURE = 0.5; // seconds; after a longer one nobody has seen what happened
 
 // Whether a moment that comes back in every round lies between the last picture and this one.
@@ -37,9 +30,6 @@ class WorkSounds {
   // The king comes in, and the clock of the room begins again.
   enter() {
     this.time = 0;
-    this.lastAt = WORK_BEGINS - WORK_REST.least;
-    this.rest = WORK_REST.least; // for the next common sound
-    this.lastOf = new Map(); // name -> when it was heard
   }
 
   // rounds: { pace, head, seconds, moments: [{ name, at }] } for everybody who works. others: names of what has just happened besides.
@@ -54,28 +44,16 @@ class WorkSounds {
       const to = time * pace + head;
       return moments.filter(({ at }) => isMomentPassed(at, seconds, from, to));
     });
-    const happened = [...others, ...heard.map(({ name }) => name)];
-    const names = happened.filter((name) => this.isItsTurn(name));
-    const rareOne = names.find((name) => !WORK_SOUNDS[name].isCommon);
-    const name = rareOne ?? names[0];
-    if (name) this.play(name);
+    const names = [...others, ...heard.map(({ name }) => name)];
+    const softer = 1 / Math.sqrt(Math.max(1, rounds.length));
+    names.forEach((name) => this.play(name, softer));
   }
 
-  // A sound that comes too soon after the last one is left out, and so is one that is not loaded yet: it would come too late.
-  isItsTurn(name) {
-    const { file, isCommon = false, apart = 0 } = WORK_SOUNDS[name];
-    const rest = isCommon ? this.rest : WORK_REST.least;
-    const lastOfThese = this.lastOf.get(name) ?? -Infinity;
-    const hasRested = this.time - this.lastAt >= rest && this.time - lastOfThese >= apart;
-    return hasRested && sound.canPlayNow(file);
-  }
-
-  play(name) {
-    const { file, volume, tone = 0 } = WORK_SOUNDS[name];
-    const change = randomBetween(-WORK_TONES, WORK_TONES);
-    this.lastAt = this.time;
-    this.lastOf.set(name, this.time);
-    this.rest = randomBetween(WORK_REST.least, WORK_REST.most);
-    sound.play(file, { volume, tone: tone + change });
+  // One that is not loaded yet is left out: it would come too late.
+  play(name, softer) {
+    const { file, volume } = WORK_SOUNDS[name];
+    if (!sound.canPlayNow(file)) return;
+    const tone = randomBetween(-WORK_TONES, WORK_TONES);
+    sound.play(file, { volume: volume * softer, tone });
   }
 }

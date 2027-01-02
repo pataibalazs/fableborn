@@ -12,11 +12,10 @@ const BACKGROUND = {
   day: { 'music-day': 0.3, hall: 0.12 },
   night: { 'music-night': 0.5, evening: 0.35 },
 };
-// These were written for an endless round. A moment of their end stands before the beginning and a moment of the beginning after the end,
+// This one was written for an endless round. A moment of its end stands before the beginning and a moment of the beginning after the end,
 // so the silence that an mp3 has at its edges is never heard. start: where the round begins in the file, seconds: how long it is
 const ROUNDS = {
   'music-forest': { start: 0.1, seconds: 64 },
-  'music-bakery': { start: 0.1, seconds: 57.6 },
 };
 const EFFECTS = [
   'button', 'button-in', 'stamp', 'accept', 'refuse', 'panel', 'log1', 'log2', 'coin1', 'coin2',

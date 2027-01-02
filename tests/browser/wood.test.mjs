@@ -195,11 +195,11 @@ test('the bakery shows its prices in gold and in wood, and takes both', options,
 });
 
 // Which loops are on, and which of these files the page has asked for.
-const ROOM_SOUNDS = ['music-forest', 'forest', 'music-bakery', 'kitchen', 'dough', 'oven'];
+const ROOM_SOUNDS = ['music-forest', 'forest'];
 const loopsNow = (tab) => tab.run("[...sound.loops].filter(([, { isOn }]) => isOn).map(([name]) => name).sort()");
 const askedFor = (tab) => tab.run(`${JSON.stringify(ROOM_SOUNDS)}.filter((name) => sound.loading.has(name) || sound.files.has(name))`);
 
-test('the forest and the bakery have a music of their own, and it is loaded with the first visit', options, async () => {
+test('the forest has a music of its own, and it is loaded with the first visit', options, async () => {
   const tab = await openTown(SIZES.wide, { bought: { cart: 2, axe: 2, cutter: 4 } });
   await tab.click('#day');
   await tab.until("sound.context?.state === 'running' && sound.loops.get('music-day').isOn");
@@ -207,75 +207,55 @@ test('the forest and the bakery have a music of their own, and it is loaded with
   await enter(tab, 'yard');
   await tab.until("sound.loops.get('music-forest')?.source?.loop && !sound.loops.get('music-day').isOn");
   assert.deepEqual(await loopsNow(tab), ['forest', 'music-forest']);
-  assert.deepEqual(await askedFor(tab), ['music-forest', 'forest']);
   const round = await tab.run("(({ loopStart, loopEnd, buffer }) => [loopStart, loopEnd, buffer.duration])(sound.loops.get('music-forest').source)");
   assert.ok(round[0] > 0 && round[1] < round[2], 'the round lies inside of the file');
   await tab.press('Escape');
-  await tab.until("places.now === 'hall'");
-  await enter(tab, 'food');
-  await tab.until("sound.loops.get('music-bakery')?.source?.loop && !sound.loops.get('music-forest').isOn && !sound.loops.get('music-day').isOn");
-  assert.deepEqual(await loopsNow(tab), ['kitchen', 'music-bakery']);
-  await tab.until("sound.buffers.has('dough') && sound.buffers.has('oven')");
-  await tab.press('Escape');
-  await tab.until("sound.loops.get('music-day').isOn && !sound.loops.get('music-bakery').isOn");
+  await tab.until("sound.loops.get('music-day').isOn && !sound.loops.get('music-forest').isOn");
   assert.deepEqual(await loopsNow(tab), ['hall', 'music-day']);
   assertNoProblems(tab);
 });
 
-// Notes every sound of the work that is really given to the loudspeaker, with the clock of the room.
+// Notes every sound of the work that is really given to the loudspeaker.
 const LISTEN = `{
   window.heard = [];
   const usual = sound.playBuffer.bind(sound);
   sound.playBuffer = (buffer, ...rest) => {
     const [file] = [...sound.buffers].find(([, known]) => known === buffer);
-    if (places.room) heard.push({ file, time: places.room.time });
+    if (places.room) heard.push(file);
     return usual(buffer, ...rest);
   };
 }`;
-const workHeard = (tab) => tab.run("heard.filter(({ file }) => ['chop', 'treefall', 'log1', 'dough', 'oven', 'sit'].includes(file))");
+const workHeard = (tab) => tab.run("heard.filter((file) => ['chop', 'treefall', 'log1'].includes(file))");
 
-test('the axes and the bread are heard now and then, and not at all without motion or without sound', options, async () => {
+test('the axes are heard, and not at all without motion or without sound', options, async () => {
   const tab = await openTown(SIZES.wide, { bought: { cart: 4, axe: 4, cutter: 4 } });
-  await tab.run('audience.bakery.bought = { oven: 5, worker: 5, shelf: 5 }');
   await tab.click('#day');
-  await tab.until("sound.context?.state === 'running' && ['chop', 'treefall', 'log1', 'sit'].every((name) => sound.buffers.has(name))");
+  await tab.until("sound.context?.state === 'running' && ['chop', 'treefall', 'log1'].every((name) => sound.buffers.has(name))");
   await tab.run(LISTEN);
-  for (const place of ['yard', 'food']) {
-    await tab.run('heard.length = 0');
-    await enter(tab, place);
-    await pause(9000);
-    const heard = await workHeard(tab);
-    const rests = heard.slice(1).map(({ time }, i) => time - heard[i].time);
-    assert.ok(heard.length >= 2 && heard.length <= 6, `${place}: ${heard.length} sounds`);
-    assert.ok(rests.every((rest) => rest >= 1.5), `${place}: ${rests}`);
-    await tab.press('Escape');
-    await tab.until("places.now === 'hall'");
-  }
+  await enter(tab, 'yard');
+  await tab.run('heard.length = 0');
+  await pause(8000);
+  const heard = new Set(await workHeard(tab));
+  assert.ok(heard.has('chop') && heard.has('treefall'), [...heard].join(' '));
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await tab.run('heard.length = 0');
-  await enter(tab, 'yard');
-  await pause(4000);
+  await pause(3000);
   assert.deepEqual(await workHeard(tab), []);
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await tab.run('sound.setMuted(true); heard.length = 0');
-  await pause(4000);
+  await pause(3000);
   assert.deepEqual(await workHeard(tab), []);
-  assert.equal(await tab.run('sound.context.state'), 'suspended');
   assertNoProblems(tab);
 });
 
-test('whoever plays without sound loads nothing in these rooms', options, async () => {
+test('whoever plays without sound loads nothing in the forest', options, async () => {
   const tab = await openTown(SIZES.wide);
   await tab.run('sound.setMuted(true)');
   await tab.reload();
   await whenReady(tab);
-  await tab.run("goTo('asking'); audience.yard.isOpen = true; audience.bakery.isOpen = true");
-  for (const place of ['yard', 'food']) {
-    await enter(tab, place);
-    await pause(1500);
-    await tab.press('Escape');
-    await tab.until("places.now === 'hall'");
-  }
+  await tab.run("goTo('asking'); audience.yard.isOpen = true");
+  await enter(tab, 'yard');
+  await pause(1500);
   const files = await tab.run('[...sound.loading.keys(), ...sound.files.keys()]');
   const isQuiet = await tab.run('[...sound.loops.values()].every(({ isOn }) => !isOn)');
   assert.deepEqual([files, isQuiet], [[], true]);

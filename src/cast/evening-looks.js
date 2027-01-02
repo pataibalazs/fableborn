@@ -140,32 +140,12 @@
     });
   };
   const CHILDREN = [
-    { x: -13, turn: 0, shorts: P.blue, shoes: P.red, skin: T.light, shirt: P.gold, hair: P.orange, peeksAt: -15, side: 'left' },
+    { x: -13, turn: 0, shorts: P.blue, shoes: P.red, skin: T.light, shirt: P.gold, hair: P.orange, peeksAt: -15 },
     { x: -4, turn: 2, shorts: P.red, shoes: P.gold, skin: T.tan },
     { x: 7, turn: 1, shorts: P.purple, shoes: P.teal, skin: T.light },
-    { x: 17, turn: 3, shorts: P.teal, shoes: P.orange, skin: T.brown, shirt: P.pink, hair: P.black, peeksAt: 19, side: 'right' },
+    { x: 17, turn: 3, shorts: P.teal, shoes: P.orange, skin: T.brown, shirt: P.pink, hair: P.black, peeksAt: 19 },
   ];
-  // Sometimes one of them ducks: pose.ducking is for example 'left low', see small-moves/horrible-beast.js. There is wood in front of
-  // him then, up to this row, and only what is above it can be seen.
-  const WOOD_EDGE = 11;
-  const DUCK_DEPTHS = { low: 4, gone: 9, eyes: 1 }; // how many squares he is lower
-  const duckingHead = (brush, pose, child, depth) => {
-    const { peeksAt } = child;
-    const behindWood = (x, y, width, height, color) => {
-      const top = y + depth;
-      const seen = Math.min(height, WOOD_EDGE - top);
-      if (seen > 0) brush(x, top, width, seen, color);
-    };
-    wholeSmallHead(behindWood, pose, child);
-    brush(peeksAt - 1, WOOD_EDGE, 9, BOARD_ENDS - WOOD_EDGE, P.wood[3]);
-    brush(peeksAt - 1, BOARD_ENDS - 1, 9, 1, P.wood[2]);
-  };
-  const smallHead = (brush, pose, child) => {
-    const [side, step] = pose.ducking?.split(' ') ?? [];
-    if (side === child.side) duckingHead(brush, pose, child, DUCK_DEPTHS[step]);
-    else wholeSmallHead(brush, pose, child);
-  };
-  const wholeSmallHead = (brush, pose, { peeksAt, skin, shirt, hair }) => {
+  const smallHead = (brush, pose, { peeksAt, skin, shirt, hair }) => {
     brush(peeksAt - 1, 4, 9, 13, OUTLINE);
     brush(peeksAt, 13, 7, 4, shirt[3]);
     brush(peeksAt + 5, 13, 2, 4, shirt[2]);

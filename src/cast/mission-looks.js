@@ -112,13 +112,7 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     brush(-5, 3, 4, 3, bobble);
   };
   const stripes = (brush, color) => [12, 14, 16].forEach((y) => brush(2, y, 8, 1, color));
-  // He is too tired to lift his feet: the slippers slide over the floor, one after the other. The left ends of both of them.
-  const SLIPPER_PLACES = { push: [2, 7], pass: [3, 6], reach: [3, 8], stride: [1, 8] };
-  const SLIPPERS_STANDING = [2, 7];
-  const slippers = (brush, pose, ramp) => {
-    const places = SLIPPER_PLACES[pose.legs] ?? SLIPPERS_STANDING;
-    places.forEach((x, index) => brush(x, 22, 4, 2, ramp[index ? 2 : 3]));
-  };
+  const slippers = (brush, ramp) => { brush(2, 22, 4, 2, ramp[3]); brush(7, 22, 4, 2, ramp[2]); };
   const dozer = ({ cloth, skin = T.light, hair = P.brown, clothes, onHead, extra, behind, feet = P.pink, beard = true }) => figure((brush, pose, legs) => {
     behind?.(brush);
     legs(cloth, feet);
@@ -130,7 +124,7 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     if (beard) dots(brush, stubble, hair[3]); // has not shaved since spring
     shortHair(brush, hair);
     onHead?.(brush);
-    slippers(brush, pose, feet);
+    slippers(brush, feet);
     extra?.(brush, skin);
   });
   const teddy = (brush, x, y) => paint(brush, ['b..b.', 'bbbb.', 'bkbkb', 'bblbb', '.bbb.', 'bbllb', 'bblbb', '.bbb.', 'bb.bb'], { b: P.dirt[3], l: P.dirt[4], k: OUTLINE }, x, y);

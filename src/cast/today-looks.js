@@ -52,16 +52,6 @@ const TODAYS_LOOKS = {};
     brush(5, -4, 3, 2, P.white[4]);
     dots(brush, [[5, -3], [7, -3]], OUTLINE);
   };
-  // He turns the map over: pose.map is 'half', 'edge', 'halfTurned' or 'turned', see small-moves/scarlet-the-pirate.js. The hand
-  // holds the middle of its edge in all of them.
-  const MAP_ROWS = ['pppppppppp', 'pqqppppprp', 'pprprppppp', 'pppppdpppp', 'ppppppdppp', 'pppdddpppp', 'pbpppppppp', 'bbbppppqqp', 'pppppppppp'];
-  const MAP_TURNED = [...MAP_ROWS].reverse();
-  const isEvenRow = (row, index) => index % 2 === 0;
-  const MAPS = {
-    half: { rows: MAP_ROWS.filter(isEvenRow), y: 11 }, edge: { rows: ['pppppppppp', 'qqqqqqqqqq'], y: 13 },
-    halfTurned: { rows: MAP_TURNED.filter(isEvenRow), y: 11 }, turned: { rows: MAP_TURNED, y: 9 },
-  };
-  const MAP_AT_FIRST = { rows: MAP_ROWS, y: 9 };
   TODAYS_LOOKS['scarlet-the-pirate'] = {
     skin: 'tan', hair: 'red', beard: 'red', top: 'blue', legs: 'white', hat: 'todayTricorn',
     back: (brush) => {
@@ -70,21 +60,20 @@ const TODAYS_LOOKS = {};
       brush(-7, 18, 6, 5, P.stone[4]);
       brush(-6, 23, 4, 1, P.stone[3]);
     },
-    face: (brush, pose) => {
+    face: (brush) => {
       brush(3, 5, 3, 2, OUTLINE);
       brush(1, 4, 10, 1, OUTLINE);
       brush(1, 8, 10, 3, P.red[3]);
-      brush(5, 8, 3, pose.mouthOpen ? 2 : 1, '#7a1f2e');
+      brush(5, 8, 3, 1, '#7a1f2e');
     },
-    front: (brush, pose) => {
+    front: (brush) => {
       brush(1, 10, 10, 3, P.red[2]);
       brush(2, 13, 2, 3, P.red[2]);
       brush(5, 13, 2, 4, P.red[2]);
       brush(8, 13, 2, 3, P.red[2]);
       [[2, 15], [5, 16], [8, 15]].forEach(([x, y]) => brush(x, y, 2, 1, P.gold[3])); // the knots
       brush(2, 17, 8, 1, P.gold[2]);
-      const map = MAPS[pose.map] ?? MAP_AT_FIRST;
-      paint(brush, map.rows, { p: P.plaster[3], q: P.plaster[1], r: P.red[2], d: P.wood[1], b: P.blue[3] }, 13, map.y);
+      paint(brush, ['pppppppppp', 'pqqppppprp', 'pprprppppp', 'pppppdpppp', 'ppppppdppp', 'pppdddpppp', 'pbpppppppp', 'bbbppppqqp', 'pppppppppp'], { p: P.plaster[3], q: P.plaster[1], r: P.red[2], d: P.wood[1], b: P.blue[3] }, 13, 9);
       hand(brush, 12, 14, 'tan');
     },
   };

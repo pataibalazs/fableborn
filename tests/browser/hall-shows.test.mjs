@@ -48,7 +48,7 @@ const HELP = `
 `;
 const AFTER_YES = {
   'dragon-passes': 'sir-evenfall', sword: 'sir-evenfall', visor: 'sir-cedric-clatterby', pot: 'sir-pip-of-the-pot',
-  claws: 'sir-rave-of-the-crab', dove: 'brother-gabriel', yawn: 'dozy-dave', geese: 'goldie-the-wish-fish',
+  claws: 'sir-rave-of-the-crab', dove: 'brother-gabriel', yawn: 'dozy-dave', geese: 'goldie-the-wish-fish', oak: 'mawrice',
 };
 
 async function openHall(people = RICH.people) {

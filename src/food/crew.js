@@ -132,22 +132,6 @@ function deliveredBy(place, ovens, time) {
   return Math.floor((moment - untilThen) / round) + 1;
 }
 
-// What is heard of somebody in one round, see work-sounds.js: the dough on the table and in his hands, the bread in the oven and on the rack.
-function crewRound(place, ovens) {
-  const steps = crewSteps(place, ovens);
-  const { pace, head, throws } = place;
-  const firstThrow = startOfStep(steps, 'throw');
-  const catches = Array.from({ length: throws }, (_, index) => ({ name: 'catch', at: firstThrow + (index + 1) * CREW_SECONDS.throw }));
-  const moments = [
-    { name: 'dough', at: startOfStep(steps, 'roll') },
-    ...catches,
-    { name: 'oven', at: startOfStep(steps, 'putIn') + CREW_SECONDS.putIn },
-    { name: 'rack', at: startOfStep(steps, 'putAway') + CREW_SECONDS.putAway * PUT_DOWN },
-  ];
-  const seconds = steps.reduce((sum, step) => sum + step.seconds, 0);
-  return { pace, head, seconds, moments };
-}
-
 // Where somebody stands, and to which side he looks.
 function crewPositionAt({ from, to, way, share, name }) {
   const isWalking = way > 0;

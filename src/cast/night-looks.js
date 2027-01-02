@@ -236,21 +236,7 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
     '..................r...', '.................WWya.', '..........u......WoW..', '.........uuu..v..WWW.w', '........aaaauovo.WWWWw', '...B...aaaaaauvo.wWWw.', '..bBB.oAAAAAAAuo.TTTt.', '.bbBBBoFFFFFfeooTTTTtt',
     'bbbBBBBoFoFofeotttttuu', '.FFFfeooFoFofeooTttuU.', '.FoFfeooFFFFfeooToouU.', '.FFFueooFFuufeooToouU.', 'lLlllLlllLllllLlllllLk', 'kkkkkkkkkkkkkkkkkkkkkk', '...uUuuUuuuUuuUuuU...',
   ];
-  // The hen sits in the last columns of the first rows. When she pecks (pose.hen), she is drawn anew: her head goes forward, and then
-  // down to the straw.
-  const HEN = { column: 17, rows: 6 };
-  const HEN_PECKS = {
-    half: ['.......', '.......', 'WWWr...', 'WWWWW..', 'WWWoWya', 'wWWWw..'],
-    down: ['.......', '.......', '.......', 'WWWW...', 'WWWWWr.', 'wWWWoW.', '...wWW.', '....ya.'],
-  };
-  const ROWS_WITHOUT_HEN = VILLAGE_ROWS.map((row, index) => (index < HEN.rows ? row.slice(0, HEN.column) : row));
-  // The village stands still when he looks around: only the head below it turns.
-  HATS.wholeVillage = (headBrush, look, pose) => {
-    const brush = pose.headTurned ? (x, y, width, height, color) => headBrush(12 - x - width, y, width, height, color) : headBrush;
-    const peckingHen = HEN_PECKS[pose.hen];
-    paint(brush, peckingHen ? ROWS_WITHOUT_HEN : VILLAGE_ROWS, VILLAGE_COLORS, -5, -12);
-    if (peckingHen) paint(brush, peckingHen, VILLAGE_COLORS, HEN.column - 5, -12);
-  };
+  HATS.wholeVillage = (brush) => paint(brush, VILLAGE_ROWS, VILLAGE_COLORS, -5, -12);
   const chainOfOffice = (brush) => {
     [[1, 11], [2, 13], [4, 14], [7, 14], [9, 13], [10, 11]].forEach(([x, y]) => { brush(x, y, 2, 2, P.gold[3]); brush(x, y, 1, 1, P.gold[4]); });
     paint(brush, ['yyyy', 'yWry', 'yWWy', '.gg.'], VILLAGE_COLORS, 4, 16);
@@ -258,20 +244,8 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
   const redCheeks = (brush) => { brush(3, 7, 2, 1, P.red[4]); brush(9, 7, 1, 1, P.red[4]); };
   TODAYS_LOOKS['osmund-threeroof'] = { build: 'round', hair: 'grey', beard: 'grey', top: 'blue', legs: 'black', hat: 'wholeVillage', front: chainOfOffice, face: redCheeks };
 
-  // ---- Old Nemo: exactly as he always was. But his fish is still alive: pose.fish is how far its front half is lower (-1 is higher),
-  // and the tail stays in his hand.
-  const LIVE_FISH = { rows: ['......cc....', 'c...bbbbbb..', 'cc.bbBBBbbb.', '.ccbBBBBbEbb', '.ccbbbbbbbbb', 'cc.WWWWWWWw.', 'c...WWWWw...', '.....cc.....'], inHand: 6 };
-  ITEMS.liveFish = (layer, x, y, side, pose) => {
-    const move = pose?.fish ?? 0;
-    const { rows, inHand } = LIVE_FISH;
-    const tailRows = rows.map((row) => row.slice(0, inHand).padEnd(row.length, '.'));
-    const frontRows = rows.map((row) => row.slice(inHand).padStart(row.length, '.'));
-    const left = side > 0 ? x - 1 : x - rows[0].length + 2;
-    const isMirrored = side < 0;
-    layer.map(tailRows, THING_COLORS, left, y - 4, isMirrored);
-    layer.map(frontRows, THING_COLORS, left, y - 4 + move, isMirrored);
-  };
-  TODAYS_LOOKS['old-nemo'] = { hair: 'white', skin: 'tan', top: 'gold', legs: 'blue', hat: 'oilskin', beard: 'white', item: 'liveFish' };
+  // ---- Old Nemo: exactly as he always was
+  TODAYS_LOOKS['old-nemo'] = { hair: 'white', skin: 'tan', top: 'gold', legs: 'blue', hat: 'oilskin', beard: 'white', item: 'fish' };
 
   ['sir-osbert-rustwick', 'nanette-slick', 'osmund-threeroof', 'old-nemo', 'adam-wondra', 'lumber-jill', 'barnaby-bugg', 'zark-muckerberg', 'don-banana'].forEach((id) => { TODAYS_LOOKS[id].id = `today-${id}`; });
 }

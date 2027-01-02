@@ -24,6 +24,7 @@ const SHOWS_AFTER_YES = {
   'sir-rave-of-the-crab': { names: ['claws'], chance: SOMETIMES },
   'brother-gabriel': { names: ['dove'], chance: SOMETIMES },
   'dozy-dave': { names: ['yawn'], chance: SOMETIMES },
+  mawrice: { names: ['oak'], chance: SOMETIMES },
   'goldie-the-wish-fish': { names: ['geese'], chance: SOMETIMES, words: GEESE_ARE_HERE },
 };
 // While he speaks the picture trembles a little, and now and then he comes apart.
