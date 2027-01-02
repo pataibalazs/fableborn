@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pause } from './browser.mjs';
-import { assertNoProblems, options, SIZES, tapWithFinger, useBrowser } from './realm-page.mjs';
+import { assertNoProblems, options, SIZES, tapWithFinger, useBrowser, whenReady } from './realm-page.mjs';
 
 const folder = process.env.PICTURES;
 const page = useBrowser();
@@ -191,5 +191,93 @@ test('the bakery shows its prices in gold and in wood, and takes both', options,
   assert.deepEqual([gold, wood], [RICH.gold - 250, RICH.wood - 50]);
   await tab.run('setStock({ gold: 5000, wood: 0 }); places.room.showNumbers()');
   assert.deepEqual((await paperNow(tab)).rows.map(({ canBuy }) => canBuy), [false, false, false]);
+  assertNoProblems(tab);
+});
+
+// Which loops are on, and which of these files the page has asked for.
+const ROOM_SOUNDS = ['music-forest', 'forest', 'music-bakery', 'kitchen', 'dough', 'oven'];
+const loopsNow = (tab) => tab.run("[...sound.loops].filter(([, { isOn }]) => isOn).map(([name]) => name).sort()");
+const askedFor = (tab) => tab.run(`${JSON.stringify(ROOM_SOUNDS)}.filter((name) => sound.loading.has(name) || sound.files.has(name))`);
+
+test('the forest and the bakery have a music of their own, and it is loaded with the first visit', options, async () => {
+  const tab = await openTown(SIZES.wide, { bought: { cart: 2, axe: 2, cutter: 4 } });
+  await tab.click('#day');
+  await tab.until("sound.context?.state === 'running' && sound.loops.get('music-day').isOn");
+  assert.deepEqual(await askedFor(tab), []);
+  await enter(tab, 'yard');
+  await tab.until("sound.loops.get('music-forest')?.source?.loop && !sound.loops.get('music-day').isOn");
+  assert.deepEqual(await loopsNow(tab), ['forest', 'music-forest']);
+  assert.deepEqual(await askedFor(tab), ['music-forest', 'forest']);
+  const round = await tab.run("(({ loopStart, loopEnd, buffer }) => [loopStart, loopEnd, buffer.duration])(sound.loops.get('music-forest').source)");
+  assert.ok(round[0] > 0 && round[1] < round[2], 'the round lies inside of the file');
+  await tab.press('Escape');
+  await tab.until("places.now === 'hall'");
+  await enter(tab, 'food');
+  await tab.until("sound.loops.get('music-bakery')?.source?.loop && !sound.loops.get('music-forest').isOn && !sound.loops.get('music-day').isOn");
+  assert.deepEqual(await loopsNow(tab), ['kitchen', 'music-bakery']);
+  await tab.until("sound.buffers.has('dough') && sound.buffers.has('oven')");
+  await tab.press('Escape');
+  await tab.until("sound.loops.get('music-day').isOn && !sound.loops.get('music-bakery').isOn");
+  assert.deepEqual(await loopsNow(tab), ['hall', 'music-day']);
+  assertNoProblems(tab);
+});
+
+// Notes every sound of the work that is really given to the loudspeaker, with the clock of the room.
+const LISTEN = `{
+  window.heard = [];
+  const usual = sound.playBuffer.bind(sound);
+  sound.playBuffer = (buffer, ...rest) => {
+    const [file] = [...sound.buffers].find(([, known]) => known === buffer);
+    if (places.room) heard.push({ file, time: places.room.time });
+    return usual(buffer, ...rest);
+  };
+}`;
+const workHeard = (tab) => tab.run("heard.filter(({ file }) => ['chop', 'treefall', 'log1', 'dough', 'oven', 'sit'].includes(file))");
+
+test('the axes and the bread are heard now and then, and not at all without motion or without sound', options, async () => {
+  const tab = await openTown(SIZES.wide, { bought: { cart: 4, axe: 4, cutter: 4 } });
+  await tab.run('audience.bakery.bought = { oven: 5, worker: 5, shelf: 5 }');
+  await tab.click('#day');
+  await tab.until("sound.context?.state === 'running' && ['chop', 'treefall', 'log1', 'sit'].every((name) => sound.buffers.has(name))");
+  await tab.run(LISTEN);
+  for (const place of ['yard', 'food']) {
+    await tab.run('heard.length = 0');
+    await enter(tab, place);
+    await pause(9000);
+    const heard = await workHeard(tab);
+    const rests = heard.slice(1).map(({ time }, i) => time - heard[i].time);
+    assert.ok(heard.length >= 2 && heard.length <= 6, `${place}: ${heard.length} sounds`);
+    assert.ok(rests.every((rest) => rest >= 1.5), `${place}: ${rests}`);
+    await tab.press('Escape');
+    await tab.until("places.now === 'hall'");
+  }
+  await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await tab.run('heard.length = 0');
+  await enter(tab, 'yard');
+  await pause(4000);
+  assert.deepEqual(await workHeard(tab), []);
+  await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await tab.run('sound.setMuted(true); heard.length = 0');
+  await pause(4000);
+  assert.deepEqual(await workHeard(tab), []);
+  assert.equal(await tab.run('sound.context.state'), 'suspended');
+  assertNoProblems(tab);
+});
+
+test('whoever plays without sound loads nothing in these rooms', options, async () => {
+  const tab = await openTown(SIZES.wide);
+  await tab.run('sound.setMuted(true)');
+  await tab.reload();
+  await whenReady(tab);
+  await tab.run("goTo('asking'); audience.yard.isOpen = true; audience.bakery.isOpen = true");
+  for (const place of ['yard', 'food']) {
+    await enter(tab, place);
+    await pause(1500);
+    await tab.press('Escape');
+    await tab.until("places.now === 'hall'");
+  }
+  const files = await tab.run('[...sound.loading.keys(), ...sound.files.keys()]');
+  const isQuiet = await tab.run('[...sound.loops.values()].every(({ isOn }) => !isOn)');
+  assert.deepEqual([files, isQuiet], [[], true]);
   assertNoProblems(tab);
 });

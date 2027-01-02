@@ -93,6 +93,12 @@ class CartLoad {
     return { name: 'none', share: 0 };
   }
 
+  // Whether the last log came to rest on the others since the picture before this one.
+  hasLogLanded(before, time) {
+    const landsAt = this.lastLogAt + NEXT_LOG_AFTER;
+    return before < landsAt && landsAt <= time;
+  }
+
   // brought: how many logs the woodcutters have carried here until now.
   update(brought, { level, crew }, time) {
     const { wide, rows } = CART_LOADS[level - 1];

@@ -1,6 +1,6 @@
 // The lumber yard, behind the fourth button at the foot of the hall: how much wood can still be cut today, a slider for how much of it the
 // king wants now, and what makes the yard larger. The rules are in src/yard.js, the paper is the one of the bakery, see food/workshop.js.
-Object.assign(BACKGROUND, { yard: { ...BACKGROUND.deals } });
+Object.assign(BACKGROUND, { yard: { 'music-forest': 0.3, forest: 0.12 } }); // what can be heard there, see sound.js
 
 const CUTTER_WORDS = {
   closed: 'It is dark in the forest, Your Majesty. Come back tomorrow.',
@@ -19,6 +19,7 @@ class YardPlace extends WorkshopPlace {
       price: YARD_RULES.logPrice,
       parts: { cutter: 'Woodcutter', axe: 'Axe', cart: 'Cart' },
     });
+    this.workSounds = new WorkSounds();
   }
 
   get yard() {
@@ -28,6 +29,7 @@ class YardPlace extends WorkshopPlace {
   // ---- the picture
   enter() {
     this.cartLoad = new CartLoad();
+    this.workSounds.enter();
     this.drawParts();
     super.enter();
   }
@@ -47,11 +49,22 @@ class YardPlace extends WorkshopPlace {
     const time = wantsLessMotion.matches ? 0 : this.time;
     const levels = { cutters: yard.levelOf('cutter'), axeLevel: yard.levelOf('axe'), cartLevel: yard.levelOf('cart') };
     drawYard(painter, { pictures, cartLoad, ...levels }, time);
+    this.playWork(time, levels.cutters);
+  }
+
+  // The axes, the trees and the logs of the picture that was just drawn.
+  playWork(time, cutters) {
+    const { workSounds, cartLoad } = this;
+    const places = yardPlacesNow();
+    const crew = CUTTER_WORK.slice(0, cutters);
+    const rounds = crew.map((_, index) => cutterRound(index, places));
+    const hasLogLanded = cartLoad.hasLogLanded(workSounds.time, time);
+    workSounds.update(time, rounds, hasLogLanded ? ['log'] : []);
   }
 
   // Where the wood comes from: the cart.
   get hands() {
-    const { cart } = UPRIGHT_PHONE.matches ? YARD_PLACES.narrow : YARD_PLACES.wide;
+    const { cart } = yardPlacesNow();
     return { x: cart + 18, y: CART_FLOOR - 20 - CEILING_HEIGHT };
   }
 

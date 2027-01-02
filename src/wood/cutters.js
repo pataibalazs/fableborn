@@ -29,6 +29,7 @@ const AXE_IN_TREE = { angle: 0.7, handsX: -4, handsY: -9, body: 0 };
 const AXE_UP = { angle: 2.2, handsX: -1, handsY: -16, body: 1 };
 const CHOP = { seconds: 0.8, liftFrom: 0.08, upAt: 0.32, hitAt: 0.42 };
 const TREE_SHAKES = 0.3; // seconds after a hit
+const TREE_LANDS = 0.9; // the share of its fall after which the tree hits the ground
 const WOOD_INKS = ['#f8e3b2', '#e5aa56', '#c0783a'];
 
 HATS.woolen = (brush, { capColor }) => {
@@ -87,6 +88,16 @@ function logsBroughtBy(index, places, time) {
   const round = secondsOfSteps(cutterSteps(index, places));
   const { pace, head } = CUTTER_WORK[index];
   return Math.floor((time * pace + head) / round);
+}
+
+// What is heard of somebody in one round: every hit of his axe, and his tree, see work-sounds.js.
+function cutterRound(index, places) {
+  const steps = cutterSteps(index, places);
+  const { pace, head, hits } = CUTTER_WORK[index];
+  const firstSwing = startOfStep(steps, 'chop');
+  const blows = Array.from({ length: hits }, (_, hit) => ({ name: 'chop', at: firstSwing + hit * CHOP.seconds + CHOP.hitAt }));
+  const tree = { name: 'tree', at: startOfStep(steps, 'fall') + CUTTER_SECONDS.fall * TREE_LANDS };
+  return { pace, head, seconds: secondsOfSteps(steps), moments: [...blows, tree] };
 }
 
 function mixOfPoses(from, to, share) {
