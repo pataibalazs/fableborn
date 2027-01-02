@@ -52,7 +52,7 @@ const ENVOYS = [
     words: 'This is Signor Bellini. It is carnival in his town today, and here, too, if you like. He has a mask for everybody. May he hand them out?',
     thanks: 'Wonderful! Now nobody knows who is who.', sorry: 'He is crying. No, he is laughing. It is the mask.',
     amounts: 'h5',
-    offer: { words: 'This is Signor Bellini. In his town the streets are water. He brings a mask for everybody and wants {gold} gold. Do we buy the masks?', amounts: 'g-80 h11' },
+    offer: { words: 'This is Signor Bellini. In his town the streets are water. He brings a mask for everybody and wants {gold} gold. Do we buy the masks?', amounts: 'g-80:80:150:250:350 h11' },
   },
   {
     look: 'singer', announced: 'Tomorrow I bring Rosa. She sings. She has cousins. They sing, too.',

@@ -31,13 +31,13 @@ test('she says what she can do, how many people she wants and that the gold come
   assert.equal(new Set(visits.map(({ event }) => event.line)).size, visits.length);
 });
 
-test('in a large town she takes three times as many people and pays three times as much', () => {
+test('in a large town she takes three times as many people and pays twice as much', () => {
   const inTownOf = (people) => visits.map((visit) => run('readyRequest')({ ...visit, id: ID }, 1, { ...START, people }));
   const small = inTownOf(999);
   const large = inTownOf(1000);
   large.forEach(({ change, event, words }, index) => {
     assert.equal(change.people, 3 * small[index].change.people);
-    assert.equal(event.change.gold, 3 * small[index].event.change.gold);
+    assert.equal(event.change.gold, 2 * small[index].event.change.gold);
     assert.ok(words.includes(String(-change.people)), words);
   });
 });
