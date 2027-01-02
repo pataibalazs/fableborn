@@ -150,7 +150,8 @@ class Visitor {
   listenToSteps(before, after) {
     const isStep = walkingLegs(before) !== 'stride' && walkingLegs(after) === 'stride';
     const isNearKing = this.reaction || this.x < QUEUE_PLACES[1].x; // the rest of the queue moves quietly
-    if (isStep && isNearKing) sound.step();
+    const isGliding = this.look.id === 'today-doctor-downside'; // he floats upside down
+    if (isStep && isNearKing && !isGliding) sound.step();
   }
 
   lookAround() {

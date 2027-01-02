@@ -12,7 +12,7 @@ const standing = placeIn('legs'); // heavy, or alive: it stands on the floor by 
 const held = placeIn('body'); // a stick on the floor: it goes along with the steps, but not with the nods
 const hanging = (left, right, bottom) => placeIn('head')(left, right, ANIMAL_FEET, bottom); // its lower end: all of it moves with the hand
 
-const worldFlag = (x) => [held(x, x + 15, 0, 17), held(x, x + 2, 18)];
+const worldFlag = (x) => [held(x, x + 15, 0, 18), held(x, x + 2, 19)];
 const FLAG_ALONE = worldFlag(-4);
 const FLAG_BESIDE = worldFlag(-16);
 const THINGS = {
@@ -50,7 +50,7 @@ const THINGS = {
   'late-ant-king': [standing(-17, -6), hanging(-4, 18, 44)], // the ant with the flag, and the leaf
   'late-herald': [hanging(16, 25, 45)],
 };
-const thingsOf = (look) => look.things ?? THINGS[look.id] ?? [];
+const thingsOf = (look, { withoutRock = false } = {}) => (withoutRock ? [] : look.things ?? THINGS[look.id] ?? []); // without: see small-moves/adam-wondra.js
 
 // The kit asks how much lower a body or a head is drawn. Here the parts move, so the drawing stays upright.
 const bodyDropOf = () => 0;
@@ -63,10 +63,10 @@ function blankSprite(draw) {
 }
 
 // The rows of a drawing from one of them down to the floor.
-function rowsFrom({ canvas }, first) {
-  const { width, height } = SPRITE;
-  const high = height - first;
-  return blankSprite(({ context }) => context.drawImage(canvas, 0, first, width, high, 0, first, width, high));
+function rowsOf({ canvas }, from, to = SPRITE.height) {
+  const { width } = SPRITE;
+  const height = to - from;
+  return blankSprite((layer) => layer.context.drawImage(canvas, 0, from, width, height, 0, from, width, height));
 }
 
 // Only what the drawing has in some places, see THINGS.
@@ -81,10 +81,10 @@ function placesOf({ canvas }, places, flipped) {
 }
 
 // An animal nods with everything above its feet. Every thing is one piece, wherever its lower end is.
-function animalPieces(look, finished, flipped) {
+function animalPieces(look, pose, finished, flipped) {
   const firstFeetRow = LOWER_FEET[look.id] ?? ANIMAL_FEET;
-  const feet = rowsFrom(finished, firstFeetRow);
-  const things = thingsOf(look);
+  const feet = rowsOf(finished, firstFeetRow);
+  const things = thingsOf(look, pose);
   const thingPieces = ['legs', 'body', 'head'].map((part) => {
     const places = things.filter((place) => place.part === part);
     return [placesOf(finished, places, flipped), part];
@@ -164,7 +164,7 @@ function groupParts({ members }, pose, flipped, breadLevel) {
 
 function partsOf(look, pose, flipped, breadLevel, finished) {
   if (look.members) return groupParts(look, pose, flipped, breadLevel);
-  const pieces = look.animal ? animalPieces(look, finished, flipped) : personPieces(look, pose, flipped);
+  const pieces = look.animal ? animalPieces(look, pose, finished, flipped) : personPieces(look, pose, flipped);
   return splitDrawing(finished, pieces, 'body');
 }
 
