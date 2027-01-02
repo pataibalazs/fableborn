@@ -39,7 +39,7 @@ function sellingRequest(request, { people }) {
   const change = { ...request.change, gold: -priceOfOne };
   const isLarge = inLargeTown !== undefined && people > inLargeTown.above;
   if (!isLarge) return { ...request, change, sells: usual };
-  const { most, ask } = inLargeTown;
+  const { most, ask = usual.ask } = inLargeTown;
   return { ...request, change, sells: { ...usual, most, ask } };
 }
 

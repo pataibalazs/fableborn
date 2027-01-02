@@ -32,7 +32,7 @@ const ENVOYS = [
     look: 'highlander', announced: 'Tomorrow I bring Angus. You will hear him before you see him.',
     words: 'This is Angus from the misty hills. He brings you {wood} wood and plays the bagpipe all night. He wants {gold} gold. Do we pay him?',
     thanks: 'He is so happy! This noise is his happy song.', sorry: 'Now he plays a sad song. It sounds just like the happy one.',
-    amounts: 'g-50:100:200:300:400 w20%p(40..1000) h-4',
+    amounts: 'g-50:100:120:140:160 w20%p(40..250) h-4',
   },
   {
     look: 'llama-trader', announced: 'Tomorrow I bring Illari and Pablo. Be careful: Pablo spits.',
@@ -58,7 +58,7 @@ const ENVOYS = [
     look: 'singer', announced: 'Tomorrow I bring Rosa. She sings. She has cousins. They sing, too.',
     words: 'This is Rosa. She sings so well that even flowers listen. {people} of her cousins want to live in your town, and they need {gold} gold for that. May they come?',
     thanks: 'She is calling them now. Cover your ears.', sorry: 'Then she sings to them at home. It is a long song.',
-    amounts: 'g-40:60:75 p10%p h1', bringsPeople: true,
+    amounts: 'g-40:60:200:350:500 p10:10:7:6:5%p h1', bringsPeople: true,
   },
   {
     look: 'drummer', announced: 'Tomorrow I bring Prince Kofi. His small drums are as big as you.',
@@ -72,7 +72,7 @@ const ENVOYS = [
     words: 'This is Aino from the north. She looked at your axes and said: "Blunt." She shows you how to sharpen them, for free. May she?',
     thanks: 'She said: "Good." For her that is a long speech.', sorry: 'She says nothing. But she looks a little sad.',
     amounts: '-', teaches: { place: 'yard', part: 'axe' },
-    offer: { words: 'This is Aino from the north. She builds a sledge as long as a street, and the whole town can ride on it! She needs {wood} wood. May she build it?', thanks: 'First it goes fast, then everybody sits in the snow. What fun!', amounts: 'w-15 h7' },
+    offer: { words: 'This is Aino from the north. She builds a sledge as long as a street, and the whole town can ride on it! She needs {wood} wood. May she build it?', thanks: 'First it goes fast, then everybody sits in the snow. What fun!', amounts: 'w-15:15:60:100:140 h7' },
   },
 ].map((envoy) => ({ id: `${ENVOY_VISIT}${envoy.look}`, ...envoy, visits: visitsOfEnvoy(envoy) }));
 

@@ -297,7 +297,7 @@ test('fire: its price, and only in a large town with a king who can pay it', () 
   const town = { gold: 80, wood: 30, bread: 0, people: 200, happiness: 50 };
   const priceOf = (amounts) => plain(requestOf({ amounts: { ...town, ...amounts } }).change);
   assert.deepEqual(priceOf({}), { gold: -80, wood: -30 });
-  assert.deepEqual(priceOf({ gold: 2000, wood: 1000, people: 3000 }), { gold: -400, wood: -100 });
+  assert.deepEqual(priceOf({ gold: 2000, wood: 1000, people: 3000 }), { gold: -400, wood: -220 });
   assert.equal(isReady({ amounts: town }), true);
   [{ people: 199 }, { gold: 79 }, { wood: 29 }].forEach((less) => assert.equal(isReady({ amounts: { ...town, ...less } }), false));
 });

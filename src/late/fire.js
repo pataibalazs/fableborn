@@ -3,7 +3,7 @@
 // about it, and a tenth of the people leaves.
 const FIRE_RULES = {
   peopleFrom: 200, // only in a town with so many people
-  houses: 'g-20%g(80:80:120:160:200) w-30:30:60:80:100', // what the new houses cost, see quests/amounts.js
+  houses: 'g-20%g(80:80:120:160:200) w-30:30:100:160:220', // what the new houses cost, see quests/amounts.js
   joy: 15, // happiness, on the evening after a yes
   disappointment: -15, // and after a no
   leaving: 0.1, // of the people, after a no

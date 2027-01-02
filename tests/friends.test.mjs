@@ -55,7 +55,7 @@ test('the friends bring presents or offers, and what a large town pays is more',
     singer: { gold: -40, people: 15, happiness: 1 }, drummer: { gold: 85, wood: -25, happiness: 1 }, northerner: { place: 'yard', part: 'axe' },
   });
   const inCity = run('envoyRequest')({ id: 'envoy-highlander' }, { ...TOWN, people: 3000 }, places);
-  assert.deepEqual(plain(inCity.change), { gold: -400, wood: 600, happiness: -4 });
+  assert.deepEqual(plain(inCity.change), { gold: -160, wood: 250, happiness: -4 });
 });
 
 test('an offer of a friend can be a present again with one word in the settings', () => {

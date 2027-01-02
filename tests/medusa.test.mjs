@@ -6,7 +6,7 @@ import { loadRules, withoutRealm } from './realm/kingdom.mjs';
 
 const ID = 'madame-dusa';
 const START = { gold: 100, bread: 50, wood: 50, people: 100, happiness: 50 };
-const PEOPLE_WANTED = ['five', 'ten', 'fifteen', 'twenty-five', 'forty'];
+const PEOPLE_WANTED = ['5', '10', '15', '25', '40'];
 const LONGEST_REQUEST = 180;
 const run = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -29,6 +29,17 @@ test('she says what she can do, how many people she wants and that the gold come
     assert.ok(event.line.length <= 80, event.line);
   });
   assert.equal(new Set(visits.map(({ event }) => event.line)).size, visits.length);
+});
+
+test('in a large town she takes three times as many people and pays three times as much', () => {
+  const inTownOf = (people) => visits.map((visit) => run('readyRequest')({ ...visit, id: ID }, 1, { ...START, people }));
+  const small = inTownOf(999);
+  const large = inTownOf(1000);
+  large.forEach(({ change, event, words }, index) => {
+    assert.equal(change.people, 3 * small[index].change.people);
+    assert.equal(event.change.gold, 3 * small[index].event.change.gold);
+    assert.ok(words.includes(String(-change.people)), words);
+  });
 });
 
 test('the people go at once, and the gold of this visit comes in the same evening, always and once', () => {

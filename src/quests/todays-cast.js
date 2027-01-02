@@ -163,10 +163,10 @@ Your people work hard, Your Majesty. I want to make them happy with a good line 
 I met a man who was angry with everybody. We talked all night. Then a line from the Bible helped him. May I read it to your people, Your Majesty? | (He reads. It ended well.) | Then I will tell you another day. Peace. | h5
 I do not want anything from you, Your Majesty. I only read a good line from the Bible to your people, and then I walk on. May I? | (He reads. The door stays open for a while.) | Then I only walk on. God bless you. | h5
 # grumbold | Grumbold | special |  | trade | settings | now
-I AM HUNGRY, SMALL KING. GIVE ME {bread} BREAD, OR I EAT {lost} OF YOUR PEOPLE. DO I GET IT? | MMH. CRUSTY. I LIKE YOU. | THEN I EAT PEOPLE. THEY ARE CRUSTY, TOO. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
-I AM HUNGRY, KING. I WANTED TO EAT YOUR GARDENER, BUT HE RAN AWAY. GIVE ME {bread} BREAD, OR I EAT PEOPLE. DO I GET BREAD? | GOOD. THE GARDENER SAYS THANK YOU. | THEN I EAT SOME OF YOUR PEOPLE. RIGHT NOW. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
-TODAY I AM SIX HUNDRED YEARS OLD. I WANT {bread} BREAD WITH CANDLES, OR I EAT YOUR PEOPLE. DO I GET IT, KING? | NOBODY EVER BAKED FOR ME. NOW I MUST CRY. | THEN I EAT YOUR PEOPLE. THEY ARE MY CAKE. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
-I AM HUNGRY, KING. I ATE A TREE. IT TASTED LIKE A TREE. GIVE ME {bread} BREAD, OR I EAT YOUR PEOPLE. DO I GET BREAD? | MMH. MUCH BETTER THAN TREE. | THEN I EAT PEOPLE. THEY DO NOT TASTE LIKE A TREE. | b-18%s(15:40:80:100:120) h0 / p-10%p h-5:10
+I AM HUNGRY, SMALL KING. GIVE ME {bread} BREAD, OR I EAT {lost} OF YOUR PEOPLE. DO I GET IT? | MMH. CRUSTY. I LIKE YOU. | THEN I EAT PEOPLE. THEY ARE CRUSTY, TOO. | b-18:18:40:50:60%s(15:40:150:250:350) h0 / p-10%p h-5:10
+I AM HUNGRY, KING. I WANTED TO EAT YOUR GARDENER, BUT HE RAN AWAY. GIVE ME {bread} BREAD, OR I EAT PEOPLE. DO I GET BREAD? | GOOD. THE GARDENER SAYS THANK YOU. | THEN I EAT SOME OF YOUR PEOPLE. RIGHT NOW. | b-18:18:40:50:60%s(15:40:150:250:350) h0 / p-10%p h-5:10
+TODAY I AM SIX HUNDRED YEARS OLD. I WANT {bread} BREAD WITH CANDLES, OR I EAT YOUR PEOPLE. DO I GET IT, KING? | NOBODY EVER BAKED FOR ME. NOW I MUST CRY. | THEN I EAT YOUR PEOPLE. THEY ARE MY CAKE. | b-18:18:40:50:60%s(15:40:150:250:350) h0 / p-10%p h-5:10
+I AM HUNGRY, KING. I ATE A TREE. IT TASTED LIKE A TREE. GIVE ME {bread} BREAD, OR I EAT YOUR PEOPLE. DO I GET BREAD? | MMH. MUCH BETTER THAN TREE. | THEN I EAT PEOPLE. THEY DO NOT TASTE LIKE A TREE. | b-18:18:40:50:60%s(15:40:150:250:350) h0 / p-10%p h-5:10
 # horrible-beast | The Horrible Beast | special |  | trade | settings | now
 ROAR! I am a real monster! Give me {gold} gold, or I eat HALF of the village! Do you pay? (Hihi.) | ROAR! Thank you! I mean: ROAR! (Run, run, run!) | Roar? Oh. (He said no. What do we do now?) | g-20%g(50:80:120:160:200) h0
 ROAR! I am a DIFFERENT monster! Give me {gold} gold, or I eat half of the village! Do you pay? (Stop pushing!) | ROAR! (We can buy a pony! Two ponies!) | Then I eat them... tomorrow! (I must be home by six.) | g-20%g(50:80:120:160:200) h0
@@ -176,8 +176,8 @@ Do you need wood, Your Majesty? For one gold you get two logs. You say how many 
 There is a big old tree in the market square, Your Majesty. I can cut it down, and you get its {wood} wood. But people like to sit under it. Shall I? | Careful, it falls! Good. Nobody was under it. | Good. Then I sit down under it, too. | w25:50:100:150:200 h-6
 My axe is sharp today, Your Majesty! For one gold I cut you two logs. You say how many. Do you want some? | Done. The forest asked who sent me. I said you. | Then I cut my toenails. It is louder. | g-0.5 w1 h0
 This tree is so tall that I cannot see where it ends, Your Majesty. There are {prize} logs in it! But it can fall on the storeroom. Shall I cut it down? |  | Good. My neck hurts anyway. | h0
-I have ten helpers today, Your Majesty, and all ten are hungry. Give us {bread} bread, and we bring you {wood} wood. But they eat with their hands! Yes? | They are done. They ate the plates, too. | Then we chew on the bark. It is dry. | b-10%s(6:15:30:50:70) w25:45:80:120:160 h0
-It is lonely in the forest, Your Majesty. Give me {people} people who stay with me for ever, and we cut {wood} wood for you today. Will you give them to me? | I hope that they like trees. And only trees. | Then I go on talking to my axe. | p-1:2:4:6:8 w30:70:150:220:300 h0
+I have ten helpers today, Your Majesty, and all ten are hungry. Give us {bread} bread, and we bring you {wood} wood. But they eat with their hands! Yes? | They are done. They ate the plates, too. | Then we chew on the bark. It is dry. | b-10%s(6:15:30:50:70) w25:45:55:70:85 h0
+It is lonely in the forest, Your Majesty. Give me {people} people who stay with me for ever, and we cut {wood} wood for you today. Will you give them to me? | I hope that they like trees. And only trees. | Then I go on talking to my axe. | p-1:2:4:6:8 w30:70:90:115:150 h0
 # doctor-pricey | Doctor Pricey | village |  | trade | 11 | now
 I can make everybody in town healthy today, Your Majesty. It costs {gold} gold. Shall I start? | Say aah! Very good. Who is next? | Then stay healthy. All of you. Good luck. | g-15%g(40:60:90:120:150) h12
 Your people are ill, Your Majesty. I can hear them sneeze! For {gold} gold I make them all healthy today. Shall I? | The next one, please! And the next BILL! | Then your people stay ill. I can only leave you an apple. | g-15%g(40:60:90:120:150) h12
@@ -291,12 +291,12 @@ A whale is lying on the beach, Your Majesty! It is as good as {bread} bread. But
 I know where the biggest fish of all sleeps, Your Majesty! It is as good as {prize} bread. But when it wakes up, it eats some of my helpers. Shall we go? |  | Then we let it sleep. It snores, by the way. | h0
 There was a gold ring in a fish today, Your Majesty! It is worth {gold} gold. But the miller's wife has been looking for it for a year. Do you keep it? | I will tell her to go on looking. | She is crying for joy! It smells a bit of fish. | g25%t(40:70:110:160:210) h-4
 # mawrice | Mawrice | special |  | trade | 14 | evening
-I am hungry, Your Majesty! I eat wood, because it is so crunchy. Give me {wood} pieces! No wood? Then I eat your people. They only crack. Do I get it? | Hmm! Oak. A bit of bark, but very good. | Then I open your town gate. Like a tin of fish. | w-20%w(10:25:50:75:100)! h0
-I am on a diet today, Your Majesty: only wood. I need {wood} pieces. If I do not get them, I stop my diet. Will you give them to me? | Thank you! I can feel how slim I am getting. | Good. I hate this diet anyway. | w-20%w(10:25:50:75:100)! h0
+I am hungry, Your Majesty! I eat wood, because it is so crunchy. Give me {wood} pieces! No wood? Then I eat your people. They only crack. Do I get it? | Hmm! Oak. A bit of bark, but very good. | Then I open your town gate. Like a tin of fish. | w-20%w(10:25:90:150:220)! h0
+I am on a diet today, Your Majesty: only wood. I need {wood} pieces. If I do not get them, I stop my diet. Will you give them to me? | Thank you! I can feel how slim I am getting. | Good. I hate this diet anyway. | w-20%w(10:25:90:150:220)! h0
 # ragnar-lothbrok | Ragnar Lothbrok | special |  | trade | settings | now
 I came to rob your village, king, but my back hurts. Give me {gold} gold and I go home. If not, I attack and people die. Deal? | Good! I only burn one old broom. Then I go home. | Then I attack your village. Not everybody will survive. | g-50%p(20) h0 / p-10%p h-5:10
 I was bored at sea, king. Give me {gold} gold, or I attack your village and kill people. Do you pay? | Of all the kings I rob, you are the nicest! | Then I go to your village with my axe. People will die. | g-50%p(20) h0 / p-10%p h-5:10
-My ship needs a new dragon's head, king, and a big one! Give me {wood} wood for it, or I attack and people die. Do I get it? | You are a good man. The dragon will look like you. | Then I come with the old head and my axe. People will die. | w-10%w(50) h0 / p-10%p h-5:10
+My ship needs a new dragon's head, king, and a big one! Give me {wood} wood for it, or I attack and people die. Do I get it? | You are a good man. The dragon will look like you. | Then I come with the old head and my axe. People will die. | w-10%w(50:50:100:160:220) h0 / p-10%p h-5:10
 My mother says I must rob more, king. Give me {gold} gold, and she is proud of me. If not, I attack and people die. Do you pay? | Thank you! I will tell her that you cried a lot. | Then my mother is sad. So I attack, and people will die. | g-50%p(20) h0 / p-10%p h-5:10
 # attila-the-hungry | Attila the Hungry | special |  | trade | settings | now
 I am hungry, king. Give me {gold} gold for lunch, or I attack you, and people die. Do you pay? | Good! I eat in the saddle. My horse gets the salad. | Then I do not get lunch. And you do not get peace. | g-33.333%p(10) h0 / p-10%p h-5:10
@@ -328,11 +328,11 @@ With my machine even hats and chairs float, Your Majesty! It costs 150 gold and 
 Shall we let your chair float again, Your Majesty? My machine is ready! Maybe people pay to see it. It costs 150 gold and 30 wood, and a few coins every evening. Yes? | It works! But I do not know what it is good for. | What a pity! Your chair wanted to fly. | g-150 w-30 h0
 I built my machine again, Your Majesty, and now whole houses float! It costs 150 gold and 30 wood, and a few coins every evening. Shall we switch it on once more? | Please do not look for the switch. There is none. | I would shake my head. But then I start to spin. | g-150 w-30 h0
 # madame-dusa | Madame Dusa | special |  | trade | 14 | evening
-People I look at turn into gold for ever, Your Majesty. Give me five of your people, and tonight you get the gold. Do you agree? | This way, please. Smile! You will stay like that for ever. | As you like. Then they all stay soft and warm. | p-5 h-2
-People I look at turn into gold for ever, Your Majesty. Give me ten of your people, and tonight the gold is yours. May I? | Look at me, everybody. Not at the snakes. They are shy. | Then I look at a turnip. The turnip does not mind. | p-10 h-2
-People I look at turn into gold, Your Majesty. It does not hurt, but *they never talk again*. Give me fifteen people, and you get the gold tonight. Shall I? | The tall ones at the back, please. And nobody sneezes. | Then I close my eyes and go. Is there a step? Ow. | p-15 h-2
-My doctor says my eyes are fine: they still turn people into gold, Your Majesty. Give me twenty-five people, and tonight the gold is yours. Do you agree? | My eye doctor is gold now, too. He was very happy. | What a pity! And my eyes are so good today. | p-25 h-2
-People I look at turn into gold for ever, Your Majesty. Give me forty at once, that is better for my neck! You get the gold tonight. Do you agree? | Forty! I will stand on a hill to see them all. | Then my snakes and I go home. | p-40 h-2
+People I look at turn into gold for ever, Your Majesty. Give me {people} of your people, and tonight you get the gold. Do you agree? | This way, please. Smile! You will stay like that for ever. | As you like. Then they all stay soft and warm. | p-5:5:15 h-2
+People I look at turn into gold for ever, Your Majesty. Give me {people} of your people, and tonight the gold is yours. May I? | Look at me, everybody. Not at the snakes. They are shy. | Then I look at a turnip. The turnip does not mind. | p-10:10:30 h-2
+People I look at turn into gold, Your Majesty. It does not hurt, but *they never talk again*. Give me {people} people, and you get the gold tonight. Shall I? | The tall ones at the back, please. And nobody sneezes. | Then I close my eyes and go. Is there a step? Ow. | p-15:15:45 h-2
+My doctor says my eyes are fine: they still turn people into gold, Your Majesty. Give me {people} people, and tonight the gold is yours. Do you agree? | My eye doctor is gold now, too. He was very happy. | What a pity! And my eyes are so good today. | p-25:25:75 h-2
+People I look at turn into gold for ever, Your Majesty. Give me {people} at once, that is better for my neck! You get the gold tonight. Do you agree? | So many! I will stand on a hill to see them all. | Then my snakes and I go home. | p-40:40:120 h-2
 `;
 
 // Whoever offers a deal asks for the same again after a no. He says it in other words then, one line for each no in turn, and after the
@@ -445,7 +445,7 @@ const LUCK = {
     null, null, null, // he sells his wood
     {
       share: 0.6, isAtOnce: true,
-      good: { change: 'w40:80:130:190:250', lines: ['TIMBER! It fell exactly where I wanted. I opened my eyes again.'] },
+      good: { change: 'w40:80:80:100:125', lines: ['TIMBER! It fell exactly where I wanted. I opened my eyes again.'] },
       bad: { change: 'b-25%b', lines: ['TIMBER! Oh. Your storeroom is much flatter now.'] },
     },
   ],
@@ -640,14 +640,15 @@ const EVENING_EVENTS = {
   },
   // The people have gone with the yes. All of them together bring more from visit to visit, but each of them less: 8 gold at first
   // and 5 at last, because the town grows.
+  // From 1000 people on she takes three times as many and pays three times as much.
   'madame-dusa': {
-    title: 'People of gold', changes: ['g40', 'g75', 'g100', 'g150', 'g215'],
+    title: 'People of gold', changes: ['g40:40:120', 'g75:75:225', 'g100:100:300', 'g150:150:450', 'g215:215:645'],
     lines: [
-      'All five are gold! The last one was just scratching his head.',
-      'Ten people, and all of them gold! One still wanted to ask something.',
+      'Every one of them is gold! The last one was just scratching his head.',
+      'Such a long row, and all of them gold! One still wanted to ask something.',
       'Gold from head to toe! One of them had an itch. Now he has it for ever.',
       'All of them are gold! One was still thinking about it. He still is.',
-      'Forty, and all gold! One raised his hand to ask when it starts.',
+      'What a crowd, and all gold! One raised his hand to ask when it starts.',
     ],
   },
   // One paper from his dusty pile at a time. Whoever reads the half of the sentence knows what it does.
@@ -701,8 +702,8 @@ const INVENTIONS = {
 // visits without a question they come with something else.
 const SELLERS = {
   // one gold for two pieces
-  'timber-tom': { good: 'wood', price: 0.5, most: 200, asks: ['How many logs? The forest is big.', null, 'How many? The forest is listening.'] },
-  'lumber-jill': { good: 'wood', price: 0.5, most: 400, asks: Array(5).fill('How many pieces? I counted them all.') },
+  'timber-tom': { good: 'wood', price: 0.5, most: 200, inLargeTown: { above: 999, most: 60 }, asks: ['How many logs? The forest is big.', null, 'How many? The forest is listening.'] },
+  'lumber-jill': { good: 'wood', price: 0.5, most: 400, inLargeTown: { above: 999, most: 200 }, asks: Array(5).fill('How many pieces? I counted them all.') },
 };
 
 // What somebody carries, one name for each visit, when it is not always the same: Big Gourdon has only one harvest at a time.
