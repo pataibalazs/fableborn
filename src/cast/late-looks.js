@@ -233,7 +233,7 @@ const SIGN_ICONS = {
 // Where the sign is, for those who are wider, taller or upside down. "hand" is where the left hand holds the stick.
 const USUAL_SIGN = { x: -14, y: -14, stick: -3, end: 23, hand: 14 };
 const SIGN_PLACES = {
-  'telon-pusk': { y: -17, hand: null }, // it is stuck in his box
+  'telon-pusk': { y: -17, hand: null, isStuck: true }, // it is stuck in his box
   'professor-oops': { x: -15, y: -20 },
   'barnaby-bugg': { x: -17, stick: -8 },
   'al-liance': { x: 12, y: -13, stick: 15, hand: null }, // he holds it in the right hand
@@ -252,6 +252,13 @@ function drawPlacard(brush, dealId, { x, y, stick, end }) {
   LATE_TOOLS.coin(brush, x + 11, y + 3);
 }
 
+// The sign is one piece, see THINGS in cast-motion.js: it moves with the hand, or stands still with the box.
+function piecesOfSign({ x, y, stick, isStuck }) {
+  const boardBottom = SPRITE.footY - 24 + y + 11;
+  if (isStuck) return [standing(x - 1, x + 17, 0, boardBottom), standing(stick - 1, stick + 2, 0, boardBottom + 14)];
+  return [hanging(stick - 1, stick + 2)];
+}
+
 // The same person with a wooden sign on a stick. "look" is the usual look of the owner of this deal.
 function withSign(look, dealId) {
   const place = { ...USUAL_SIGN, ...SIGN_PLACES[dealId] };
@@ -266,5 +273,6 @@ function withSign(look, dealId) {
     layer.stamp(person);
     if (hand !== null) drawOutlined((brush) => brush(stick, hand, 3, 2, SKIN_TONES.light[3]));
   };
-  return { id: `strike-${dealId}`, isWithoutOutline: true, animal };
+  const things = [...thingsOf(look), ...piecesOfSign(place)];
+  return { id: `strike-${dealId}`, isWithoutOutline: true, animal, things };
 }
