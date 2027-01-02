@@ -15,7 +15,7 @@ test('the paper says what the evening pays: on every level, in a sad town, and a
   assert.deepEqual(evening(dealOf('shady-sid'), 3, { happiness: 20 }), { change: { gold: 30, happiness: -5 } });
   assert.deepEqual(evening(dealOf('shady-sid'), 3, { happiness: 5 }), { change: { gold: 0, happiness: -5 } });
   assert.deepEqual(evening(dealOf('shady-sid', { wage: 5 }), 1), { change: { gold: 15, happiness: -3 } });
-  assert.deepEqual(evening(dealOf('adam-wondra'), 2), { change: { gold: 20, happiness: 2 }, mostGold: 30 });
+  assert.deepEqual(evening(dealOf('adam-wondra'), 2), { change: { gold: 20, happiness: 1 }, mostGold: 30 }, 'more gold, but no more joy');
   assert.deepEqual(evening(dealOf('doctor-downside'), 1, { happiness: 5 }), { change: { gold: -15 } }, 'what it costs stays the same');
   const ids = run('DEALS_WITH_LEVELS').filter((id) => run('MISSIONS')[id].mostGold === undefined);
   ids.forEach((id) => [1, 2, 3, 4].forEach((level) => [60, 20, 5].forEach((happiness) => {

@@ -2306,7 +2306,7 @@ learnLanguage({
     'Enough for today, Your Majesty. The trees need a break, too.': 'Basta por hoy, Majestad. Los árboles también necesitan un descanso.',
     'To the bakery': 'A la panadería',
     'Without bread your people get sad, and nobody new comes.': 'Sin pan la gente se pone triste y no viene nadie nuevo.',
-    'Enough bread: +5 in the evening, up to 50. Above 50: −5.': 'Pan suficiente: +5 por la noche, hasta 50. Por encima de 50: −5.',
+    'Enough bread: +5 in the evening, up to 50. Above 50: −5 to −10.': 'Pan suficiente: +5 por la noche, hasta 50. Por encima de 50: de −5 a −10.',
     'At 100 the town grows twice as fast as at 50. Below 30 people leave.': 'Con 100, la ciudad crece el doble de rápido que con 50. Por debajo de 30 la gente se va.',
     'Game rules': 'Reglas del juego',
     'Game rules - FableBorn': 'Reglas del juego - FableBorn',
@@ -2332,6 +2332,6 @@ learnLanguage({
     'Many answers and some deals change it.': 'Muchas respuestas y algunos tratos la cambian.',
     'An evening with enough bread brings {count}, up to {average}.': 'Una noche con pan suficiente da {count}, hasta {average}.',
     'An evening with too little bread costs {count} or more.': 'Una noche con muy poco pan cuesta {count} o más.',
-    'Above {average} the people get used to the joy: {count} less every evening.': 'Por encima de {average} la gente se acostumbra a lo bueno: {count} menos cada noche.',
+    'Above {average} the people get used to the joy: {from} to {to} less every evening.': 'Por encima de {average} la gente se acostumbra a lo bueno: de {from} a {to} menos cada noche.',
   },
 });

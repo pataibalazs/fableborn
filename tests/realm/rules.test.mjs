@@ -116,13 +116,14 @@ test('enough bread comforts sad people up to the average, and happy people get u
     const gifts = rules.giftsOfBedtime({ ...RICH, happiness }, hunger);
     return plain(gifts).map(({ id, change }) => [id, change.happiness]);
   };
-  assert.deepEqual(bedtimeAt(90), [['used-to-joy', -5]]);
+  assert.deepEqual(bedtimeAt(75), [['used-to-joy', -5]]);
+  assert.deepEqual([85, 90, 100].map((happiness) => bedtimeAt(happiness)), [[['used-to-joy', -7]], [['used-to-joy', -8]], [['used-to-joy', -10]]], 'the happier, the faster');
   assert.deepEqual(bedtimeAt(53), [['used-to-joy', -3]]);
   assert.deepEqual(bedtimeAt(50), []);
   assert.deepEqual(bedtimeAt(48), [['well-fed', 2]]);
   assert.deepEqual(bedtimeAt(0), [['well-fed', 5]]);
   assert.deepEqual(bedtimeAt(40, 10), [['hungry', -10]], 'there is no comfort without bread');
-  assert.deepEqual(bedtimeAt(90, 5), [['used-to-joy', -5], ['hungry', -5]], 'hunger comes on top of it');
+  assert.deepEqual(bedtimeAt(70, 5), [['used-to-joy', -5], ['hungry', -5]], 'hunger comes on top of it');
 });
 
 test('the evening names the reason, and the last row leads to the happiness of the next morning', () => {
@@ -133,7 +134,7 @@ test('the evening names the reason, and the last row leads to the happiness of t
     return [audience.personOfGift(last).name, last.change.happiness, after.happiness];
   };
   assert.deepEqual(plain(reasonAt(30, 300)), ['There was enough bread', 5, 35]);
-  assert.deepEqual(plain(reasonAt(80, 300)), ['They got used to the joy', -5, 75]);
+  assert.deepEqual(plain(reasonAt(80, 300)), ['They got used to the joy', -6, 74]);
   const [name, lost, left] = reasonAt(30, 0, -300);
   assert.equal(name, 'There was too little bread');
   assert.equal(left, 30 + lost);

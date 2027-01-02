@@ -2306,7 +2306,7 @@ learnLanguage({
     'Enough for today, Your Majesty. The trees need a break, too.': 'Genug für heute, Majestät. Auch die Bäume brauchen eine Pause.',
     'To the bakery': 'Zur Bäckerei',
     'Without bread your people get sad, and nobody new comes.': 'Ohne Brot werden die Leute traurig, und niemand Neues kommt.',
-    'Enough bread: +5 in the evening, up to 50. Above 50: −5.': 'Genug Brot: am Abend +5, bis 50. Über 50: −5.',
+    'Enough bread: +5 in the evening, up to 50. Above 50: −5 to −10.': 'Genug Brot: am Abend +5, bis 50. Über 50: −5 bis −10.',
     'At 100 the town grows twice as fast as at 50. Below 30 people leave.': 'Bei 100 wächst die Stadt doppelt so schnell wie bei 50. Unter 30 gehen Leute weg.',
     'Game rules': 'Spielregeln',
     'Game rules - FableBorn': 'Spielregeln - FableBorn',
@@ -2332,6 +2332,6 @@ learnLanguage({
     'Many answers and some deals change it.': 'Viele Antworten und manche Deals ändern es.',
     'An evening with enough bread brings {count}, up to {average}.': 'Ein Abend mit genug Brot bringt {count}, bis {average}.',
     'An evening with too little bread costs {count} or more.': 'Ein Abend mit zu wenig Brot kostet {count} oder mehr.',
-    'Above {average} the people get used to the joy: {count} less every evening.': 'Über {average} gewöhnen sich die Leute an die Freude: jeden Abend {count} weniger.',
+    'Above {average} the people get used to the joy: {from} to {to} less every evening.': 'Über {average} gewöhnen sich die Leute an die Freude: jeden Abend {from} bis {to} weniger.',
   },
 });
