@@ -47,11 +47,11 @@ test('every deal costs once what the king has decided, and brings it every eveni
   }
 });
 
-test('a level brings and takes the goods once more, sadness grows by one step, and joy stays', () => {
+test('a level brings and takes the goods once more, sadness grows by one step, and joy only where the deal brings nothing else', () => {
   const onLevel = (change, level) => plain(run('changeOnLevel')(change, level));
   assert.deepEqual(onLevel({ gold: 20, happiness: -3 }, 1), { gold: 20, happiness: -3 });
   assert.deepEqual(onLevel({ gold: 20, happiness: -3 }, 3), { gold: 60, happiness: -5 });
-  assert.deepEqual(onLevel({ gold: 5, happiness: 5 }, 4), { gold: 20, happiness: 5 });
+  assert.deepEqual(onLevel({ gold: -3, happiness: 4 }, 4), { gold: -12, happiness: 7 });
   assert.deepEqual(onLevel({ gold: 10, happiness: 2 }, 4), { gold: 40, happiness: 2 });
   assert.deepEqual(onLevel({ gold: 20, wood: -5 }, 2), { gold: 40, wood: -10 });
 });
@@ -68,10 +68,9 @@ test('the next level costs gold and wood and needs enough people, and the fourth
   assert.deepEqual(worked, [20, 40, 60, 80], 'a level only counts while the town has the people');
 });
 
-test('the machine, the friendship and the museum have no levels', () => {
-  const without = ['doctor-downside', 'al-liance', 'barnaby-bugg'];
-  const { effects } = townWith(without);
-  without.forEach((id) => {
+test('the machine and the friendship have no levels', () => {
+  const { effects } = townWith(['doctor-downside', 'al-liance']);
+  ['doctor-downside', 'al-liance'].forEach((id) => {
     const deal = effects.missionOf(id);
     assert.equal(run('nextLevelOf')(deal), undefined, id);
     assert.equal(run('canGrowDeal')(deal, { ...TOWN, gold: 1e6 }), false, id);
@@ -84,12 +83,6 @@ test('a sad town pays half of the gold and a very sad one none, but what a deal 
   assert.deepEqual([30, 29, 10, 9].map((happiness) => goldWith('telon-pusk', happiness)), [25, 13, 13, 0]);
   assert.deepEqual([60, 5].map((happiness) => goldWith('barnaby-bugg', happiness)), [-3, -3]);
   assert.equal(eveningOf(town, 'cole-digwell', { ...TOWN, happiness: 5 }).wood, -5);
-});
-
-test('a museum that was enlarged in an older version works on as a small one', () => {
-  const town = townWith(['barnaby-bugg']);
-  town.effects.missionOf('barnaby-bugg').level = 3;
-  assert.deepEqual(eveningOf(town, 'barnaby-bugg', { ...TOWN, people: 3000 }), { gold: -3, happiness: 4 });
 });
 
 test('the level of a deal is saved', () => {
