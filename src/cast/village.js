@@ -373,6 +373,10 @@
     stripedBar(brush, -1, 11, 14, 3, 2);
     stripedBar(brush, 0, 9, 12, 2);
   });
+  // Two more drawings of the skirt, for running on the spot: one shoe is up behind her, or in front. See small-moves/granny-purl.js.
+  const runningSkirt = (hem, shoes) => ['..QCCCCCcc..', '..QCCCCCcc..', '.QCCCCCCCcc.', '.QCCCCCCCcc.', '.QCCCCCCCcc.', hem, shoes];
+  SKIRT_ROWS.kickBack = runningSkirt('.KKSS..SS...', '.......KKK..');
+  SKIRT_ROWS.kneeUp = runningSkirt('...SS..SSKK.', '...KKK......');
   addCharacter(GROUP, { name: 'Granny Purl',
     look: { special: true, build: 'child', hair: 'grey', style: 'topBun', top: 'purple', skirt: true, face: glasses, item: 'villageScarf' },
     quest: { words: 'I only wanted to knit a small scarf, dear. May I have a little wool money, just to finish it?',

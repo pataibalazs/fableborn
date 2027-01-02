@@ -53,6 +53,7 @@ class Visitor {
     this.gaveItem = false;
     this.stoodFor = 0; // seconds since he has stopped
     this.quietFor = 0; // and since his last word
+    this.ownRest = Math.random(); // see momentOf() in small-moves.js
     this.smallMove = smallMoveOf(this);
   }
 

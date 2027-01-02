@@ -15,14 +15,22 @@ const TODAYS_LOOKS = {};
   const dots = (brush, places, color) => places.forEach(([x, y]) => brush(x, y, 1, 1, color));
 
   // ---- Diogenes: lives in a barrel and wears it, too; a lantern in the middle of the day
+  // pose.feet: his bare feet under the barrel while he walks, see small-moves/a-quiet-stranger.js. Each is [how far ahead, how high].
+  const BARE_STEPS = { stand: [[0, 0], [0, 0]], stride: [[2, 1], [0, 0]], push: [[1, 0], [-1, 0]], pass: [[0, 0], [2, 1]], reach: [[-1, 0], [1, 0]] };
+  const bareLegs = (brush, pose) => {
+    const [back, front] = BARE_STEPS[pose.feet ?? 'stand'];
+    const skin = SKIN_TONES.tan;
+    brush(3 + back[0], 18, 3, 5 - back[1], skin[3]);
+    brush(7 + front[0], 18, 3, 5 - front[1], skin[2]);
+    brush(3 + back[0], 23 - back[1], 4, 1, skin[2]);
+    brush(7 + front[0], 23 - front[1], 4, 1, skin[1]);
+  };
+  TROUSER_ROWS.none = ['............']; // for somebody whose legs are drawn apart
   TODAYS_LOOKS['a-quiet-stranger'] = {
     skin: 'tan', hair: 'grey', style: 'bald', top: 'dirt', legs: 'dirt', beard: 'grey',
     face: (brush) => { brush(3, 4, 3, 1, P.grey[4]); brush(8, 4, 3, 1, P.grey[4]); },
-    front: (brush) => {
-      brush(3, 18, 3, 5, SKIN_TONES.tan[3]);
-      brush(7, 18, 3, 5, SKIN_TONES.tan[2]);
-      brush(3, 23, 4, 1, SKIN_TONES.tan[2]);
-      brush(7, 23, 4, 1, SKIN_TONES.tan[1]);
+    front: (brush, pose) => {
+      bareLegs(brush, pose);
       brush(1, 9, 2, 4, P.dirt[1]);
       brush(9, 9, 2, 4, P.dirt[1]);
       paint(brush, ['.wwWwwWwwWdd.', 'wwwWwwWwwWddd', 'sssssssssssss', 'wwwWwwWwwWddd', 'wwwWwwWwwWddd', 'wwwWwwWwwWddd', 'sssssssssssss', 'wwwWwwWwwWddd', '.wwWwwWwwWdd.'], { w: P.wood[3], W: P.wood[2], d: P.wood[2], s: P.stone[2] }, 0, 12);
@@ -44,6 +52,16 @@ const TODAYS_LOOKS = {};
     brush(5, -4, 3, 2, P.white[4]);
     dots(brush, [[5, -3], [7, -3]], OUTLINE);
   };
+  // He turns the map over: pose.map is 'half', 'edge', 'halfTurned' or 'turned', see small-moves/scarlet-the-pirate.js. The hand
+  // holds the middle of its edge in all of them.
+  const MAP_ROWS = ['pppppppppp', 'pqqppppprp', 'pprprppppp', 'pppppdpppp', 'ppppppdppp', 'pppdddpppp', 'pbpppppppp', 'bbbppppqqp', 'pppppppppp'];
+  const MAP_TURNED = [...MAP_ROWS].reverse();
+  const isEvenRow = (row, index) => index % 2 === 0;
+  const MAPS = {
+    half: { rows: MAP_ROWS.filter(isEvenRow), y: 11 }, edge: { rows: ['pppppppppp', 'qqqqqqqqqq'], y: 13 },
+    halfTurned: { rows: MAP_TURNED.filter(isEvenRow), y: 11 }, turned: { rows: MAP_TURNED, y: 9 },
+  };
+  const MAP_AT_FIRST = { rows: MAP_ROWS, y: 9 };
   TODAYS_LOOKS['scarlet-the-pirate'] = {
     skin: 'tan', hair: 'red', beard: 'red', top: 'blue', legs: 'white', hat: 'todayTricorn',
     back: (brush) => {
@@ -52,20 +70,21 @@ const TODAYS_LOOKS = {};
       brush(-7, 18, 6, 5, P.stone[4]);
       brush(-6, 23, 4, 1, P.stone[3]);
     },
-    face: (brush) => {
+    face: (brush, pose) => {
       brush(3, 5, 3, 2, OUTLINE);
       brush(1, 4, 10, 1, OUTLINE);
       brush(1, 8, 10, 3, P.red[3]);
-      brush(5, 8, 3, 1, '#7a1f2e');
+      brush(5, 8, 3, pose.mouthOpen ? 2 : 1, '#7a1f2e');
     },
-    front: (brush) => {
+    front: (brush, pose) => {
       brush(1, 10, 10, 3, P.red[2]);
       brush(2, 13, 2, 3, P.red[2]);
       brush(5, 13, 2, 4, P.red[2]);
       brush(8, 13, 2, 3, P.red[2]);
       [[2, 15], [5, 16], [8, 15]].forEach(([x, y]) => brush(x, y, 2, 1, P.gold[3])); // the knots
       brush(2, 17, 8, 1, P.gold[2]);
-      paint(brush, ['pppppppppp', 'pqqppppprp', 'pprprppppp', 'pppppdpppp', 'ppppppdppp', 'pppdddpppp', 'pbpppppppp', 'bbbppppqqp', 'pppppppppp'], { p: P.plaster[3], q: P.plaster[1], r: P.red[2], d: P.wood[1], b: P.blue[3] }, 13, 9);
+      const map = MAPS[pose.map] ?? MAP_AT_FIRST;
+      paint(brush, map.rows, { p: P.plaster[3], q: P.plaster[1], r: P.red[2], d: P.wood[1], b: P.blue[3] }, 13, map.y);
       hand(brush, 12, 14, 'tan');
     },
   };
@@ -276,8 +295,13 @@ const TODAYS_LOOKS = {};
   });
 
   // ---- Isabella Rose: an elegant lady in green, with a long braid and a rose
-  // A slim waist and a gown down to the floor. "wide" is how far it spreads at the hem.
-  const gown = (brush, cloth, { skin, wide = 2, sleeves = false, belt = P.gold[3] }) => {
+  // A slim waist and a gown down to the floor. "wide" is how far it spreads at the hem. While she walks (pose.legs) the hem swings,
+  // and the tip of a shoe looks out.
+  const HEM = 21; // from this row on
+  const HEM_SWING = { stride: 1, pass: -1 };
+  const hemSwingOf = ({ legs }) => HEM_SWING[legs] ?? 0;
+  const gown = (brush, cloth, { skin, wide = 2, sleeves = false, belt = P.gold[3], pose = STANDING, shoe = P.red[2] }) => {
+    const swing = hemSwingOf(pose);
     brush(5, 9, 2, 2, skin[2]);
     brush(3, 10, 6, 2, skin[3]);
     brush(8, 10, 1, 2, skin[2]);
@@ -291,12 +315,14 @@ const TODAYS_LOOKS = {};
     brush(10, 13, 2, 1, arm[3]);
     for (let y = 16; y < 24; y += 1) {
       const spread = Math.round(((y - 15) / 8) * wide + (y > 16 ? 1 : 0));
-      const [from, width] = [4 - spread, 4 + spread * 2];
+      const shift = y >= HEM ? swing : 0;
+      const [from, width] = [4 - spread + shift, 4 + spread * 2];
       brush(from, y, width, 1, cloth[3]);
       brush(from + width - 2 - Math.floor(spread / 2), y, 2 + Math.floor(spread / 2), 1, cloth[2]);
       brush(from + 1, y, 1, 1, cloth[4]);
-      if (spread > 1) brush(6, y, 1, 1, cloth[2]);
+      if (spread > 1) brush(6 + shift, y, 1, 1, cloth[2]);
     }
+    if (pose.legs === 'stride') brush(8 + wide + swing, 23, 2, 1, shoe);
   };
   const partedHair = (brush, ramp) => { // round the face, parted at the side
     brush(2, -1, 7, 2, ramp[3]);
@@ -323,7 +349,7 @@ const TODAYS_LOOKS = {};
   TODAYS_LOOKS['florian-holdstill'] = figure((brush, pose) => {
     const skin = SKIN_TONES.light;
     longBraid(brush);
-    gown(brush, P.green, { skin, sleeves: true, wide: 3 });
+    gown(brush, P.green, { skin, sleeves: true, wide: 3, pose });
     headOf(brush, pose, { skin, lips: P.red[2], lashes: true, chin: 4 });
     dots(brush, [[4, 6], [9, 6]], P.pink[3]);
     partedHair(brush, P.brown);
@@ -347,11 +373,12 @@ const TODAYS_LOOKS = {};
     brush(-5, 22, 7, 2, P.white[4]);
     dots(brush, [[-4, 23], [-1, 22]], P.black[2]);
   };
-  const goldOnGown = (brush) => {
+  const goldOnGown = (brush, swing) => {
     brush(4, 12, 4, 1, P.gold[3]);
     dots(brush, [[6, 13], [6, 14]], P.gold[4]);
-    [17, 19, 21].forEach((y) => brush(6, y, 1, 1, P.gold[3]));
-    brush(0, 23, 12, 1, P.gold[3]);
+    [17, 19].forEach((y) => brush(6, y, 1, 1, P.gold[3]));
+    brush(6 + swing, 21, 1, 1, P.gold[3]);
+    brush(swing, 23, 12, 1, P.gold[3]);
   };
   const furCollar = (brush) => {
     brush(1, 10, 3, 2, P.white[4]);
@@ -367,8 +394,8 @@ const TODAYS_LOOKS = {};
     const skin = SKIN_TONES.light;
     queenCloak(brush);
     longBraid(brush);
-    gown(brush, P.green, { skin, sleeves: true, wide: 4 });
-    goldOnGown(brush);
+    gown(brush, P.green, { skin, sleeves: true, wide: 4, pose });
+    goldOnGown(brush, hemSwingOf(pose));
     furCollar(brush);
     ladyHead(brush, pose, skin);
     queenCrown(brush);
@@ -400,10 +427,10 @@ const TODAYS_LOOKS = {};
   });
 
   // ---- Bridget Again: always a bride, with a long veil, a small crown and flowers
-  const veil = (brush) => {
+  const veil = (brush, { veilBehind = 0 }) => { // its end hangs behind while she walks, see small-moves/bridget-again.js
     brush(-3, -1, 7, 19, P.white[2]);
     brush(-3, -1, 1, 19, P.white[3]);
-    brush(-5, 16, 6, 7, P.white[2]);
+    brush(-5 - veilBehind, 16, 6 + veilBehind * 2, 7, P.white[2]);
   };
   const smallCrown = (brush) => {
     brush(3, -2, 7, 1, P.gold[3]);
@@ -413,8 +440,8 @@ const TODAYS_LOOKS = {};
   const BOUQUET = ['.r.p.', 'rprpr', 'prprp', '.ggg.', '..g..'];
   TODAYS_LOOKS['bridget-again'] = figure((brush, pose) => {
     const skin = SKIN_TONES.light;
-    veil(brush);
-    gown(brush, P.white, { skin, wide: 4 });
+    veil(brush, pose);
+    gown(brush, P.white, { skin, wide: 4, pose, shoe: P.pink[3] });
     headOf(brush, pose, { skin, lips: P.red[2], lashes: true, chin: 4 });
     dots(brush, [[4, 6], [9, 6]], P.pink[3]);
     partedHair(brush, P.roof);
@@ -432,6 +459,7 @@ const TODAYS_LOOKS = {};
     brush(4, 3, 2, 1, ramp[1]);
     brush(7, 3, 3, 1, ramp[1]);
     if (!pose.mouthOpen) { brush(6, 7, 3, 1, P.white[4]); dots(brush, [[5, 7]], skin[1]); }
+    if (pose.isShining) dots(brush, [[8, 6], [8, 8], [9, 7]], P.white[4]); // his teeth
   };
   const quiff = (brush, ramp) => {
     brush(1, -2, 8, 3, ramp[2]);
@@ -448,15 +476,38 @@ const TODAYS_LOOKS = {};
     brush(9, 12, 2, 5, shade);
     brush(8, 17, 2, 3, shade);
   };
-  const bigArms = (brush, upper, skin) => {
+  // pose.muscle: he lifts his front arm and shows it, see small-moves/count-valentin-plumeworth.js.
+  const MUSCLE_ARMS = {
+    half: (brush, upper, skin) => {
+      brush(11, 11, 4, 4, upper[2]);
+      brush(14, 12, 4, 4, skin[2]);
+      brush(17, 9, 3, 5, skin[2]);
+      brush(17, 8, 3, 2, skin[3]);
+    },
+    up: (brush, upper, skin) => {
+      brush(11, 11, 3, 4, upper[2]);
+      brush(11, 11, 3, 1, upper[3]);
+      brush(14, 11, 5, 4, skin[2]);
+      brush(14, 9, 3, 3, skin[3]); // the muscle
+      brush(15, 9, 1, 1, skin[4]);
+      brush(18, 5, 3, 9, skin[2]);
+      brush(18, 5, 1, 6, skin[3]);
+      brush(16, 2, 5, 4, skin[3]); // the fist
+      brush(16, 5, 5, 1, skin[2]);
+      brush(16, 3, 1, 2, skin[1]);
+    },
+  };
+  const bigArms = (brush, upper, skin, pose) => {
     brush(-2, 11, 3, 4, upper[3]); brush(-2, 11, 1, 3, upper[4]);
     brush(-2, 15, 3, 4, skin[3]); brush(-1, 19, 2, 1, skin[2]); brush(1, 13, 1, 6, OUTLINE);
+    const showMuscle = MUSCLE_ARMS[pose.muscle];
+    if (showMuscle) { showMuscle(brush, upper, skin); return; }
     brush(11, 11, 3, 4, upper[2]);
     brush(11, 15, 3, 4, skin[2]); brush(11, 19, 2, 1, skin[1]); brush(10, 14, 1, 5, OUTLINE);
   };
-  const openShirt = (brush, skin) => {
+  const openShirt = (brush, skin, pose) => {
     torso(brush, P.white[3], P.white[2], P.white[4]);
-    bigArms(brush, P.white, skin);
+    bigArms(brush, P.white, skin, pose);
     brush(4, 11, 4, 5, skin[3]);
     brush(5, 16, 2, 2, skin[3]);
     brush(5, 12, 1, 5, skin[2]);
@@ -468,7 +519,7 @@ const TODAYS_LOOKS = {};
     const skin = SKIN_TONES.light;
     legs(P.black);
     brush(4, 9, 4, 3, skin[2]);
-    openShirt(brush, skin);
+    openShirt(brush, skin, pose);
     gladJaw(brush, pose, skin, P.gold);
     quiff(brush, P.gold);
   }, 2);

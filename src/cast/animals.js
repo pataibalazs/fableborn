@@ -242,31 +242,91 @@
     words: 'Meow? (She would like to live in the royal kitchen, near the fish. She eats like a bird. Often a bird.)',
     thanks: 'Purrrr. (She is already sitting on the butter.)', sorry: 'Mew. (She pushes a cup off the table and goes.)', change: { bread: -3 } } });
 
+  // The black cat walks on four legs and sits down when he stops. pose.isSittingDown is the one drawing in between.
+  const WALKING_SOCK_CAT = [
+    '.33............3......3.',
+    '3233...........33....32.',
+    '...3...........3p3333p2.',
+    '...33.........3332222222',
+    '...32.........3222E22E22',
+    '...32.........3222D22D22',
+    '...32.........1222WWpW21',
+    '...32..........122WWWW1.',
+    '...3333333333332rrrryr..',
+    '...33222222222222222gW..',
+    '...32222222222222222WW..',
+    '...2222222222222222WW2..',
+    '...122222222222222WW22..',
+    '....12222222222222222...',
+    '.....11111....11111.....',
+  ];
+  const SOCK_CAT_LEGS = [{ x: 17, isFar: true, pair: 1 }, { x: 24, isFar: true, pair: 0 }, { x: 14, pair: 0 }, { x: 27, pair: 1 }];
+  const SOCK_CAT_LEFT = 10;
+  const HIP_DROPS = [{ from: 0, to: 9, drop: 3 }, { from: 9, to: 13, drop: 1 }, { from: 13, to: 24, drop: 0 }]; // the back half goes down first
+  const sockCatLeg = (layer, x, lift, isFar) => {
+    const { black, white } = PALETTE;
+    layer.rect(x, 45 - lift, 3, 4, isFar ? black[1] : black[2]);
+    layer.rect(x, 48 - lift, 3, 2, isFar ? white[1] : '#ffffff');
+  };
+  const walkingSockCat = (layer, pose, colors) => {
+    const fur = PALETTE.black;
+    const step = LONG_STEPS[pose.legs];
+    const comingPair = pose.isOtherStep ? 1 : 0;
+    SOCK_CAT_LEGS.forEach(({ x, isFar, pair }) => {
+      const isComing = pair === comingPair;
+      const forward = isComing ? step.coming : step.carrying;
+      const lift = isComing ? step.lift : 0;
+      sockCatLeg(layer, x + forward, lift, isFar);
+    });
+    art(layer, pose, WALKING_SOCK_CAT, fur, SOCK_CAT_LEFT, 32, colors);
+  };
+  const sockCatSittingDown = (layer, pose, colors) => {
+    const frontLegs = SOCK_CAT_LEGS.filter(({ x }) => x > 20);
+    frontLegs.forEach(({ x, isFar }) => sockCatLeg(layer, x, 0, isFar));
+    HIP_DROPS.forEach(({ from, to, drop }) => {
+      const rows = WALKING_SOCK_CAT.map((row) => row.slice(from, to));
+      art(layer, pose, rows, PALETTE.black, SOCK_CAT_LEFT + from, 32 + drop, colors);
+    });
+    layer.rect(18, 48, 4, 2, '#ffffff'); // a hind paw
+  };
+  const TAIL_TIPS = { out: ['......', '.3333.', '.3..33'], up: ['3.....', '.3333.', '....33'] }; // pose.tail: how he flicks it
+  const TAIL_ROW = 8;
+  const withTailTip = (rows, tip) => rows.map((row, index) => {
+    const tipRow = tip[index - TAIL_ROW];
+    return tipRow ? `${tipRow}${row.slice(4)}` : `..${row}`;
+  });
   const sockCat = (layer, pose) => {
     const eye = pose.eyesClosed ? PALETTE.black[2] : PALETTE.gold[3];
-    art(layer, pose, [
-      '........3......3...',
-      '........33....32...',
-      '........3p3333p2...',
-      '.......3332222222..',
-      '.......3222E22E22..',
-      '.......3222D22D22..',
-      '.......1222WWpW21..',
-      '........122WWWW1...',
-      '.........rrrryr....',
-      '333.....32222gW1...',
-      '3.33...322222WW1...',
-      '...3..3222222WW1...',
-      '..32..3222222W21...',
-      '..32.32222222221...',
-      '..32232222221221...',
-      '...3232222221221...',
-      '....322222221221...',
-      '.....122222W1WW1...',
-      '.....WWWW22W1WWW...',
-      '.....WWWWW1WWWWWW..',
-    ], PALETTE.black, 14, 30, { E: eye, D: PALETTE.gold[3], lid: PALETTE.black[2] });
+    const eyeColors = { E: eye, D: PALETTE.gold[3], lid: PALETTE.black[2] };
+    if (pose.legs in LONG_STEPS) { walkingSockCat(layer, pose, eyeColors); return; }
+    if (pose.isSittingDown) { sockCatSittingDown(layer, pose, eyeColors); return; }
+    const tip = TAIL_TIPS[pose.tail];
+    const rows = tip ? withTailTip(SITTING_SOCK_CAT, tip) : SITTING_SOCK_CAT;
+    const left = tip ? 12 : 14;
+    art(layer, pose, rows, PALETTE.black, left, 30, eyeColors);
   };
+  const SITTING_SOCK_CAT = [
+    '........3......3...',
+    '........33....32...',
+    '........3p3333p2...',
+    '.......3332222222..',
+    '.......3222E22E22..',
+    '.......3222D22D22..',
+    '.......1222WWpW21..',
+    '........122WWWW1...',
+    '.........rrrryr....',
+    '333.....32222gW1...',
+    '3.33...322222WW1...',
+    '...3..3222222WW1...',
+    '..32..3222222W21...',
+    '..32.32222222221...',
+    '..32232222221221...',
+    '...3232222221221...',
+    '....322222221221...',
+    '.....122222W1WW1...',
+    '.....WWWW22W1WWW...',
+    '.....WWWWW1WWWWWW..',
+  ];
   addCharacter('animals', { name: 'Midnight Mittens', look: { animal: sockCat }, quest: {
     words: 'Mrow. (He asks for a law: black cats bring GOOD luck. There is already a lucky purse on your chair.)',
     thanks: 'Mrow! (He is happy and walks around you twice.)', sorry: 'Hmpf. (He was going to ignore the answer anyway.)', change: { gold: 15 } } });
@@ -664,10 +724,29 @@
     words: 'Hee-haw. (He has carried a sack of bread since Monday. He would like to sit down and eat it.)',
     thanks: 'Hee-HAW! (He sits down at once, right on the carpet.)', sorry: 'Haw. (He sighs so deeply that the candles flicker.)', change: { bread: -10 } } });
 
+  // The legs of the horse walk crosswise. In every step drawing: how far a leg is ahead, and how high its hoof is.
+  const HORSE_STEPS = {
+    stand: { far: [0, 0], near: [0, 0] },
+    stride: { far: [-2, 0], near: [2, 0] },
+    push: { far: [0, 1], near: [0, 0] },
+    pass: { far: [2, 0], near: [-2, 0] },
+    reach: { far: [0, 0], near: [0, 1] },
+  };
+  const HORSE_LEGS = [{ x: 12, side: 'far', step: 'far' }, { x: 16, side: 'near', step: 'near' }, { x: 24, side: 'far', step: 'near' }, { x: 28, side: 'near', step: 'far' }];
+  const horseLegs = (layer, pose, coat) => {
+    const steps = HORSE_STEPS[pose.legs] ?? HORSE_STEPS.stand;
+    HORSE_LEGS.forEach(({ x, side, step }) => {
+      const [ahead, lifted] = steps[step];
+      const left = x + ahead;
+      const height = 8 - lifted;
+      layer.rect(left, 42, 3, height, side === 'far' ? coat[2] : coat[3]);
+      layer.rect(left, 42 + height - 2, 3, 2, '#ffffff');
+    });
+  };
   const horse = (layer, pose) => {
     const coat = PALETTE.brown;
     const mane = PALETTE.black;
-    legs(layer, pose, [[12, true], [16, false], [24, true], [28, false]], 42, 3, coat[3], coat[2], '#ffffff', 2);
+    horseLegs(layer, pose, coat);
     layer.rect(9, 35, 3, 11, mane[2]);
     layer.rect(9, 36, 1, 8, mane[3]);
     trunk(layer, 11, 34, 21, 9, coat, 2);
@@ -1098,13 +1177,14 @@
     words: 'Meee-AWW! (He needs a bigger mirror. It costs a bulging purse. The lake is too small for all of him.)',
     thanks: 'Mee-AWW! (He turns around slowly, so everybody can see.)', sorry: 'Mee. (He folds up his tail. It takes four minutes.)', change: { gold: -60, people: 3 } } });
 
+  const BEE_WINGS = { // pose.wings, see small-moves/bumbles.js
+    up: ['..ccc.ccc...........', '.cWWWcWWWc...j....j.', '.cWWWcWWWc...j....j.', '..cWWcWWc...yyyyyyy.'],
+    low: ['....................', '.cccc.cccc...j....j.', 'cWWWWcWWWWc..j....j.', '.cWWWcWWWc..yyyyyyy.'],
+  };
   const bumblebee = (layer, pose) => {
     const lift = { stride: -1, pass: 1 }[pose.legs] || 0;
     art(layer, pose, [
-      '..ccc.ccc...........',
-      '.cWWWcWWWc...j....j.',
-      '.cWWWcWWWc...j....j.',
-      '..cWWcWWc...yyyyyyy.',
+      ...BEE_WINGS[pose.wings ?? 'up'],
       '..yjjyyyjj.yyyyyyyyy',
       '.jyjjyyyjjyyyyXyyXyy',
       'jjyjjyyyjjyyyyeyyeyy',

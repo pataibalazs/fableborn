@@ -10,9 +10,9 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
     behind?.(brush, skin);
     legs(legsOf);
     chest(brush, cloth, skin, arms);
-    clothes?.(brush, skin);
+    clothes?.(brush, skin, pose);
     headOf(brush, pose, { skin, chin, ...face });
-    hairOf(brush, hair);
+    hairOf(brush, hair, pose);
     onHead?.(brush, pose, skin);
     extra?.(brush, skin, pose);
   });
@@ -21,7 +21,13 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
   const HOLDS = [P.red[3], P.green[3], P.gold[3], P.blue[3], P.pink[3]];
   const PLACES_OF_HOLDS = [[19, 1], [22, 5], [18, 9], [22, 13], [19, 18]];
   const tankTop = (ramp) => (brush, skin) => { brush(1, 10, 2, 4, skin[3]); brush(8, 10, 3, 4, skin[2]); brush(5, 10, 2, 2, skin[3]); brush(3, 10, 1, 8, ramp[4]); brush(8, 12, 1, 6, ramp[2]); };
-  const climbingShoes = (brush, ramp) => { brush(2, 22, 4, 2, ramp[3]); brush(7, 22, 4, 2, ramp[2]); };
+  // The shoes go where the feet of TROUSER_ROWS are, step by step: [left end, top] of both of them.
+  const SHOE_PLACES = { push: [[2, 21], [7, 22]], pass: [[3, 22], [7, 21]], reach: [[3, 22], [8, 21]], stride: [[1, 22], [8, 22]] };
+  const SHOES_STANDING = [[2, 22], [7, 22]];
+  const climbingShoes = (brush, pose, ramp) => {
+    const places = SHOE_PLACES[pose.legs] ?? SHOES_STANDING;
+    places.forEach(([x, y], index) => brush(x, y, 4, 2, ramp[index ? 2 : 3]));
+  };
   const chalkBag = (brush, ramp) => { brush(0, 17, 4, 4, ramp[3]); brush(0, 17, 4, 1, P.white[4]); brush(3, 18, 1, 3, ramp[1]); };
   const beanie = (brush) => { brush(1, -3, 10, 4, P.blue[2]); brush(2, -4, 7, 1, P.blue[2]); brush(2, -3, 4, 2, P.blue[3]); brush(1, 0, 10, 1, P.blue[4]); };
   const rock = (brush) => {
@@ -34,18 +40,22 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
     brush(20, -14, 5, 4, P.red[3]);
     PLACES_OF_HOLDS.forEach(([x, y], index) => { brush(x, y, 3, 2, HOLDS[index]); dots(brush, [[x, y]], P.white[4]); });
   };
-  TODAYS_LOOKS['adam-wondra'] = person({ skin: T.tan, hair: P.black, cloth: P.gold, legsOf: P.black, clothes: tankTop(P.gold), arms: { sleeve: T.tan }, onHead: beanie, extra: (brush, skin) => {
-    climbingShoes(brush, P.orange);
-    rock(brush);
+  TODAYS_LOOKS['adam-wondra'] = person({ skin: T.tan, hair: P.black, cloth: P.gold, legsOf: P.black, clothes: tankTop(P.gold), arms: { sleeve: T.tan }, onHead: beanie, extra: (brush, skin, pose) => {
+    climbingShoes(brush, pose, P.orange);
+    if (!pose.withoutRock) rock(brush);
     brush(13, 13, 5, 2, skin[3]);
     brush(17, 12, 2, 3, P.white[4]);
     chalkBag(brush, P.gold);
   } });
 
+  // Only the rock: it stays on the floor while he hops, see small-moves/adam-wondra.js.
+  PICTURE_LOOKS['rock-of-adam'] = figure((brush) => rock(brush));
+  PICTURE_LOOKS['rock-of-adam'].id = 'picture-rock-of-adam';
+
   // The same without his rock, for the picture of his bar, where a whole wall stands behind him. He has a mug in his hand.
   const mug = (brush) => { brush(13, 11, 4, 5, P.gold[3]); brush(13, 10, 4, 2, P.white[4]); brush(17, 12, 1, 3, P.gold[1]); };
-  PICTURE_LOOKS['adam-wondra'] = person({ skin: T.tan, hair: P.black, cloth: P.gold, legsOf: P.black, clothes: tankTop(P.gold), arms: { sleeve: T.tan }, onHead: beanie, extra: (brush, skin) => {
-    climbingShoes(brush, P.orange);
+  PICTURE_LOOKS['adam-wondra'] = person({ skin: T.tan, hair: P.black, cloth: P.gold, legsOf: P.black, clothes: tankTop(P.gold), arms: { sleeve: T.tan }, onHead: beanie, extra: (brush, skin, pose) => {
+    climbingShoes(brush, pose, P.orange);
     mug(brush);
     brush(12, 13, 2, 2, skin[3]);
     chalkBag(brush, P.gold);
@@ -63,15 +73,24 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
   PICTURE_LOOKS['bar-guest'].id = 'picture-bar-guest';
 
   // ---- Lumber Jill: blonde, with an axe in her hand
-  const ponytail = (brush, ramp) => {
+  const ponytail = (brush, ramp, { legs: step }) => {
+    const swing = step === 'stride' ? 1 : 0; // its end swings back in every step
     brush(2, -1, 8, 2, ramp[3]); brush(3, -1, 5, 1, ramp[4]); brush(1, 0, 2, 6, ramp[2]); brush(9, 0, 2, 2, ramp[2]);
-    brush(-1, 1, 2, 2, P.red[3]); brush(-3, 2, 2, 9, ramp[3]); brush(-4, 4, 1, 6, ramp[2]); brush(-3, 11, 1, 2, ramp[2]);
+    brush(-1, 1, 2, 2, P.red[3]); brush(-3, 2, 2, 8, ramp[3]); brush(-4, 4, 1, 6, ramp[2]);
+    brush(-3 - swing, 10, 2, 1, ramp[3]); brush(-3 - swing, 11, 1, 2, ramp[2]);
   };
-  const checkedShirt = (brush) => {
+  // Her boots go where the legs of TROUSER_ROWS are: each is [column, row].
+  const BOOT_STEPS = { stand: [[2, 21], [7, 21]], stride: [[0, 21], [8, 21]], push: [[1, 20], [7, 21]], pass: [[2, 21], [6, 20]], reach: [[2, 21], [8, 20]] };
+  const boots = (brush, { legs: step }) => {
+    const [left, right] = BOOT_STEPS[step] ?? BOOT_STEPS.stand;
+    brush(...left, 4, 3, P.wood[2]);
+    brush(...right, 4, 3, P.wood[1]);
+  };
+  const checkedShirt = (brush, skin, pose) => {
     for (let y = 11; y < 18; y += 3) brush(2, y, 8, 1, P.red[1]);
     [3, 6, 9].forEach((x) => brush(x, 10, 1, 8, P.red[1]));
     brush(2, 18, 8, 1, P.wood[1]); brush(6, 18, 2, 1, P.gold[3]);
-    brush(2, 21, 4, 3, P.wood[2]); brush(7, 21, 4, 3, P.wood[1]);
+    boots(brush, pose);
   };
   const AXE_HEAD = ['.....ssE.', 'k.wssssEE', 'kKwsssssE', 'kKwSssssE', 'k.wSSssEE', '.....SSE.'];
   const heldAxe = (brush, skin) => { // it does not touch the floor, she carries it
@@ -85,10 +104,25 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
   // ---- Gubert: he would like to be a ladybird
   const SPOTS = [[-3, 13], [0, 17], [-4, 20], [10, 13], [10, 19]];
   const wings = (brush) => { for (let row = 0; row < 14; row += 1) brush(-3 - Math.floor(row / 4), 9 + row, 14 + Math.floor(row / 2), 1, P.red[3]); };
-  const spottedCoat = (brush) => {
+  // One of the spots is a beetle, see small-moves/barnaby-bugg.js. pose.beetle is [how many squares it has gone forward,
+  // 'forward' or 'home' while it is awake]: then it has feelers in front, and its legs are seen in every second step.
+  const BEETLE = 0;
+  const beetleLimbs = (brush, x, y, gone, way) => {
+    const isGoingForward = way === 'forward';
+    const feelers = isGoingForward ? x + 2 : x - 1;
+    const legs = isGoingForward ? x : x + 1;
+    const columns = gone % 2 === 0 ? [feelers, legs] : [feelers];
+    columns.forEach((column) => dots(brush, [[column, y - 1], [column, y + 2]], OUTLINE));
+  };
+  const drawSpots = (brush, [gone, way] = [0]) => SPOTS.forEach(([x, y], index) => {
+    const left = index === BEETLE ? x + gone : x;
+    brush(left, y, 2, 2, OUTLINE);
+    if (index === BEETLE && way) beetleLimbs(brush, left, y, gone, way);
+  });
+  const spottedCoat = (brush, skin, pose) => {
     brush(-1, 9, 4, 14, P.red[3]);
     brush(9, 9, 3, 14, P.red[2]);
-    SPOTS.forEach(([x, y]) => brush(x, y, 2, 2, OUTLINE));
+    drawSpots(brush, pose.beetle);
   };
   const feelers = (brush) => { [[4, 3], [8, 8]].forEach(([x, tip]) => { brush(x, -5, 1, 3, OUTLINE); brush(tip, -6, 2, 1, OUTLINE); }); };
   TODAYS_LOOKS['barnaby-bugg'] = person({ hair: P.black, cloth: P.black, legsOf: P.black, behind: wings, clothes: spottedCoat, onHead: feelers, arms: { right: 'none' } });
@@ -202,7 +236,21 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
     '..................r...', '.................WWya.', '..........u......WoW..', '.........uuu..v..WWW.w', '........aaaauovo.WWWWw', '...B...aaaaaauvo.wWWw.', '..bBB.oAAAAAAAuo.TTTt.', '.bbBBBoFFFFFfeooTTTTtt',
     'bbbBBBBoFoFofeotttttuu', '.FFFfeooFoFofeooTttuU.', '.FoFfeooFFFFfeooToouU.', '.FFFueooFFuufeooToouU.', 'lLlllLlllLllllLlllllLk', 'kkkkkkkkkkkkkkkkkkkkkk', '...uUuuUuuuUuuUuuU...',
   ];
-  HATS.wholeVillage = (brush) => paint(brush, VILLAGE_ROWS, VILLAGE_COLORS, -5, -12);
+  // The hen sits in the last columns of the first rows. When she pecks (pose.hen), she is drawn anew: her head goes forward, and then
+  // down to the straw.
+  const HEN = { column: 17, rows: 6 };
+  const HEN_PECKS = {
+    half: ['.......', '.......', 'WWWr...', 'WWWWW..', 'WWWoWya', 'wWWWw..'],
+    down: ['.......', '.......', '.......', 'WWWW...', 'WWWWWr.', 'wWWWoW.', '...wWW.', '....ya.'],
+  };
+  const ROWS_WITHOUT_HEN = VILLAGE_ROWS.map((row, index) => (index < HEN.rows ? row.slice(0, HEN.column) : row));
+  // The village stands still when he looks around: only the head below it turns.
+  HATS.wholeVillage = (headBrush, look, pose) => {
+    const brush = pose.headTurned ? (x, y, width, height, color) => headBrush(12 - x - width, y, width, height, color) : headBrush;
+    const peckingHen = HEN_PECKS[pose.hen];
+    paint(brush, peckingHen ? ROWS_WITHOUT_HEN : VILLAGE_ROWS, VILLAGE_COLORS, -5, -12);
+    if (peckingHen) paint(brush, peckingHen, VILLAGE_COLORS, HEN.column - 5, -12);
+  };
   const chainOfOffice = (brush) => {
     [[1, 11], [2, 13], [4, 14], [7, 14], [9, 13], [10, 11]].forEach(([x, y]) => { brush(x, y, 2, 2, P.gold[3]); brush(x, y, 1, 1, P.gold[4]); });
     paint(brush, ['yyyy', 'yWry', 'yWWy', '.gg.'], VILLAGE_COLORS, 4, 16);
@@ -210,8 +258,20 @@ const PICTURE_LOOKS = {}; // how somebody looks in the picture of the evening, w
   const redCheeks = (brush) => { brush(3, 7, 2, 1, P.red[4]); brush(9, 7, 1, 1, P.red[4]); };
   TODAYS_LOOKS['osmund-threeroof'] = { build: 'round', hair: 'grey', beard: 'grey', top: 'blue', legs: 'black', hat: 'wholeVillage', front: chainOfOffice, face: redCheeks };
 
-  // ---- Old Nemo: exactly as he always was
-  TODAYS_LOOKS['old-nemo'] = { hair: 'white', skin: 'tan', top: 'gold', legs: 'blue', hat: 'oilskin', beard: 'white', item: 'fish' };
+  // ---- Old Nemo: exactly as he always was. But his fish is still alive: pose.fish is how far its front half is lower (-1 is higher),
+  // and the tail stays in his hand.
+  const LIVE_FISH = { rows: ['......cc....', 'c...bbbbbb..', 'cc.bbBBBbbb.', '.ccbBBBBbEbb', '.ccbbbbbbbbb', 'cc.WWWWWWWw.', 'c...WWWWw...', '.....cc.....'], inHand: 6 };
+  ITEMS.liveFish = (layer, x, y, side, pose) => {
+    const move = pose?.fish ?? 0;
+    const { rows, inHand } = LIVE_FISH;
+    const tailRows = rows.map((row) => row.slice(0, inHand).padEnd(row.length, '.'));
+    const frontRows = rows.map((row) => row.slice(inHand).padStart(row.length, '.'));
+    const left = side > 0 ? x - 1 : x - rows[0].length + 2;
+    const isMirrored = side < 0;
+    layer.map(tailRows, THING_COLORS, left, y - 4, isMirrored);
+    layer.map(frontRows, THING_COLORS, left, y - 4 + move, isMirrored);
+  };
+  TODAYS_LOOKS['old-nemo'] = { hair: 'white', skin: 'tan', top: 'gold', legs: 'blue', hat: 'oilskin', beard: 'white', item: 'liveFish' };
 
   ['sir-osbert-rustwick', 'nanette-slick', 'osmund-threeroof', 'old-nemo', 'adam-wondra', 'lumber-jill', 'barnaby-bugg', 'zark-muckerberg', 'don-banana'].forEach((id) => { TODAYS_LOOKS[id].id = `today-${id}`; });
 }

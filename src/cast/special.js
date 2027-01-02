@@ -8,15 +8,25 @@
     '...OOOOOOOOOO...', '..WwwwwwwwwwwW..', '.WBBBBBBBBBBBBw.', 'WBBBBBBBBBBBBBBw', 'WBBBBBBBBBBBBBBw', 'WBBBBBBBBBBBBBBw',
     'WBBBBBBBBBBBBBBw', 'WBBBBBBBBBBBBBBw', 'WbBBBBBBBBBBBBbw', '.WbbBBBBBBBBbbw.', '..WbbbbbbbbbbW..', '...wwwwwwwwww...',
   ];
-  const FISH = ['....LL....', 'l...LGGg..', 'LL.LGGGGg.', '.LLGGGGEGg', 'LL.GGGGGGg', 'l...gGGg..', '....gg....'];
+  const FISH = ['....LL....', 'l...LGGg..', 'LL.LGGGGg.', '.LLGGGGEGM', 'LL.GGGGGGg', 'l...gGGg..', '....gg....'];
+  const FISH_VIEWS = { // she looks ahead, back, or at us while she turns
+    ahead: { rows: FISH, left: 19 },
+    back: { rows: FISH.map((row) => [...row].reverse().join('')), left: 19 },
+    turning: { rows: ['..LL..', '..GG..', '.GGGG.', 'LEGGEL', '.GGGG.', '..GG..', '..gg..'], left: 21 },
+  };
+  const FISH_AT_HOME = { view: 'ahead', shift: 0, drop: 0 };
+  const RIM_LIGHTS = { stride: [2, 0], push: [4, 2], pass: [2, 4], reach: [0, 2] }; // where the rim of a wheel shines while it turns
+  // pose.swim: where the fish is in her bowl, see small-moves/goldie-the-wish-fish.js
   function goldfish(layer, pose) {
     const blue = PALETTE.blue;
     const teal = PALETTE.teal;
     const wood = PALETTE.wood;
     const orange = PALETTE.orange;
     everyRow(layer, BOWL, { O: '#ffffff', W: '#ffffff', w: teal[4], B: blue[4], b: blue[3] }, 16, 29);
-    const fishColors = { L: PALETTE.gold[3], l: PALETTE.gold[4], G: orange[3], g: orange[2], E: pose.eyesClosed ? orange[2] : OUTLINE };
-    everyRow(layer, FISH, fishColors, 19 + stepOf(pose), 32);
+    const fishColors = { L: PALETTE.gold[3], l: PALETTE.gold[4], G: orange[3], g: orange[2], E: pose.eyesClosed ? orange[2] : OUTLINE, M: pose.mouthOpen ? orange[0] : orange[2] };
+    const { view, shift, drop } = pose.swim ?? FISH_AT_HOME;
+    const { rows, left } = FISH_VIEWS[view];
+    everyRow(layer, rows, fishColors, left + shift, 32 + drop);
     layer.rect(18, 32, 1, 3, '#ffffff');
     layer.rect(14, 41, 20, 3, wood[3]);
     layer.rect(14, 41, 20, 1, wood[4]);
@@ -25,6 +35,8 @@
       layer.rect(x + 1, 44, 3, 5, wood[1]);
       layer.rect(x, 45, 5, 3, wood[1]);
       layer.rect(x + 2, 46, 1, 1, PALETTE.gold[3]);
+      const rimLight = RIM_LIGHTS[pose.legs];
+      if (rimLight) layer.rect(x + rimLight[0], 44 + rimLight[1], 1, 1, wood[4]);
     });
   }
   addCharacter('special', {

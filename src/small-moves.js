@@ -18,12 +18,16 @@ function smallMoveOf(visitor) {
 }
 
 // How many seconds ago a habit has begun, or null while it rests. It begins "first" seconds after his last word, and then again every
-// "every" seconds. While he walks or speaks, and after the answer, it rests. For something at the moment when he stops: stoodFor.
+// "every" seconds. While he walks or speaks, and after the answer, it rests. Those who wait in the queue have it as well, each at his
+// own time, so they never move together. For something at the moment when he stops: stoodFor.
+const isBeforeKing = ({ x }) => x < QUEUE_PLACES[1].x;
+
 function momentOf(visitor, { first = 1, every = 8, seconds }) {
-  const { quietFor, reaction } = visitor;
+  const { quietFor, reaction, ownRest } = visitor;
   const isFree = !reaction && !wantsLessMotion.matches;
-  if (!isFree || quietFor < first) return null;
-  const sinceBegin = (quietFor - first) % every;
+  const begins = isBeforeKing(visitor) ? first : first + ownRest * every;
+  if (!isFree || quietFor < begins) return null;
+  const sinceBegin = (quietFor - begins) % every;
   return sinceBegin < seconds ? sinceBegin : null;
 }
 
