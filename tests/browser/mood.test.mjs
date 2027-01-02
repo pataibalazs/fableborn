@@ -90,8 +90,9 @@ test('the window always tells the rule of the evening, with the numbers of the r
   await openWindow(tab);
   const text = await tab.run("document.querySelector('.mood-melt').textContent");
   const { average, everyEvening } = await tab.run('HAPPINESS_RULES');
+  const most = await tab.run('MOST_USED_TO');
   const numbers = text.match(/\d+/g).map(Number);
-  assert.deepEqual(numbers, [everyEvening, average, average, everyEvening]);
+  assert.deepEqual(numbers, [everyEvening, average, average, everyEvening, most]);
 });
 
 test('the other four numbers have a window, too', options, async () => {

@@ -348,6 +348,41 @@ test('an evening that an older version has saved opens without the guests', opti
   assert.deepEqual(await tab.run("[game.day, game.decisions, document.querySelectorAll('.summary-guests canvas').length, document.querySelector('.summary-guests').hidden]"), [1, 7, 0, true]);
 });
 
+// Where nothing but the thing is drawn: the first and last column (0 to 11 is the body, facing right), the first and last row.
+const CARRIED = {
+  'odo-bigpumpkin': [14, 26, 28, 55], 'scarlet-the-pirate': [-8, -4, 36, 55], 'cole-digwell': [14, 16, 38, 55], 'sir-osbert-rustwick': [14, 16, 0, 55],
+  'timber-tom': [13, 15, 30, 55], 'coughing-carl': [14, 19, 36, 55], 'brother-gabriel': [13, 18, 0, 55], 'ragnar-lothbrok': [13, 23, 34, 55],
+  'telon-pusk': [-14, -3, 0, 55], 'adam-wondra': [16, 27, 0, 55], 'sven-sweatson': [13, 21, 41, 55], 'doctor-downside': [-10, -2, 41, 55],
+  'goldie-the-wish-fish': [-5, 16, 0, 55], 'al-liance': [-4, -3, 0, 55], 'al-liance drummer': [18, 27, 36, 55], 'al-liance northerner': [17, 28, 0, 55],
+};
+test('whatever a guest carries is one piece in every step, hop and nod', options, async () => {
+  const tab = await openGame();
+  // Legs, body and head move apart. So a thing keeps its height when all its squares belong to one of them.
+  const partsOfThings = await tab.run(`(() => {
+    const partsIn = (sprite, [left, right, top, bottom], flipped) => {
+      const wide = right - left + 1;
+      const firstColumn = SPRITE.footX - 6 + left;
+      const x = flipped ? SPRITE.width - firstColumn - wide : firstColumn;
+      const isThere = ([, { context }]) => context.getImageData(x, top, wide, bottom - top + 1).data.some((value) => value > 0);
+      const there = Object.entries(sprite).filter(isThere);
+      return there.map(([part]) => part);
+    };
+    const poses = ['stand', ...STEP_DRAWINGS].map((legs) => ({ ...STANDING, legs }));
+    return Object.entries(${JSON.stringify(CARRIED)}).map(([id, place]) => {
+      const look = TODAYS_LOOKS[id] ?? audience.personOf(id).look;
+      const parts = new Set();
+      for (const pose of poses) for (const flipped of [false, true]) {
+        const sprite = personSprite(look, pose, flipped, 1);
+        const seen = partsIn(sprite, place, flipped);
+        seen.forEach((part) => parts.add(part));
+      }
+      return [id, [...parts]];
+    });
+  })()`);
+  partsOfThings.forEach(([id, parts]) => assert.equal(parts.length, 1, `${id}: ${parts}`));
+  assert.deepEqual(realProblems(tab), []);
+});
+
 test('seven wide, tall or small guests fit under the button, on every screen', options, async () => {
   for (const size of SIZES) {
     const tab = await openGame(size);

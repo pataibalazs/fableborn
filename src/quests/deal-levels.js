@@ -1,8 +1,9 @@
-// The king can enlarge a deal in the room of the deals: every level brings and takes all goods once more, and the mood changes by one step
-// more. A level only counts while the town has the people that it needs. Not every deal has levels.
+// The king can enlarge a deal in the room of the deals: every level brings and takes all goods once more, and it makes sad people one step
+// sadder, but never happy people happier. So the museum, which brings nothing but joy, has no levels. A level only counts while the town
+// has the people that it needs.
 const DEAL_LEVELS = [{ gold: 100, wood: 50, people: 200 }, { gold: 250, wood: 125, people: 1000 }, { gold: 500, wood: 250, people: 2500 }]; // the second one, the third one, the fourth one
 const MOST_DEAL_LEVEL = 1 + DEAL_LEVELS.length;
-const DEALS_WITH_LEVELS = ['telon-pusk', 'zark-muckerberg', 'sven-sweatson', 'baron-bubbles', 'cole-digwell', 'shady-sid', 'adam-wondra', 'barnaby-bugg'];
+const DEALS_WITH_LEVELS = ['telon-pusk', 'zark-muckerberg', 'sven-sweatson', 'baron-bubbles', 'cole-digwell', 'shady-sid', 'adam-wondra'];
 // In a sad town the deals pay less gold, and in a very sad one none.
 const SAD_DEALS = [{ below: 10, share: 0 }, { below: 30, share: 0.5 }]; // happiness
 
@@ -36,11 +37,14 @@ function shareOfSadTown({ happiness }) {
   return step?.share ?? 1;
 }
 
-// { gold: 20, happiness: -3 } on the third level is { gold: 60, happiness: -5 }.
+// { gold: 20, happiness: -3 } on the third level is { gold: 60, happiness: -5 }. A larger sauna earns more gold, but nobody is happier in
+// it than in a small one.
 function changeOnLevel(change, level = 1) {
+  const moreSteps = level - 1;
+  const moodOf = (amount) => (amount < 0 ? amount - moreSteps : amount);
   const entries = Object.entries(change).map(([key, amount]) => {
     const isMood = key === 'happiness';
-    return [key, isMood ? amount + Math.sign(amount) * (level - 1) : amount * level];
+    return [key, isMood ? moodOf(amount) : amount * level];
   });
   return Object.fromEntries(entries);
 }
