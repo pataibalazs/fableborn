@@ -340,17 +340,28 @@
 
   // ---- Al Liance behind them
   const FEATHERS = [[2, -7, P.red], [4, -6, P.gold], [6, -7, P.blue], [8, -6, P.pink]];
-  const worldFlag = (brush) => {
+  // The flag waves (pose.wave): the cloth has three pieces, and a piece that waves is one square lower. The one at the pole stands
+  // still, the globe stays in one piece, and the free end goes ahead.
+  const WAVES = { begins: { globe: 0, end: 1 }, both: { globe: 1, end: 1 }, ends: { globe: 1, end: 0 } };
+  const FLAT_FLAG = { globe: 0, end: 0 };
+  const flagCloth = (brush, left, wide, lower) => {
+    brush(left, -18 + lower, wide, 9, P.blue[3]);
+    brush(left, -10 + lower, wide, 1, P.blue[2]);
+  };
+  const worldFlag = (brush, pose) => {
+    const { globe, end } = WAVES[pose.wave] ?? FLAT_FLAG;
+    const globeBrush = (x, y, width, height, color) => brush(x, y + globe, width, height, color);
     brush(-3, -18, 1, 42, P.wood[3]);
-    brush(-2, -18, 13, 9, P.blue[3]);
-    brush(-2, -10, 13, 1, P.blue[2]);
-    brush(2, -17, 5, 7, P.white[4]);
-    brush(1, -16, 7, 5, P.white[4]);
-    dots(brush, [[2, -15], [3, -15], [3, -14], [4, -15], [6, -14], [6, -13], [5, -13], [2, -13], [3, -12], [6, -16]], P.green[2]);
+    flagCloth(brush, -2, 3, 0);
+    flagCloth(brush, 1, 7, globe);
+    flagCloth(brush, 8, 3, end);
+    globeBrush(2, -17, 5, 7, P.white[4]);
+    globeBrush(1, -16, 7, 5, P.white[4]);
+    dots(globeBrush, [[2, -15], [3, -15], [3, -14], [4, -15], [6, -14], [6, -13], [5, -13], [2, -13], [3, -12], [6, -16]], P.green[2]);
   };
   const diplomat = (brush, pose) => {
     const skin = T.tan;
-    worldFlag(brush);
+    worldFlag(brush, pose);
     legsOf(brush, pose, P.brown);
     chest(brush, P.green, skin);
     for (let step = 0; step < 7; step += 1) brush(2 + step, 10 + step, 3, 1, P.gold[3]);

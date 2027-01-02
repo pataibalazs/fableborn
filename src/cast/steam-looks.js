@@ -16,7 +16,7 @@ const STEAM_LOOKS = { sauna: [], bath: [] };
     headOf(brush, pose, { skin, chin, ...face });
     hairOf(brush, hair);
     onHead?.(brush, pose, skin);
-    extra?.(brush, skin);
+    extra?.(brush, skin, pose);
   });
 
   // ---- what more than one of them wears
@@ -249,12 +249,15 @@ const STEAM_LOOKS = { sauna: [], bath: [] };
     dots(brush, [[3, -1], [6, -2], [5, 1], [8, 0], [1, 1]], P.white[4]);
     brush(1, 2, 10, 1, P.pink[4]);
   };
-  const rubberDuck = (brush, x, y) => {
-    paint(brush, ['..yyy...', '..yyKoo.', '..yyyo..', 'y.yyy...', 'yyyyyyy.', 'yYYyyyy.', '.ggggg..'], { y: P.gold[3], Y: P.gold[4], g: P.gold[2], K: OUTLINE, o: P.orange[2] }, x, y);
+  const DUCK_ROWS = ['..yyy...', '..yyKoo.', '..yyyo..', 'y.yyy...', 'yyyyyyy.', 'yYYyyyy.', '.ggggg..'];
+  const SQUEEZED_DUCK_ROWS = ['.........', '..yyyyoo.', '..yyyK...', '..yyyyoo.', 'yyyyyyyyy', 'yYYYyyyyy', '.ggggggg.']; // flat and wide, with an open beak
+  const rubberDuck = (brush, x, y, isSqueezed) => {
+    const rows = isSqueezed ? SQUEEZED_DUCK_ROWS : DUCK_ROWS;
+    paint(brush, rows, { y: P.gold[3], Y: P.gold[4], g: P.gold[2], K: OUTLINE, o: P.orange[2] }, x, y);
   };
-  STEAM_LOOKS.bath.push(person({ cloth: P.blue.map((color, index) => P.blue[Math.min(4, index + 1)]), clothes: robe, shoe: P.pink, hairOf: noHair, onHead: showerCap, extra: (brush, skin) => {
+  STEAM_LOOKS.bath.push(person({ cloth: P.blue.map((color, index) => P.blue[Math.min(4, index + 1)]), clothes: robe, shoe: P.pink, hairOf: noHair, onHead: showerCap, extra: (brush, skin, pose) => {
     cheeks(brush);
-    rubberDuck(brush, 12, 6);
+    rubberDuck(brush, 12, 6, pose.isDuckSqueezed);
     brush(13, 13, 5, 2, skin[3]); // the open hand below the duck
   } }));
 

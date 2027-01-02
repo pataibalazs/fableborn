@@ -101,7 +101,7 @@ function drawCastPerson(look, pose, flipped) {
     const drawItem = pose.itemHidden ? null : ITEMS[look.item];
     if (!drawItem) return;
     const handX = flipped ? left : left + 12;
-    drawItem(layer, handX, top + (isChild ? 13 : 15), side);
+    drawItem(layer, handX, top + (isChild ? 13 : 15), side, pose);
   });
   return sprite;
 }
@@ -115,7 +115,7 @@ function drawCastHead(layer, look, pose, colors, left, top, flipped) {
   if (drawHair) drawHair(brush, hair, skin);
   if (look.face) look.face(brush, pose); // glasses, moustache, eye patch, freckles
   const drawHat = HATS[look.hat];
-  if (drawHat) drawHat(brush, look);
+  if (drawHat) drawHat(brush, look, pose);
 }
 
 // Animals and creatures draw themselves: draw(layer, pose), facing right, standing on y = 49, middle at x = 24.

@@ -112,7 +112,13 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     brush(-5, 3, 4, 3, bobble);
   };
   const stripes = (brush, color) => [12, 14, 16].forEach((y) => brush(2, y, 8, 1, color));
-  const slippers = (brush, ramp) => { brush(2, 22, 4, 2, ramp[3]); brush(7, 22, 4, 2, ramp[2]); };
+  // He is too tired to lift his feet: the slippers slide over the floor, one after the other. The left ends of both of them.
+  const SLIPPER_PLACES = { push: [2, 7], pass: [3, 6], reach: [3, 8], stride: [1, 8] };
+  const SLIPPERS_STANDING = [2, 7];
+  const slippers = (brush, pose, ramp) => {
+    const places = SLIPPER_PLACES[pose.legs] ?? SLIPPERS_STANDING;
+    places.forEach((x, index) => brush(x, 22, 4, 2, ramp[index ? 2 : 3]));
+  };
   const dozer = ({ cloth, skin = T.light, hair = P.brown, clothes, onHead, extra, behind, feet = P.pink, beard = true }) => figure((brush, pose, legs) => {
     behind?.(brush);
     legs(cloth, feet);
@@ -124,7 +130,7 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     if (beard) dots(brush, stubble, hair[3]); // has not shaved since spring
     shortHair(brush, hair);
     onHead?.(brush);
-    slippers(brush, feet);
+    slippers(brush, pose, feet);
     extra?.(brush, skin);
   });
   const teddy = (brush, x, y) => paint(brush, ['b..b.', 'bbbb.', 'bkbkb', 'bblbb', '.bbb.', 'bbllb', 'bblbb', '.bbb.', 'bb.bb'], { b: P.dirt[3], l: P.dirt[4], k: OUTLINE }, x, y);
@@ -141,21 +147,42 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     brush(5, 0, 5, 1, OUTLINE);
     if (eyes) { brush(5, 4, 2, 1, eyes); brush(8, 4, 2, 1, eyes); }
   };
-  const robe = (brush, cloth, wide = 0) => {
-    brush(1 - wide, 10, 10 + wide * 2, 14, cloth[2]);
-    brush(0 - wide, 15, 12 + wide * 2, 9, cloth[2]);
-    brush(1 - wide, 11, 2, 12, cloth[3]);
-    brush(9 + wide, 12, 2, 12, cloth[1]);
-    brush(5, 11, 1, 13, cloth[1]);
+  // The last three rows swing with the steps, and under them the tip of one shoe and then of the other looks out.
+  const HEM_SWINGS = { stride: 1, pass: -1 };
+  const shoeTip = (brush, pose) => {
+    const isSeen = pose.legs === 'stride' || pose.legs === 'push';
+    if (isSeen) brush(pose.isOtherStep ? 2 : 8, 24, 3, 1, P.brown[2]);
+  };
+  const robe = (brush, cloth, wide, pose) => {
+    const swing = HEM_SWINGS[pose.legs] ?? 0;
+    shoeTip(brush, pose);
+    brush(1 - wide, 10, 10 + wide * 2, 11, cloth[2]);
+    brush(0 - wide, 15, 12 + wide * 2, 6, cloth[2]);
+    brush(0 - wide + swing, 21, 12 + wide * 2, 3, cloth[2]);
+    brush(1 - wide, 11, 2, 10, cloth[3]);
+    brush(1 - wide + swing, 21, 2, 2, cloth[3]);
+    brush(9 + wide, 12, 2, 9, cloth[1]);
+    brush(9 + wide + swing, 21, 2, 3, cloth[1]);
+    brush(5, 11, 1, 10, cloth[1]);
+    brush(5 + swing, 21, 1, 3, cloth[1]);
   };
   const dealer = ({ cloth = P.black, eyes = P.gold[4], pointed, wide, draw, behind, tall = 1 }) => figure((brush, pose) => {
     behind?.(brush);
-    robe(brush, cloth, wide);
+    robe(brush, cloth, wide ?? 0, pose);
     hood(brush, cloth, pose.eyesClosed ? null : eyes, { pointed });
     draw(brush, pose);
   }, tall);
   const NIGHT = ['#0d0a18', '#1f1a33', '#332b4b', '#4d4368', '#6b6088']; // a bit lighter than the outline
-  TODAYS_LOOKS['shady-sid'] = dealer({ cloth: NIGHT, draw: (brush) => { // opens the coat: everything is for sale
+  const coatAjar = (brush) => { // on its way, see small-moves/shady-sid.js
+    brush(3, 11, 6, 11, P.red[1]); brush(9, 10, 3, 13, NIGHT[3]); brush(3, 11, 6, 1, P.red[2]);
+    dots(brush, [[5, 13], [5, 14]], P.gold[2]);
+    brush(4, 15, 3, 3, P.gold[3]); dots(brush, [[5, 16]], P.white[4]);
+    brush(4, 19, 2, 3, P.green[3]);
+    brush(11, 14, 2, 2, T.tan[3]);
+  };
+  TODAYS_LOOKS['shady-sid'] = dealer({ cloth: NIGHT, draw: (brush, pose) => { // opens the coat: everything is for sale
+      if (pose.coat === 'closed') return;
+      if (pose.coat === 'ajar') { coatAjar(brush); return; }
       brush(3, 11, 13, 11, P.red[1]); brush(14, 10, 3, 13, NIGHT[3]); brush(3, 11, 13, 1, P.red[2]);
       dots(brush, [[5, 13], [5, 14], [9, 13], [9, 14], [13, 13], [13, 14]], P.gold[2]);
       [4, 8, 12].forEach((x) => { brush(x, 15, 3, 3, P.gold[3]); dots(brush, [[x + 1, 16]], P.white[4]); });
@@ -172,20 +199,23 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
   };
   const spots = (brush, places) => places.forEach(([x, y]) => brush(x, y, 1, 1, P.red[2]));
   const patient = ({ skin = SICK, cloth, hair = P.brown, onHead, clothes, extra, behind, legsOf = P.dirt, marks = [[3, 3], [8, 2], [3, 6], [7, 8]] }) => figure((brush, pose, legs) => {
-    behind?.(brush);
+    behind?.(brush, pose);
     legs(legsOf);
     chest(brush, cloth, skin);
     clothes?.(brush, skin);
-    illFace(brush, pose, skin);
-    shortHair(brush, hair);
-    spots(brush, marks);
-    onHead?.(brush);
+    const coughingBrush = (x, y, width, height, color) => brush(x + 1, y + 1, width, height, color);
+    const headBrush = pose.isCoughing ? coughingBrush : brush; // his head goes forward, the rest stays
+    illFace(headBrush, pose, skin);
+    shortHair(headBrush, hair);
+    spots(headBrush, marks);
+    onHead?.(headBrush);
     extra?.(brush, skin);
   });
   const flies = (brush, places) => places.forEach(([x, y]) => { brush(x, y, 1, 1, OUTLINE); });
+  const FLIES_OF_CARL = [[-4, 2], [14, -5], [-3, -7]]; // in the hall they fly by themselves, see small-moves/coughing-carl.js
   TODAYS_LOOKS['coughing-carl'] = patient({ cloth: P.black, skin: SICK, hair: P.grey, onHead: (brush) => { // the hat of better days, with flies
       brush(-1, 0, 14, 1, P.black[2]); brush(2, -6, 8, 6, P.black[2]); brush(2, -6, 2, 5, P.black[3]); brush(2, -2, 8, 1, P.red[2]);
-    }, extra: (brush) => { purse(brush, 13, 12); brush(15, 19, 1, 5, P.wood[3]); }, clothes: (brush) => { brush(5, 10, 2, 7, P.white[3]); paint(brush, ['g.g', 'ggg'], { g: P.green[3] }, 4, 10); }, behind: (brush) => { flies(brush, [[-4, 2], [14, -5], [-3, -7]]); }, marks: [[3, 3], [8, 2], [3, 6], [7, 8], [9, 3], [5, 8]] });
+    }, extra: (brush) => { purse(brush, 13, 12); brush(15, 19, 1, 5, P.wood[3]); }, clothes: (brush) => { brush(5, 10, 2, 7, P.white[3]); paint(brush, ['g.g', 'ggg'], { g: P.green[3] }, 4, 10); }, behind: (brush, pose) => { if (!pose.withoutFlies) flies(brush, FLIES_OF_CARL); }, marks: [[3, 3], [8, 2], [3, 6], [7, 8], [9, 3], [5, 8]] });
 
   // ---- Brother Gabriel, a wanderer with a staff
   const longRobe = (brush, cloth, belt) => {
@@ -201,7 +231,12 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     brush(2, 16, 8, 1, belt);
     brush(4, 17, 1, 4, belt);
   };
-  const sandals = (brush, skin) => { [3, 7].forEach((x) => { brush(x, 22, 3, 2, skin[3]); brush(x, 23, 4, 1, P.wood[1]); }); };
+  // Each foot is [column, how high]: one goes forward through the air while the other one stands.
+  const SANDAL_STEPS = { stand: [[3, 0], [7, 0]], stride: [[1, 0], [9, 0]], push: [[2, 1], [7, 0]], pass: [[6, 1], [4, 0]], reach: [[9, 1], [3, 0]] };
+  const sandals = (brush, skin, { legs }) => {
+    const feet = SANDAL_STEPS[legs] ?? SANDAL_STEPS.stand;
+    feet.forEach(([x, high]) => { brush(x, 22 - high, 3, 2, skin[3]); brush(x, 23 - high, 4, 1, P.wood[1]); });
+  };
   const fullBeard = (brush, pose, ramp, long = 3) => {
     brush(2, 6, 8, 3, ramp[3]);
     brush(3, 9, 6, long, ramp[3]);
@@ -210,20 +245,26 @@ const LOOK_TOOLS = {}; // what the later looks are drawn with, too
     drawMouth(brush, pose, ramp[1]);
   };
   const longHair = (brush, ramp) => { brush(0, 0, 4, 10, ramp[2]); brush(1, -2, 9, 3, ramp[3]); brush(0, 0, 2, 8, ramp[3]); brush(9, -1, 2, 4, ramp[2]); brush(3, -2, 4, 1, ramp[4]); };
-  const crook = (brush, x) => { brush(x, -4, 1, 28, P.wood[3]); brush(x, -7, 4, 1, P.wood[3]); brush(x, -6, 1, 2, P.wood[3]); brush(x + 3, -6, 1, 3, P.wood[3]); };
+  const crook = (brush, x, lift = 0) => {
+    brush(x, -4 - lift, 1, 28, P.wood[3]);
+    brush(x, -7 - lift, 4, 1, P.wood[3]);
+    brush(x, -6 - lift, 1, 2, P.wood[3]);
+    brush(x + 3, -6 - lift, 1, 3, P.wood[3]);
+  };
   const apostle = ({ skin = T.tan, robe: cloth, belt = P.wood[3], hair, beard, behind, over, item, isBald }) => figure((brush, pose) => {
     behind?.(brush);
     longRobe(brush, cloth, belt);
-    sandals(brush, skin);
+    sandals(brush, skin, pose);
     over?.(brush);
     headOf(brush, pose, { skin });
     if (isBald) { brush(2, -1, 8, 2, skin[3]); brush(3, -1, 3, 1, skin[4]); brush(1, 3, 2, 4, hair[2]); }
     else longHair(brush, hair);
     if (beard) fullBeard(brush, pose, hair, beard);
-    item(brush);
-    brush(13, 13, 2, 2, skin[3]);
+    const staffLift = pose.staffLift ?? 0; // see small-moves/brother-gabriel.js
+    item(brush, staffLift);
+    brush(13, 13 - staffLift, 2, 2, skin[3]);
   }, 1);
-  TODAYS_LOOKS['brother-gabriel'] = apostle({ robe: P.dirt, hair: P.brown, beard: 2, belt: P.plaster[2], item: (brush) => { crook(brush, 14); } });
+  TODAYS_LOOKS['brother-gabriel'] = apostle({ robe: P.dirt, hair: P.brown, beard: 2, belt: P.plaster[2], item: (brush, lift) => { crook(brush, 14, lift); } });
 
   ['telon-pusk', 'dozy-dave', 'shady-sid', 'coughing-carl', 'brother-gabriel'].forEach((id) => { TODAYS_LOOKS[id].id = `today-${id}`; });
   Object.assign(LOOK_TOOLS, { dots, paint, headOf, figure, chest, shortHair, fullBeard });

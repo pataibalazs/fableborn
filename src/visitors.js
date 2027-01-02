@@ -51,6 +51,10 @@ class Visitor {
     this.reaction = null; // 'happy' | 'sad'
     this.reactionTime = 0;
     this.gaveItem = false;
+    this.stoodFor = 0; // seconds since he has stopped
+    this.quietFor = 0; // and since his last word
+    this.ownRest = Math.random(); // see momentOf() in small-moves.js
+    this.smallMove = smallMoveOf(this);
   }
 
   walk(path, options = {}) {
@@ -96,6 +100,9 @@ class Visitor {
     this.lookAroundLeft -= delta;
     this.turnBlinkLeft -= delta;
     this.talkingShare = clamp(this.talkingShare + (this.isTalking ? delta : -delta) * 6, 0, 1);
+    this.stoodFor = this.isWalking ? 0 : this.stoodFor + delta;
+    const isQuiet = !this.isWalking && !this.isTalking;
+    this.quietFor = isQuiet ? this.quietFor + delta : 0;
     if (this.path.length === 0) return;
     if (this.delay > 0) {
       this.delay -= delta;
@@ -143,7 +150,8 @@ class Visitor {
   listenToSteps(before, after) {
     const isStep = walkingLegs(before) !== 'stride' && walkingLegs(after) === 'stride';
     const isNearKing = this.reaction || this.x < QUEUE_PLACES[1].x; // the rest of the queue moves quietly
-    if (isStep && isNearKing) sound.step();
+    const isGliding = this.look.id === 'today-doctor-downside'; // he floats upside down
+    if (isStep && isNearKing && !isGliding) sound.step();
   }
 
   lookAround() {
@@ -200,11 +208,17 @@ class Visitor {
   }
 
   draw(painter, levels, light) {
-    const sprite = personSprite(this.look, this.pose(), this.flipped, levels.bread);
-    const motion = this.motion();
+    const usualPose = this.pose();
+    const usualMotion = this.motion();
+    const { smallMove } = this;
+    const pose = smallMove?.pose?.(usualPose) ?? usualPose;
+    const motion = smallMove?.motion?.(usualMotion) ?? usualMotion;
+    const sprite = personSprite(this.look, pose, this.flipped, levels.bread);
     const { shadow } = figureOf(this.look);
     drawShadow(painter, this.x + (this.flipped ? -shadow.x : shadow.x), this.y, shadow.radius - motion.lift * 0.5);
+    smallMove?.behind?.(painter, light, motion);
     stampPerson(painter, sprite, this.x, this.y, motion, light);
+    smallMove?.front?.(painter, light, motion);
   }
 }
 

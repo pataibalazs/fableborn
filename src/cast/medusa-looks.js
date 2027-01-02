@@ -60,16 +60,45 @@ const MEDUSA = 'madame-dusa';
     if (hasTongue) bare(tongue, endY, 2, 1, P.red[3]);
   };
 
+  // Her hair is alive: pose.snakes counts from 0 to 15, and with every count one snake goes on to the next of its four drawings. Its
+  // head goes up two squares and down again, and the neck follows. Without it they are still and show their tongues, as on a picture.
+  const SNAKES = {
+    upperLeft: { points: [[1, 0], [-3, 2], [-4, 6], [-7, 8]], looks: -1, turn: 0, begins: 0 },
+    upperRight: { points: [[9, 0], [13, 1], [14, 3], [17, 2]], looks: 1, turn: 2, begins: 1 },
+    lowerLeft: { points: [[2, -1], [-1, 4], [-1, 11], [-4, 15], [-7, 15]], looks: -1, turn: 3, begins: 3 },
+    lowerRight: { points: [[9, -1], [10, 4], [10, 7], [13, 9]], looks: 1, turn: 1, begins: 2 },
+  };
+  const SNAKE_DRAWINGS = [{ head: 0, neckUp: 0, neckOut: 0 }, { head: 1, neckUp: 1, neckOut: 0 }, { head: 2, neckUp: 1, neckOut: 1 }, { head: 1, neckUp: 0, neckOut: 1 }];
+  const swayed = ({ points, looks, turn, begins }, count) => {
+    const stepsDone = Math.floor((count + 3 - turn) / 4);
+    const { head, neckUp, neckOut } = SNAKE_DRAWINGS[(begins + stepsDone) % SNAKE_DRAWINGS.length];
+    const [neckX, neckY] = points.at(-2);
+    const [endX, endY] = points.at(-1);
+    return [...points.slice(0, -2), [neckX + neckOut * looks, neckY - neckUp], [endX, endY - head]];
+  };
+  const hairSnake = (part, bare, name, pose) => {
+    const own = SNAKES[name];
+    const isAlive = pose.snakes !== undefined;
+    const isUpper = name.startsWith('upper');
+    const points = isAlive ? swayed(own, pose.snakes) : own.points;
+    const hasTongue = isAlive ? pose.tongue === name : isUpper;
+    snake(part, bare, points, { looks: own.looks, hasTongue });
+  };
+
   // Shoulders, a slim waist, a dress down to the floor and two bare arms that hang down.
   const HEM = 3; // so much wider than the waist, on each side
-  const dress = (part, cloth, skin) => part((brush) => {
+  const HEM_SWINGS = { stride: 1, pass: -1 }; // the last three rows, while she walks
+  const SWINGS_FROM = 21;
+  const dress = (part, cloth, skin, pose) => part((brush) => {
+    const swing = HEM_SWINGS[pose.legs] ?? 0;
+    if (pose.legs === 'stride') brush(12, 23, 2, 1, P.gold[3]); // the tip of a shoe
     brush(5, 9, 2, 2, skin[2]);
     brush(3, 10, 6, 2, skin[3]);
     brush(3, 11, 6, 5, cloth[3]);
     brush(7, 11, 2, 5, cloth[2]);
     for (let y = 16; y < 24; y += 1) {
       const spread = Math.round(((y - 15) / 8) * HEM);
-      const from = 3 - spread;
+      const from = 3 - spread + (y >= SWINGS_FROM ? swing : 0);
       const width = 6 + spread * 2;
       brush(from, y, width, 1, cloth[3]);
       brush(from + 1, y, 1, 1, cloth[4]);
@@ -101,14 +130,14 @@ const MEDUSA = 'madame-dusa';
 
   TODAYS_LOOKS[MEDUSA] = medusa((part, bare, pose) => {
     const skin = T.tan;
-    snake(part, bare, [[1, 0], [-3, 2], [-4, 6], [-7, 8]], { looks: -1, hasTongue: true });
-    snake(part, bare, [[9, 0], [13, 1], [14, 3], [17, 2]], { looks: 1, hasTongue: true });
-    dress(part, P.white, skin);
+    hairSnake(part, bare, 'upperLeft', pose);
+    hairSnake(part, bare, 'upperRight', pose);
+    dress(part, P.white, skin, pose);
     arm(part, skin, 1);
     arm(part, skin, 9);
-    snake(part, bare, [[2, -1], [-1, 4], [-1, 11], [-4, 15], [-7, 15]], { looks: -1 });
+    hairSnake(part, bare, 'lowerLeft', pose);
     face(part, pose, skin);
-    snake(part, bare, [[9, -1], [10, 4], [10, 7], [13, 9]], { looks: 1 });
+    hairSnake(part, bare, 'lowerRight', pose);
     topOfHair(part, bare);
   });
   TODAYS_LOOKS[MEDUSA].id = `today-${MEDUSA}`;
