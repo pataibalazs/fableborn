@@ -50,10 +50,15 @@ test('nothing runs at first, and the board says so', options, async () => {
   assertNoProblems(tab);
 });
 
+// Nobody takes the place of a founder or of an attacker, see withVisitorNext(). On this day all of them stay at home.
+const ONLY_PLAIN_GUESTS = `game.queue.visitors.slice(1)
+  .filter(({ request }) => isOfTheRealm(request) || isAttacker(request))
+  .forEach((visitor) => { visitor.request = audience.guestBook.requestOf('timber-tom'); });`;
+
 test('an ended deal rests, its owner comes next and wants to sign again, and after a no it stays ended and costs nothing', options, async () => {
   const tab = await page.open();
   await tab.run(START);
-  await tab.run("while (game.queue.visitors.slice(0, 2).some(({ request }) => isFounder(request))) { game.decide(false); goTo('asking'); }"); // nobody takes the place of a founder
+  await tab.run(ONLY_PLAIN_GUESTS);
   await openRoom(tab);
   assert.deepEqual(await tab.run(TILES), ['Data center, Level 1', 'Night market, Level 1']);
   assert.match(await tab.run(SHEET), /Data center[^]*What it brings each evening[^]*\+25[^]*\u22123[^]*End the deal/);
@@ -64,7 +69,8 @@ test('an ended deal rests, its owner comes next and wants to sign again, and aft
   assert.match(await tab.run("document.querySelector('.deal-question').innerText"), /Really end it\?[^]*Data center, each evening[^]*\u221225[^]*\+3/);
   if (process.env.PICTURES) await tab.picture(`${process.env.PICTURES}/end-deal.png`);
   await tab.click('.deal-stay');
-  assert.deepEqual(await tab.run("[document.querySelector('.deal-question').open, audience.effects.missionOf('telon-pusk').isStopping === undefined]"), [false, true]);
+  await tab.until("!document.querySelector('.deal-question').open");
+  assert.equal(await tab.run("audience.effects.missionOf('telon-pusk').isStopping === undefined"), true);
   await endDeal(tab);
   assert.deepEqual(await tab.run(TILES), ['Data center, Level 1, Closed', 'Night market, Level 1']);
   assert.match(await tab.run(SHEET), /The owner is on the way to you[^]*Ended/);
