@@ -2011,6 +2011,7 @@ learnLanguage({
     'The forest is gone. The sauna gets less wood and is one level smaller.': 'Ya no hay bosque. La sauna recibe menos leña y bajó un nivel.',
     'The big wheel turns the mill again. The data center has less power and is one level smaller.': 'La gran rueda vuelve a mover el molino. El centro de datos tiene menos energía y bajó un nivel.',
     'There is a lamp in every street now. The secret market is one level smaller.': 'Ahora hay un farol en cada calle. El mercado secreto bajó un nivel.',
+    'The birds ate many beetles. The museum is one level smaller, but there is more bread.': 'Los pájaros se comieron muchos escarabajos. El museo bajó un nivel, pero hay más pan.',
     'Hector Keel': 'Héctor Quilla',
     'I am building a ship, Your Majesty, and I need a lot of wood. I pay you a heavy purse if I may cut down the whole forest beside the sauna. Agreed?': 'Construyo un barco, Majestad, y necesito mucha madera. Te doy una bolsa pesada si puedo talar todo el bosque junto a la sauna. ¿De acuerdo?',
     'Good! The first trees fall this afternoon.': '¡Bien! Los primeros árboles caen esta tarde.',

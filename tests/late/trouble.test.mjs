@@ -108,9 +108,7 @@ test('a yes to the guest ends a deal of the first level, a no leaves it alone an
 });
 
 test('a larger deal only falls back one level, and the evening says so', () => {
-  const withLevels = loadRules(1)('DEALS_WITH_LEVELS');
-  const larger = ALL_WITH_GUEST.filter((id) => withLevels.includes(id));
-  larger.forEach((id) => {
+  ALL_WITH_GUEST.forEach((id) => {
     const king = kingdomWithDeals([id, SECOND_DEAL], { guestChance: 1 });
     king.audience.effects.missionOf(id).level = 3;
     playUntil(king, isTroubleHere, () => true);
