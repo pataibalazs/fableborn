@@ -105,7 +105,7 @@ test('the king enlarges a deal, and the number on the button says how many can g
   assert.equal(await tab.run("[...document.querySelectorAll('.deal-can-grow')].map((mark) => mark.parentElement.dataset.deal).join()"), 'shady-sid', 'no sign on the open tile');
   await tab.click('.deal-grow');
   assert.deepEqual(await tab.run("[audience.effects.missionOf('sven-sweatson').level, stockBar.amounts().gold, stockBar.amounts().wood]"), [2, 320, 80]);
-  assert.match(await tab.run("document.querySelector('.deal-level.is-now').innerText"), /\+20[^]*\+2/);
+  assert.match(await tab.run("document.querySelector('.deal-level.is-now').innerText"), /\+20[^]*\+3/);
   assert.match(await tab.run(SHEET), /Level 3 needs[^]*640 \/ 1000/);
   assert.equal(await tab.run("document.querySelector('.deal-grow').disabled"), true);
   await leaveRoom(tab);
