@@ -69,7 +69,6 @@ const TROUBLE_GUESTS = {
     words: 'My three hundred birds are hungry, Your Majesty. Let them fly through the town! They eat everything that has six legs. Then more grain grows, and you get more bread. Yes?',
     thanks: 'Fly, my little ones! Look into every house!', sorry: 'Then they stay in the cage and sing a sad song.',
     change: {}, inTheEvening: { bread: [80, 120, 250, 400, 600] },
-    smaller: 'The birds ate many beetles. The museum is one level smaller, but there is more bread.',
     over: 'The birds ate all the beetles. The museum is closed, but there is more bread.',
   },
 };

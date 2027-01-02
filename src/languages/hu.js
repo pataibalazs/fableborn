@@ -2011,7 +2011,6 @@ learnLanguage({
     'The forest is gone. The sauna gets less wood and is one level smaller.': 'Eltűnt az erdő. A szauna kevesebb fát kap, és egy szinttel kisebb lett.',
     'The big wheel turns the mill again. The data center has less power and is one level smaller.': 'A nagy kerék megint a malmot hajtja. Az adatközpontnak kevesebb az árama, és egy szinttel kisebb lett.',
     'There is a lamp in every street now. The secret market is one level smaller.': 'Már minden utcában ég egy lámpa. A titkos piac egy szinttel kisebb lett.',
-    'The birds ate many beetles. The museum is one level smaller, but there is more bread.': 'A madarak sok bogarat megettek. A múzeum egy szinttel kisebb lett, de több a kenyér.',
     'Hector Keel': 'Hajós Hektor',
     'I am building a ship, Your Majesty, and I need a lot of wood. I pay you a heavy purse if I may cut down the whole forest beside the sauna. Agreed?': 'Hajót építek, felség, és rengeteg fa kell hozzá. Jól megfizetem, ha kivághatom az erdőt a szauna mellett. Áll az alku?',
     'Good! The first trees fall this afternoon.': 'Délután kidőlnek az első fák.',
