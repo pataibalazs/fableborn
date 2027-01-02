@@ -16,9 +16,7 @@ const HAPPINESS_RULES = {
   yes: { villager: 6, funny: 6, trade: 1, lasting: 2 }, // a joke pays in happiness
   yesToHappy: { share: 0.2, least: 1 }, // so much of the step for a yes is left from the average on
   everyEvening: 5, // so far the mood goes back to the average, see giftsOfBedtime()
-  usedToShare: 0.2, // but very happy people get used to this share of what is above the average, when that is more
 };
-const MOST_USED_TO = (HAPPINESS_RULES.most - HAPPINESS_RULES.average) * HAPPINESS_RULES.usedToShare;
 const ROLE_OF_OTHERS = 'trade'; // for people without a role in quests/roles.js
 
 // A guest who takes so much gold for joy always gives all of it, also to people who are happy already.
@@ -248,16 +246,14 @@ function giftsOfRealm(amounts, { loaves, baked, arriving }) {
 
 // ---- how the people go to bed
 // Everything that moves the happiness by itself is a row of the evening with its reason, so nothing changes any more in the night.
-// Enough bread comforts sad people, until the average is reached, and above it they get used to good things: the happier they are, the faster. "hunger" is what a
+// Enough bread comforts sad people, until the average is reached, and above it they get used to good things. "hunger" is what a
 // supper that was too small costs, see bakery.js.
 function giftsOfBedtime({ happiness }, hunger = 0) {
-  const { average, everyEvening, usedToShare } = HAPPINESS_RULES;
+  const { average, everyEvening } = HAPPINESS_RULES;
   const gifts = [];
   const above = Math.max(0, happiness - average);
   const below = Math.max(0, average - happiness);
-  const shareOfJoy = Math.round(above * usedToShare);
-  const step = Math.max(everyEvening, shareOfJoy);
-  const faded = Math.min(step, above);
+  const faded = Math.min(everyEvening, above);
   const comfort = Math.min(everyEvening, below);
   if (faded > 0) gifts.push({ id: USED_TO_JOY, change: { happiness: -faded }, evenings: 0 });
   if (hunger > 0) gifts.push({ id: HUNGRY, change: { happiness: -hunger }, evenings: 0 });

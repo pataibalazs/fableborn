@@ -108,7 +108,7 @@ function writeHappiness() {
     'Many answers and some deals change it.',
     `An evening with enough bread brings ${everyEvening}, up to ${average}.`,
     `An evening with too little bread costs ${firstHunger} or more.`,
-    `Above ${average} the people get used to the joy: ${everyEvening} to ${MOST_USED_TO} less every evening.`,
+    `Above ${average} the people get used to the joy: ${everyEvening} less every evening.`,
   ]);
 }
 

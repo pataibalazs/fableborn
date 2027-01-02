@@ -2306,7 +2306,7 @@ learnLanguage({
     'Enough for today, Your Majesty. The trees need a break, too.': 'Mára elég, felség. A fáknak is kell egy kis pihenő.',
     'To the bakery': 'A pékségbe',
     'Without bread your people get sad, and nobody new comes.': 'Kenyér nélkül szomorú a néped, és senki új nem jön.',
-    'Enough bread: +5 in the evening, up to 50. Above 50: −5 to −10.': 'Elég kenyér: este +5, legfeljebb 50-ig. 50 felett: −5-től −10-ig.',
+    'Enough bread: +5 in the evening, up to 50. Above 50: −5.': 'Elég kenyér: este +5, legfeljebb 50-ig. 50 felett: −5.',
     'At 100 the town grows twice as fast as at 50. Below 30 people leave.': '100-nál kétszer olyan gyorsan nő a város, mint 50-nél. 30 alatt elmennek az emberek.',
     'Game rules': 'Játékszabályok',
     'Game rules - FableBorn': 'Játékszabályok - FableBorn',
@@ -2332,6 +2332,6 @@ learnLanguage({
     'Many answers and some deals change it.': 'Sok válasz és néhány üzlet változtat rajta.',
     'An evening with enough bread brings {count}, up to {average}.': 'Ha este van elég kenyér, {count} ponttal nő, legfeljebb {average}-ig.',
     'An evening with too little bread costs {count} or more.': 'Ha este kevés a kenyér, {count} vagy több pont vész el.',
-    'Above {average} the people get used to the joy: {from} to {to} less every evening.': '{average} felett a nép megszokja a jót: esténként {from}–{to} ponttal kevesebb.',
+    'Above {average} the people get used to the joy: {count} less every evening.': '{average} felett a nép megszokja a jót: esténként {count} ponttal kevesebb.',
   },
 });

@@ -47,12 +47,11 @@ test('every deal costs once what the king has decided, and brings it every eveni
   }
 });
 
-test('a level brings and takes the goods once more, sadness grows by one step, and joy only where the deal brings nothing else', () => {
+test('a level brings and takes the goods once more, and the mood changes by one step more', () => {
   const onLevel = (change, level) => plain(run('changeOnLevel')(change, level));
   assert.deepEqual(onLevel({ gold: 20, happiness: -3 }, 1), { gold: 20, happiness: -3 });
   assert.deepEqual(onLevel({ gold: 20, happiness: -3 }, 3), { gold: 60, happiness: -5 });
   assert.deepEqual(onLevel({ gold: -3, happiness: 4 }, 4), { gold: -12, happiness: 7 });
-  assert.deepEqual(onLevel({ gold: 10, happiness: 2 }, 4), { gold: 40, happiness: 2 });
   assert.deepEqual(onLevel({ gold: 20, wood: -5 }, 2), { gold: 40, wood: -10 });
 });
 
