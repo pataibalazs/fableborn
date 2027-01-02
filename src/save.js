@@ -1,7 +1,7 @@
 // Remembers the kingdom in this browser: the stock, the day, the queue, the stories and everything in the harbour.
 const SAVE_KEY = 'king-game-kingdom';
 const DAMAGED_KEY = 'king-game-damaged'; // a kingdom that could not be read any more
-const GAME_RELEASE = 8; // goes up with every release, so a page that was left open loads the new game before its next night, see playTurn() in lib/kingdom.mjs
+const GAME_RELEASE = 9; // goes up with every release, so a page that was left open loads the new game before its next night, see playTurn() in lib/kingdom.mjs
 const SAVE_VERSION = 2; // goes up when older saves cannot be used any more; they are left out then
 const SAVE_EVERY = 5; // seconds
 
