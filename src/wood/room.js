@@ -20,10 +20,12 @@ ICONS.yard = {
   },
 };
 
+const yardPlacesNow = () => (UPRIGHT_PHONE.matches ? YARD_PLACES.narrow : YARD_PLACES.wide);
+
 // Everything is drawn from the back to the front, by where it stands. So whoever walks behind a tree is hidden by it.
 function drawYard(painter, { pictures, cartLoad, cutters, axeLevel, cartLevel }, time) {
   const { context } = painter;
-  const places = UPRIGHT_PHONE.matches ? YARD_PLACES.narrow : YARD_PLACES.wide;
+  const places = yardPlacesNow();
   const cutterCount = Math.min(cutters, CUTTER_WORK.length);
   const steps = CUTTER_WORK.slice(0, cutterCount).map((_, index) => cutterStepAt(index, places, time));
   const brought = steps.reduce((sum, _, index) => sum + logsBroughtBy(index, places, time), 0);

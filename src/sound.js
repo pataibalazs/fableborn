@@ -12,6 +12,12 @@ const BACKGROUND = {
   day: { 'music-day': 0.3, hall: 0.12 },
   night: { 'music-night': 0.5, evening: 0.35 },
 };
+// These were written for an endless round. A moment of their end stands before the beginning and a moment of the beginning after the end,
+// so the silence that an mp3 has at its edges is never heard. start: where the round begins in the file, seconds: how long it is
+const ROUNDS = {
+  'music-forest': { start: 0.1, seconds: 64 },
+  'music-bakery': { start: 0.1, seconds: 57.6 },
+};
 const EFFECTS = [
   'button', 'button-in', 'stamp', 'accept', 'refuse', 'panel', 'log1', 'log2', 'coin1', 'coin2',
   'coinfinal', 'pouch', 'heart', 'cheer', 'row', 'step1', 'hop', 'whoosh', 'night', 'rooster',
@@ -183,11 +189,22 @@ class GameSound {
   update(delta) {
     if (this.isReady && !this.isMuted) this.speakers().forEach((request) => this.prepareVoice(request));
     const step = MUSIC_FADE_SPEED * delta;
+    Object.keys(BACKGROUND[this.time]).forEach((name) => this.addLoop(name));
     this.loops.forEach((loop, name) => {
       const wanted = BACKGROUND[this.time][name] || 0;
       if (loop.volume !== wanted) loop.setVolume(loop.volume + clamp(wanted - loop.volume, -step, step));
       if (loop.volume > 0 && !loop.isOn && !this.isSilent) loop.play();
     });
+  }
+
+  // The music of a room is loaded when somebody goes there for the first time.
+  addLoop(name) {
+    if (!this.loops.has(name)) this.loops.set(name, new SoundLoop(this, name));
+  }
+
+  // Whether a sound would be heard at once. Where nothing can be decoded that is never known.
+  canPlayNow(name) {
+    return !this.isSilent && (this.buffers.has(name) || !this.canDecode);
   }
 
   // "tone" is in half tones, "delay" in seconds. Returns what can be ended early, or null, see endVoice().
@@ -379,8 +396,11 @@ class SoundLoop {
     this.source = context.createBufferSource();
     this.source.buffer = buffer;
     this.source.loop = true;
+    const { start, seconds } = ROUNDS[this.name] ?? { start: 0, seconds: buffer.duration };
+    this.source.loopStart = start;
+    this.source.loopEnd = start + seconds;
     this.source.connect(this.knob);
-    this.source.start();
+    this.source.start(0, start);
     this.knob.gain.setTargetAtTime(this.volume, context.currentTime, SOFT_KNOB * 8); // it may come late, but never suddenly
   }
 
